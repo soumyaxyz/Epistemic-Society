@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# TinyTroupe writes a timestamped run log to cwd on every import
+tinytroupe.*.log

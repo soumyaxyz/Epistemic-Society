@@ -9,6 +9,8 @@ Run: python -m simulator.scenarios.smoke_test
 
 from __future__ import annotations
 
+from tinytroupe.agent import TinyPerson
+
 from simulator.agents.sim_person import SimPerson
 from simulator.engine.events import Event
 from simulator.engine.scheduler import DiscreteEventScheduler
@@ -42,6 +44,14 @@ SHARES_WITH: dict[str, list[str]] = {
 
 
 def build_scenario() -> tuple[WorldState, KnowledgeLedger, DiscreteEventScheduler]:
+    # TinyPerson auto-registers every instance by name into a process-global
+    # registry (tinytroupe/agent/tiny_person.py _post_init -> add_agent) and
+    # raises on a repeated name. Each fresh scenario build is a new
+    # simulation run, so start from a clean registry rather than accumulate
+    # agents across repeated calls (e.g. across pytest test functions in the
+    # same process).
+    TinyPerson.clear_agents()
+
     world = WorldState()
     ledger = KnowledgeLedger()
     validator = EpistemicValidator(ledger)
