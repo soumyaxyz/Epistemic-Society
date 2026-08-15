@@ -1,0 +1,13 @@
+# Raw corpora — large, reproducible via download (see docs/dataset_audit.md), not committed
+data/raw/
+
+# Generated calibration artifacts — reproducible from calibration/ scripts, not hand-authored
+calibration/personas/
+
+# Vendored upstream dependencies — pinned by commit, not vendored as a copy in this repo yet
+vendor/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
