@@ -19,7 +19,7 @@ def run():
 def test_scale():
     world, _ledger = run()
     assert len(world.agent_ids) == 14
-    assert len(world.facts) == 15
+    assert len(world.claims) == 15
     assert world.agent_ids == HELIOS_AGENTS | NIMBUS_AGENTS
 
 

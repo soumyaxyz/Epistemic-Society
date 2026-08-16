@@ -35,7 +35,7 @@ def test_checker_detects_a_real_violation():
     world = WorldState()
     ledger = KnowledgeLedger()
 
-    world.add_fact("F1", "a fact alice never actually learned")
+    world.add_claim("F1", "a fact alice never actually learned")
     world.register_agent("alice")
     world.register_agent("bob")
 
@@ -69,7 +69,7 @@ def test_checker_detects_a_real_violation():
 def test_checker_passes_a_correctly_grounded_send():
     world = WorldState()
     ledger = KnowledgeLedger()
-    world.add_fact("F1", "a fact alice actually learned")
+    world.add_claim("F1", "a fact alice actually learned")
     world.register_agent("alice")
     world.register_agent("bob")
 

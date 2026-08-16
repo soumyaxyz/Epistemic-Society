@@ -34,7 +34,7 @@ def ground_truth_export(world: WorldState, ledger: KnowledgeLedger, at_time: flo
     """The omniscient simulator record: complete event log + every K_i(t)."""
     return {
         "as_of": at_time,
-        "facts": {fid: f.content for fid, f in world.facts.items()},
+        "facts": {fid: f.content for fid, f in world.claims.items()},
         "event_log": [
             {
                 "event_id": e.event_id,

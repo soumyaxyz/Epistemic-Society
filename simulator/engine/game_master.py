@@ -66,7 +66,7 @@ class GameMaster:
         the same way any other event's visibility is decided, not by any
         special exogenous-event privilege.
         """
-        self.world.add_fact(fact_id, content)
+        self.world.add_claim(fact_id, content, t_from=timestamp, e_origin=event_id)
         self.scheduler.seed(
             Event(
                 event_id=event_id,

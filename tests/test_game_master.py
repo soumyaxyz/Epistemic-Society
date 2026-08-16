@@ -41,7 +41,8 @@ def test_originate_creates_the_fact_and_an_exogenous_event():
     )
     scheduler.run(until=20.0)
 
-    assert world.facts["F1"].content == "a market shift occurred"
+    assert world.claims["F1"].content == "a market shift occurred"
+    assert world.holds("F1", 10.0)
     exo_events = [e for e in world.event_log if e.event_type == "EXOGENOUS_EVENT"]
     assert len(exo_events) == 1
     assert exo_events[0].actors == ()

@@ -79,7 +79,7 @@ def build_scenario(use_llm: bool = False) -> tuple[WorldState, KnowledgeLedger, 
         world.register_agent(agent_id)
 
     for _, fact_id, content, _ in DISCOVERIES:
-        world.add_fact(fact_id, content)
+        world.add_claim(fact_id, content)
 
     scheduler = DiscreteEventScheduler(world, ledger, validator, agents)
 
@@ -106,7 +106,7 @@ def main() -> None:
     print(f"policy: {'LLM (TinyPerson.act)' if use_llm else 'rule-based'}")
     scheduler.run(until=300)
 
-    print(f"agents: {len(world.agent_ids)}  facts: {len(world.facts)}  events: {len(world.event_log)}")
+    print(f"agents: {len(world.agent_ids)}  facts: {len(world.claims)}  events: {len(world.event_log)}")
     by_type: dict[str, int] = {}
     for e in world.event_log:
         by_type[e.event_type] = by_type.get(e.event_type, 0) + 1

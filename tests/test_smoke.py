@@ -21,7 +21,7 @@ def run() -> tuple:
 def test_scenario_scale():
     world, _ledger = run()
     assert len(world.agent_ids) == 5
-    assert len(world.facts) == 10
+    assert len(world.claims) == 10
     by_type: dict[str, int] = {}
     for e in world.event_log:
         by_type[e.event_type] = by_type.get(e.event_type, 0) + 1
