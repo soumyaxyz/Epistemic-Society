@@ -71,6 +71,7 @@ class DiscreteEventScheduler:
                         learned_at=event.timestamp,
                         source_event=event.event_id,
                         source_agent=event.actors[0] if event.actors else None,
+                        mode=self._acquisition_mode(agent_id, event),
                     )
                 )
                 newly_known[agent_id].add(fact_id)
@@ -81,6 +82,21 @@ class DiscreteEventScheduler:
                 continue
             for action in agent.decide(facts, event.timestamp):
                 self._handle_action(agent_id, action, event.timestamp, event.event_id)
+
+    @staticmethod
+    def _acquisition_mode(agent_id: str, event: Event) -> str:
+        """How agent_id came to acquire this event's claims. No source actor
+        at all (GameMaster-originated, actors=()) is direct perception of an
+        exogenous occurrence, not testimony -- there's no one testifying.
+        Otherwise: the agent caused the event itself (its own send, its own
+        discovery) is perception; observing another actor's action (e.g. a
+        recipient's delivery) is testimony. See docs/architecture.md Part 1's
+        mode field: (direct perception | testimony | record access |
+        derivation) -- record_access/derivation aren't produced by anything
+        built yet."""
+        if not event.actors or agent_id in event.actors:
+            return "perception"
+        return "testimony"
 
     def _handle_action(
         self, agent_id: str, action: dict, at_time: float, causal_parent: str

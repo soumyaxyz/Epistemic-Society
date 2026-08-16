@@ -170,9 +170,9 @@ def main() -> None:
 
     print()
     export = ground_truth_export(world, ledger, 200.0)
-    print("ground-truth knowledge states (G_ground_truth):")
-    for agent_id, facts in sorted(export["knowledge_states"].items()):
-        print(f"  {agent_id:<12} K_i(200) = {facts}")
+    print("ground-truth acquisition states H_i(200) (G_ground_truth):")
+    for agent_id, facts in sorted(export["acquisition_states"].items()):
+        print(f"  {agent_id:<12} H_i(200) = {facts}")
 
 
 def fact_catalog_ids() -> list[str]:

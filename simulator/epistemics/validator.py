@@ -1,4 +1,11 @@
-"""EpistemicValidator: claimed_facts subseteq K_i(t), or reject. See docs/architecture.md.
+"""EpistemicValidator: claimed_facts subseteq H_i(t), or reject. See docs/architecture.md.
+
+Gates against raw acquisition H_i(t), not the truth-filtered K_i*(t)
+(simulator/epistemics/knowledge.py) -- matches the target Auth_Lambda's
+justification clause (`J_k subseteq H_i(t) union B_i(t)`), which checks
+evidence-or-belief was acquired, never whether the world still agrees. A
+truth filter here would be a stealth authorization tightening, not this
+validator's job.
 
 This is what PLAN.md Phase 3 step 3 calls the "automated grounding checker" —
 the mechanism that makes the Epistemic Leakage Rate (docs/evaluation_design.md,
@@ -30,7 +37,7 @@ class EpistemicValidator:
     def check(
         self, agent_id: str, claimed_facts: set[str], at_time: float
     ) -> tuple[bool, set[str]]:
-        known = self.ledger.K(agent_id, at_time)
+        known = self.ledger.H(agent_id, at_time)
         invalid = set(claimed_facts) - known
         return (len(invalid) == 0, invalid)
 

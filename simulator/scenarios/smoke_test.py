@@ -142,9 +142,9 @@ def main() -> None:
 
     export = ground_truth_export(world, ledger, 300.0)
     print()
-    print("ground-truth knowledge states (G_ground_truth):")
-    for agent_id, facts in export["knowledge_states"].items():
-        print(f"  {agent_id:<6} K_i(300) = {facts}")
+    print("ground-truth acquisition states H_i(300) (G_ground_truth):")
+    for agent_id, facts in export["acquisition_states"].items():
+        print(f"  {agent_id:<6} H_i(300) = {facts}")
 
 
 if __name__ == "__main__":

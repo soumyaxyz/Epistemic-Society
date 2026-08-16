@@ -31,7 +31,12 @@ def observable_view(world: WorldState, tracked_agent_id: str, at_time: float) ->
 
 
 def ground_truth_export(world: WorldState, ledger: KnowledgeLedger, at_time: float) -> dict:
-    """The omniscient simulator record: complete event log + every K_i(t)."""
+    """The omniscient simulator record: complete event log + every agent's
+    H_i(t) (raw acquisition) and K_i*(t) (derived factive knowledge --
+    docs/architecture.md Part 1). The two coincide today for every existing
+    scenario (nothing yet asserts a false or later-retracted claim), but
+    they're exported separately since that coincidence is a property of
+    current scenario content, not a guarantee this export should encode."""
     return {
         "as_of": at_time,
         "facts": {fid: f.content for fid, f in world.claims.items()},
@@ -48,7 +53,10 @@ def ground_truth_export(world: WorldState, ledger: KnowledgeLedger, at_time: flo
             }
             for e in world.event_log
         ],
-        "knowledge_states": {
-            agent_id: sorted(ledger.K(agent_id, at_time)) for agent_id in world.agent_ids
+        "acquisition_states": {
+            agent_id: sorted(ledger.H(agent_id, at_time)) for agent_id in world.agent_ids
+        },
+        "factive_knowledge_states": {
+            agent_id: sorted(ledger.K_star(agent_id, at_time, world)) for agent_id in world.agent_ids
         },
     }
