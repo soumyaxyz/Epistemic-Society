@@ -2,6 +2,7 @@
 data/raw/
 
 # Generated calibration artifacts — reproducible from calibration/ scripts, not hand-authored
+calibration/processed/
 calibration/personas/
 
 __pycache__/
