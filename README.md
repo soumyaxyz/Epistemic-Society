@@ -1,44 +1,52 @@
-# WhoKnewWhat-When
+# Epistemic Society
 
-An epistemically grounded communication simulator: a multi-agent discrete-event simulation that generates synthetic organizational communication (starting with email) while maintaining exact, queryable ground truth for **who knew what, and when they learned it**.
+*Who knew what, when?* — a discrete-event simulator for societies of people, institutions, services, and automated systems, built so that every communicative act stays auditable against evidence actually available to its speaker.
 
 This is Paper 1 of a two-paper research program. Paper 2 (adversarial PKG disclosure — [`Personal-Knowlege-Graph-Sharing`](../Personal-Knowlege-Graph-Sharing)) consumes this simulator's output; it is not part of this repo.
 
 ## The core idea
 
-Most LLM-driven social/organizational simulators either let the model invent facts freely (no ground truth) or track only *organizational* event ground truth (who did what, not who *knew* what). This simulator adds the missing layer: every agent has a time-indexed knowledge state `K_i(t)`, mechanically distinct from the agent's own (LLM-driven) memory, and every claim an agent makes in a message is validated against that state before it's allowed to happen.
+Most LLM-driven social/organizational simulators either let the model invent facts freely (no ground truth) or track only *organizational* event ground truth (who did what, not who *knew* what). This simulator adds the missing layer: every claim in the world is a structured, versioned fact; every agent has a time-indexed acquisition history of what it was actually exposed to; and every claim an agent makes in a message is authorized against that history — never against the simulator's own omniscient state — before it's allowed to happen.
 
 ```
-World events -> per-agent observations -> K_i(t) ledger -> agent decides -> EpistemicValidator gates the claim -> message
+World claims (versioned) -> per-agent observations -> H_i(t) acquisition / B_i(t) belief -> agent decides -> Auth_Lambda gates the claim -> message
 ```
 
-The `EpistemicValidator` is the actual guarantee: an agent can never claim a fact it wasn't exposed to, whether its decision came from a hardcoded rule or a real LLM. Full design: [`docs/architecture.md`](docs/architecture.md).
+`EpistemicValidator` (implementing `Auth_Λ`) is the actual guarantee: an agent can never assert a claim outside what it acquired or actively believes, whether its decision came from a hardcoded rule or a real LLM. Full design and current build-vs-target status: [`docs/architecture.md`](docs/architecture.md).
 
 ## Architecture at a glance
 
-Built on two vendored, pinned-commit open-source projects rather than reimplemented from scratch — the novel part is the epistemic layer, not agent personas or event logging:
+Built on one vendored, pinned-commit open-source project rather than reimplemented from scratch — the novel part is the epistemic layer, not agent personas:
 
-- **[TinyTroupe](https://github.com/microsoft/TinyTroupe)** (Microsoft, MIT) — persona-driven agents. `SimPerson` subclasses `TinyPerson`.
-- **[OrgForge](https://github.com/aeriesec/orgforge)** (MIT) — deterministic event/world-state philosophy (architectural reference; not yet directly integrated as code).
-- **Everything under `simulator/`** — ours: the discrete-event scheduler (SimPy-backed), `WorldState`/`Event`, the `KnowledgeLedger` materializing `K_i(t)`, `EpistemicValidator`, the email channel, and tracked-agent export.
+- **[TinyTroupe](https://github.com/microsoft/TinyTroupe)** (Microsoft, MIT) — persona-driven agents. `SimPerson` subclasses `TinyPerson` directly.
+- **[OrgForge](https://github.com/aeriesec/orgforge)** (MIT) — cited baseline for deterministic event/world-state design (vendored, pinned, not integrated as code — see `docs/architecture.md` Part 3 for why).
+- **Everything under `simulator/`** — ours.
 
 ```
 simulator/
-  agents/       SimPerson — rule-based and LLM-backed decision policies
-  engine/       WorldState, Event, DiscreteEventScheduler (SimPy)
-  epistemics/   KnowledgeLedger (K_i(t)), KnowledgeRecord (provenance), EpistemicValidator
-  channels/     email send/delivery
-  tracking/     tracked-agent export (D_observable vs. G_ground_truth)
-  scenarios/    runnable scenarios (smoke_test.py)
-vendor/         pinned TinyTroupe + OrgForge submodules
-ops/hpc/ Slurm job scripts for serving an LLM via vLLM
-docs/           design docs — start with docs/architecture.md
-data/raw/       calibration corpora (Enron, Apache) — gitignored, see docs/dataset_audit.md
+  agents/        SimPerson — rule-based and LLM-backed decision policies
+  engine/        WorldState (Fluent/Claim, W,t|=c), Event, DiscreteEventScheduler (SimPy),
+                 GameMaster (scoped exogenous-event origination)
+  epistemics/    KnowledgeLedger (H_i(t) raw acquisition / K_i*(t) derived factive),
+                 BeliefLedger (B_i(t)), CommitmentLedger (C_i(t) operational state),
+                 ProvenanceGraph (typed multi-parent DAG), EpistemicValidator (Auth_Lambda)
+  channels/      email send/delivery
+  tracking/      tracked-agent export (D_observable vs. G_ground_truth)
+  scenarios/     runnable scenarios (smoke_test.py, small_org.py)
+  evaluation/    standalone grounding checker (independent re-verification of a run's claims)
+vendor/          pinned TinyTroupe + OrgForge submodules
+ops/hpc/  Slurm job scripts for serving an LLM via vLLM
+docs/            design docs — start with docs/architecture.md
+data/raw/        calibration corpora (Enron, Apache) — gitignored, see docs/dataset_audit.md
 ```
 
 ## Status
 
-Tracked in the root [`PLAN.md`](../PLAN.md) (cross-repo) and this repo's [`docs/`](docs/). As of the last update: dataset audit and prior-work reading done (Phase 1–2); the deterministic engine skeleton, epistemic layer, and LLM-backed policy are built and verified (Phase 3 steps 0, 1, 4); scaling to a larger scenario and a standalone grounding checker (steps 2–3) and the PKG-reconstruction baseline (step 5) are next.
+Tracked in the root [`PLAN.md`](../PLAN.md) (cross-repo) and this repo's [`docs/`](docs/), both reconciled against the manuscript's dual-validity revision (`manuscript/Generation/main.tex`).
+
+- **Done:** dataset audit and prior-work reading (Phase 1–2); the deterministic engine skeleton, epistemic layer, and LLM-backed policy (Phase 3, steps 0–4); the full v2 epistemic-model migration (Phase 4, steps 4.1–4.8) — versioned fluents/claims replacing flat always-true facts, the `H_i(t)`/`K_i^\star(t)` acquisition/factive split, a `B_i(t)` belief ledger, `Auth_Λ` (pluggable per actor-type/speech-act authorization — the manuscript's central novelty claim, replacing one hardcoded rule), a typed multi-parent provenance DAG, a `C_i(t)` operational-state ledger, scoped exogenous-event origination (`GameMaster`), and a rendering bug fix so an unparseable LLM disclosure is logged rather than silently dropped. 71/71 tests passing.
+- **Next:** Phase 4.9 (heterogeneous actor types — institutions/services/automated, needed for E2/E5), Phase 3 step 5 (the PKG-reconstruction baseline, E6's substrate), then Phase 5 (the Enron/Apache calibration pipeline: archetypes, behavioral RAG, LoRA — required for E3/E4, not deferred) and Phase 6 (the E1–E8 evaluation harnesses themselves).
+- **Where the paper actually stands:** the manuscript's prose/design sections are essentially finished. Its Results section is not — every quantitative value in `main.tex` is a `\placeholder{...}` (239 of them, 0 filled), because none of E1–E8 has an evaluation harness yet, let alone a completed run. See `docs/evaluation_design.md` for what each of E1–E8 measures.
 
 ## Running it
 
@@ -46,6 +54,7 @@ Tracked in the root [`PLAN.md`](../PLAN.md) (cross-repo) and this repo's [`docs/
 
 ```bash
 python -m simulator.scenarios.smoke_test
+python -m simulator.scenarios.small_org
 python -m pytest tests/ -q
 ```
 
@@ -63,10 +72,10 @@ Requires `OPENAI_BASE_URL` pointed at an OpenAI-compatible chat-completions endp
 
 ## Key docs
 
-- [`docs/architecture.md`](docs/architecture.md) — the system design, what's built vs. planned, local dev setup
-- [`docs/evaluation_design.md`](docs/evaluation_design.md) — the four-layer evaluation plan for the paper
-- [`docs/dataset_audit.md`](docs/dataset_audit.md) — calibration corpora (Enron, Apache): what they're for and why
-- [`docs/persona_distillation_plan.md`](docs/persona_distillation_plan.md) — optional/deferred persona-richness pipeline
+- [`docs/architecture.md`](docs/architecture.md) — the system design: target formalism, what's built vs. planned (`[BUILT]`/`[TARGET]` tags throughout), local dev setup
+- [`docs/evaluation_design.md`](docs/evaluation_design.md) — the paper's E1–E8 dual-validity experiments, including the adversarial source oracle
+- [`docs/dataset_audit.md`](docs/dataset_audit.md) — Enron/Apache learning roles, leakage-safe partitions, and corpus constraints
+- [`docs/persona_distillation_plan.md`](docs/persona_distillation_plan.md) — the required behavioral-learning pipeline: archetypes, behavioral RAG, and fine-tuning
 - [`docs/hpc_infrastructure.md`](docs/hpc_infrastructure.md) — HPC cluster access, storage rules, model-serving plan
 - [`docs/papers/`](docs/papers/) — notes on OrgForge and TinyTroupe (the two vendored dependencies)
 - [`handoff.md`](handoff.md) — full research handoff: how the design evolved, what was ruled out and why
