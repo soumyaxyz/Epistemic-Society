@@ -1,13 +1,18 @@
-"""Phase 3 step 1 smoke test (PLAN.md, docs/architecture.md).
+"""Phase 3 steps 1 and 4 smoke test (PLAN.md, docs/architecture.md).
 
-5 agents, 10 facts, rule-based propagation, email as the only channel, no LLM.
-Success criterion: answer, with exact provenance, "could agent i have known
-fact f at time t, and if so how?"
+5 agents, 10 facts, email as the only channel. Rule-based by default (no
+LLM). Pass --llm to use the real TinyPerson.act()-backed policy instead
+(simulator/agents/sim_person.py) — requires OPENAI_BASE_URL pointed at a
+running vLLM endpoint (docs/hpc_infrastructure.md, ops/hpc/).
+Success criterion either way: answer, with exact provenance, "could agent i
+have known fact f at time t, and if so how?"
 
-Run: python -m simulator.scenarios.smoke_test
+Run: python -m simulator.scenarios.smoke_test [--llm]
 """
 
 from __future__ import annotations
+
+import sys
 
 from tinytroupe.agent import TinyPerson
 
@@ -43,7 +48,7 @@ SHARES_WITH: dict[str, list[str]] = {
 }
 
 
-def build_scenario() -> tuple[WorldState, KnowledgeLedger, DiscreteEventScheduler]:
+def build_scenario(use_llm: bool = False) -> tuple[WorldState, KnowledgeLedger, DiscreteEventScheduler]:
     # TinyPerson auto-registers every instance by name into a process-global
     # registry (tinytroupe/agent/tiny_person.py _post_init -> add_agent) and
     # raises on a repeated name. Each fresh scenario build is a new
@@ -56,8 +61,18 @@ def build_scenario() -> tuple[WorldState, KnowledgeLedger, DiscreteEventSchedule
     ledger = KnowledgeLedger()
     validator = EpistemicValidator(ledger)
 
+    # Public fact *text*, used only for prompt framing in the LLM path
+    # (simulator/agents/sim_person.py) — never a substitute for K_i(t).
+    fact_catalog = {fact_id: content for _, fact_id, content, _ in DISCOVERIES}
+
     agents = {
-        agent_id: SimPerson(agent_id, agent_id.capitalize(), shares_with=recipients)
+        agent_id: SimPerson(
+            agent_id,
+            agent_id.capitalize(),
+            shares_with=recipients,
+            use_llm=use_llm,
+            fact_catalog=fact_catalog,
+        )
         for agent_id, recipients in SHARES_WITH.items()
     }
     for agent_id in agents:
@@ -86,7 +101,9 @@ def build_scenario() -> tuple[WorldState, KnowledgeLedger, DiscreteEventSchedule
 
 
 def main() -> None:
-    world, ledger, scheduler = build_scenario()
+    use_llm = "--llm" in sys.argv[1:]
+    world, ledger, scheduler = build_scenario(use_llm=use_llm)
+    print(f"policy: {'LLM (TinyPerson.act)' if use_llm else 'rule-based'}")
     scheduler.run(until=300)
 
     print(f"agents: {len(world.agent_ids)}  facts: {len(world.facts)}  events: {len(world.event_log)}")
