@@ -45,8 +45,9 @@ data/raw/        calibration corpora (Enron, Apache) — gitignored, see docs/da
 Tracked in the root [`PLAN.md`](../PLAN.md) (cross-repo) and this repo's [`docs/`](docs/), both reconciled against the manuscript's dual-validity revision (`manuscript/Generation/main.tex`).
 
 - **Done:** dataset audit and prior-work reading (Phase 1–2); the deterministic engine skeleton, epistemic layer, and LLM-backed policy (Phase 3, steps 0–4); the full v2 epistemic-model migration (Phase 4, steps 4.1–4.8) — versioned fluents/claims replacing flat always-true facts, the `H_i(t)`/`K_i^\star(t)` acquisition/factive split, a `B_i(t)` belief ledger, `Auth_Λ` (pluggable per actor-type/speech-act authorization — the manuscript's central novelty claim, replacing one hardcoded rule), a typed multi-parent provenance DAG, a `C_i(t)` operational-state ledger, scoped exogenous-event origination (`GameMaster`), and a rendering bug fix so an unparseable LLM disclosure is logged rather than silently dropped. 71/71 tests passing.
-- **Next:** Phase 4.9 (heterogeneous actor types — institutions/services/automated, needed for E2/E5), Phase 3 step 5 (the PKG-reconstruction baseline, E6's substrate), then Phase 5 (the Enron/Apache calibration pipeline: archetypes, behavioral RAG, LoRA — required for E3/E4, not deferred) and Phase 6 (the E1–E8 evaluation harnesses themselves).
-- **Where the paper actually stands:** the manuscript's prose/design sections are essentially finished. Its Results section is not — every quantitative value in `main.tex` is a `\placeholder{...}` (239 of them, 0 filled), because none of E1–E8 has an evaluation harness yet, let alone a completed run. See `docs/evaluation_design.md` for what each of E1–E8 measures.
+- **Next:** Phase 4.9 (heterogeneous actor types — institutions/services/automated, needed for E2/E5), then Phase 5 (the Enron/Apache calibration pipeline: archetypes, behavioral RAG, LoRA — required for E3/E4, not deferred) and Phase 6 (the E1–E7 evaluation harnesses — E8 also needs Phase 5's adaptation arms). E1 and E7 are already unblocked, since their Phase 4 prerequisites just landed.
+- **Not in scope:** downstream PKG construction/reconstruction. This is a general-purpose communication/epistemic simulator, not a personal-knowledge-graph paper — PKG construction is Paper 2's own agentic contribution, consuming this simulator's tracked-agent output (`D_observable`/`G_ground_truth`).
+- **Where the paper actually stands:** the manuscript's prose/design sections are essentially finished. Its Results section is not — every quantitative value in `main.tex` is a `\placeholder{...}` (213 of them, 0 filled), because none of the experiments below has an evaluation harness yet, let alone a completed run. See `docs/evaluation_design.md` for what each measures.
 
 ## Running it
 
@@ -73,7 +74,7 @@ Requires `OPENAI_BASE_URL` pointed at an OpenAI-compatible chat-completions endp
 ## Key docs
 
 - [`docs/architecture.md`](docs/architecture.md) — the system design: target formalism, what's built vs. planned (`[BUILT]`/`[TARGET]` tags throughout), local dev setup
-- [`docs/evaluation_design.md`](docs/evaluation_design.md) — the paper's E1–E8 dual-validity experiments, including the adversarial source oracle
+- [`docs/evaluation_design.md`](docs/evaluation_design.md) — the paper's dual-validity experiments (E1–E5, E7–E8; E6 retired — see Phase 3 step 5 in `PLAN.md`), including the adversarial source oracle
 - [`docs/dataset_audit.md`](docs/dataset_audit.md) — Enron/Apache learning roles, leakage-safe partitions, and corpus constraints
 - [`docs/persona_distillation_plan.md`](docs/persona_distillation_plan.md) — the required behavioral-learning pipeline: archetypes, behavioral RAG, and fine-tuning
 - [`docs/hpc_infrastructure.md`](docs/hpc_infrastructure.md) — HPC cluster access, storage rules, model-serving plan
