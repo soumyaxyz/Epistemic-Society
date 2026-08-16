@@ -37,6 +37,13 @@ class DiscreteEventScheduler:
         self.validator = validator
         self.agents = agents
         self._ids = itertools.count()
+        # Every UNPARSEABLE_DISCLOSURE proposal (simulator/agents/sim_person.py):
+        # an agent attempted to disclose something but no fact ID could be
+        # extracted from it. Logged here so that case stays distinguishable
+        # from "the agent chose not to disclose" (docs/architecture.md's
+        # "Certified vs. natural rendering" gap) instead of both looking
+        # like zero events.
+        self.dropped_proposals: list[dict] = []
 
     def _next_id(self, prefix: str) -> str:
         return f"{prefix}-{next(self._ids)}"
@@ -78,6 +85,17 @@ class DiscreteEventScheduler:
     def _handle_action(
         self, agent_id: str, action: dict, at_time: float, causal_parent: str
     ) -> None:
+        if action["type"] == "UNPARSEABLE_DISCLOSURE":
+            self.dropped_proposals.append(
+                {
+                    "agent_id": agent_id,
+                    "recipient": action["recipient"],
+                    "raw_content": action["raw_content"],
+                    "at_time": at_time,
+                    "causal_parent": causal_parent,
+                }
+            )
+            return
         if action["type"] != "SEND_MESSAGE":
             raise NotImplementedError(f"action type {action['type']!r} not wired yet")
 

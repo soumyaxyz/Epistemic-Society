@@ -32,12 +32,17 @@ Known limitation, observed running this against Qwen2.5-14B-Instruct
 (ops/hpc/serve_vllm.sbatch): the model doesn't always cite the fact
 ID in its TALK content even when it clearly means to share that fact (e.g.
 "Hey Carol, did you hear that a competitor undercut our bid?" with no "F5"
-anywhere). When that happens, _decide_llm finds zero fact-ID tokens and
-drops the proposal entirely — a real disclosure the model intended is
-silently not logged. This is the conservative failure mode (never invents
-what was meant), not a leakage risk, but it does mean current recall is
-imperfect; prompt tuning to make citation more reliable is a follow-up, not
-required for the architecture to be correct.
+anywhere). This is the conservative failure mode (never invents what was
+meant), not a leakage risk, but it does mean current recall is imperfect;
+prompt tuning to make citation more reliable is a follow-up, not required
+for the architecture to be correct.
+
+Fixed (docs/architecture.md's "Certified vs. natural rendering" gap): when
+this happens, _decide_llm no longer drops the proposal silently. It emits
+an UNPARSEABLE_DISCLOSURE action instead of a SEND_MESSAGE, so the
+scheduler can log it (DiscreteEventScheduler.dropped_proposals) rather than
+leaving "the model chose not to disclose" and "the model tried and we
+failed to extract it" looking identical (both zero events).
 """
 
 from __future__ import annotations
@@ -119,8 +124,20 @@ class SimPerson(TinyPerson):
             recipient = (action.get("target") or "").strip()
             if recipient not in self.shares_with:
                 continue
-            claimed_facts = sorted(set(_FACT_ID_RE.findall(action.get("content") or "")))
+            content = action.get("content") or ""
+            claimed_facts = sorted(set(_FACT_ID_RE.findall(content)))
             if not claimed_facts:
+                # The model apparently meant to say *something* (it TALKed/
+                # REACH_OUTed to a valid recipient) but cited no fact-ID
+                # token we can validate. Log it rather than dropping it —
+                # see the module docstring's "Fixed" note.
+                proposals.append(
+                    {
+                        "type": "UNPARSEABLE_DISCLOSURE",
+                        "recipient": recipient,
+                        "raw_content": content,
+                    }
+                )
                 continue
             proposals.append(
                 {
