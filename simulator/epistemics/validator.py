@@ -55,6 +55,19 @@ def _default_support_policy(has_evidence: bool, belief: Belief | None) -> bool:
     return belief is not None and belief.confidence >= 0.5
 
 
+def evidence_only_policy(has_evidence: bool, belief: "Belief | None") -> bool:
+    """A belief, however confident, never suffices -- only a direct H_i(t)
+    acquisition record does. This is the "an agency may require a processed
+    authoritative record" example from docs/architecture.md's Auth_Lambda
+    section, made concrete: register it for actor_type="automated" (and any
+    other non-discretionary actor_type) via register_policy. An automated
+    identity (simulator/engine/scheduler.py's register_automated_actor) has
+    no decide() and never forms beliefs of its own, so this mostly matters
+    when a Trigger's effect tries to assert something on its behalf that it
+    was never actually shown."""
+    return has_evidence
+
+
 class EpistemicLeakage(Exception):
     """Raised when an agent's proposed action claims a fact Auth_Lambda does
     not authorize -- outside H_i(t) union B_i(t), or not supported by the

@@ -55,6 +55,11 @@ _FACT_ID_RE = re.compile(r"\bF\d+\b")
 
 
 class SimPerson(TinyPerson):
+    # actor_type for Auth_Lambda (docs/architecture.md's actor taxonomy,
+    # A_human). Read by DiscreteEventScheduler.dispatch_action, not by
+    # anything on this class itself -- SimPerson never checks its own type.
+    actor_type = "human"
+
     def __init__(
         self,
         agent_id: str,

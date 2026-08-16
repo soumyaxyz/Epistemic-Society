@@ -4,7 +4,10 @@ See docs/architecture.md "Scheduler: SimPy, not a hand-rolled priority queue".
 Pops events at their timestamp, updates WorldState, routes observations to the
 KnowledgeLedger, activates affected agents, validates their proposed actions
 through the EpistemicValidator, and schedules whatever follow-on events those
-actions produce (currently: email send/delivery).
+actions produce (currently: email send/delivery). Also owns the Trigger
+registry (simulator/engine/trigger.py) -- checked once per processed event,
+alongside the existing per-agent decide() activation, but never entering that
+activation loop itself: a Trigger has no decide(), no discretion.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ import simpy
 from simulator.agents.sim_person import SimPerson
 from simulator.channels.email import delivery_event, send_event
 from simulator.engine.events import Event
+from simulator.engine.trigger import Trigger
 from simulator.engine.world import WorldState
 from simulator.epistemics.knowledge import KnowledgeLedger
 from simulator.epistemics.provenance import KnowledgeRecord
@@ -44,6 +48,28 @@ class DiscreteEventScheduler:
         # "Certified vs. natural rendering" gap) instead of both looking
         # like zero events.
         self.dropped_proposals: list[dict] = []
+        # actor_type for Auth_Lambda, per agent_id (docs/architecture.md's
+        # actor taxonomy). Seeded from each real agent object's own
+        # actor_type (SimPerson.actor_type = "human"); automated identities
+        # have no agent object at all (see register_automated_actor) so they
+        # exist only as an entry here plus a world.agent_ids registration.
+        self.actor_types: dict[str, str] = {
+            aid: getattr(agent, "actor_type", "human") for aid, agent in agents.items()
+        }
+        self.triggers: list[Trigger] = []
+
+    def register_automated_actor(self, agent_id: str) -> None:
+        """Register a bare actor_type="automated" identity: enough for it to
+        accumulate H_i(t) evidence and be checked by Auth_Lambda like anyone
+        else, but with no decide() and no entry in self.agents -- it is
+        never activated by the per-agent loop in _process, exactly because
+        it has no discretion to exercise. Realizes docs/architecture.md's
+        A_automated without a new actor class; see simulator/engine/trigger.py."""
+        self.world.register_agent(agent_id)
+        self.actor_types[agent_id] = "automated"
+
+    def register_trigger(self, trigger: Trigger) -> None:
+        self.triggers.append(trigger)
 
     def _next_id(self, prefix: str) -> str:
         return f"{prefix}-{next(self._ids)}"
@@ -81,7 +107,13 @@ class DiscreteEventScheduler:
             if agent is None:
                 continue
             for action in agent.decide(facts, event.timestamp):
-                self._handle_action(agent_id, action, event.timestamp, event.event_id)
+                self.dispatch_action(agent_id, action, event.timestamp, event.event_id)
+
+        # Triggers (simulator/engine/trigger.py) are not actors and never go
+        # through the per-agent decide() loop above -- checked here, once per
+        # processed event, at that event's own timestamp.
+        for trigger in self.triggers:
+            trigger.maybe_fire(self, self.world, self.ledger, event.timestamp)
 
     @staticmethod
     def _acquisition_mode(agent_id: str, event: Event) -> str:
@@ -98,9 +130,15 @@ class DiscreteEventScheduler:
             return "perception"
         return "testimony"
 
-    def _handle_action(
+    def dispatch_action(
         self, agent_id: str, action: dict, at_time: float, causal_parent: str
     ) -> None:
+        """Validate and enact one proposed action from agent_id -- a human's
+        decide()-produced proposal (called from _process above), or a
+        Trigger's effect acting on behalf of an automated identity (called
+        from simulator/engine/trigger.py-owned closures). Public because
+        Triggers are a legitimate second caller, not an internal-only detail
+        of the per-agent activation loop."""
         if action["type"] == "UNPARSEABLE_DISCLOSURE":
             self.dropped_proposals.append(
                 {
@@ -116,9 +154,11 @@ class DiscreteEventScheduler:
             raise NotImplementedError(f"action type {action['type']!r} not wired yet")
 
         claimed = set(action["claimed_facts"])
+        actor_type = self.actor_types.get(agent_id, "human")
         # The mechanical guarantee (docs/architecture.md section 8): reject
-        # before an event is ever created if claimed facts aren't in K_i(t).
-        self.validator.validate_or_reject(agent_id, claimed, at_time)
+        # before an event is ever created if claimed facts aren't in K_i(t)
+        # (or B_i(t), per the actor_type-specific Auth_Lambda policy).
+        self.validator.validate_or_reject(agent_id, claimed, at_time, actor_type=actor_type)
 
         sent = send_event(
             event_id=self._next_id("send"),

@@ -86,7 +86,7 @@ def test_scheduler_logs_dropped_proposal_without_raising():
     world.register_agent("bob")
     scheduler = DiscreteEventScheduler(world, ledger, validator, {"alice": agent})
 
-    scheduler._handle_action(
+    scheduler.dispatch_action(
         "alice",
         {"type": "UNPARSEABLE_DISCLOSURE", "recipient": "bob", "raw_content": "no id here"},
         at_time=5.0,

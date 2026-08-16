@@ -26,13 +26,14 @@ Built on one vendored, pinned-commit open-source project rather than reimplement
 simulator/
   agents/        SimPerson — rule-based and LLM-backed decision policies
   engine/        WorldState (Fluent/Claim, W,t|=c), Event, DiscreteEventScheduler (SimPy),
-                 GameMaster (scoped exogenous-event origination)
+                 GameMaster (scoped exogenous-event origination), Trigger (condition/effect,
+                 A_automated's basis), Organization (container for A_institution/A_service)
   epistemics/    KnowledgeLedger (H_i(t) raw acquisition / K_i*(t) derived factive),
                  BeliefLedger (B_i(t)), CommitmentLedger (C_i(t) operational state),
                  ProvenanceGraph (typed multi-parent DAG), EpistemicValidator (Auth_Lambda)
   channels/      email send/delivery
   tracking/      tracked-agent export (D_observable vs. G_ground_truth)
-  scenarios/     runnable scenarios (smoke_test.py, small_org.py)
+  scenarios/     runnable scenarios (smoke_test.py, small_org.py, heterogeneous_actors.py)
   evaluation/    standalone grounding checker (independent re-verification of a run's claims)
 vendor/          pinned TinyTroupe + OrgForge submodules
 ops/hpc/  Slurm job scripts for serving an LLM via vLLM
@@ -44,8 +45,8 @@ data/raw/        calibration corpora (Enron, Apache) — gitignored, see docs/da
 
 Tracked in the root [`PLAN.md`](../PLAN.md) (cross-repo) and this repo's [`docs/`](docs/), both reconciled against the manuscript's dual-validity revision (`manuscript/Generation/main.tex`).
 
-- **Done:** dataset audit and prior-work reading (Phase 1–2); the deterministic engine skeleton, epistemic layer, and LLM-backed policy (Phase 3, steps 0–4); the full v2 epistemic-model migration (Phase 4, steps 4.1–4.8) — versioned fluents/claims replacing flat always-true facts, the `H_i(t)`/`K_i^\star(t)` acquisition/factive split, a `B_i(t)` belief ledger, `Auth_Λ` (pluggable per actor-type/speech-act authorization — the manuscript's central novelty claim, replacing one hardcoded rule), a typed multi-parent provenance DAG, a `C_i(t)` operational-state ledger, scoped exogenous-event origination (`GameMaster`), and a rendering bug fix so an unparseable LLM disclosure is logged rather than silently dropped. 71/71 tests passing.
-- **Next:** Phase 4.9 (heterogeneous actor types — institutions/services/automated, needed for E2/E5), then Phase 5 (the Enron/Apache calibration pipeline: archetypes, behavioral RAG, LoRA — required for E3/E4, not deferred) and Phase 6 (the E1–E7 evaluation harnesses — E8 also needs Phase 5's adaptation arms). E1 and E7 are already unblocked, since their Phase 4 prerequisites just landed.
+- **Done:** dataset audit and prior-work reading (Phase 1–2); the deterministic engine skeleton, epistemic layer, and LLM-backed policy (Phase 3, steps 0–4); the full v2 epistemic-model migration (Phase 4, steps 4.1–4.9) — versioned fluents/claims replacing flat always-true facts, the `H_i(t)`/`K_i^\star(t)` acquisition/factive split, a `B_i(t)` belief ledger, `Auth_Λ` (pluggable per actor-type/speech-act authorization — the manuscript's central novelty claim, replacing one hardcoded rule), a typed multi-parent provenance DAG, a `C_i(t)` operational-state ledger, scoped exogenous-event origination (`GameMaster`), a rendering bug fix so an unparseable LLM disclosure is logged rather than silently dropped, and heterogeneous actor types — `A_institution`/`A_service` as `Organization` (a container, never itself an actor) and `A_automated` as `Trigger` (a thin, `GameMaster`-sibling condition/effect mechanism) plus a bare `actor_type="automated"` identity, both still fully `Auth_Λ`-gated. 83/83 tests passing.
+- **Next:** Phase 5 (the Enron/Apache calibration pipeline: archetypes, behavioral RAG, LoRA — required for E3/E4, not deferred), then Phase 6 (the E1–E8 evaluation harnesses). E1, E2, E5, and E7 are already unblocked, since their Phase 4 prerequisites are all now in place.
 - **Not in scope:** downstream PKG construction/reconstruction. This is a general-purpose communication/epistemic simulator, not a personal-knowledge-graph paper — PKG construction is Paper 2's own agentic contribution, consuming this simulator's tracked-agent output (`D_observable`/`G_ground_truth`).
 - **Where the paper actually stands:** the manuscript's prose/design sections are essentially finished. Its Results section is not — every quantitative value in `main.tex` is a `\placeholder{...}` (213 of them, 0 filled), because none of the experiments below has an evaluation harness yet, let alone a completed run. See `docs/evaluation_design.md` for what each measures.
 
