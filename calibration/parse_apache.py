@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Iterator
 
 from calibration._mail_utils import (
+    _raw_header,
     clean_message_id,
     extract_addresses,
     extract_body,
@@ -32,15 +33,29 @@ from calibration.schema import Message
 
 
 def derive_thread_id(msg) -> str:
-    refs = str(msg.get("references", "")).split()
+    # try/except + _raw_header fallback, and errors="replace" on every
+    # encode(): References/In-Reply-To are exactly the kind of header that
+    # trips stdlib's structured parser or leaves lone surrogates on real
+    # mail (see _mail_utils._raw_header's docstring and
+    # dependency_groups.py's _hash_line -- both hit on this same corpus,
+    # 2026-08-29).
+    try:
+        refs_raw = msg.get("references", "")
+    except Exception:
+        refs_raw = _raw_header(msg, "references") or ""
+    refs = str(refs_raw).split()
     if refs:
         root = refs[0].strip().strip("<>")
         if root:
-            return hashlib.sha1(root.encode("utf-8")).hexdigest()[:16]
-    in_reply_to = str(msg.get("in-reply-to", "")).strip().strip("<>")
+            return hashlib.sha1(root.encode("utf-8", errors="replace")).hexdigest()[:16]
+    try:
+        in_reply_to_raw = msg.get("in-reply-to", "")
+    except Exception:
+        in_reply_to_raw = _raw_header(msg, "in-reply-to") or ""
+    in_reply_to = str(in_reply_to_raw).strip().strip("<>")
     if in_reply_to:
-        return hashlib.sha1(in_reply_to.encode("utf-8")).hexdigest()[:16]
-    return hashlib.sha1(clean_message_id(msg).encode("utf-8")).hexdigest()[:16]
+        return hashlib.sha1(in_reply_to.encode("utf-8", errors="replace")).hexdigest()[:16]
+    return hashlib.sha1(clean_message_id(msg).encode("utf-8", errors="replace")).hexdigest()[:16]
 
 
 def _policy_default_factory(f):

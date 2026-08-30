@@ -38,7 +38,11 @@ from calibration.schema import Message
 def derive_thread_id(subject: str, message_id: str) -> str:
     normalized = normalize_subject(subject)
     basis = normalized if normalized else message_id
-    return hashlib.sha1(basis.encode("utf-8")).hexdigest()[:16]
+    # errors="replace": a malformed Subject header can leave lone surrogates
+    # in the decoded string (see dependency_groups.py's _hash_line for the
+    # same issue hit on the real Apache corpus, 2026-08-29) -- didn't trip
+    # on Enron in practice, but the same latent risk is here too.
+    return hashlib.sha1(basis.encode("utf-8", errors="replace")).hexdigest()[:16]
 
 
 def parse_message_file(path: Path) -> Message | None:

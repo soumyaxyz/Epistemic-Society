@@ -29,10 +29,33 @@ def _clean_address(raw: str) -> str:
     return raw.strip().strip("<>").lower()
 
 
+def _raw_header(msg: EmailMessage, header_name: str) -> str | None:
+    """Header text as originally written, bypassing policy-based structured
+    parsing entirely (None if the header isn't present at all).
+
+    Real-world mail regularly sends Python's stdlib email._header_value_parser
+    into an error-recovery path that itself raises an uncaught IndexError/
+    TypeError rather than the documented HeaderParseError -- a garbled
+    address list (Enron, 2026-08-29: truncated local-parts like
+    ".costa@enron.com") and a malformed Message-ID (Apache, 2026-08-29) have
+    both hit this, in two different stdlib functions. Retrying msg.get()
+    inside an except block doesn't help, since that re-triggers the exact
+    same parse. raw_items() never invokes header_fetch_parse, so it can't
+    hit that code path at all -- use this as the fallback wherever a header
+    is read for our own re-parsing rather than needing stdlib's structured
+    object."""
+    name_lower = header_name.lower()
+    for name, value in msg.raw_items():
+        if name.lower() == name_lower:
+            return str(value)
+    return None
+
+
 def extract_addresses(msg: EmailMessage, header_name: str) -> tuple[str, ...]:
     """Structured address parsing via policy.default's header registry when
     available (handles "Display Name <addr>, ..." correctly), falling back
-    to a naive comma split for headers that fail structured parsing."""
+    to a naive comma split for headers that fail structured parsing -- see
+    _raw_header for why the fallback can't just call msg.get() again."""
     try:
         header = msg.get(header_name)
         if header is not None:
@@ -41,7 +64,7 @@ def extract_addresses(msg: EmailMessage, header_name: str) -> tuple[str, ...]:
                 return tuple(a.addr_spec.lower() for a in addresses if a.addr_spec)
     except Exception:
         pass
-    raw = str(msg.get(header_name, ""))
+    raw = _raw_header(msg, header_name) or ""
     return tuple(_clean_address(a) for a in raw.split(",") if a.strip())
 
 
@@ -62,13 +85,25 @@ def _extract_part_text(part: EmailMessage) -> str:
         if payload is None:
             return str(part.get_payload())
         charset = part.get_content_charset() or "utf-8"
-        return payload.decode(charset, errors="replace")
+        try:
+            return payload.decode(charset, errors="replace")
+        except LookupError:
+            # A charset name the declaring client made up (real example from
+            # the Apache corpus, 2026-08-29: "X-UNKNOWN") isn't a decode
+            # error errors="replace" can paper over -- Python raises
+            # LookupError before it even gets to decoding a single byte,
+            # because the codec itself doesn't exist. utf-8 is the closest
+            # thing to a safe universal fallback for real-world mail.
+            return payload.decode("utf-8", errors="replace")
 
 
 def parse_timestamp(msg: EmailMessage) -> str | None:
     """ISO-8601 UTC, or None if the Date header is missing/unparseable --
     callers treat a message with no timestamp as unusable, not a fallback-to-now."""
-    raw = msg.get("date")
+    try:
+        raw = msg.get("date")
+    except Exception:
+        raw = _raw_header(msg, "date")
     if raw is None:
         return None
     dt = getattr(raw, "datetime", None)
@@ -85,4 +120,11 @@ def parse_timestamp(msg: EmailMessage) -> str | None:
 
 
 def clean_message_id(msg: EmailMessage) -> str:
-    return str(msg.get("message-id", "")).strip().strip("<>")
+    try:
+        raw = msg.get("message-id", "")
+    except Exception:
+        # Real example, Apache corpus, 2026-08-29: a malformed Message-ID
+        # crashed stdlib's get_obs_local_part with an IndexError. See
+        # _raw_header's docstring.
+        raw = _raw_header(msg, "message-id") or ""
+    return str(raw).strip().strip("<>")
