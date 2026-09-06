@@ -4,6 +4,9 @@ data/raw/
 # Generated calibration artifacts — reproducible from calibration/ scripts, not hand-authored
 calibration/processed/
 calibration/personas/
+calibration/generated/
+calibration/lora_data/
+calibration/rag_index/
 
 __pycache__/
 *.pyc
