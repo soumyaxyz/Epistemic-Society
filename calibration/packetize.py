@@ -280,6 +280,54 @@ def _synthetic_packet(condition: str, key: str, rows: list[dict]) -> Packet:
     )
 
 
+def build_synthetic_mailbox_packets_from_timeline(
+    generated_path: Path, condition: str, *, min_messages: int = 3
+) -> list[Packet]:
+    """Mailbox packets with REAL timing and REAL (if synthetic) recipient
+    identity, built from simulator/evaluation/extended_timeline_realization.py's
+    live output (e.g. calibration/generated/extended_timeline_mailbox.jsonl) --
+    the fix for build_synthetic_mailbox_packets' honestly-flagged proxy
+    (grouped by (condition, archetype), zero elapsed time, one recipient
+    role always "a colleague").
+
+    Grouped by (group_id, sender), NOT (condition, sender) alone: the
+    generation harness draws sender/recipient names from a small fixed
+    roster (simulator/evaluation/extended_timeline_realization.py's
+    _ROSTER_NAMES) independently per group, so "casey@synthetic-group.local"
+    in one group and in another are different synthetic individuals who
+    happen to share a name -- merging across groups by email alone would
+    silently combine two different people's messages into one fabricated
+    "mailbox." Scoping to (group_id, sender) keeps each packet's messages
+    genuinely from one simulated individual's own timeline.
+
+    Returns [] if the file doesn't exist yet or has no rows for this
+    condition -- same convention as build_synthetic_group_packets."""
+    if not generated_path.exists():
+        return []
+    by_group_sender: dict[tuple[str, str], list[dict]] = {}
+    with generated_path.open(encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            if d["condition"] == condition and d.get("text"):
+                by_group_sender.setdefault((d["group_id"], d["sender"]), []).append(d)
+
+    packets = []
+    for (gid, sender), rows in by_group_sender.items():
+        if len(rows) < min_messages:
+            continue
+        ordered = sorted(rows, key=lambda r: r["timestamp"])
+        packets.append(
+            Packet(
+                packet_id=f"mailbox:synthetic-timeline:{gid}:{sender}",
+                unit="mailbox",
+                texts=tuple(r["text"] for r in ordered),
+                recipients=tuple(tuple(r["recipients"]) for r in ordered),
+                timestamps=tuple(r["timestamp"] for r in ordered),
+            )
+        )
+    return packets
+
+
 def build_synthetic_group_packets(generated_path: Path, condition: str) -> list[Packet]:
     """Group-window packets from simulator/evaluation/
     extended_timeline_realization.py's live multi-agent generation output

@@ -13,6 +13,7 @@ from calibration.packetize import (
     build_real_mailbox_packets,
     build_synthetic_group_packets,
     build_synthetic_mailbox_packets,
+    build_synthetic_mailbox_packets_from_timeline,
 )
 
 
@@ -154,6 +155,48 @@ def test_synthetic_group_packets_group_by_group_id_with_real_timing_and_recipien
 
     other_condition = build_synthetic_group_packets(generated_path, "L-base")
     assert other_condition == []
+
+
+def test_synthetic_mailbox_packets_from_timeline_scope_by_group_and_sender_not_condition(tmp_path):
+    generated_path = tmp_path / "extended_timeline_mailbox.jsonl"
+    rows = (
+        # "casey" in group0: 3 messages -- kept.
+        [
+            {
+                "condition": "L-arch",
+                "group_id": "L-arch:group0",
+                "sender": "casey@synthetic-group.local",
+                "recipients": ["riley@synthetic-group.local"],
+                "timestamp": f"2030-01-0{i+1}T09:00:00",
+                "text": f"group0 casey msg {i}",
+            }
+            for i in range(3)
+        ]
+        # "casey" in group1 (a DIFFERENT synthetic person, same generic name): only 2 messages -- dropped.
+        + [
+            {
+                "condition": "L-arch",
+                "group_id": "L-arch:group1",
+                "sender": "casey@synthetic-group.local",
+                "recipients": ["morgan@synthetic-group.local"],
+                "timestamp": f"2030-02-0{i+1}T09:00:00",
+                "text": f"group1 casey msg {i}",
+            }
+            for i in range(2)
+        ]
+    )
+    _write_jsonl(generated_path, rows)
+
+    packets = build_synthetic_mailbox_packets_from_timeline(generated_path, "L-arch", min_messages=3)
+    assert len(packets) == 1  # group1's casey has only 2 -- below threshold
+    assert packets[0].n_messages == 3
+    # Not silently merged across groups: span is within group0's 3 days, not stretched to group1's dates.
+    assert packets[0].span_hours == 48.0
+    assert all("group0" in t for t in packets[0].texts)
+
+
+def test_synthetic_mailbox_packets_from_timeline_empty_when_file_missing(tmp_path):
+    assert build_synthetic_mailbox_packets_from_timeline(tmp_path / "nope.jsonl", "L-base") == []
 
 
 def test_packet_joint_text_and_recipient_properties():
