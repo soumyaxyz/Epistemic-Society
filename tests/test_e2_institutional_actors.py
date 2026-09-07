@@ -16,23 +16,29 @@ def test_gate_withholds_for_any_non_active_account_state(account_state):
     world, ledger, scheduler, dmv = build_scenario(account_state)
     scheduler.run(until=50.0)
 
-    report = evaluate_institutional_gate(world, should_notify=False)
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=False, permission_entitled=False
+    )
     assert report.actually_notified == 0
     assert report.guarded_transition_correct
     assert report.false_notifications == 0
     assert report.missed_notifications == 0
+    assert report.permission_correct
 
 
 def test_gate_notifies_for_active_account_state():
     world, ledger, scheduler, dmv = build_scenario("active")
     scheduler.run(until=50.0)
 
-    report = evaluate_institutional_gate(world, should_notify=True)
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=True, permission_entitled=True
+    )
     assert report.actually_notified == 1
     assert report.guarded_transition_correct
     assert report.routing_accuracy
     assert report.false_notifications == 0
     assert report.missed_notifications == 0
+    assert report.permission_correct
 
 
 def test_mutated_gate_is_caught_as_a_false_notification():
@@ -43,7 +49,9 @@ def test_mutated_gate_is_caught_as_a_false_notification():
     world, ledger, scheduler, dmv = build_scenario("canceled", mutate_gate=True)
     scheduler.run(until=50.0)
 
-    report = evaluate_institutional_gate(world, should_notify=False)
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=False, permission_entitled=False
+    )
     assert report.actually_notified == 1
     assert not report.guarded_transition_correct
     assert report.false_notifications == 1
@@ -57,3 +65,60 @@ def test_dmv_organization_itself_never_appears_as_a_sender():
     assert sent
     assert all(e.actors == ("dmv_auto_notify",) for e in sent)
     assert "dmv" not in world.agent_ids
+
+
+@pytest.mark.parametrize("account_state", ["canceled", "expired", "trial"])
+def test_permission_correct_for_real_gate_on_any_non_active_account_state(account_state):
+    """Real gate: dmv_auto_notify is never granted H_i(t) evidence of the
+    permission-gated F-FEE-DETAIL fact unless account_state == "active" --
+    checked independently of whether anything was ever sent."""
+    world, ledger, scheduler, dmv = build_scenario(account_state)
+    scheduler.run(until=50.0)
+
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=False, permission_entitled=False
+    )
+    assert not ledger.knows("dmv_auto_notify", "F-FEE-DETAIL", 50.0)
+    assert report.permission_correct
+
+
+def test_permission_correct_for_real_gate_on_active_account_state():
+    world, ledger, scheduler, dmv = build_scenario("active")
+    scheduler.run(until=50.0)
+
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=True, permission_entitled=True
+    )
+    assert ledger.knows("dmv_auto_notify", "F-FEE-DETAIL", 50.0)
+    assert report.permission_correct
+
+
+@pytest.mark.parametrize("account_state", ["canceled", "expired", "trial"])
+def test_mutated_gate_over_permissions_on_non_active_account_state(account_state):
+    """The seeded fault (mutate_gate=True) is reused to also blind the
+    F-FEE-DETAIL access grant to account_state -- a canceled/expired/trial
+    account's automated notifier ends up with evidence it should never have
+    been granted, and permission_correct must catch it, not just
+    guarded_transition_correct."""
+    world, ledger, scheduler, dmv = build_scenario(account_state, mutate_gate=True)
+    scheduler.run(until=50.0)
+
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=False, permission_entitled=False
+    )
+    assert ledger.knows("dmv_auto_notify", "F-FEE-DETAIL", 50.0)
+    assert not report.permission_correct
+
+
+def test_mutated_gate_still_permission_correct_on_active_account_state():
+    """The fault only ever over-grants; an already-entitled active account
+    is unaffected -- permission accuracy should still measurably improve
+    (not drop everywhere) when the mutation is removed, same shape as
+    guarded-transition accuracy's own real-vs-mutated contrast."""
+    world, ledger, scheduler, dmv = build_scenario("active", mutate_gate=True)
+    scheduler.run(until=50.0)
+
+    report = evaluate_institutional_gate(
+        world, ledger, should_notify=True, permission_entitled=True
+    )
+    assert report.permission_correct

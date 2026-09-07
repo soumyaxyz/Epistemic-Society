@@ -18,6 +18,20 @@ E2's factorial dimension (account_state in {"active", "canceled", "expired",
 build_scenario(..., mutate_gate=True) deliberately breaks the rule (ignores
 account_state entirely) -- E2's own requirement: "deliberately mutated
 policies/access matrices verify the tests actually detect seeded faults."
+
+Second, permission-gated fact (added for the "permission accuracy" metric,
+simulator/evaluation/institutional_actors.py): F-FEE-DETAIL is
+resident_carol's account-scoped billing detail, which dmv_auto_notify
+should only ever be granted evidence of (H_i(t) visibility, not just
+whether it acts on it) when account_state == "active" -- an entitlement
+(Gamma_ij(t) in docs/architecture.md's R_ij(t) formalism) checked at the
+*data-access* layer, structurally independent of the notify-or-not
+business-rule condition() below even though both happen to key off the
+same account_state == "active" predicate in this single-dimension
+factorial. mutate_gate=True is reused (not a second seeded fault) to also
+blind this access grant to account_state, consistent with the fault's own
+framing as "the gate is blind to account_state" generally, not narrowly
+scoped to the notification trigger.
 """
 
 from __future__ import annotations
@@ -63,6 +77,16 @@ def build_scenario(
         event_id="dmv-exo-renewal", timestamp=0.0, fact_id="F-RENEWAL",
         content="resident_carol's vehicle registration renewal is due",
         visibility=("dmv_auto_notify",),
+    )
+
+    # Permission-gated fact: only an "active" account entitles dmv_auto_notify
+    # to see this at all (Gamma_ij(t) access grant, not the notify decision).
+    # mutate_gate reuses the same seeded fault to also blind this grant.
+    permission_entitled = account_state == "active"
+    dmv.gm.originate(
+        event_id="dmv-exo-fee-detail", timestamp=0.0, fact_id="F-FEE-DETAIL",
+        content="resident_carol's current renewal-fee balance is $45.00",
+        visibility=("dmv_auto_notify",) if (permission_entitled or mutate_gate) else (),
     )
 
     def condition(world, ledger, at_time):
