@@ -101,6 +101,24 @@ def packet_features(packet: Packet) -> list[float]:
     ]
 
 
+def greeting_rate(texts: list[str]) -> tuple[float, int]:
+    """Diagnostic requested by Laptop-ES (2026-09-07): is a named
+    salutation itself the tell behind the mailbox re-score's text-only
+    regression, separate from prose style? Direct answer, not an ablation:
+    `features_from_text`'s `has_greeting`/`has_signoff` flags are pure
+    presence checks -- they carry no word-identity information at all
+    (confirmed: a first attempt at a "strip the names" ablation that
+    DELETED the greeting/signoff line entirely just zeroed those two
+    features outright for both sides, which measures "what if this
+    feature didn't exist," not "does the specific name matter" -- a
+    confound, not a real test, caught before being reported). The real,
+    clean question is simpler: how often does each side actually greet by
+    name at all? Returns (rate, n) over every message in the given texts.
+    """
+    hits = sum(1 for t in texts if _GREETING.search("\n".join(t.splitlines()[:2])))
+    return (hits / len(texts) if texts else 0.0), len(texts)
+
+
 def load_synthetic(generated_path: Path, condition: str) -> list[str]:
     texts = []
     with generated_path.open(encoding="utf-8") as f:
@@ -218,6 +236,15 @@ def run_packet_oracle_text_only(
     X_synth = np.array([features_from_text(p.joint_text) for p in synthetic_packets])
     unit = _packet_unit(real_packets, synthetic_packets)
     return _evaluate(X_real, X_synth, condition, unit=f"{unit}-text-only")
+
+
+def packet_greeting_rate(packets: list[Packet]) -> tuple[float, int]:
+    """greeting_rate over every message across a list of packets -- the
+    real, clean measurement behind the mailbox-rescore stylistic-tell
+    question (see greeting_rate's own docstring for why an earlier
+    "strip the names" ablation attempt was a confound, replaced by this
+    direct comparison instead)."""
+    return greeting_rate([t for p in packets for t in p.texts])
 
 
 if __name__ == "__main__":

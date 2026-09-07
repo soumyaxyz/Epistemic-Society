@@ -13,7 +13,9 @@ from __future__ import annotations
 from calibration.packetize import Packet
 from simulator.evaluation.source_oracle import (
     PACKET_FEATURE_NAMES,
+    greeting_rate,
     packet_features,
+    packet_greeting_rate,
     run_packet_oracle,
     run_packet_oracle_text_only,
 )
@@ -102,3 +104,30 @@ def test_text_only_ablation_uses_fewer_features_than_full():
     text_only = run_packet_oracle_text_only(real_packets, synthetic_packets, "c")
     assert full.unit == "mailbox"
     assert text_only.unit == "mailbox-text-only"
+
+
+def test_greeting_rate_counts_named_salutations_in_the_first_two_lines():
+    texts = [
+        "Hi Taylor,\n\nFollowing up on the report.",  # greets
+        "Following up on the report, no greeting here.",  # no greeting
+        "Dear Morgan,\nPlease see attached.",  # greets
+    ]
+    rate, n = greeting_rate(texts)
+    assert n == 3
+    assert rate == 2 / 3
+
+
+def test_greeting_rate_empty_list_is_zero_not_a_crash():
+    assert greeting_rate([]) == (0.0, 0)
+
+
+def test_packet_greeting_rate_flattens_every_message_across_all_packets():
+    packets = [
+        Packet(packet_id="a", unit="mailbox", texts=("Hi Jordan,\nHello.", "no greeting"),
+               recipients=(("x",), ("x",)), timestamps=(None, None)),
+        Packet(packet_id="b", unit="mailbox", texts=("Hello Riley,\nHi.",),
+               recipients=(("x",),), timestamps=(None,)),
+    ]
+    rate, n = packet_greeting_rate(packets)
+    assert n == 3
+    assert rate == 2 / 3
