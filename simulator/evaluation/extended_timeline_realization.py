@@ -82,14 +82,52 @@ def build_roster(archetype_ids: list[str], size: int, rng: random.Random) -> lis
     ]
 
 
-def build_group_prompt(condition: str, intent: str, claim: str, sender: GroupMember, recipient: GroupMember, archetype_card: dict | None, exemplars: list[str]) -> str:
+NO_ARCHETYPE_GREETING_RATE = 0.065
+"""Fallback greeting probability for L-base (no archetype card, so no
+persona-specific style.greeting_rate to calibrate against) -- the overall
+real-mailbox greeting rate measured across 492 real D_A-train messages
+(simulator/evaluation/source_oracle.py's greeting_rate, PLAN.md 2026-09-07),
+not an arbitrary guess."""
+
+
+def build_group_prompt(
+    condition: str,
+    intent: str,
+    claim: str,
+    sender: GroupMember,
+    recipient: GroupMember,
+    archetype_card: dict | None,
+    exemplars: list[str],
+    rng: random.Random,
+) -> str:
     """Wraps controlled_realization.build_prompt with an explicit named
     recipient -- the existing function never names one (every message-
     level condition addresses a generic "a colleague"), which is fine for
     a single disconnected message but would make a "group" of named
-    members meaningless if left as is."""
+    members meaningless if left as is.
+
+    2026-09-07 fix (item 2's first adversarial-development iteration,
+    dev-auditor-validated -- see docs/evaluation_design.md): the ORIGINAL
+    version of this function unconditionally instructed "Address the
+    email to {name} by name," which forced every synthetic message into a
+    named greeting regardless of the sender's own archetype. Real Enron
+    mailbox messages greet by name only 6.5% of the time on average, and
+    archetype cards already carry their own real greeting_rate (e.g.
+    apache_maintainer=0.093, enron_high-greeting_rate_2=0.717) that this
+    prompt was silently overriding. Now a per-call coin flip against the
+    sender's own archetype greeting_rate (or NO_ARCHETYPE_GREETING_RATE
+    for L-base, which has no archetype) decides whether to greet by name
+    at all -- calibrating a real, measured stylometric property instead of
+    forcing a single behavior on every message."""
     base = build_prompt(condition, intent, claim, archetype_card, exemplars)
-    return f"{base}\n\nAddress the email to {recipient.name} by name."
+    rate = archetype_card["style"]["greeting_rate"] if archetype_card else NO_ARCHETYPE_GREETING_RATE
+    if rng.random() < rate:
+        return f'{base}\n\nOpen with a brief greeting that addresses {recipient.name} by name (e.g. "Hi {recipient.name},").'
+    return (
+        f"{base}\n\nDo not open with a greeting or salutation -- start directly with the content, the way a "
+        f'quick reply or a busy colleague would. You may still refer to {recipient.name} by name later in the '
+        f'body if it reads naturally, but do not begin with "Hi", "Hello", "Dear", or similar.'
+    )
 
 
 def _draw_timestamps(n: int, window_days: float, rng: random.Random) -> list[datetime]:
@@ -154,7 +192,7 @@ def generate_group_timelines(
                         if prompt_condition == "L-rag"
                         else []
                     )
-                    prompt = build_group_prompt(prompt_condition, intent, claim, sender, recipients[0], card, exemplars)
+                    prompt = build_group_prompt(prompt_condition, intent, claim, sender, recipients[0], card, exemplars, rng)
                     resp = use_client.chat.completions.create(
                         model=use_model,
                         messages=[{"role": "user", "content": prompt}],

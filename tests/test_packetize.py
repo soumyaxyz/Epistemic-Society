@@ -75,6 +75,23 @@ def test_mailbox_packets_excluded_when_not_in_a_train_split(tmp_path):
     assert packets == []
 
 
+def test_mailbox_packets_split_parameter_selects_g_dev_instead_of_a_train(tmp_path):
+    """simulator/evaluation/adversarial_development.py depends on this:
+    passing split="G-dev" must pick up G-dev-tagged messages instead of
+    the default A-train, with no other behavior change."""
+    messages_path = tmp_path / "messages.jsonl"
+    manifest_path = tmp_path / "manifest.jsonl"
+    _write_jsonl(messages_path, [_msg(f"m{i}", "alice@x.com", f"2000-01-0{i}T00:00:00+00:00") for i in range(1, 4)])
+    _write_jsonl(manifest_path, [{"message_id": f"m{i}", "source_corpus": "enron", "split": "G-dev"} for i in range(1, 4)])
+
+    assert build_real_mailbox_packets(messages_path, manifest_path, "enron", min_messages=3, n=10) == []
+    dev_packets = build_real_mailbox_packets(
+        messages_path, manifest_path, "enron", split="G-dev", min_messages=3, n=10
+    )
+    assert len(dev_packets) == 1
+    assert dev_packets[0].n_messages == 3
+
+
 def test_group_packets_respect_size_bounds(tmp_path):
     messages_path = tmp_path / "messages.jsonl"
     manifest_path = tmp_path / "manifest.jsonl"

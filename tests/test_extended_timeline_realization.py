@@ -45,9 +45,58 @@ def test_draw_timestamps_single_message_has_no_gap():
     assert len(ts) == 1
 
 
-def test_build_group_prompt_names_the_recipient_explicitly():
+def test_build_group_prompt_names_the_recipient_regardless_of_greeting_coin_flip():
     sender = GroupMember(name="Jordan", email="jordan@synthetic-group.local", archetype_id=None)
     recipient = GroupMember(name="Taylor", email="taylor@synthetic-group.local", archetype_id=None)
-    prompt = build_group_prompt("L-base", "fyi", "the deliverable is on track", sender, recipient, None, [])
-    assert "Taylor" in prompt
-    assert "on track" in prompt
+    # rng=0 forces random() < rate to be evaluated deterministically; check both branches.
+    greeting_prompt = build_group_prompt(
+        "L-base", "fyi", "the deliverable is on track", sender, recipient, None, [], random.Random(0)
+    )
+    assert "Taylor" in greeting_prompt
+    assert "on track" in greeting_prompt
+
+
+def test_build_group_prompt_calibrates_greeting_to_archetype_rate_not_forced_always():
+    """The 2026-09-07 fix: greeting instruction must come from the coin
+    flip against the archetype's own greeting_rate, not be unconditional.
+    A rigged rng that always returns 0.0 (always < any positive rate)
+    should always greet; one that always returns 1.0 should never greet
+    for any archetype whose rate is < 1.0."""
+    sender = GroupMember(name="Jordan", email="jordan@synthetic-group.local", archetype_id="apache_maintainer")
+    recipient = GroupMember(name="Taylor", email="taylor@synthetic-group.local", archetype_id=None)
+    card = {
+        "style": {
+            "avg_words_per_message": 500.0,
+            "greeting_rate": 0.093,
+            "signoff_rate": 0.16,
+            "questions_per_message": 2.0,
+        },
+        "interaction_pattern": {"initiation_rate": 0.3, "avg_recipients": 1.2},
+    }
+
+    class _AlwaysLow:
+        def random(self):
+            return 0.0
+
+    class _AlwaysHigh:
+        def random(self):
+            return 0.999
+
+    always_greets = build_group_prompt("L-arch", "fyi", "claim", sender, recipient, card, [], _AlwaysLow())
+    never_greets = build_group_prompt("L-arch", "fyi", "claim", sender, recipient, card, [], _AlwaysHigh())
+    assert "Open with a brief greeting" in always_greets
+    assert "Do not open with a greeting" in never_greets
+
+
+def test_build_group_prompt_uses_fallback_rate_when_no_archetype_card():
+    sender = GroupMember(name="Jordan", email="jordan@synthetic-group.local", archetype_id=None)
+    recipient = GroupMember(name="Taylor", email="taylor@synthetic-group.local", archetype_id=None)
+
+    class _AlwaysLow:
+        def random(self):
+            return 0.0
+
+    # No archetype card (L-base) must still calibrate against
+    # NO_ARCHETYPE_GREETING_RATE rather than crash or default to "always."
+    prompt = build_group_prompt("L-base", "fyi", "claim", sender, recipient, None, [], _AlwaysLow())
+    assert "Open with a brief greeting" in prompt

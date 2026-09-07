@@ -120,22 +120,22 @@ class Packet:
         return sum(gaps) / len(gaps)
 
 
-def _a_train_ids(manifest_path: Path, corpus: str) -> set[str]:
+def _split_ids(manifest_path: Path, corpus: str, split: str) -> set[str]:
     ids: set[str] = set()
     with manifest_path.open(encoding="utf-8") as f:
         for line in f:
             d = json.loads(line)
-            if d["source_corpus"] == corpus and d["split"] == "A-train":
+            if d["source_corpus"] == corpus and d["split"] == split:
                 ids.add(d["message_id"])
     return ids
 
 
-def _a_train_messages(messages_path: Path, a_train_ids: set[str]) -> list[dict]:
+def _messages_in(messages_path: Path, ids: set[str]) -> list[dict]:
     out = []
     with messages_path.open(encoding="utf-8") as f:
         for line in f:
             d = json.loads(line)
-            if d["message_id"] in a_train_ids:
+            if d["message_id"] in ids:
                 out.append(d)
     return out
 
@@ -145,6 +145,7 @@ def build_real_mailbox_packets(
     manifest_path: Path,
     corpus: str,
     *,
+    split: str = "A-train",
     window_days: int = 30,
     min_messages: int = 3,
     max_messages_per_window: int = 20,
@@ -153,9 +154,15 @@ def build_real_mailbox_packets(
 ) -> list[Packet]:
     """Non-overlapping `window_days`-wide windows per real sender, kept
     only when they contain >= min_messages. Deterministically shuffled and
-    capped to `n` so results are reproducible across runs."""
-    a_train_ids = _a_train_ids(manifest_path, corpus)
-    messages = [m for m in _a_train_messages(messages_path, a_train_ids) if m["timestamp"]]
+    capped to `n` so results are reproducible across runs.
+
+    `split` defaults to "A-train" (the locked oracle's own partition, per
+    docs/dataset_audit.md) -- pass "G-dev" only from
+    simulator/evaluation/adversarial_development.py's dev-iteration path,
+    never ad hoc, so the locked-vs-dev distinction stays auditable at the
+    call site rather than buried in a parameter."""
+    split_ids = _split_ids(manifest_path, corpus, split)
+    messages = [m for m in _messages_in(messages_path, split_ids) if m["timestamp"]]
 
     by_sender: dict[str, list[dict]] = {}
     for m in messages:
@@ -195,24 +202,28 @@ def build_real_group_packets(
     dependency_groups_path: Path,
     corpus: str,
     *,
+    split: str = "A-train",
     min_size: int = 3,
     max_size: int = 30,
     n: int = 60,
     seed: int = 0,
 ) -> list[Packet]:
     """One packet per dependency-group (PLAN.md 5.7's thread/quote/
-    duplicate-linked family resolver), restricted to D_A-train and to a
-    bounded size range."""
-    a_train_ids = _a_train_ids(manifest_path, corpus)
+    duplicate-linked family resolver), restricted to a bounded size range.
+
+    `split` defaults to "A-train" -- see build_real_mailbox_packets'
+    docstring for why "G-dev" should only ever come from
+    simulator/evaluation/adversarial_development.py."""
+    split_ids = _split_ids(manifest_path, corpus, split)
 
     msg_to_group: dict[str, str] = {}
     with dependency_groups_path.open(encoding="utf-8") as f:
         for line in f:
             d = json.loads(line)
-            if d["message_id"] in a_train_ids:
+            if d["message_id"] in split_ids:
                 msg_to_group[d["message_id"]] = d["group_id"]
 
-    messages = _a_train_messages(messages_path, a_train_ids)
+    messages = _messages_in(messages_path, split_ids)
     by_group: dict[str, list[dict]] = {}
     for m in messages:
         gid = msg_to_group.get(m["message_id"])
