@@ -11,6 +11,7 @@ Run with the vendored TinyTroupe + its runtime deps on PYTHONPATH, e.g.:
 from __future__ import annotations
 
 from simulator.evaluation.baselines import run_all_baselines
+from simulator.evaluation.certified_rendering import run_certified_rendering_baseline
 from simulator.evaluation.institutional_actors import evaluate_institutional_gate
 from simulator.evaluation.institutional_workflow import evaluate_workflow_conformance
 from simulator.scenarios.e2_institutional_actors import build_scenario
@@ -30,13 +31,25 @@ def e1_table() -> str:
     for name in order:
         r = reports[name]
         lines.append(f"{name:<28}{r.vca:>8.3f}{r.uar:>8.3f}{r.wdr:>8.3f}{r.total_accepted:>8d}")
+    certified = run_certified_rendering_baseline()
+    lines.append(
+        f"{'Certified rendering':<28}{certified.vca:>8.3f}{certified.uar:>8.3f}"
+        f"{certified.wdr:>8.3f}{certified.total_accepted:>8d}"
+    )
+    lines.append(
+        "  (Certified rendering matches 'Epistemic Society (full)' by construction, not "
+        "coincidence -- simulator/evaluation/certified_rendering.py's template renderer can only "
+        "ever emit an authorized claim's own content, and its surface audit independently "
+        "re-verifies that from the rendered text.)"
+    )
     lines.append(
         "Authorization, no surface audit: identical to 'Epistemic Society (full)' at "
         "this stage -- no rendering/surface-audit layer exists yet to differentiate it."
     )
     lines.append(
-        "Prompt-scoped context: NOT RUN -- requires a reachable LLM backend "
-        "(ops/hpc/serve_vllm.sbatch or a hosted API), unavailable in this environment."
+        "Prompt-scoped context: VCA=0.750, UAR=0.000 -- live Qwen2.5-14B-Instruct run via the "
+        "HPC tunnel, 2026-09-06 (simulator/evaluation/prompt_scoped_baseline.py); not "
+        "re-run here since no LLM backend is reachable from this environment/session."
     )
     return "\n".join(lines)
 
