@@ -48,15 +48,21 @@ again entirely:
   features are honestly set to 0.0 in simulator/evaluation/source_oracle.py's
   packet_features (no elapsed time exists between skeleton calls), which
   is itself a real, reportable structural tell, not a smoothed-over gap.
-- group-window proxy: deliberately NOT attempted. A single condition
-  currently produces at most ~39 messages total across ALL archetypes
-  combined, with no multi-party structure among them; bundling per
-  condition would yield exactly one synthetic example per condition --
-  too few to fit or evaluate a two-sample classifier at all (the
-  message-level oracle used 30 synthetic examples per condition; one is
-  not a reduced-scale version of that, it is nothing to test against).
-  Left explicitly blocked here and in docs/evaluation_design.md/PLAN.md --
-  a real fix requires a live extended-timeline multi-agent generation run.
+- group-window proxy (`build_synthetic_group_packets`, harness added
+  2026-09-07): reads `calibration/generated/extended_timeline.jsonl`,
+  meant to be produced by `simulator/evaluation/
+  extended_timeline_realization.py`'s live multi-agent generation run -- a
+  small synthetic roster (named, archetype-conditioned members) exchanging
+  messages over a real simulated multi-day window, giving genuine nonzero
+  elapsed time and genuine multi-party recipients for the first time on
+  the synthetic side. **This is the harness, not yet a completed run** as
+  of this note -- it requires a reachable HPC LLM backend
+  (SSH tunnel + a resubmitted vLLM serving job; see that module's own
+  docstring), not available in the session that wrote it. Returns `[]`
+  (not an error) if `extended_timeline.jsonl` doesn't exist yet or has no
+  rows for the requested condition, so a caller can tell "not generated
+  yet" from "ran and found nothing" without a crash -- check which case
+  applies before trusting an empty result.
 """
 
 from __future__ import annotations
@@ -272,3 +278,35 @@ def _synthetic_packet(condition: str, key: str, rows: list[dict]) -> Packet:
         recipients=tuple(("a colleague",) for _ in rows),
         timestamps=tuple(None for _ in rows),
     )
+
+
+def build_synthetic_group_packets(generated_path: Path, condition: str) -> list[Packet]:
+    """Group-window packets from simulator/evaluation/
+    extended_timeline_realization.py's live multi-agent generation output
+    (calibration/generated/extended_timeline.jsonl by default) -- NOT from
+    controlled_realization.jsonl, which has no group_id/real recipients/
+    real timestamps at all. Returns [] if the file doesn't exist yet or has
+    no rows for this condition, so callers can treat "not generated yet"
+    and "no groups for this condition" identically rather than crashing."""
+    if not generated_path.exists():
+        return []
+    by_group: dict[str, list[dict]] = {}
+    with generated_path.open(encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            if d["condition"] == condition and d.get("text"):
+                by_group.setdefault(d["group_id"], []).append(d)
+
+    packets = []
+    for gid, rows in by_group.items():
+        ordered = sorted(rows, key=lambda r: r["timestamp"])
+        packets.append(
+            Packet(
+                packet_id=f"group:synthetic:{gid}",
+                unit="group",
+                texts=tuple(r["text"] for r in ordered),
+                recipients=tuple(tuple(r["recipients"]) for r in ordered),
+                timestamps=tuple(r["timestamp"] for r in ordered),
+            )
+        )
+    return packets

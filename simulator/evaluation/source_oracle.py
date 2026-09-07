@@ -221,11 +221,18 @@ def run_packet_oracle_text_only(
 
 
 if __name__ == "__main__":
-    from calibration.packetize import build_real_mailbox_packets, build_synthetic_mailbox_packets
+    from calibration.packetize import (
+        build_real_group_packets,
+        build_real_mailbox_packets,
+        build_synthetic_group_packets,
+        build_synthetic_mailbox_packets,
+    )
 
     messages_path = Path("calibration/processed/enron_messages.jsonl")
     manifest_path = Path("calibration/processed/partition_manifest.jsonl")
+    dependency_groups_path = Path("calibration/processed/dependency_groups.jsonl")
     gen_path = Path("calibration/generated/controlled_realization.jsonl")
+    extended_timeline_path = Path("calibration/generated/extended_timeline.jsonl")
     conditions = ["L-base", "L-arch", "L-rag", "L-lora", "L-combined"]
 
     real = load_real_reference(messages_path, manifest_path, "enron", "A-train", n=200)
@@ -241,6 +248,17 @@ if __name__ == "__main__":
         if real_mailboxes and synth_mailboxes:
             results.append(run_packet_oracle(real_mailboxes, synth_mailboxes, condition))
             results.append(run_packet_oracle_text_only(real_mailboxes, synth_mailboxes, condition))
+
+    # Group-window: real side always available; synthetic side only once
+    # simulator/evaluation/extended_timeline_realization.py's live
+    # generation run has produced calibration/generated/extended_timeline.jsonl
+    # (see that module's docstring -- needs a reachable HPC backend).
+    real_groups = build_real_group_packets(messages_path, manifest_path, dependency_groups_path, "enron", n=60)
+    for condition in conditions:
+        synth_groups = build_synthetic_group_packets(extended_timeline_path, condition)
+        if real_groups and synth_groups:
+            results.append(run_packet_oracle(real_groups, synth_groups, condition))
+            results.append(run_packet_oracle_text_only(real_groups, synth_groups, condition))
 
     for r in results:
         print(json.dumps(r.__dict__, indent=2))

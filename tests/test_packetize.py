@@ -11,6 +11,7 @@ from calibration.packetize import (
     Packet,
     build_real_group_packets,
     build_real_mailbox_packets,
+    build_synthetic_group_packets,
     build_synthetic_mailbox_packets,
 )
 
@@ -112,6 +113,47 @@ def test_synthetic_mailbox_packets_group_by_condition_and_archetype(tmp_path):
     # No archetype identity at all -- chunked into groups of 4: [0:4], [4:6] (dropped, <2 is false, size 2 kept)
     assert len(base_packets) == 2
     assert sum(p.n_messages for p in base_packets) == 6
+
+
+def test_synthetic_group_packets_return_empty_when_file_missing(tmp_path):
+    assert build_synthetic_group_packets(tmp_path / "does_not_exist.jsonl", "L-base") == []
+
+
+def test_synthetic_group_packets_group_by_group_id_with_real_timing_and_recipients(tmp_path):
+    generated_path = tmp_path / "extended_timeline.jsonl"
+    rows = [
+        {
+            "condition": "L-arch",
+            "group_id": "L-arch:group0",
+            "message_id": f"L-arch:group0:m{i}",
+            "sender": "jordan@synthetic-group.local",
+            "recipients": ["taylor@synthetic-group.local"],
+            "timestamp": f"2030-01-0{i+1}T09:00:00",
+            "text": f"message {i}",
+        }
+        for i in range(3)
+    ] + [
+        {
+            "condition": "L-arch",
+            "group_id": "L-arch:group1",
+            "message_id": "L-arch:group1:m0",
+            "sender": "casey@synthetic-group.local",
+            "recipients": ["riley@synthetic-group.local", "morgan@synthetic-group.local"],
+            "timestamp": "2030-02-01T09:00:00",
+            "text": "another group's message",
+        }
+    ]
+    _write_jsonl(generated_path, rows)
+
+    packets = build_synthetic_group_packets(generated_path, "L-arch")
+    assert len(packets) == 2
+    group0 = next(p for p in packets if p.n_messages == 3)
+    assert group0.unit == "group"
+    assert group0.span_hours == 48.0  # Jan 1 -> Jan 3
+    assert group0.n_distinct_recipients == 1
+
+    other_condition = build_synthetic_group_packets(generated_path, "L-base")
+    assert other_condition == []
 
 
 def test_packet_joint_text_and_recipient_properties():
