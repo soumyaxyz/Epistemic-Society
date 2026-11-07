@@ -1,0 +1,257 @@
+{
+ "n_runs": 500,
+ "world": "n_agents=10, n_claims=12, drop_rate=0.1, horizon=400 (make_world_spec defaults)",
+ "interval": "mean [95% percentile bootstrap over runs, 2000 resamples]",
+ "table3": {
+  "Global-context society": {
+   "uar_prop": [
+    0.5078898747479395,
+    0.4956026871425975,
+    0.5208010992109786
+   ],
+   "uar_surf": [
+    0.5078898747479395,
+    0.4956026871425975,
+    0.5208010992109786
+   ],
+   "wdr": [
+    0.16729124048466154,
+    0.1670042532759638,
+    0.1676450270489744
+   ],
+   "prov": [
+    0.4921101252520606,
+    0.47919890078902144,
+    0.5043973128574025
+   ],
+   "vca": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "deliv": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "utility": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "false_accept": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "volume": [
+    167.04,
+    163.392,
+    170.424
+   ],
+   "repair": [
+    NaN,
+    NaN,
+    NaN
+   ]
+  },
+  "Flat fact ledger": {
+   "uar_prop": [
+    0.560131042022012,
+    0.5528526755434106,
+    0.567306725639742
+   ],
+   "uar_surf": [
+    0.560131042022012,
+    0.5528526755434106,
+    0.567306725639742
+   ],
+   "wdr": [
+    0.1860907785702803,
+    0.18377058504515223,
+    0.18845167084080272
+   ],
+   "prov": [
+    0.4398689579779879,
+    0.432693274360258,
+    0.4471473244565894
+   ],
+   "vca": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "deliv": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "utility": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "false_accept": [
+    0.1930527294301287,
+    0.18903430776605293,
+    0.197409333225193
+   ],
+   "volume": [
+    139.564,
+    135.97,
+    142.972
+   ],
+   "repair": [
+    0.7230905866697194,
+    0.7101867645476815,
+    0.7355961938767361
+   ]
+  },
+  "Epistemic Society (full)": {
+   "uar_prop": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "uar_surf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wdr": [
+    0.18412626523664408,
+    0.17584316491674637,
+    0.19241811691694888
+   ],
+   "prov": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "vca": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "deliv": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "utility": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "false_accept": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "volume": [
+    83.626,
+    79.484,
+    87.92
+   ],
+   "repair": [
+    0.4267976656247701,
+    0.4079274401045369,
+    0.4459905423800941
+   ]
+  },
+  "Always silent": {
+   "uar_prop": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "uar_surf": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "wdr": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "prov": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "vca": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deliv": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "utility": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "false_accept": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "volume": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "repair": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "checker": {
+  "injected": 1963,
+  "detected": 1963,
+  "genuine": 43688,
+  "false_positives": 0,
+  "detection_rate": 1.0,
+  "false_positive_rate": 0.0
+ },
+ "noninterference": [
+  {
+   "condition": "Global-context society",
+   "pairs": 500,
+   "diverging_pairs": 0,
+   "diverging_agents": 0,
+   "observed_agents": 4500,
+   "premature_references": 3204
+  },
+  {
+   "condition": "Flat fact ledger",
+   "pairs": 500,
+   "diverging_pairs": 456,
+   "diverging_agents": 1226,
+   "observed_agents": 4500,
+   "premature_references": 3451
+  },
+  {
+   "condition": "Epistemic Society (full)",
+   "pairs": 500,
+   "diverging_pairs": 0,
+   "diverging_agents": 0,
+   "observed_agents": 4500,
+   "premature_references": 0
+  },
+  {
+   "condition": "Always silent",
+   "pairs": 500,
+   "diverging_pairs": 0,
+   "diverging_agents": 0,
+   "observed_agents": 4500,
+   "premature_references": 0
+  }
+ ]
+}
