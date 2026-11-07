@@ -32,18 +32,24 @@ if TYPE_CHECKING:
 class KnowledgeLedger:
     def __init__(self) -> None:
         self._records: dict[str, list[KnowledgeRecord]] = defaultdict(list)
+        # (agent_id, fact_id) -> earliest learned_at. An index only: knows()
+        # answered by scanning _records was ~90% of engine time at N=155
+        # (simulator/evaluation/scale_benchmark.py profile, 2026-11-07).
+        self._first: dict[tuple[str, str], float] = {}
 
     def observe(self, record: KnowledgeRecord) -> None:
         self._records[record.agent_id].append(record)
+        key = (record.agent_id, record.fact_id)
+        prev = self._first.get(key)
+        if prev is None or record.learned_at < prev:
+            self._first[key] = record.learned_at
 
     def knows(self, agent_id: str, fact_id: str, at_time: float) -> bool:
         """Membership in H_i(t): has agent_id acquired evidence of fact_id by
         at_time -- regardless of whether it's actually true. See K_star for
         the truth-filtered question."""
-        return any(
-            r.fact_id == fact_id and r.learned_at <= at_time
-            for r in self._records[agent_id]
-        )
+        first = self._first.get((agent_id, fact_id))
+        return first is not None and first <= at_time
 
     def H(self, agent_id: str, at_time: float) -> set[str]:
         """The materialized H_i(t): every claim id agent_id has acquired
