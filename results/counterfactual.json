@@ -1,0 +1,75 @@
+{
+ "n_pairs_requested": 500,
+ "pairs": 500,
+ "by_kind": {
+  "drop": 167,
+  "sever": 167,
+  "retract": 166
+ },
+ "diverged_pairs": 483,
+ "pre_intervention_mismatches": 0,
+ "descendant_f1": {
+  "temporal": [
+   0.19823864895497983,
+   0.18307005372103033,
+   0.2141567198169455
+  ],
+  "full": [
+   0.986921318167985,
+   0.9786106970476621,
+   0.9935185102395548
+  ],
+  "difference": [
+   0.7886826692130051,
+   0.770865543460813,
+   0.806016742727836
+  ]
+ },
+ "descendant_precision": {
+  "temporal": [
+   0.12590225326766624,
+   0.11365330077521671,
+   0.1392819106584939
+  ],
+  "full": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "first_divergence_mae": {
+  "temporal": [
+   5.236422326382726,
+   4.468713108316189,
+   5.993490541819711
+  ],
+  "full": [
+   2.30377303726708,
+   0.7664276335403724,
+   4.390419552795031
+  ],
+  "difference": [
+   -2.932649289115646,
+   -4.5801026919687535,
+   -0.9206874046902672
+  ]
+ },
+ "knowledge_loss_f1": {
+  "single_parent": [
+   0.8465685790867256,
+   0.8158655398487017,
+   0.8773155241043786
+  ],
+  "provenance": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "independent_support": {
+  "acquisitions_with_first_source_cut": 1547,
+  "survived_in_counterfactual": 281,
+  "survival_rate": 0.18164188752424046,
+  "provenance_prediction_accuracy": 1.0
+ }
+}

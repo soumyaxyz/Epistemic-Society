@@ -205,7 +205,23 @@ class GateAblationRun:
     gate and the shared worst-case proposer above, and (b) not routing
     EMAIL_SENT back into the sender's ledger (see module docstring)."""
 
-    def __init__(self, spec: WorldSpec, condition: str, extra_seed_events: tuple[Event, ...] = ()) -> None:
+    def __init__(
+        self,
+        spec: WorldSpec,
+        condition: str,
+        extra_seed_events: tuple[Event, ...] = (),
+        *,
+        blocked_deliveries: frozenset[tuple[str, str, str]] = frozenset(),
+        severed: dict[tuple[str, str], float] | None = None,
+        removed_discoveries: frozenset[str] = frozenset(),
+    ) -> None:
+        # Counterfactual interventions (simulator/evaluation/counterfactual.py):
+        # a blocked (sender, recipient, claim) delivery or a channel severed
+        # from time t* is still SENT (the sender acted) but never DELIVERED;
+        # a removed discovery is a retracted source that never observed.
+        self.blocked_deliveries = blocked_deliveries
+        self.severed = severed or {}
+        self.removed_discoveries = removed_discoveries
         self.spec = spec
         self.condition = condition
         self.world = build_world(spec)
@@ -219,6 +235,8 @@ class GateAblationRun:
         self._n = 0
         for cid, c in spec.claims.items():
             for i, (a, t) in enumerate(c["discoverers"]):
+                if f"discover-{cid}-{i}" in self.removed_discoveries:
+                    continue
                 self._schedule(
                     Event(
                         event_id=f"discover-{cid}-{i}", timestamp=t, event_type="FACT_DISCOVERED",
@@ -281,6 +299,9 @@ class GateAblationRun:
                 self._n += 1
                 sent = send_event(f"send-{self._n}", sender, recipient, [cid], t, parent)
                 self._process(sent)
+                cut = self.severed.get((sender, recipient))
+                if key in self.blocked_deliveries or (cut is not None and t >= cut):
+                    continue
                 self._schedule(delivery_event(f"deliver-{self._n}", sent, self.spec.delay[(sender, recipient)]))
 
     def run(self) -> "GateAblationRun":
