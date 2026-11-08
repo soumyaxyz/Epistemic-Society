@@ -127,6 +127,8 @@ def to_instruction(ex: dict) -> str:  # copied verbatim from ops/hpc/train_lora.
 
 
 def chat_prefix(ex: dict) -> str:
+    # Verified 2026-11-08 on the HPC cluster: equals tokenizer.apply_chat_template for
+    # Qwen/Qwen2.5-14B-Instruct byte for byte (user + assistant turn, no system message).
     """Qwen2.5 chat template up to the assistant turn (what apply_chat_template
     produces for train_lora.format_example, including the default system prompt)."""
     return ("<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n"
@@ -436,6 +438,39 @@ def build_sets(corpus: str, train_path: Path, partition_path: Path, paths: Corpu
     return Sets(members, non, population, stats)
 
 
+ROLES = ("member", "non_member", "population")
+
+
+def write_sets(path: Path, sets_by_corpus: dict[str, Sets], meta: dict) -> None:
+    """One JSON row per example, tagged with corpus and role; first line is metadata."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        f.write(json.dumps({"_meta": {**meta, "stats": {c: s.stats for c, s in sets_by_corpus.items()}}}) + "\n")
+        for c, s in sets_by_corpus.items():
+            for role, rows in zip(ROLES, (s.members, s.non_members, s.population)):
+                for r in rows:
+                    f.write(json.dumps({"corpus": c, "role": role, **r}) + "\n")
+
+
+def read_sets(path: Path) -> tuple[dict[str, Sets], dict]:
+    meta: dict = {}
+    by: dict[str, Sets] = {}
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            if "_meta" in d:
+                meta = d["_meta"]
+                continue
+            c, role = d.pop("corpus"), d.pop("role")
+            s = by.setdefault(c, Sets([], [], [], dict(meta.get("stats", {}).get(c, {}))))
+            {"member": s.members, "non_member": s.non_members, "population": s.population}[role].append(d)
+    for c, s in by.items():
+        if not s.stats:
+            s.stats = {"members_used": len(s.members), "non_members": len(s.non_members),
+                       "population": len(s.population)}
+    return by, meta
+
+
 # ---------------------------------------------------------------------------
 # Audit
 # ---------------------------------------------------------------------------
@@ -474,6 +509,21 @@ def audit_corpus(backend: Backend, sets: Sets, adapters: dict[str, str], refs: l
     return out
 
 
+NOTES = {
+    "min_k_pp": "Min-K%++ per-position mean/std of log p are computed over the top-K returned candidates "
+                "renormalized (K = --top-k), an approximation of the full-vocabulary moments.",
+    "scored_span": "Scores cover the answer span only (realization + <|im_end|>). SFTTrainer trained on the whole "
+                   "chat text, so members' prompt tokens were also trained on; they are not scored.",
+}
+
+
+def raw_inputs(a) -> list[Path]:
+    paths = [a.train, a.partition]
+    for c in a.corpora:
+        paths += [a.processed / f"{c}_messages.jsonl", a.processed / f"{c}_roles.json"]
+    return paths
+
+
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--url", default="http://127.0.0.1:8000")
@@ -496,16 +546,34 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=ROOT / "results/membership_audit_v2.json")
+    ap.add_argument("--build-sets-only", type=Path, metavar="OUT.jsonl",
+                    help="build member/non-member/population rows locally (needs calibration/processed) and exit")
+    ap.add_argument("--sets", type=Path, metavar="IN.jsonl",
+                    help="read prebuilt sets (from --build-sets-only); processed data is never touched")
     a = ap.parse_args(argv)
 
     from simulator.runlog import Run
+
+    def build_all() -> dict[str, Sets]:
+        return {c: build_sets(c, a.train, a.partition,
+                              CorpusPaths(a.processed / f"{c}_messages.jsonl", a.processed / f"{c}_roles.json"),
+                              a.n, a.n_population, a.seed) for c in a.corpora}
+
+    if a.build_sets_only:
+        built = build_all()
+        meta = {"n": a.n, "n_population": a.n_population, "seed": a.seed, "corpora": a.corpora}
+        with Run("membership_audit_v2_sets", meta, inputs=raw_inputs(a),
+                 manifest_path=a.build_sets_only.with_suffix(".manifest.json")) as run:
+            write_sets(a.build_sets_only, built, meta)
+            run.outputs = [a.build_sets_only]
+            run.metrics = {c: s.stats for c, s in built.items()}
+        return {"sets": str(a.build_sets_only), "stats": {c: s.stats for c, s in built.items()}}
+
     adapters = dict(x.split("=", 1) for x in a.adapter)
     adapter_paths = dict(x.split("=", 1) for x in a.adapter_path)
     refs = [a.base_served, *a.extra_ref]
     backend = VLLMBackend(a.url, top_k=a.top_k)
-    inputs = [a.train, a.partition]
-    for c in a.corpora:
-        inputs += [a.processed / f"{c}_messages.jsonl", a.processed / f"{c}_roles.json"]
+    inputs = [a.sets] if a.sets else raw_inputs(a)
     inputs += [Path(p) / "adapter_model.safetensors" for p in adapter_paths.values()]
     cfg = {**{k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()},
            "adapters": adapters, "adapter_paths": adapter_paths, "references": refs,
@@ -513,11 +581,15 @@ def main(argv: list[str] | None = None) -> dict:
     with Run("membership_audit_v2", cfg, inputs=inputs, models=[a.base_model],
              manifest_path=a.out.with_suffix(".manifest.json")) as run:
         result = {"threat_model": __doc__.split("\n\n")[1].replace("\n", " "),
-                  "attacks": ATTACK_INFO, "blind_baseline": BLIND_INFO, "config": cfg, "corpora": {}}
+                  "attacks": ATTACK_INFO, "blind_baseline": BLIND_INFO, "config": cfg, "notes": NOTES,
+                  "corpora": {}}
+        if a.sets:
+            all_sets, meta = read_sets(a.sets)
+            result["sets_file"] = {"path": str(a.sets), "meta": meta}
+        else:
+            all_sets = build_all()
         for c in a.corpora:
-            sets = build_sets(c, a.train, a.partition,
-                              CorpusPaths(a.processed / f"{c}_messages.jsonl", a.processed / f"{c}_roles.json"),
-                              a.n, a.n_population, a.seed)
+            sets = all_sets[c]
             result["corpora"][c] = audit_corpus(backend, sets, adapters, refs, k=a.k, n_boot=a.n_boot,
                                                 workers=a.workers, seed=a.seed)
             for served in adapters.values():
