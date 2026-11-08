@@ -23,7 +23,7 @@ World claims (versioned) -> per-agent observations -> H_i(t) acquisition / B_i(t
 Built on one vendored, pinned-commit open-source project (TinyTroupe); the epistemic layer is the new part:
 
 - **[TinyTroupe](https://github.com/microsoft/TinyTroupe)** (Microsoft, MIT) — persona-driven agents. `SimPerson` subclasses `TinyPerson` directly.
-- **[OrgForge](https://github.com/aeriesec/orgforge)** (MIT) — cited baseline for deterministic event/world-state design (vendored, pinned, not integrated as code — see `docs/architecture.md` Part 3 for why).
+- **[OrgForge](https://github.com/tenurehq/orgforge)** (MIT) — cited baseline for deterministic event/world-state design, not vendored (`docs/architecture.md` section 9).
 - **Everything under `simulator/`** — ours.
 
 ```
@@ -44,7 +44,7 @@ simulator/
                  provenance_correctness.py)
 calibration/     persona distillation pipeline (schema.py, parse_enron.py, parse_apache.py built;
                  role resolution / stylometry / RAG / LoRA steps not yet — docs/persona_distillation_plan.md)
-vendor/          pinned TinyTroupe + OrgForge submodules
+vendor/          pinned TinyTroupe submodule
 ops/hpc/  Slurm job scripts for serving an LLM via vLLM
 docs/            design docs — start with docs/architecture.md
 data/raw/        calibration corpora (Enron, Apache) — gitignored, see docs/dataset_audit.md
@@ -87,9 +87,9 @@ Requires `OPENAI_BASE_URL` pointed at an OpenAI-compatible chat-completions endp
 - [`docs/dataset_audit.md`](docs/dataset_audit.md) — Enron/Apache learning roles, leakage-safe partitions, and corpus constraints
 - [`docs/persona_distillation_plan.md`](docs/persona_distillation_plan.md) — the required behavioral-learning pipeline: archetypes, behavioral RAG, and fine-tuning
 - [`docs/hpc_infrastructure.md`](docs/hpc_infrastructure.md) — HPC cluster access, storage rules, model-serving plan
-- [`docs/papers/`](docs/papers/) — notes on OrgForge and TinyTroupe (the two vendored dependencies)
+- [`docs/papers/`](docs/papers/) — notes on OrgForge (cited baseline) and TinyTroupe (vendored), plus the framework survey
 - [`handoff.md`](handoff.md) — full research handoff: how the design evolved, what was ruled out and why
 
 ## License note
 
-`vendor/tinytroupe` and `vendor/orgforge` are pinned git submodules of their respective upstream MIT-licensed projects, not copies — see each project's own repository for its license text. Code under `simulator/`, `tests/`, and `ops/` in this repo is original.
+`vendor/tinytroupe` is a pinned git submodule of the upstream MIT-licensed project — see its repository for the license text. Code under `simulator/`, `tests/`, and `ops/` in this repo is original.
