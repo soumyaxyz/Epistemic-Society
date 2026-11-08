@@ -1,6 +1,3 @@
 [submodule "vendor/tinytroupe"]
 	path = vendor/tinytroupe
 	url = https://github.com/microsoft/TinyTroupe.git
-[submodule "vendor/orgforge"]
-	path = vendor/orgforge
-	url = https://github.com/aeriesec/orgforge.git
