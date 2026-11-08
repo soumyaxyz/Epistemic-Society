@@ -1,0 +1,147 @@
+import hashlib
+import json
+import random
+
+import numpy as np
+
+from simulator.evaluation import membership_audit as ma
+
+
+class FakeBackend:
+    """Token = whitespace word. Base log-probs depend only on the text; the
+    adapter adds +delta per token on member texts (memorization), nothing else."""
+
+    def __init__(self, member_texts: set[str], delta: float = 0.6):
+        self.members, self.delta = member_texts, delta
+
+    def score(self, model, prefix, answer):
+        text = answer.replace("<|im_end|>\n", "")
+        words = text.split()
+        seed = int(hashlib.sha256(text.encode()).hexdigest()[:8], 16)
+        r = np.random.default_rng(seed)
+        lp = r.normal(-2.5, 0.8, len(words)).clip(max=-0.01)
+        if model != "base":
+            lp = lp + r.normal(0.0, 0.2, len(words))
+            if text in self.members:
+                lp = np.minimum(lp + self.delta, -0.01)
+        return ma.TokenScores(lp, np.full(len(words), -3.0), np.full(len(words), 1.0))
+
+
+def _texts(n, seed):
+    vocab = [f"w{i}" for i in range(300)]
+    r = random.Random(seed)
+    return [" ".join(r.choice(vocab) for _ in range(r.randint(20, 60))) for _ in range(n)]
+
+
+def _row(text, arch="enron_a_0"):
+    return {"archetype": arch, "channel": "email", "relationship": "unspecified", "act": "inform",
+            "urgency": "low", "status": "unspecified", "allowed_fact_slots": [], "normalized_realization": text}
+
+
+def test_attacks_beat_chance_and_blind_baseline_does_not():
+    mem, non, pop = _texts(200, 1), _texts(200, 2), _texts(150, 3)
+    sets = ma.Sets([_row(t) for t in mem], [_row(t) for t in non], [_row(t) for t in pop], {"n": 200})
+    out = ma.audit_corpus(FakeBackend(set(mem)), sets, {"adapter": "lora"}, ["base"], n_boot=200, workers=4)
+    res = out["adapters"]["adapter"]
+    assert set(res) == {"loss", "zlib", "min_k", "min_k_pp", "ref_lr", "rmia"}
+    for name, m in res.items():
+        assert m["auc"] > 0.75, (name, m["auc"])
+        assert m["citation"] and m["threat_model"]
+        lo, hi = m["auc_ci95"]
+        assert lo <= m["auc"] <= hi
+        assert m["n_members"] == m["n_non_members"] == 200
+    assert out["blind_baseline"]["auc"] < 0.65
+    assert "LiRA" not in res["ref_lr"]["name"].replace("not LiRA", "")
+
+
+def test_token_id_lookup_fixes_v1_misread():
+    # Position 1: actual token 42 (rank 3) is listed AFTER the top-1 token 7.
+    plp = [None,
+           {"7": {"logprob": -0.1, "rank": 1}, "42": {"logprob": -4.0, "rank": 3}},
+           {"9": {"logprob": -0.5, "rank": 1}}]
+    ids = [100, 42, 9]
+    got = ma.actual_token_logprobs(plp, ids)
+    assert got[1] == -4.0 and got[2] == -0.5
+    assert ma.legacy_logprob(plp[1]) == -0.1          # v1 read the top-1 token's log-prob
+    assert ma.legacy_logprob(plp[2]) == -0.5          # single-candidate positions were fine
+
+
+def test_topk_moments_and_metrics_shape():
+    mu, sd = ma.topk_moments({"1": {"logprob": np.log(0.5)}, "2": {"logprob": np.log(0.5)}})
+    assert np.isclose(mu, np.log(0.5)) and sd < 1e-3
+    y = np.array([1] * 50 + [0] * 50)
+    m = ma.metrics(np.r_[np.ones(50), np.zeros(50)], y, n_boot=50)
+    assert m["auc"] == 1.0 and m["tpr_at_1pct_fpr"] == 1.0
+
+
+def _write_corpus(tmp, corpus, senders, n_msgs, start):
+    roles = {s: {"archetype_id": f"{corpus}_{a}"} for s, a in senders.items()}
+    (tmp / f"{corpus}_roles.json").write_text(json.dumps(roles))
+    msgs, parts = [], []
+    r = random.Random(start)
+    for i in range(n_msgs):
+        mid = f"{corpus}-{i}"
+        body = f"message {i} from {corpus} " + " ".join(f"tok{r.randint(0, 999)}" for _ in range(12))
+        msgs.append({"message_id": mid, "sender": r.choice(list(senders)), "subject": "hi", "body": body})
+        parts.append({"message_id": mid, "source_corpus": corpus, "split": "G-train" if i % 5 else "G-dev"})
+    with (tmp / f"{corpus}_messages.jsonl").open("w") as f:
+        for m in msgs:
+            f.write(json.dumps(m) + "\n")
+    return msgs, parts, roles
+
+
+def test_per_corpus_split_construction(tmp_path):
+    em, ep, er = _write_corpus(tmp_path, "enron", {"a@x": "boss_0", "b@x": "clerk_1"}, 200, 1)
+    am, ap, ar = _write_corpus(tmp_path, "apache", {"c@y": "core", "d@y": "casual"}, 200, 2)
+    with (tmp_path / "partition.jsonl").open("w") as f:
+        for p in ep + ap:
+            f.write(json.dumps(p) + "\n")
+    gtrain = {p["message_id"] for p in ep + ap if p["split"] == "G-train"}
+    train = []
+    for msgs, roles in ((em, er), (am, ar)):  # members: every 3rd G-train message, built like build_lora_data
+        train += [ma.build_pair(m, roles) for m in msgs if m["message_id"] in gtrain][::3]
+    with (tmp_path / "train.jsonl").open("w") as f:
+        for t in train:
+            f.write(json.dumps(t) + "\n")
+    dev_texts = {ma.build_pair(m, er)["normalized_realization"] for m in em if m["message_id"] not in gtrain}
+
+    for corpus in ("enron", "apache"):
+        s = ma.build_sets(corpus, tmp_path / "train.jsonl", tmp_path / "partition.jsonl",
+                          ma.CorpusPaths(tmp_path / f"{corpus}_messages.jsonl", tmp_path / f"{corpus}_roles.json"),
+                          n=30, n_population=20)
+        assert len(s.members) == len(s.non_members) == 30
+        assert all(ma.corpus_of(r["archetype"]) == corpus for r in s.members + s.non_members + s.population)
+        mem_t = {r["normalized_realization"] for r in train}
+        non_t = [r["normalized_realization"] for r in s.non_members]
+        pop_t = [r["normalized_realization"] for r in s.population]
+        assert not (set(non_t) & mem_t) and not (set(pop_t) & mem_t)
+        assert not (set(non_t) & set(pop_t))
+        assert not (set(non_t) & dev_texts)                          # only D_G-train
+        assert sorted(r["archetype"] for r in s.members) == sorted(r["archetype"] for r in s.non_members)
+        assert s.stats["members_used"] == 30
+
+
+def test_vllm_backend_reads_answer_span_by_token_id(monkeypatch):
+    """Fake vLLM server: tokens are characters; at every odd position the top-1
+    decoy (id 0) is listed before the actual token, as vLLM may do."""
+    be = ma.VLLMBackend("http://fake", top_k=2)
+
+    def post(path, body):
+        ids = [ord(c) for c in body["prompt"]]
+        if path == "/tokenize":
+            return {"tokens": ids}
+        plp = [None]
+        for i, t in enumerate(ids[1:], start=1):
+            actual = {"logprob": -float(t % 7 + 1), "rank": 2}
+            plp.append({"0": {"logprob": -0.01, "rank": 1}, str(t): actual} if i % 2 else {str(t): actual | {"rank": 1}})
+        return {"choices": [{"prompt_logprobs": plp}]}
+
+    monkeypatch.setattr(be, "_post", post)
+    prefix, answer = "PREFIX:", "hello world"
+    ts = be.score("m", prefix, answer)
+    assert ts.logprobs.tolist() == [-float(ord(c) % 7 + 1) for c in answer]
+    assert ts.mu is not None and len(ts.mu) == len(answer)
+    be.legacy_check("m", prefix, answer)
+    multi = sum(1 for i in range(len(prefix), len(prefix + answer)) if i % 2)
+    assert be.legacy["multi_candidate_positions"] == multi
+    assert be.legacy["misread_positions"] == multi and be.legacy["examples_with_misread"] == 1
