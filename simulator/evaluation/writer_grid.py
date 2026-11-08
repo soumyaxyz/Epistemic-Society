@@ -117,6 +117,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=64)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-think", action="store_true")
+    ap.add_argument("--hf-model", default=None, help="HF id of the served model (manifest records its snapshot)")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
 
@@ -143,15 +144,32 @@ def main() -> None:
         return {"model": a.model_label, "arm": arm, "skeleton_id": sk["skeleton_id"],
                 "corpus": sk["corpus"], "archetype": sk["archetype"], **r}
 
+    from simulator.runlog import Run
+
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    t0, n_ok = time.time(), 0
-    with a.out.open("w", encoding="utf-8") as f, ThreadPoolExecutor(a.workers) as pool:
-        for i, rec in enumerate(pool.map(run, jobs), 1):
-            n_ok += bool(rec["text"])
-            f.write(json.dumps(rec) + "\n")
-            if i % 200 == 0:
-                print(f"{i}/{len(jobs)} ok={n_ok} {time.time()-t0:.0f}s", flush=True)
-    print(f"DONE {a.model_label}: {n_ok}/{len(jobs)} non-empty in {time.time()-t0:.0f}s", flush=True)
+    cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
+    cfg["decoding"] = {"temperature": 0.8, "seed": "sum(ord(skeleton_id+arm))"}
+    with Run("writer_grid", cfg, inputs=[SKELETONS, RAG, *sorted(PERSONAS.glob("*.json"))],
+             models=[a.hf_model] if a.hf_model else [],
+             manifest_path=a.out.with_suffix(".manifest.json")) as runlog:
+        t0, n_ok, ptok, ctok, lat = time.time(), 0, 0, 0, []
+        with a.out.open("w", encoding="utf-8") as f, ThreadPoolExecutor(a.workers) as pool:
+            for i, rec in enumerate(pool.map(run, jobs), 1):
+                n_ok += bool(rec["text"])
+                u = rec.get("usage") or {}
+                ptok += u.get("prompt_tokens", 0)
+                ctok += u.get("completion_tokens", 0)
+                if "latency" in rec:
+                    lat.append(rec["latency"])
+                f.write(json.dumps(rec) + "\n")
+                if i % 200 == 0:
+                    print(f"{i}/{len(jobs)} ok={n_ok} {time.time()-t0:.0f}s", flush=True)
+        wall = time.time() - t0
+        runlog.outputs = [a.out]
+        runlog.metrics = {"calls": len(jobs), "non_empty": n_ok, "prompt_tokens": ptok, "completion_tokens": ctok,
+                          "mean_latency_s": round(sum(lat) / max(len(lat), 1), 3), "generation_wall_s": round(wall, 1),
+                          "calls_per_s": round(len(jobs) / max(wall, 1e-9), 2)}
+    print(f"DONE {a.model_label}: {n_ok}/{len(jobs)} non-empty in {wall:.0f}s", flush=True)
 
 
 if __name__ == "__main__":

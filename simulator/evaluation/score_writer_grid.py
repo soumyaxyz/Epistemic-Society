@@ -97,7 +97,14 @@ def main(src: str = "results/writer_grid") -> None:
         out[f"{model}|{arm}"] = rec
         print(f"{model:20s} {arm:9s} n={rec['n']:4d} textΔ={rec['text_delta']:.3f} styleΔ={rec['style_delta']:.3f} "
               f"mmd={rec['style_mmd2']:.3f} len={rec['len_ratio']:.2f} empty={rec['empty_rate']:.3f}", flush=True)
-    Path("results/writer_grid_scores.json").write_text(json.dumps(out, indent=1))
+    dest = Path("results/writer_grid_scores.json")
+    dest.write_text(json.dumps(out, indent=1))
+    from simulator.runlog import Run
+    run = Run("score_writer_grid", {"src": src, "cv_folds": 5, "auditors": ["tfidf word1-2+char2-5 logreg", "style5 logreg"],
+                                    "quote_strip": CUT.pattern},
+              inputs=[SKELETONS, *sorted(Path(src).glob("*.jsonl"))], manifest_path=dest.with_suffix(".manifest.json"))
+    run.outputs, run.metrics = [dest], {"n_groups": len(out)}
+    run.write()
 
 
 if __name__ == "__main__":

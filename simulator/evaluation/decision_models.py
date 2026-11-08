@@ -130,6 +130,16 @@ def main() -> None:
         print(name, json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in res[name].items()}), flush=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, indent=1))
+    from simulator.runlog import Run
+    cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
+    cfg["question"] = QUESTION
+    run = Run("decision_models", cfg, inputs=[DATA / "G-train.jsonl", DATA / "G-dev.jsonl"],
+              models=["convaiinnovations/laya"] if any(m.startswith("laya") for m in a.models) else [],
+              manifest_path=a.out.with_suffix(f".{'+'.join(a.models)}.manifest.json"))
+    run.outputs, run.metrics = [a.out], {m: res.get(m) for m in a.models}
+    if a.laya_ft_path:
+        run.inputs.append(Path(a.laya_ft_path) / "model.safetensors")
+    run.write()
 
 
 if __name__ == "__main__":
