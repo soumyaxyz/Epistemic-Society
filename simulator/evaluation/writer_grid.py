@@ -78,11 +78,14 @@ def build_prompt(arm: str, sk: dict, cards: dict, rag: dict, rng: random.Random)
     return p
 
 
-def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False) -> dict:
+def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False,
+         reasoning_effort: str | None = None) -> dict:
     req_body = {"model": model, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_tokens, "temperature": 0.8, "seed": seed}
     if no_think:  # Qwen3-style hybrid models: write directly, no reasoning trace
         req_body["chat_template_kwargs"] = {"enable_thinking": False}
+    if reasoning_effort:  # gpt-oss style: bound the reasoning trace so the answer fits the budget
+        req_body["reasoning_effort"] = reasoning_effort
     body = json.dumps(req_body).encode()
     for attempt in range(6):
         try:
@@ -118,6 +121,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-think", action="store_true")
     ap.add_argument("--hf-model", default=None, help="HF id of the served model (manifest records its snapshot)")
+    ap.add_argument("--reasoning-effort", default=None, choices=[None, "low", "medium", "high"])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
 
@@ -140,7 +144,7 @@ def main() -> None:
         arm, sk, prompt = job
         model = a.adapter_name if arm in ADAPTER_ARMS else a.served_name
         seed = sum(map(ord, sk["skeleton_id"] + arm))
-        r = chat(a.url, model, prompt, a.max_tokens, seed, a.no_think)
+        r = chat(a.url, model, prompt, a.max_tokens, seed, a.no_think, a.reasoning_effort)
         return {"model": a.model_label, "arm": arm, "skeleton_id": sk["skeleton_id"],
                 "corpus": sk["corpus"], "archetype": sk["archetype"], **r}
 
