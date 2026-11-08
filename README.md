@@ -20,7 +20,7 @@ World claims (versioned) -> per-agent observations -> H_i(t) acquisition / B_i(t
 
 ## Architecture at a glance
 
-Built on one vendored, pinned-commit open-source project rather than reimplemented from scratch — the novel part is the epistemic layer, not agent personas:
+Built on one vendored, pinned-commit open-source project (TinyTroupe); the epistemic layer is the new part:
 
 - **[TinyTroupe](https://github.com/microsoft/TinyTroupe)** (Microsoft, MIT) — persona-driven agents. `SimPerson` subclasses `TinyPerson` directly.
 - **[OrgForge](https://github.com/aeriesec/orgforge)** (MIT) — cited baseline for deterministic event/world-state design (vendored, pinned, not integrated as code — see `docs/architecture.md` Part 3 for why).
@@ -76,7 +76,7 @@ Tested in a dedicated conda env (`pkg-sim`, Python 3.11 — TinyTroupe requires 
 python -m simulator.scenarios.smoke_test --llm
 ```
 
-Requires `OPENAI_BASE_URL` pointed at an OpenAI-compatible chat-completions endpoint (`OPENAI_API_KEY` can be any non-empty string). This project serves open-weight models via vLLM on a university HPC cluster rather than a hosted API — see [`docs/hpc_infrastructure.md`](docs/hpc_infrastructure.md) for the cluster/storage setup and [`ops/hpc/serve_vllm.sbatch`](ops/hpc/serve_vllm.sbatch) for the job script (submit, then SSH-tunnel the served port locally before running with `--llm`; both documented in the script and in `docs/architecture.md`'s step-4 section).
+Requires `OPENAI_BASE_URL` pointed at an OpenAI-compatible chat-completions endpoint (`OPENAI_API_KEY` can be any non-empty string). This project serves open-weight models via vLLM on a university HPC cluster; see [`docs/hpc_infrastructure.md`](docs/hpc_infrastructure.md) for the cluster/storage setup and [`ops/hpc/serve_vllm.sbatch`](ops/hpc/serve_vllm.sbatch) for the job script (submit, then SSH-tunnel the served port locally before running with `--llm`; both documented in the script and in `docs/architecture.md`'s step-4 section).
 
 `config.ini` at the repo root points TinyTroupe at whatever model is actually being served, overriding its OpenAI defaults.
 
