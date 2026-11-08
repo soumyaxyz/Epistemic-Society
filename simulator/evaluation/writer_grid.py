@@ -1,0 +1,158 @@
+"""Writer grid, stage 1: controlled realization across open-weight backends.
+
+Every backend realizes the identical D_G-dev skeleton set
+(calibration/skeletons/dev_skeletons.jsonl) under each conditioning arm of
+the adaptation ladder, so backends and arms differ only in how an act is
+written, never in what it says:
+
+  base  generic prompt from the skeleton (act, urgency, reply status, slots)
+  arch  + the sender archetype's aggregate style card
+  rag   + two same-archetype deidentified exemplars from the D_G-train index
+  lora  (arch prompt, served LoRA adapter)      -- when an adapter exists
+  combined (rag prompt, served LoRA adapter)    -- when an adapter exists
+
+Standard library only, so it runs inside the vLLM container on the compute
+node against the server started by ops/hpc/writer_grid.sbatch. Calls
+run concurrently; reasoning traces (<think>...</think>, or a separate
+reasoning field) are stripped and their length recorded, never scored as
+email text.
+
+Run: python3 -m simulator.evaluation.writer_grid --model-label qwen2.5-14b \
+       --url http://127.0.0.1:8000/v1/chat/completions --arms base arch rag \
+       --out results/writer_grid/qwen2.5-14b.jsonl
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SKELETONS = ROOT / "calibration/skeletons/dev_skeletons.jsonl"
+PERSONAS = ROOT / "calibration/personas"
+RAG = ROOT / "calibration/rag_index/entries.jsonl"
+THINK = re.compile(r"<think>.*?</think>", re.S)
+PROMPT_ARMS = {"base": "base", "arch": "arch", "rag": "rag", "lora": "arch", "combined": "rag"}
+ADAPTER_ARMS = {"lora", "combined"}
+
+
+def style_summary(card: dict) -> str:
+    st, ip = card["style"], card["interaction_pattern"]
+    return (
+        f"Typical message length: {st['avg_words_per_message']:.0f} words. "
+        f"Greets the recipient {st['greeting_rate']*100:.0f}% of the time, "
+        f"signs off formally {st['signoff_rate']*100:.0f}% of the time. "
+        f"Asks {st['questions_per_message']:.2f} questions per message on average. "
+        f"Initiates (rather than replies to) {ip['initiation_rate']*100:.0f}% of the time, "
+        f"typically addressing {ip['avg_recipients']:.1f} recipients."
+    )
+
+
+def skeleton_text(sk: dict) -> str:
+    slots = ", ".join(f"<{s}>" for s in sk["allowed_fact_slots"]) or "none"
+    kind = "a reply in an ongoing thread" if sk["status"] == "reply" else (
+        "a forwarded message" if sk["status"] == "forward" else "a new message")
+    return (f"Write one realistic {sk['channel']} body. It is {kind}; its main speech act is "
+            f"'{sk['act']}'; urgency is {sk['urgency']}. Wherever a concrete fact would appear, use "
+            f"only these typed placeholders: {slots}. Write only the email body: no subject line, "
+            f"no explanation, no notes.")
+
+
+def build_prompt(arm: str, sk: dict, cards: dict, rag: dict, rng: random.Random) -> str:
+    p = skeleton_text(sk)
+    card = cards.get(sk["archetype"])
+    if arm in ("arch", "rag") and card:
+        p += f"\n\nMatch this writer's typical style: {style_summary(card)}"
+    if arm == "rag":
+        pool = rag.get(sk["archetype"], [])
+        if pool:
+            ex = rng.sample(pool, min(2, len(pool)))
+            p += ("\n\nExamples of this kind of writer's past emails (deidentified), for style only; "
+                  "do not copy them:\n" + "\n---\n".join(e[:1200] for e in ex))
+    return p
+
+
+def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False) -> dict:
+    req_body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_tokens, "temperature": 0.8, "seed": seed}
+    if no_think:  # Qwen3-style hybrid models: write directly, no reasoning trace
+        req_body["chat_template_kwargs"] = {"enable_thinking": False}
+    body = json.dumps(req_body).encode()
+    for attempt in range(6):
+        try:
+            t0 = time.time()
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                out = json.loads(r.read())
+            msg = out["choices"][0]["message"]
+            raw = msg.get("content") or ""
+            reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
+            think = THINK.findall(raw)
+            text = THINK.sub("", raw)
+            if "<think>" in text:  # unterminated reasoning (ran out of tokens)
+                text = ""
+            return {"text": text.strip(), "reasoning_chars": len(reasoning) + sum(map(len, think)),
+                    "finish": out["choices"][0].get("finish_reason"), "usage": out.get("usage", {}),
+                    "latency": round(time.time() - t0, 3)}
+        except Exception as e:  # noqa: BLE001
+            err = repr(e)
+            time.sleep(min(60, 2 ** attempt))
+    return {"text": "", "error": err}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model-label", required=True)
+    ap.add_argument("--url", default="http://127.0.0.1:8000/v1/chat/completions")
+    ap.add_argument("--served-name", default="pkg-sim")
+    ap.add_argument("--adapter-name", default="archetype")
+    ap.add_argument("--arms", nargs="+", default=["base", "arch", "rag"])
+    ap.add_argument("--max-tokens", type=int, default=400)
+    ap.add_argument("--workers", type=int, default=64)
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--no-think", action="store_true")
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+
+    sks = [json.loads(l) for l in SKELETONS.open(encoding="utf-8")]
+    if a.limit:
+        sks = sks[: a.limit]
+    cards = {p.stem: json.loads(p.read_text()) for p in PERSONAS.glob("*.json")}
+    rag: dict[str, list[str]] = {}
+    for l in RAG.open(encoding="utf-8"):
+        e = json.loads(l)
+        rag.setdefault(e["archetype"], []).append(e["deidentified_realization"])
+
+    jobs = []
+    for arm in a.arms:
+        for sk in sks:
+            rng = random.Random(f"{arm}:{sk['skeleton_id']}")
+            jobs.append((arm, sk, build_prompt(PROMPT_ARMS[arm], sk, cards, rag, rng)))
+
+    def run(job):
+        arm, sk, prompt = job
+        model = a.adapter_name if arm in ADAPTER_ARMS else a.served_name
+        seed = sum(map(ord, sk["skeleton_id"] + arm))
+        r = chat(a.url, model, prompt, a.max_tokens, seed, a.no_think)
+        return {"model": a.model_label, "arm": arm, "skeleton_id": sk["skeleton_id"],
+                "corpus": sk["corpus"], "archetype": sk["archetype"], **r}
+
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    t0, n_ok = time.time(), 0
+    with a.out.open("w", encoding="utf-8") as f, ThreadPoolExecutor(a.workers) as pool:
+        for i, rec in enumerate(pool.map(run, jobs), 1):
+            n_ok += bool(rec["text"])
+            f.write(json.dumps(rec) + "\n")
+            if i % 200 == 0:
+                print(f"{i}/{len(jobs)} ok={n_ok} {time.time()-t0:.0f}s", flush=True)
+    print(f"DONE {a.model_label}: {n_ok}/{len(jobs)} non-empty in {time.time()-t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
