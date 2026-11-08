@@ -1,0 +1,12 @@
+{
+ "members": 500,
+ "non_members": 500,
+ "score": "per-token logp(adapter) - logp(base), training chat format",
+ "auc": 0.5451159999999999,
+ "tpr_at_1pct_fpr": 0.02,
+ "tpr_at_0.1pct_fpr": 0.002,
+ "mean_score_members": 1.669547543454085,
+ "mean_score_non_members": 1.425233822210189,
+ "adapter": "qwen14b_archetype (r=16, 1 epoch)",
+ "base": "Qwen2.5-14B-Instruct"
+}

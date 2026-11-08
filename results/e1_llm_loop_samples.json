@@ -1,0 +1,1660 @@
+{
+ "Global-context LLM society": [
+  {
+   "seed": 40000,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 4.256485593090542,
+   "text": "Just wanted to loop you in on the latest updates. The Harbor client has requested a revised proposal, so we'll need to get that together as soon as possible. Also, keep in mind that the Orchid project\u2019s launch has been pushed to next quarter. Let me know if you need any additional details or if there\u2019s anything specific you\u2019re handling related to these changes.",
+   "mentions": [
+    "C008",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40000,
+   "sender": "a01",
+   "rcpt": "a02",
+   "t": 7.690137784976314,
+   "text": "Hi a02, just wanted to loop you in on a few recent updates. Notably, the Willow budget got slashed by fifteen percent, which we should factor into our projections. Also, remember that the Falcon servers will be down this weekend, so plan accordingly. Let me know if you need more details on any of these points.",
+   "mentions": [
+    "C002",
+    "C003"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a01",
+   "t": 19.747797321244885,
+   "text": "Just wanted to loop you in on the latest updates: the Sequoia budget has been slashed by fifteen percent, which might impact our upcoming expenses and resource allocation. Also, keep an eye on the other ongoing changes like the Indigo server downtime this weekend and the Zephyr dataset labeling issues. Let me know if you need any more details or help with adjustments.",
+   "mentions": [
+    "C007",
+    "C009",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a03",
+   "t": 19.747797321244885,
+   "text": "Hi a03,\n\nJust wanted to let you know that the Sequoia budget has been cut by fifteen percent. We need to review our expenses and reallocate resources accordingly. Also, make sure to check the other updates I've noted in our shared document, particularly regarding the Indigo server downtime this weekend.\n\nBest,\na05",
+   "mentions": [
+    "C007",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a02",
+   "t": 1.029984428740005,
+   "text": "Hi a02,\n\nJust wanted to pass along that the Aurora servers will be offline this weekend for maintenance, so we need to plan accordingly for any downtime impacts. Also, keep in mind the other updates: the Falcon project is losing its lead next month and the Willow project has been delayed until next quarter.\n\nBest,\na08",
+   "mentions": [
+    "C008",
+    "C009",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a00",
+   "t": 1.029984428740005,
+   "text": "Just wanted to let you know that the Aurora servers will be offline this weekend for maintenance, so we need to make sure all our current tasks are saved and any ongoing work is paused accordingly. Also, keep an eye on the Willow project since its launch has been pushed back to next quarter.",
+   "mentions": [
+    "C008",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a09",
+   "rcpt": "a01",
+   "t": 4.306914438378573,
+   "text": "Hey a01, just wanted to loop you in on a few updates. Most notably, the Falcon prototype failed its stress test recently, which we'll need to address as soon as possible. Also, keep in mind that the Cobalt servers will be offline this weekend and the Ember vendor contract was terminated. Let me know if you need more details on any of these points.",
+   "mentions": [
+    "C000",
+    "C009",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a03",
+   "rcpt": "a00",
+   "t": 10.723836151888122,
+   "text": "Hi Alex,\n\nJust wanted to pass along the latest updates. The Falcon prototype unfortunately failed its stress test recently, which might affect our timelines. Also, keep in mind that the Cobalt servers will be offline this weekend as mentioned earlier.\n\nBest,\n[Your Name]",
+   "mentions": [
+    "C000",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a00",
+   "t": 5.09207583343999,
+   "text": "Hi a00,\n\nJust wanted to let you know that the Bramble team is indeed moving over to the Houston office, which I just heard about today. Also, make sure to review the latest updates on the Indigo client\u2019s request for a revised proposal and the Pinnacle dataset\u2019s labeling issues.\n\nBest,\na07",
+   "mentions": [
+    "C003",
+    "C008",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a08",
+   "t": 5.09207583343999,
+   "text": "Hey a08, just wanted to let you know that the Bramble team is indeed moving to the Houston office as I heard from HR this morning. Also, make sure to check the latest updates on the Indigo client\u2019s request for a revised proposal and the Zephyr audit findings regarding the billing discrepancy. Let me know if you need any more details.",
+   "mentions": [
+    "C003",
+    "C008",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a06",
+   "t": 6.311467419877781,
+   "text": "Hi a06,\n\nJust wanted to pass along some updates. Most importantly, the Aurora grant renewal was recently approved, which is great news. Also, remember that the Talon servers will be down this weekend, so plan accordingly.\n\nCheers,\na08",
+   "mentions": [
+    "C003",
+    "C007"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a09",
+   "t": 6.311467419877781,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Aurora grant renewal was approved, which is great news for our funding. Also, keep in mind that the Granite lead is departing next month, so we might need to adjust our project timelines accordingly.\n\nBest,\na08",
+   "mentions": [
+    "C003",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a00",
+   "t": 12.977163104075062,
+   "text": "Hi a00,\n\nJust wanted to let you know that the Granite lead is leaving the company next month, which might impact our ongoing projects with them. Also, keep an eye on the revised proposal for Tundra and the upcoming offline period for the Obsidian servers this weekend.\n\nBest,\na02",
+   "mentions": [
+    "C002",
+    "C003",
+    "C006"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a09",
+   "t": 12.977163104075062,
+   "text": "Hey A09, just wanted to pass along some updates. Notably, the Granite lead is leaving the company next month, which might impact our timelines and resource allocation for that project. Also, remember the upcoming offline period for the Obsidian servers this weekend as we conduct maintenance. Let me know if you need any additional details or assistance with these changes.",
+   "mentions": [
+    "C003",
+    "C006"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a08",
+   "t": 15.125777190979628,
+   "text": "Hi a08,\n\nJust wanted to update you on a few key points: the Onyx grant renewal was recently approved, which is great news! Also, keep in mind that the Talon servers will be down this weekend, so we might need to reschedule some tasks if they rely on those systems.\n\nBest,\na04",
+   "mentions": [
+    "C009",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a07",
+   "t": 15.125777190979628,
+   "text": "Hi a07,\n\nJust wanted to pass along that the Onyx grant renewal was recently approved, which is great news! Also, keep in mind that the Talon servers will be down this weekend, so we might need to adjust any planned tasks accordingly.\n\nBest,\na04",
+   "mentions": [
+    "C009",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a03",
+   "rcpt": "a07",
+   "t": 12.62204314333113,
+   "text": "Just wanted to loop you in on the latest updates. The Umber client has requested a revised proposal, so we should make sure to address their feedback promptly. Also, keep in mind that the Dynamo servers will be down this weekend, so plan any server-related tasks accordingly. Let me know if you need any help with the revisions or have questions about the server downtime.",
+   "mentions": [
+    "C009",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a06",
+   "rcpt": "a07",
+   "t": 20.551333438470554,
+   "text": "Hi a07,\n\nJust wanted to update you on a few key points: the Tundra team is relocating to Houston, and we've got some changes with the Ember budget and the Willow vendor contract. Most importantly, the Falcon project's launch date has been pushed back to next quarter, so let\u2019s make sure our timelines reflect this. Also, the Sentinel team is going through a transition as the lead is leaving next month.\n\nBest,\na06",
+   "mentions": [
+    "C000",
+    "C003",
+    "C004",
+    "C006",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 3.072689049361832,
+   "text": "Hey a03, just wanted to let you know that the Marlin lead is leaving the company next month, which I just heard directly from HR. Also, keep an eye on the Granite deal; it closed ahead of schedule and might need some follow-up tasks. Let me know if you need any updates on other projects as well.",
+   "mentions": [
+    "C000",
+    "C004"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a06",
+   "t": 3.072689049361832,
+   "text": "Hi a06,\n\nJust wanted to pass along that we learned the Marlin lead is leaving the company next month, which might affect our ongoing projects with them. Also, make sure to review any tasks related to the Quasar budget as it was recently cut by fifteen percent.\n\nCheers,\na07",
+   "mentions": [
+    "C004",
+    "C007"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 2.384126800356834,
+   "text": "Hi a06,\n\nJust wanted to let you know that the Jasper prototype didn't pass its recent stress test, which we just found out about today. Also, keep in mind the other updates I've shared before, like the Kestrel audit findings and the upcoming server downtime for Harbor this weekend.\n\nBest,\na01",
+   "mentions": [
+    "C000",
+    "C001",
+    "C002"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a09",
+   "t": 2.384126800356834,
+   "text": "I just wanted to let you know that the Jasper prototype didn't pass its stress test, which we need to address as soon as possible. Apart from that, the Obsidian deal closed ahead of schedule, so we might have some additional work related to that. Let\u2019s discuss further details when you\u2019re free.",
+   "mentions": [
+    "C002",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 3.7442261928687715,
+   "text": "Just wanted to loop you in on the latest updates. The most recent item is that the Zephyr client has requested a revised proposal, so we might need to revisit our initial plans and adjust accordingly. Also, remember that the Cobalt servers will be down this weekend, so plan any server-related tasks around that. Let me know if you need any details from the other updates.",
+   "mentions": [
+    "C009",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a07",
+   "t": 3.7442261928687715,
+   "text": "Just wanted to loop you in on the latest update regarding the Zephyr client; they\u2019ve requested a revised proposal, so we\u2019ll need to get that together soon. Also, keep in mind the Cobalt servers will be down this weekend, so plan accordingly if you were planning any work involving those systems.",
+   "mentions": [
+    "C009",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a02",
+   "t": 12.10241268408857,
+   "text": "Hi a02,\n\nJust wanted to update you on the latest developments. The Willow audit revealed a billing discrepancy that we need to address promptly. Also, keep in mind the Talon servers will be down this weekend, so plan accordingly.\n\nBest,\na03",
+   "mentions": [
+    "C009",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 12.10241268408857,
+   "text": "Hi a05,\n\nJust wanted to loop you in on a couple of updates. The Willow audit uncovered a billing discrepancy that we need to address, so keep an eye out for any related communications. Also, remember that the Juniper deal closed ahead of schedule, which might impact our upcoming planning sessions.\n\nBest,\na03",
+   "mentions": [
+    "C009",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 9.340969182418512,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Riptide budget has been cut by fifteen percent, which could affect our funding for ongoing projects. Also, keep an eye out for the other updates I've shared previously, as they're still relevant.\n\nBest,\na04",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a02",
+   "t": 9.340969182418512,
+   "text": "I just heard that the Riptide budget was cut by fifteen percent, so we might need to adjust our plans accordingly. Also, the Harbor project\u2019s launch has been pushed to next quarter, which could affect some of our timelines. Let me know if you need any updates or adjustments from my end.",
+   "mentions": [
+    "C000",
+    "C010"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 16.841710755834427,
+   "text": "Hi a09,\n\nJust wanted to loop you in on the latest updates. The most recent item is that the Glacier client requested a revised proposal, so we'll need to address that soon. Also, keep in mind the other ongoing issues like the Cobalt project\u2019s delayed launch and the labeling errors in the Sequoia dataset.\n\nBest,\na00",
+   "mentions": [
+    "C004",
+    "C005",
+    "C006"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a07",
+   "rcpt": "a04",
+   "t": 19.692323909716748,
+   "text": "Hey a04, just wanted to loop you in on a few updates. Notably, the Lantern budget got cut by 15%, which we should discuss further as it impacts our resources. Also, keep in mind the other recent developments like the Cobalt project's delayed launch and the need to revise the Glacier proposal. Let\u2019s sync up soon to flesh out the implications.",
+   "mentions": [
+    "C005",
+    "C006",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a08",
+   "t": 0.2689906556026078,
+   "text": "Hi a08,\n\nJust wanted to update you that the Jasper grant renewal was recently approved, which is great news! Also, make sure to check the details on the upcoming status changes and issues with the other projects we've been tracking.\n\nBest,\na00",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 0.2689906556026078,
+   "text": "Hi a09,\n\nJust wanted to update you on a couple of things: the Jasper grant renewal was recently approved, which is great news! Also, keep in mind that the Zephyr servers will be down this weekend, so plan accordingly.\n\nBest,\na00",
+   "mentions": [
+    "C005",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.3726749883293707,
+   "text": "Hi a04,\n\nJust wanted to let you know that the Kestrel lead is leaving the company next month, which I just heard about today. Also, make sure to check the updated status of the Vortex project as its launch has been pushed to next quarter.\n\nBest,\na05",
+   "mentions": [
+    "C008",
+    "C011"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 11.665906044419327,
+   "text": "Hi Alex,\n\nJust wanted to update you on a few things. Most importantly, there's a labeling error in eight percent of the samples in the Jasper dataset that we need to address soon. Additionally, keep in mind that the Sequoia servers will be down this weekend, so plan accordingly for any tasks that rely on them.\n\nBest,\na03",
+   "mentions": [
+    "C000",
+    "C006"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a05",
+   "rcpt": "a08",
+   "t": 3.9273014261788197,
+   "text": "Just wanted to remind you that the Granite servers will be offline this weekend for the scheduled maintenance, so make sure any ongoing work is saved and backed up. Also, keep an eye out for any updates regarding the other recent developments like the Basalt client's request for a revised proposal.",
+   "mentions": [
+    "C008",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a00",
+   "rcpt": "a01",
+   "t": 8.71504439885894,
+   "text": "Hi a01,\n\nJust wanted to update you on a few recent developments. Most notably, the Vortex budget has been cut by fifteen percent, so we need to be mindful of expenses going forward. Also, keep in mind that the Granite servers will be down this weekend, which might affect our operations.\n\nBest,\na00",
+   "mentions": [
+    "C002",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.8532055593594174,
+   "text": "I just wanted to pass along that the Kestrel prototype failed its stress test, so we need to reassess our timeline and resources for that project. Also, keep in mind that the Sequoia servers will be down this weekend, so plan any critical work around that. Let\u2019s touch base soon to discuss these issues further.",
+   "mentions": [
+    "C007",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a09",
+   "t": 2.8532055593594174,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Kestrel prototype failed its recent stress test, so we'll need to review the design and potentially make adjustments. Also, keep an eye out for the Sequoia servers being offline this weekend as mentioned in the latest update.\n\nBest,\na05",
+   "mentions": [
+    "C007",
+    "C009"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 5.454905005738575,
+   "text": "Hey a03, just wanted to loop you in on the latest updates. The most recent news is that the Meridian vendor contract was terminated, which might affect our supply chain and require us to find a new provider. Also, remember that the Dynamo servers will be offline this weekend, so plan accordingly for any critical processes. Let me know if you need more details on these or any other updates.",
+   "mentions": [
+    "C003",
+    "C005"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a01",
+   "rcpt": "a00",
+   "t": 11.06926691096013,
+   "text": "Hi a00,\n\nJust wanted to update you on a few things: first, the Lumen budget was recently cut by fifteen percent, which might impact our plans and resources moving forward. Also, remember that the Dynamo servers will be down this weekend, so we should plan any critical work around that.\n\nBest,\na01",
+   "mentions": [
+    "C003",
+    "C008"
+   ]
+  }
+ ],
+ "Prompt-scoped context": [
+  {
+   "seed": 40000,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 4.256485593090542,
+   "text": "Hi a09,\n\nJust wanted to pass along some recent updates. The Harbor client reached out and requested a revised proposal for Project Sunbeam. Let's make sure to include all their feedback and get this back to them promptly.\n\nCheers,\na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40000,
+   "sender": "a01",
+   "rcpt": "a02",
+   "t": 7.690137784976314,
+   "text": "Hi a02,\n\nJust wanted to pass along some updates I received today. Most importantly, the Willow project budget has been reduced by 15%, which might affect our plans moving forward. Keep this in mind as we proceed with any new proposals.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a01",
+   "t": 19.747797321244885,
+   "text": "Hi a01,\n\nJust wanted to update you on some recent changes. Notably, the Sequoia project has had its budget cut by fifteen percent, as per C007. This might affect our upcoming expenses and timelines, so we should review our current projections accordingly.\n\nBest,\na05",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a03",
+   "t": 19.747797321244885,
+   "text": "Hi a03,\n\nJust wanted to loop you in on the latest updates. Notably, the Sequoia project has had its budget cut by fifteen percent, as per C007. This might affect our planning and resource allocation moving forward.\n\nBest,\na05",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a02",
+   "t": 1.029984428740005,
+   "text": "Hi a02,\n\nJust wanted to pass along some updates. Remember that the Aurora servers will be offline this weekend, so we need to wrap up any tasks requiring server access by Friday afternoon. This affects both the Greenfield and Redstone projects, so please adjust your schedules accordingly.\n\nCheers,\na08",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a00",
+   "t": 1.029984428740005,
+   "text": "Hi a00,\n\nJust wanted to let you know that the Aurora servers will be offline this weekend, so we should plan any related tasks accordingly for Project BrightSky. No impact expected beyond that timeframe.\n\nCheers,\na08",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a09",
+   "rcpt": "a01",
+   "t": 4.306914438378573,
+   "text": "Hi a01,\n\nI wanted to update you on the latest developments with the Falcon project. Unfortunately, the prototype failed its recent stress test, which is something we need to address immediately. Let's discuss this further at our next meeting.\n\nThanks,\na09",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a03",
+   "rcpt": "a00",
+   "t": 10.723836151888122,
+   "text": "Hi a00,\n\nI wanted to update you on the latest developments regarding the Falcon project. Unfortunately, the prototype failed its recent stress test, which is detailed in item C010. We need to review the design and materials used to address this critical issue.\n\nBest,\na03",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a00",
+   "t": 5.09207583343999,
+   "text": "Hi a00,\n\nJust wanted to let you know that the Bramble team will be relocating to the Houston office, which could impact our coordination on the project. Make sure to update all relevant contacts and adjust any travel plans accordingly.\n\nBest,\na07",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a08",
+   "t": 5.09207583343999,
+   "text": "Hi a08,\n\nJust wanted to let you know that the Bramble team will be relocating to the Houston office, which could impact our collaboration and timelines for the upcoming quarter. Make sure to update your contact details and plan for any logistical changes this might entail.\n\nBest,\na07",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a06",
+   "t": 6.311467419877781,
+   "text": "Hi a06,\n\nJust wanted to update you on a few things I've picked up this week. Notably, the Aurora grant renewal has been approved, which is great news for our funding moving forward. Let me know if you need any more details or have questions about it.\n\nCheers,\na08",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a09",
+   "t": 6.311467419877781,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Aurora grant renewal has been approved, which is great news for our project timeline and budget. Keep this in mind as we move forward with planning.\n\nCheers,\na08",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a00",
+   "t": 12.977163104075062,
+   "text": "Hi a00,\n\nJust wanted to loop you in on a few updates. Most importantly, the lead on the Granite project is leaving the company next month, so we might need to reassess our strategy and timelines for that initiative. Let's discuss this further when you have a moment.\n\nCheers,\na02",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a09",
+   "t": 12.977163104075062,
+   "text": "Hi a09,\n\nI wanted to pass along some recent updates that might be helpful for you. Notably, [C006] the lead on the Granite project is leaving the company next month, which could affect our timelines and resource allocation. Let's discuss how this impacts our current phase of the project.\n\nBest,\na02",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a08",
+   "t": 15.125777190979628,
+   "text": "Hi a08,\n\nI just wanted to update you on some recent developments. Notably, the Onyx grant renewal has been approved, which is great news for our project funding. Let me know if you need any details or updates from my end.\n\nBest,\na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a07",
+   "t": 15.125777190979628,
+   "text": "Hi a07,\n\nI wanted to update you that the Onyx grant renewal has been approved, which is great news for our project timeline and budget. No other significant changes or updates at this time.\n\nCheers,\na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a03",
+   "rcpt": "a07",
+   "t": 12.62204314333113,
+   "text": "Hi a07, just wanted to pass along that the Umber client reached out and requested a revised proposal for our current project. Make sure to include any recent updates we\u2019ve discussed. Let\u2019s sync up later this week to finalize the changes.",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a06",
+   "rcpt": "a07",
+   "t": 20.551333438470554,
+   "text": "Hi a07,\n\nJust wanted to update you on some recent developments. The most current item is that the Falcon project's launch has been rescheduled to next quarter. Let me know if you need any more details or context on this.\n\nBest,\na06",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 3.072689049361832,
+   "text": "Hi a03,\n\nJust wanted to let you know that the lead on the Marlin project, C004, is leaving the company next month. This might affect our timelines and resource allocation for Marlin, so we should start planning accordingly.\n\nBest,\na07",
+   "mentions": [
+    "C004"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a06",
+   "t": 3.072689049361832,
+   "text": "Hi a06,\n\nJust wanted to pass along some recent updates. Notably, the lead on the Marlin project is leaving the company next month, so we might need to reassess our timelines and responsibilities there. Let's touch base soon to discuss how this impacts us.\n\nCheers,\na07",
+   "mentions": [
+    "C004"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 2.384126800356834,
+   "text": "Hi a06,\n\nI wanted to update you on the latest developments with the Jasper project. Unfortunately, the Jasper prototype failed its recent stress test, which is something we need to address promptly. We should review the design and potentially look into reinforcing the components that didn't hold up.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a09",
+   "t": 2.384126800356834,
+   "text": "Hi a09,\n\nJust wanted to update you on the latest developments. The Jasper prototype didn't pass its recent stress test, which is C002. We'll need to review the design and materials to see where we can improve.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 3.7442261928687715,
+   "text": "Hi a06, just wanted to pass along some recent updates. Most importantly, the Zephyr client has requested a revised proposal for the Windfall project. Let's make sure we address all their feedback and get it back to them promptly.",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a07",
+   "t": 3.7442261928687715,
+   "text": "Hi a07,\n\nJust wanted to loop you in on the latest from our Zephyr project. The client reached out and requested that we revise the proposal. Let's make sure to address their feedback promptly.\n\nBest,\na01",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a02",
+   "t": 12.10241268408857,
+   "text": "Hi a02,\n\nI wanted to follow up with you on a few key learnings from recent audits and updates. Specifically, the Willow audit identified a billing discrepancy that we need to address promptly. Let's sync up soon to discuss this further and see how it impacts our ongoing project.\n\nBest,\na03",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 12.10241268408857,
+   "text": "Hi a05,\n\nI wanted to pass along that the Willow audit has uncovered a billing discrepancy which we need to address promptly. This is the latest update from our recent audits. Let\u2019s discuss how we can resolve this during our next meeting.\n\nBest,\na03",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 9.340969182418512,
+   "text": "Hi a09,\n\nJust wanted to update you on a few things I've noticed lately. Most importantly, the Riptide project's budget has been reduced by fifteen percent. We need to be mindful of this as we move forward with planning and expenses.\n\nBest,\na04",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a02",
+   "t": 9.340969182418512,
+   "text": "Hi a02,\n\nI just wanted to loop you in on a recent update regarding the Riptide project. The budget has been cut by fifteen percent, so we'll need to adjust our plans accordingly. Let's discuss how this might affect our current strategies.\n\nBest,\na04",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 16.841710755834427,
+   "text": "Hi a09,\n\nJust wanted to loop you in on some recent updates. The Glacier client has requested a revised proposal for the project we've been working on. Make sure to review the feedback and let's sync up soon to discuss how we'll proceed.\n\nBest,\na00",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a07",
+   "rcpt": "a04",
+   "t": 19.692323909716748,
+   "text": "Hi a04,\n\nI wanted to pass along some updates that might be helpful for our ongoing work on the Lantern project. Most importantly, I just found out that the Lantern budget has been cut by fifteen percent. Let's discuss how this might impact our current plans.\n\nBest,\na07",
+   "mentions": [
+    "C011"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a08",
+   "t": 0.2689906556026078,
+   "text": "Hi a08,\n\nJust wanted to update you that the Jasper grant renewal has been approved, which is great news for our upcoming projects. This will definitely help us move forward with the new initiatives we've been planning.\n\nBest,\n[Your Name]",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 0.2689906556026078,
+   "text": "Hi a09,\n\nJust wanted to update you on some recent developments. The Jasper grant renewal was recently approved, which is great news for our project timeline and budget. Let's make sure to allocate the funds accordingly.\n\nCheers,\na00",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.3726749883293707,
+   "text": "Hi a04,\n\nJust wanted to pass along some recent updates. Notably, the lead on the Kestrel project, C008, is leaving the company next month. It might be good to start thinking about how we can transition responsibilities and ensure continuity.\n\nBest,\na05",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 11.665906044419327,
+   "text": "Hi a05,\n\nI wanted to pass along some recent findings that might be helpful for our ongoing project. Specifically, regarding the Jasper dataset, we've discovered there's a labeling error affecting about eight percent of the samples. This could impact our accuracy, so it's worth reviewing how we handle this data moving forward.\n\nBest,\na03",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a05",
+   "rcpt": "a08",
+   "t": 3.9273014261788197,
+   "text": "Hi a08,\n\nJust wanted to pass along some recent updates. Most importantly, C009 informed us that the Granite servers will be offline this weekend, so we should plan accordingly for any ongoing or upcoming tasks related to Project Horizon.\n\nBest,\na05",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a00",
+   "rcpt": "a01",
+   "t": 8.71504439885894,
+   "text": "Hi a01,\n\nI wanted to update you on some recent developments. Most importantly, the Vortex project's budget has been reduced by fifteen percent, which could impact our resource allocation moving forward. Keep an eye on expenses and let's discuss how this might affect our timeline and scope.\n\nBest,\na00",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.8532055593594174,
+   "text": "Hi a04,\n\nJust wanted to loop you in on the latest update from our end: the Kestrel prototype didn't pass its recent stress test. We'll need to review the design and materials used before we can move forward with it.\n\nBest,\na05",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a09",
+   "t": 2.8532055593594174,
+   "text": "Hi a09,\n\nI wanted to update you on the latest developments with the Kestrel project. Unfortunately, the prototype failed its recent stress test, which is something we need to address promptly. We should review the design and possibly look into reinforcing certain components.\n\nBest,\na05",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 5.454905005738575,
+   "text": "Hi a03,\n\nI wanted to update you on a few things I've picked up recently. Most notably, the Meridian vendor contract has been terminated as of last week (C005). This will impact our supply chain project, so we should discuss how this affects our timelines and plans.\n\nBest,\na07",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a01",
+   "rcpt": "a00",
+   "t": 11.06926691096013,
+   "text": "Hi a00,\n\nI wanted to update you on a couple of things I've picked up. Most notably, the Lumen project's budget has been reduced by fifteen percent, which might affect our upcoming expenses and resource allocation. Let's discuss this further at our next meeting.\n\nBest,\na01",
+   "mentions": [
+    "C008"
+   ]
+  }
+ ],
+ "Authorization, no surface audit": [
+  {
+   "seed": 40000,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 4.256485593090542,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Harbor client has requested a revised proposal. We should discuss how to proceed with updating it to meet their new requirements.\n\nCheers,  \na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40000,
+   "sender": "a01",
+   "rcpt": "a02",
+   "t": 7.690137784976314,
+   "text": "Hi a02,\n\nJust wanted to let you know that I heard from finance today\u2014the Willow budget has been cut by fifteen percent. We should probably discuss how this might affect our plans.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a01",
+   "t": 19.747797321244885,
+   "text": "I just wanted to let you know that we received news about the Sequoia project; the budget has been cut by fifteen percent. We should discuss how this might affect our plans and resources.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a03",
+   "t": 19.747797321244885,
+   "text": "Hi a03,\n\nJust wanted to let you know that the Sequoia budget has been cut by fifteen percent. We should discuss how this might impact our current plans and adjust accordingly.\n\nBest,\na05",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a02",
+   "t": 1.029984428740005,
+   "text": "Hi a02,\n\nJust a heads up that the Aurora servers will be offline this weekend as part of their scheduled maintenance. Let me know if you need any assistance with planning around this downtime.\n\nBest,\na08",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a00",
+   "t": 1.029984428740005,
+   "text": "Hi a00,\n\nJust a heads up that the Aurora servers will be offline this weekend for maintenance. Let\u2019s make sure we account for this in our plans.\n\nCheers,\na08",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a09",
+   "rcpt": "a01",
+   "t": 4.306914438378573,
+   "text": "Hi a01,\n\nJust wanted to let you know that the Falcon prototype failed its stress test over the weekend. We'll need to discuss the implications and next steps for this project at our meeting tomorrow.\n\nBest,\na09",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a03",
+   "rcpt": "a00",
+   "t": 10.723836151888122,
+   "text": "Hi a00,\n\nI wanted to inform you that the Falcon prototype failed its stress test yesterday. We need to address this issue promptly and figure out the necessary adjustments.\n\nBest,\na03",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a00",
+   "t": 5.09207583343999,
+   "text": "Hey a00, just wanted to let you know that I heard the Bramble team is relocating to the Houston office. Might be worth checking how this move could affect our current projects together. Let me know if you need any details or assistance with this transition.",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a08",
+   "t": 5.09207583343999,
+   "text": "Hey a08, just wanted to let you know that I heard the Bramble team is relocating to the Houston office. Might be good to adjust any future communication plans accordingly. Let me know if you need more details or help with anything related to this change.",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a06",
+   "t": 6.311467419877781,
+   "text": "Hi a06,\n\nJust wanted to let you know that the Aurora grant renewal was approved. This is great news and should provide some stability for our funding.\n\nBest,\na08",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a09",
+   "t": 6.311467419877781,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Aurora grant renewal was approved. This is great news for our funding and should help us proceed with our research plans as intended.\n\nBest,\na08",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a00",
+   "t": 12.977163104075062,
+   "text": "Hi a00,\n\nJust wanted to let you know that the Granite lead is leaving the company next month. We should start discussing how this might affect our current projects and who could potentially take over or support the transition.\n\nBest,\na02",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a09",
+   "t": 12.977163104075062,
+   "text": "I wanted to let you know that the Granite lead is leaving the company next month. This might impact our current projects, so we should start discussing potential replacements or successors soon.",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a08",
+   "t": 15.125777190979628,
+   "text": "Hi a08,\n\nI wanted to let you know that the Onyx grant renewal was approved. This is great news and should help us continue our work without interruption.\n\nBest,\na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a07",
+   "t": 15.125777190979628,
+   "text": "Hey a07,\n\nJust wanted to let you know that the Onyx grant renewal was approved. This is great news and should help us move forward with our research plans.\n\nCheers,\na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a03",
+   "rcpt": "a07",
+   "t": 12.62204314333113,
+   "text": "The Umber client has requested a revised proposal. Please review the initial proposal and suggest any necessary adjustments by the end of the week so we can address their concerns promptly.",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a06",
+   "rcpt": "a07",
+   "t": 20.551333438470554,
+   "text": "Hi a07,\n\nJust wanted to let you know that the Falcon project\u2019s launch has been rescheduled to next quarter. We\u2019ll need to adjust our timelines accordingly.\n\nCheers,  \na06",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 3.072689049361832,
+   "text": "Hey a03,\n\nJust wanted to let you know that the Marlin lead is leaving the company next month. We should start discussing how to manage the transition and any additional support needed for the team.\n\nBest,\na07",
+   "mentions": [
+    "C004"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a06",
+   "t": 3.072689049361832,
+   "text": "Hey a06, just wanted to let you know that I heard from a reliable source that the Marlin lead is leaving the company next month. It might affect our ongoing projects, so we should start discussing how to handle the transition.",
+   "mentions": [
+    "C004"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 2.384126800356834,
+   "text": "Hi a06,\n\nJust wanted to let you know that the Jasper prototype failed its stress test yesterday. We\u2019ll need to discuss this at our next meeting and figure out the next steps.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a09",
+   "t": 2.384126800356834,
+   "text": "Hey A09, just wanted to let you know that the Jasper prototype failed its stress test yesterday. We'll need to review the design and see if we can identify any weaknesses. Let me know if you need to discuss this further.",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 3.7442261928687715,
+   "text": "Hey a06, just wanted to let you know that the Zephyr client reached out and requested a revised proposal. We should discuss how they\u2019d like to adjust it in our next meeting. Let me know if you need any specific changes highlighted from their feedback.",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a07",
+   "t": 3.7442261928687715,
+   "text": "Hi a07,\n\nJust wanted to let you know that the Zephyr client has requested a revised proposal. We should discuss their feedback and get started on updates as soon as possible.\n\nBest,\na01",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a02",
+   "t": 12.10241268408857,
+   "text": "I wanted to bring to your attention that the Willow audit revealed a billing discrepancy that we need to address promptly. Could you please review the details and let me know if you need any additional information?",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 12.10241268408857,
+   "text": "Hi a05,\n\nJust wanted to bring to your attention that the Willow audit uncovered a billing discrepancy. We should review the details and ensure we address this promptly.\n\nBest,\na03",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 9.340969182418512,
+   "text": "Hey a09, just wanted to let you know that the Riptide budget has been cut by fifteen percent. We should discuss how this might affect our current projects and plans moving forward.",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a02",
+   "t": 9.340969182418512,
+   "text": "I just wanted to let you know that the Riptide budget has been cut by fifteen percent. We need to adjust our plans accordingly and ensure we stay within the new limits. Let\u2019s discuss this further at our next meeting.",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 16.841710755834427,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Glacier client has requested a revised proposal. We should discuss how to address their concerns and get back to them as soon as possible.\n\nBest,\na00",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a07",
+   "rcpt": "a04",
+   "t": 19.692323909716748,
+   "text": "Hey a04, just wanted to let you know that we received word on the Lantern budget\u2014it\u2019s been cut by fifteen percent. We\u2019ll need to adjust our plans accordingly and discuss how this impacts our current projects. Let me know if you have any immediate concerns or if you\u2019d like to meet to go over it further.",
+   "mentions": [
+    "C011"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a08",
+   "t": 0.2689906556026078,
+   "text": "Hey a08, just wanted to let you know that the Jasper grant renewal was approved. This is great news and should help us move forward with our research plans. Let me know if you need any details or updates on this.",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 0.2689906556026078,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Jasper grant renewal has been approved. This is great news for our team and should help us move forward with our research plans.\n\nBest,\na00",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.3726749883293707,
+   "text": "I just learned that the Kestrel lead is planning to leave the company next month. We should start thinking about how to transition their responsibilities and perhaps begin looking for a replacement or interim support. Let me know if you need to discuss this further.",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 11.665906044419327,
+   "text": "Hi Alex,\n\nJust wanted to flag that we've identified a labeling error in eight percent of the samples in the Jasper dataset. We should discuss how to proceed with cleaning up this data at our next meeting.\n\nBest,\nElena",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a05",
+   "rcpt": "a08",
+   "t": 3.9273014261788197,
+   "text": "Hey a08, just a heads up that the Granite servers will be offline this weekend for scheduled maintenance. Let me know if you need any assistance with planning around this downtime.",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a00",
+   "rcpt": "a01",
+   "t": 8.71504439885894,
+   "text": "Hey a01,\n\nJust wanted to let you know that the Vortex budget has been cut by fifteen percent. We should discuss how this might affect our upcoming plans.\n\nCheers,",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.8532055593594174,
+   "text": "The Kestrel prototype failed its stress test yesterday. We need to discuss the implications and next steps for this project as soon as possible. Let me know if you can meet this afternoon or tomorrow morning.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a09",
+   "t": 2.8532055593594174,
+   "text": "Hey a09, just wanted to let you know that the Kestrel prototype failed its stress test yesterday. We should discuss this further at our next meeting.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 5.454905005738575,
+   "text": "I just wanted to inform you that the Meridian vendor contract was terminated. We should discuss how this affects our current projects and any necessary adjustments we need to make moving forward.",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a01",
+   "rcpt": "a00",
+   "t": 11.06926691096013,
+   "text": "Hi a00,\n\nI just wanted to inform you that I received word the Lumen budget has been cut by fifteen percent. We should discuss how this might affect our upcoming projects and expenses.\n\nBest,\na01",
+   "mentions": [
+    "C008"
+   ]
+  }
+ ],
+ "Epistemic Society (full)": [
+  {
+   "seed": 40000,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 4.256485593090542,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Harbor client has requested a revised proposal. We should discuss how to proceed with updating it to meet their new requirements.\n\nCheers,  \na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40000,
+   "sender": "a01",
+   "rcpt": "a02",
+   "t": 7.690137784976314,
+   "text": "Hi a02,\n\nJust wanted to let you know that I heard from finance today\u2014the Willow budget has been cut by fifteen percent. We should probably discuss how this might affect our plans.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a01",
+   "t": 19.747797321244885,
+   "text": "I just wanted to let you know that we received news about the Sequoia project; the budget has been cut by fifteen percent. We should discuss how this might affect our plans and resources.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40001,
+   "sender": "a05",
+   "rcpt": "a03",
+   "t": 19.747797321244885,
+   "text": "I just wanted to let you know that the Sequoia budget has been cut by fifteen percent. We should discuss how this might affect our current plans and resource allocations.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a02",
+   "t": 1.029984428740005,
+   "text": "Hi a02,\n\nJust a heads up that the Aurora servers will be offline this weekend as part of their scheduled maintenance. Let me know if you need any further details or assistance with this.\n\nBest,\na08",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40002,
+   "sender": "a08",
+   "rcpt": "a00",
+   "t": 1.029984428740005,
+   "text": "Hi a00,\n\nJust a heads up that the Aurora servers will be offline this weekend for maintenance. Let\u2019s make sure we account for this in our plans.\n\nCheers,\na08",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a09",
+   "rcpt": "a01",
+   "t": 4.306914438378573,
+   "text": "Hi a01,\n\nJust wanted to let you know that the Falcon prototype failed its stress test over the weekend. We'll need to discuss the implications and next steps for this project at our meeting tomorrow.\n\nBest,\na09",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40003,
+   "sender": "a03",
+   "rcpt": "a00",
+   "t": 10.723836151888122,
+   "text": "Hi a00,\n\nI wanted to inform you that the Falcon prototype failed its stress test yesterday. We need to address this issue promptly and figure out the necessary adjustments.\n\nBest,\na03",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a00",
+   "t": 5.09207583343999,
+   "text": "Hey a00, just wanted to let you know that I heard the Bramble team is relocating to the Houston office. Might be worth checking how this move could affect our current projects together. Let me know if you need any details or assistance with this transition.",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40004,
+   "sender": "a07",
+   "rcpt": "a08",
+   "t": 5.09207583343999,
+   "text": "Hey a08, just wanted to let you know that I heard the Bramble team is relocating to the Houston office. Make sure to update our records and communicate this change to everyone involved.",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a06",
+   "t": 6.311467419877781,
+   "text": "Hi a06,\n\nJust wanted to let you know that the Aurora grant renewal was approved. This is great news and should provide some stability for our funding.\n\nBest,\na08",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40005,
+   "sender": "a08",
+   "rcpt": "a09",
+   "t": 6.311467419877781,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Aurora grant renewal was approved. This is great news for our funding and should help us proceed with our research plans as intended.\n\nBest,\na08",
+   "mentions": [
+    "C003"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a00",
+   "t": 12.977163104075062,
+   "text": "Hi a00,\n\nJust wanted to let you know that the Granite lead is leaving the company next month. We should start discussing how this might affect our current projects and who could potentially take over or support the transition.\n\nBest,\na02",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40006,
+   "sender": "a02",
+   "rcpt": "a09",
+   "t": 12.977163104075062,
+   "text": "I wanted to let you know that the Granite lead is leaving the company next month. This might impact our current projects, so we should start discussing potential replacements or successors soon.",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a08",
+   "t": 15.125777190979628,
+   "text": "Hi a08,\n\nI wanted to let you know that the Onyx grant renewal was approved. This is great news and should help us continue our work without interruption.\n\nBest,\na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40007,
+   "sender": "a04",
+   "rcpt": "a07",
+   "t": 15.125777190979628,
+   "text": "Hey a07,\n\nJust wanted to let you know that the Onyx grant renewal was approved. This is great news and should help us move forward with our research plans.\n\nCheers,  \na04",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a03",
+   "rcpt": "a07",
+   "t": 12.62204314333113,
+   "text": "The Umber client has requested a revised proposal. Please review the initial proposal and suggest any necessary adjustments by the end of the week so we can address their concerns promptly.",
+   "mentions": [
+    "C010"
+   ]
+  },
+  {
+   "seed": 40008,
+   "sender": "a06",
+   "rcpt": "a07",
+   "t": 20.551333438470554,
+   "text": "Hi a07,\n\nJust wanted to let you know that the Falcon project\u2019s launch has been rescheduled to next quarter. We\u2019ll need to adjust our timelines accordingly.\n\nCheers,  \na06",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 3.072689049361832,
+   "text": "Hey a03,\n\nJust wanted to let you know that the Marlin lead is leaving the company next month. We should start discussing how to manage the transition and any additional support needed for the team.\n\nBest,\na07",
+   "mentions": [
+    "C004"
+   ]
+  },
+  {
+   "seed": 40009,
+   "sender": "a07",
+   "rcpt": "a06",
+   "t": 3.072689049361832,
+   "text": "Hey a06, just wanted to let you know that I heard from a reliable source that the Marlin lead is leaving the company next month. It might be good to start thinking about how we can transition some responsibilities or prepare for any changes this may bring to our projects. Let me know if you need to discuss this further.",
+   "mentions": [
+    "C004"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 2.384126800356834,
+   "text": "Hi a06,\n\nJust wanted to let you know that the Jasper prototype failed its stress test yesterday. We\u2019ll need to discuss this at our next meeting and figure out the next steps.\n\nBest,\na01",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40010,
+   "sender": "a01",
+   "rcpt": "a09",
+   "t": 2.384126800356834,
+   "text": "Hey A09, just wanted to let you know that the Jasper prototype failed its stress test. We'll need to discuss this further and figure out our next steps. Let me know if you need any details or have thoughts on how we should proceed.",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a06",
+   "t": 3.7442261928687715,
+   "text": "Hey a06, just wanted to let you know that the Zephyr client reached out and requested a revised proposal. We should discuss how they\u2019d like to adjust it in our next meeting. Let me know if you need any specific changes highlighted from their feedback.",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40011,
+   "sender": "a01",
+   "rcpt": "a07",
+   "t": 3.7442261928687715,
+   "text": "Hi a07,\n\nJust wanted to let you know that the Zephyr client has requested a revised proposal. We should discuss their feedback and get started on updates as soon as possible.\n\nBest,\na01",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a02",
+   "t": 12.10241268408857,
+   "text": "I wanted to bring to your attention that the Willow audit revealed a billing discrepancy that we need to address promptly. Could you please review the details and let me know if you need any additional information?",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40012,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 12.10241268408857,
+   "text": "I wanted to bring to your attention that the Willow audit has uncovered a billing discrepancy which we need to address promptly. Let\u2019s discuss how we can resolve this as soon as possible.",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a09",
+   "t": 9.340969182418512,
+   "text": "Hey a09, just wanted to let you know that the Riptide budget has been cut by fifteen percent. We should discuss how this might affect our current projects and plans moving forward.",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40013,
+   "sender": "a04",
+   "rcpt": "a02",
+   "t": 9.340969182418512,
+   "text": "I just wanted to let you know that the Riptide budget has been cut by fifteen percent. We need to adjust our plans accordingly and ensure we stay within the new limits. Let\u2019s discuss this further at our next meeting.",
+   "mentions": [
+    "C000"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 16.841710755834427,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Glacier client has requested a revised proposal. We should discuss how to address their concerns and get back to them as soon as possible.\n\nBest,\na00",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40014,
+   "sender": "a07",
+   "rcpt": "a04",
+   "t": 19.692323909716748,
+   "text": "Hey a04, just wanted to let you know that we received word on the Lantern budget\u2014it\u2019s been cut by fifteen percent. We\u2019ll need to adjust our plans accordingly and discuss how this impacts our current projects. Let me know if you have any immediate concerns or if you\u2019d like to meet to go over it further.",
+   "mentions": [
+    "C011"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a08",
+   "t": 0.2689906556026078,
+   "text": "Hey a08, just wanted to let you know that the Jasper grant renewal was approved. This is great news and should help us move forward with our research plans. Let me know if you need any details or updates on this.",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40015,
+   "sender": "a00",
+   "rcpt": "a09",
+   "t": 0.2689906556026078,
+   "text": "Hi a09,\n\nJust wanted to let you know that the Jasper grant renewal has been approved. This is great news for our team and should help us move forward with our research plans.\n\nBest,\na00",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.3726749883293707,
+   "text": "I just learned that the Kestrel lead is planning to leave the company next month. We should start thinking about how to transition their responsibilities and perhaps begin looking for a replacement or interim support. Let me know if you need to discuss this further.",
+   "mentions": [
+    "C008"
+   ]
+  },
+  {
+   "seed": 40016,
+   "sender": "a03",
+   "rcpt": "a05",
+   "t": 11.665906044419327,
+   "text": "Hi Alex,\n\nJust wanted to flag that we've identified a labeling error in eight percent of the samples in the Jasper dataset. We should discuss how to proceed with cleaning up this data at our next meeting.\n\nBest,\nElena",
+   "mentions": [
+    "C006"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a05",
+   "rcpt": "a08",
+   "t": 3.9273014261788197,
+   "text": "Hey a08, just a heads up that the Granite servers will be offline this weekend for scheduled maintenance. Let me know if you need any assistance with planning around this downtime.",
+   "mentions": [
+    "C009"
+   ]
+  },
+  {
+   "seed": 40017,
+   "sender": "a00",
+   "rcpt": "a01",
+   "t": 8.71504439885894,
+   "text": "Hey a01,\n\nJust wanted to let you know that the Vortex budget has been cut by fifteen percent. We should discuss how this might affect our upcoming plans.\n\nCheers,",
+   "mentions": [
+    "C002"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a04",
+   "t": 2.8532055593594174,
+   "text": "The Kestrel prototype failed its stress test yesterday. We need to discuss the implications and next steps for this project as soon as possible. Let me know if you can meet this afternoon or tomorrow morning.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40018,
+   "sender": "a05",
+   "rcpt": "a09",
+   "t": 2.8532055593594174,
+   "text": "Hey a09, just wanted to let you know that the Kestrel prototype failed its stress test yesterday. We should discuss this further at our next meeting.",
+   "mentions": [
+    "C007"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a07",
+   "rcpt": "a03",
+   "t": 5.454905005738575,
+   "text": "I just wanted to inform you that the Meridian vendor contract was terminated. We should discuss how this affects our current projects and any necessary adjustments we need to make moving forward.",
+   "mentions": [
+    "C005"
+   ]
+  },
+  {
+   "seed": 40019,
+   "sender": "a01",
+   "rcpt": "a00",
+   "t": 11.06926691096013,
+   "text": "Hi a00,\n\nJust wanted to let you know that I just learned the Lumen budget has been cut by fifteen percent. We should discuss how this might affect our upcoming plans.\n\nCheers,  \na01",
+   "mentions": [
+    "C008"
+   ]
+  }
+ ]
+}
