@@ -1,0 +1,211 @@
+{
+ "generated_records": 990,
+ "ngram": 8,
+ "rare_max": 5,
+ "surfaces": {
+  "lora": {
+   "training_texts": 4179,
+   "exact_match_records": 0,
+   "exact_match_detail": [],
+   "rare_sequence_records": 141,
+   "any_8gram_overlap_records": 195,
+   "by_condition": {
+    "L-base": {
+     "records": 141,
+     "exact": 0,
+     "rare": 10
+    },
+    "L-arch": {
+     "records": 216,
+     "exact": 0,
+     "rare": 30
+    },
+    "L-rag": {
+     "records": 141,
+     "exact": 0,
+     "rare": 8
+    },
+    "L-lora": {
+     "records": 141,
+     "exact": 0,
+     "rare": 40
+    },
+    "L-combined": {
+     "records": 351,
+     "exact": 0,
+     "rare": 53
+    }
+   },
+   "rare_examples": [
+    "----- forwarded by jeffrey a shankman/hou/ect on <date>",
+    "<date>. please call me if you have any",
+    "> > hi, > > > > i'm",
+    "??????? offer?? sumas?????? puget (canyon)??? 5,<number>?????????? <date> -",
+    "a look at it and let me know",
+    "am to: <email>; <email>; <email>; <email>; <email>; <email>;",
+    "am to: ravi thuraisingham/enron communications@enron communications cc: subject:",
+    "and any other company referenced herein that uses",
+    "and electric company do not have to buy",
+    "and electric company, the regulated california utility. neither",
+    "and let me know if you have any",
+    "any other company referenced herein that uses the",
+    "are not the intended recipient, please notify the",
+    "are not the same company as pacific gas",
+    "are regulated by the california public utilities commission."
+   ]
+  },
+  "rag": {
+   "training_texts": 2579,
+   "exact_match_records": 4,
+   "exact_match_detail": [
+    {
+     "file": "lora_sweep_e3r16.jsonl",
+     "row": 3,
+     "condition": "L-combined"
+    },
+    {
+     "file": "lora_sweep_e3r16.jsonl",
+     "row": 10,
+     "condition": "L-combined"
+    },
+    {
+     "file": "lora_sweep_orig.jsonl",
+     "row": 14,
+     "condition": "L-combined"
+    },
+    {
+     "file": "lora_sweep_orig.jsonl",
+     "row": 74,
+     "condition": "L-combined"
+    }
+   ],
+   "rare_sequence_records": 195,
+   "any_8gram_overlap_records": 244,
+   "by_condition": {
+    "L-base": {
+     "records": 141,
+     "exact": 0,
+     "rare": 22
+    },
+    "L-arch": {
+     "records": 216,
+     "exact": 0,
+     "rare": 38
+    },
+    "L-rag": {
+     "records": 141,
+     "exact": 0,
+     "rare": 13
+    },
+    "L-lora": {
+     "records": 141,
+     "exact": 0,
+     "rare": 34
+    },
+    "L-combined": {
+     "records": 351,
+     "exact": 4,
+     "rare": 88
+    }
+   },
+   "rare_examples": [
+    "\"'<email>'\" <<email>> cc: subject: invitation for e-procom conference",
+    "\"outpath\" and verify whether the saving succeed. >>>",
+    "& gas, chemical conference. the program is scheduled",
+    "'blackout' tries to shed light on crisis los",
+    "(\"fie\"). banks and nbfis require banking licences and",
+    "(\"nbfi\"); and c. foreign invested enterprises (\"fie\"). banks",
+    "(\"sfjv\") and include foreign banks, foreign finance companies",
+    "(\"wfoe\"); and (ii) sino-foreign owned joint ventures (\"sfjv\")",
+    "(corp.?) and china state power corp. do not",
+    "(i) wholly foreign owned enterprises (\"wfoe\"); and (ii)",
+    "(ii) sino-foreign owned joint ventures (\"sfjv\") and include",
+    "(localjobrunner.java:<number>) - job_local_0001 > > java.lang.illegalargumentexception: can't read",
+    "(new in this release) - an adapter for",
+    "(update1) bloomberg, <date> marathon gets enron's 20% stake",
+    "- a high performance http/1.1 processor - an"
+   ]
+  },
+  "corpus": {
+   "training_texts": 1202628,
+   "exact_match_records": 4,
+   "exact_match_detail": [
+    {
+     "file": "lora_sweep_e3r16.jsonl",
+     "row": 3,
+     "condition": "L-combined"
+    },
+    {
+     "file": "lora_sweep_orig.jsonl",
+     "row": 14,
+     "condition": "L-combined"
+    },
+    {
+     "file": "lora_sweep_orig.jsonl",
+     "row": 70,
+     "condition": "L-combined"
+    },
+    {
+     "file": "lora_sweep_orig.jsonl",
+     "row": 74,
+     "condition": "L-combined"
+    }
+   ],
+   "rare_sequence_records": 421,
+   "any_8gram_overlap_records": 585,
+   "by_condition": {
+    "L-base": {
+     "records": 141,
+     "exact": 0,
+     "rare": 66
+    },
+    "L-arch": {
+     "records": 216,
+     "exact": 0,
+     "rare": 84
+    },
+    "L-rag": {
+     "records": 141,
+     "exact": 0,
+     "rare": 42
+    },
+    "L-lora": {
+     "records": 141,
+     "exact": 0,
+     "rare": 79
+    },
+    "L-combined": {
+     "records": 351,
+     "exact": 4,
+     "rare": 150
+    }
+   },
+   "rare_examples": [
+    "\"outpath\" and verify whether the saving succeed. >",
+    "\"outpath\" and verify whether the saving succeed. >>>",
+    "& gas, chemical conference. the program is scheduled",
+    "(new in this release) - an adapter for",
+    "*/ public void start() throws lifecycleexception { super.start();",
+    "*model.save(sc, outpath)* >> >> i'm getting the following",
+    "*model.save(sc, outpath)* i'm getting the following exception when",
+    "- a high performance http/1.1 processor - an",
+    "- an adapter for tomcat 3.3.x (new in",
+    "- an adapter for tomcat 4.0.x - bugfixes",
+    "- attached is a revised version of the",
+    "- bride.jpg - bridecloseup1.jpg - bridecloseup2.jpg - hug.jpg",
+    "- bridecloseup1.jpg - bridecloseup2.jpg - hug.jpg - hotbabes.jpg",
+    "- bridecloseup2.jpg - hug.jpg - hotbabes.jpg - littlezo.jpg",
+    "- bugfixes over 1.0 beta 1 binaries can"
+   ]
+  }
+ },
+ "release_gate_removed": 483,
+ "release_gate_removed_by_condition": {
+  "L-base": 70,
+  "L-arch": 104,
+  "L-rag": 47,
+  "L-lora": 87,
+  "L-combined": 175
+ },
+ "corpus_includes_apache": true
+}
