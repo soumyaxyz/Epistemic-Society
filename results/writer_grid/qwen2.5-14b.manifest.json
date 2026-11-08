@@ -1,0 +1,66 @@
+{
+ "run_id": "writer_grid-qwen2.5-14b-64199",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:07:04",
+ "ended": "2026-11-08T16:16:53",
+ "elapsed": "00:09:49",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-qwen2.5-14b writer_grid.sbatch",
+ "config": {
+  "label": "qwen2.5-14b",
+  "arms": [
+   "base",
+   "arch",
+   "rag",
+   "lora",
+   "combined"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": "__LORA14__",
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "Qwen/Qwen2.5-14B-Instruct": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64199",
+   "node": "g4-standard-48-3",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/qwen2.5-14b.jsonl": {
+   "sha256": "447238c2c42639c4b58d217d6be4eb8645d880a9447134b2ace5099d0021ebe2",
+   "bytes": 5080499
+  }
+ },
+ "metrics": {
+  "calls": 4265,
+  "non_empty": 4217,
+  "prompt_tokens": 1443709,
+  "completion_tokens": 814813,
+  "mean_latency_s": 7.717
+ },
+ "notes": {
+  "job_log_tail": "en/Qwen2.5-14B-Instruct) tp=1 arms=[base arch rag lora combined]\nserver up after ~70s\n200/4265 ok=200 11s\n400/4265 ok=400 21s\n600/4265 ok=600 29s\n800/4265 ok=800 39s\n1000/4265 ok=1000 52s\n1200/4265 ok=1200 70s\n1400/4265 ok=1400 99s\n1600/4265 ok=1600 121s\n1800/4265 ok=1800 147s\n2000/4265 ok=2000 169s\n2200/4265 ok=2200 196s\n2400/4265 ok=2400 223s\n2600/4265 ok=2600 247s\n2800/4265 ok=2800 274s\n3000/4265 ok=3000 306s\n3200/4265 ok=3200 337s\n3400/4265 ok=3400 370s\n3600/4265 ok=3593 400s\n3800/4265 ok=3782 436s\n4000/4265 ok=3968 474s\n4200/4265 ok=4155 513s\nDONE qwen2.5-14b: 4217/4265 non-empty in 523s\n"
+ }
+}

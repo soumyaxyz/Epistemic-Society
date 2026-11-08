@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-olmo2-7b-64203",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:14:34",
+ "ended": "2026-11-08T16:19:21",
+ "elapsed": "00:04:47",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-olmo2-7b writer_grid.sbatch",
+ "config": {
+  "label": "olmo2-7b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 4096,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "allenai/OLMo-2-1124-7B-Instruct": "470b1fba1ae01581f270116362ee4aa1b97f4c84"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64203",
+   "node": "g4-standard-48-8",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/olmo2-7b.jsonl": {
+   "sha256": "47b883c47a295878c7514e52174251cff21ac83a853b38fcd5430ee82cd91a88",
+   "bytes": 3499446
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 751959,
+  "completion_tokens": 516719,
+  "mean_latency_s": 4.983
+ },
+ "notes": {
+  "job_log_tail": "job 64203 on g4-standard-48-8: olmo2-7b (allenai/OLMo-2-1124-7B-Instruct) tp=1 arms=[base arch rag]\nserver up after ~90s\n200/2559 ok=200 5s\n400/2559 ok=400 8s\n600/2559 ok=600 11s\n800/2559 ok=800 14s\n1000/2559 ok=1000 24s\n1200/2559 ok=1200 37s\n1400/2559 ok=1400 60s\n1600/2559 ok=1600 76s\n1800/2559 ok=1800 98s\n2000/2559 ok=2000 123s\n2200/2559 ok=2200 156s\n2400/2559 ok=2400 189s\nDONE olmo2-7b: 2559/2559 non-empty in 203s\n"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-mistral-small-24b-64211",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:28:04",
+ "ended": "2026-11-08T16:35:27",
+ "elapsed": "00:07:23",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-mistral-small-24b writer_grid.sbatch",
+ "config": {
+  "label": "mistral-small-24b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "mistralai/Mistral-Small-24B-Instruct-2501": "9527884be6e5616bdd54de542f9ae13384489724"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64211",
+   "node": "g4-standard-48-3",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/mistral-small-24b.jsonl": {
+   "sha256": "fe70cfdc2935a35db4c010d7f1a735b439077df789d112e908b9abfb72350712",
+   "bytes": 4912923
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 1216986,
+  "completion_tokens": 448516,
+  "mean_latency_s": 8.775
+ },
+ "notes": {
+  "job_log_tail": "job 64211 on g4-standard-48-3: mistral-small-24b (mistralai/Mistral-Small-24B-Instruct-2501) tp=1 arms=[base arch rag]\nserver up after ~90s\n200/2559 ok=200 23s\n400/2559 ok=400 38s\n600/2559 ok=600 52s\n800/2559 ok=800 69s\n1000/2559 ok=1000 89s\n1200/2559 ok=1200 117s\n1400/2559 ok=1400 157s\n1600/2559 ok=1600 184s\n1800/2559 ok=1800 215s\n2000/2559 ok=2000 251s\n2200/2559 ok=2200 301s\n2400/2559 ok=2400 350s\nDONE mistral-small-24b: 2559/2559 non-empty in 357s\n"
+ }
+}

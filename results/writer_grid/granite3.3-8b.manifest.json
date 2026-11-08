@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-granite3.3-8b-64205",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:18:04",
+ "ended": "2026-11-08T16:23:48",
+ "elapsed": "00:05:44",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-granite3.3-8b writer_grid.sbatch",
+ "config": {
+  "label": "granite3.3-8b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "ibm-granite/granite-3.3-8b-instruct": "51dd4bc2ade4059a6bd87649d68aa11e4fb2529b"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64205",
+   "node": "g4-standard-48-10",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/granite3.3-8b.jsonl": {
+   "sha256": "e4582306fe1af6bd5d70582c7e66bc87e106175351e32de1809f52b3c7b40b44",
+   "bytes": 6783626
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 909827,
+  "completion_tokens": 711804,
+  "mean_latency_s": 6.375
+ },
+ "notes": {
+  "job_log_tail": "job 64205 on g4-standard-48-10: granite3.3-8b (ibm-granite/granite-3.3-8b-instruct) tp=1 arms=[base arch rag]\nserver up after ~90s\n200/2559 ok=200 18s\n400/2559 ok=400 29s\n600/2559 ok=600 42s\n800/2559 ok=800 57s\n1000/2559 ok=1000 71s\n1200/2559 ok=1200 90s\n1400/2559 ok=1400 114s\n1600/2559 ok=1600 133s\n1800/2559 ok=1800 157s\n2000/2559 ok=2000 186s\n2200/2559 ok=2200 214s\n2400/2559 ok=2400 243s\nDONE granite3.3-8b: 2559/2559 non-empty in 259s\n"
+ }
+}

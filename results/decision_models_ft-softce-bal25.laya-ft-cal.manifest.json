@@ -1,0 +1,77 @@
+{
+ "run_id": "decision_models-20261108T174310-64236",
+ "kind": "decision_models",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-08T17:43:10-0500",
+ "wall_seconds": 0.0,
+ "command": "code/simulator/evaluation/decision_models.py --models laya-ft-cal --laya-ft-path models/laya-enron-ft-softce-bal25 --out results/decision_models_ft-softce-bal25.json",
+ "config": {
+  "models": [
+   "laya-ft-cal"
+  ],
+  "calib_n": 4000,
+  "laya_ft_path": "models/laya-enron-ft-softce-bal25",
+  "out": "results/decision_models_ft-softce-bal25.json",
+  "question": {
+   "replied": {
+    "type": "noul",
+    "instructions": "Will the recipient write a reply to the sender of this email within the next seven days?"
+   }
+  }
+ },
+ "code": {
+  "commit": "2e911a8eb70dd6337ad14912e79ecf0afca3d27f",
+  "branch": "writer-grid-v2",
+  "dirty": false,
+  "synced": "2026-11-08T17:09:40-0500"
+ },
+ "models": {
+  "convaiinnovations/laya": "7b928d828b7b0e022f929d9bd2e44165aa270148"
+ },
+ "environment": {
+  "host": "g4-standard-48-3",
+  "python": "3.12.8",
+  "packages": {
+   "numpy": "2.2.6",
+   "sklearn": "1.6.1",
+   "torch": "2.11.0+cu129",
+   "transformers": "5.12.0",
+   "laya": "0.4.30"
+  },
+  "slurm": {
+   "SLURM_JOB_ID": "64236",
+   "SLURM_JOB_NAME": "laya-ft-softce-bal25",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-1",
+   "SLURM_JOB_NODELIST": "g4-standard-48-3",
+   "SLURM_GPUS_ON_NODE": "1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:"
+  }
+ },
+ "inputs": {
+  "code/calibration/decisions/G-train.jsonl": "91c600df7729d324cb0bf716e67fcd7296671bb6f49c9116c6f6aa20bf53c008",
+  "code/calibration/decisions/G-dev.jsonl": "5a11382a2b59136d1a7e276de369163dd6ace6fb2c4fea807054982e4ce07668",
+  "models/laya-enron-ft-softce-bal25/model.safetensors": "10d4e7421146fee9dd17f2f2406889fa71f411c74e4bdde21f83dfea3eb5a64b"
+ },
+ "outputs": {
+  "results/decision_models_ft-softce-bal25.json": {
+   "sha256": "a0d88ec98aff52ca571e9df83cb07d4a03e2d80e96f5b854c43585004c2aa3c2",
+   "bytes": 453
+  }
+ },
+ "metrics": {
+  "laya-ft-cal": {
+   "n": 6000,
+   "log_loss": 0.1597072380644562,
+   "brier": 0.03769226066948759,
+   "auroc": 0.6970666115809407,
+   "ece": 0.018566100836060164,
+   "mean_p": 0.05559387183501779,
+   "rate": 0.03933333333333333
+  }
+ },
+ "notes": {}
+}

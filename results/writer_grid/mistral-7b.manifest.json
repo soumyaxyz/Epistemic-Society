@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-mistral-7b-64202",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:14:04",
+ "ended": "2026-11-08T16:18:50",
+ "elapsed": "00:04:46",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-mistral-7b writer_grid.sbatch",
+ "config": {
+  "label": "mistral-7b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "mistralai/Mistral-7B-Instruct-v0.3": "c170c708c41dac9275d15a8fff4eca08d52bab71"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64202",
+   "node": "g4-standard-48-6",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/mistral-7b.jsonl": {
+   "sha256": "ef91fa20e99b78fcb3556c8b81e9e8a4c07266136cd561c6708245c3a9f50677",
+   "bytes": 3854563
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 800883,
+  "completion_tokens": 705761,
+  "mean_latency_s": 5.239
+ },
+ "notes": {
+  "job_log_tail": "job 64202 on g4-standard-48-6: mistral-7b (mistralai/Mistral-7B-Instruct-v0.3) tp=1 arms=[base arch rag]\nserver up after ~80s\n200/2559 ok=200 18s\n400/2559 ok=400 30s\n600/2559 ok=600 42s\n800/2559 ok=800 54s\n1000/2559 ok=1000 68s\n1200/2559 ok=1200 83s\n1400/2559 ok=1400 102s\n1600/2559 ok=1600 117s\n1800/2559 ok=1800 135s\n2000/2559 ok=2000 157s\n2200/2559 ok=2200 180s\n2400/2559 ok=2400 201s\nDONE mistral-7b: 2559/2559 non-empty in 213s\n"
+ }
+}
