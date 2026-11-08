@@ -18,3 +18,4 @@ tinytroupe.*.log
 
 # Skeletons carry deidentified real D_G-dev text as matched references
 calibration/skeletons/
+calibration/decisions/
