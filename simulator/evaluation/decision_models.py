@@ -122,8 +122,12 @@ def main() -> None:
                 sub = train[: a.calib_n]
                 p = platt(laya_probs(sub), np.array([r["replied"] for r in sub], float), p)
                 name = "laya-zs-cal"
-        elif name == "laya-ft":
+        elif name in ("laya-ft", "laya-ft-cal"):
             p = laya_probs(dev, path=a.laya_ft_path)
+            res["laya-ft"] = score(y, p)
+            if name == "laya-ft-cal":  # Platt on the natural-rate holdout the fine-tune never saw
+                cal = load("G-train-cal")
+                p = platt(laya_probs(cal, path=a.laya_ft_path), np.array([r["replied"] for r in cal], float), p)
         else:
             raise SystemExit(f"unknown model {name}")
         res[name] = score(y, p)

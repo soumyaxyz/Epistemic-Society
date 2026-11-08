@@ -25,11 +25,12 @@ def main() -> None:
     ap.add_argument("--base", default="convaiinnovations/laya")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--data", default=str(DATA / "ft-natural.jsonl"), help="fine-tuning rows (calibration.export_laya)")
     a, extra = ap.parse_known_args()
-    cmd = [sys.executable, "-m", "laya.train_cli", "--data", str(DATA / "G-train.jsonl"), "--eval", str(DATA / "G-dev.jsonl"),
+    cmd = [sys.executable, "-m", "laya.train_cli", "--data", a.data, "--eval", str(DATA / "G-dev.jsonl"),
            "--out", a.out, "--base", a.base, "--epochs", str(a.epochs), "--device", "cuda", "--seed", str(a.seed), *extra]
     with Run("laya_finetune", {**vars(a), "extra_args": extra, "cmd": cmd},
-             inputs=[DATA / "G-train.jsonl", DATA / "G-dev.jsonl"], models=[a.base],
+             inputs=[Path(a.data), DATA / "G-dev.jsonl"], models=[a.base],
              manifest_path=Path(a.out) / "run.manifest.json") as run:
         log = Path(a.out) / "train.log"
         Path(a.out).mkdir(parents=True, exist_ok=True)
