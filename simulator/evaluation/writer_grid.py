@@ -78,6 +78,61 @@ def build_prompt(arm: str, sk: dict, cards: dict, rag: dict, rng: random.Random)
     return p
 
 
+def _byte_decoder() -> dict:
+    """Inverse of GPT-2's bytes_to_unicode: byte-level BPE symbols (Ġ, Ċ, ...) -> bytes."""
+    bs = list(range(ord("!"), ord("~") + 1)) + list(range(ord("¡"), ord("¬") + 1)) + list(range(ord("®"), ord("ÿ") + 1))
+    cs, n = bs[:], 0
+    for b in range(256):
+        if b not in bs:
+            bs.append(b)
+            cs.append(256 + n)
+            n += 1
+    return {chr(c): b for b, c in zip(bs, cs)}
+
+
+_BD = _byte_decoder()
+
+
+def normalize_output(raw: str) -> tuple[str, int]:
+    """Clean model output to the email body; returns (text, reasoning_chars).
+
+    - Undecoded byte-level BPE (vLLM returned Ġ/Ċ symbols for
+      DeepSeek-R1-Distill-Llama-8B on vllm/0.22.1) is decoded exactly.
+    - Reasoning traces are removed: <think>...</think> blocks, and R1-style
+      output whose opening <think> sits in the chat template, so only
+      '</think>' appears. An unterminated trace (budget exhausted) yields ''.
+    """
+    if raw.count("Ġ") >= 3 or "Ċ" in raw:
+        raw = bytes(_BD[ch] for ch in raw if ch in _BD).decode("utf-8", "replace")
+    reasoning = sum(map(len, THINK.findall(raw)))
+    raw = THINK.sub("", raw)
+    if "</think>" in raw:
+        pre, raw = raw.rsplit("</think>", 1)
+        reasoning += len(pre)
+    elif "<think>" in raw:
+        reasoning += len(raw)
+        raw = ""
+    return raw.strip(), reasoning
+
+
+def repair(path: Path) -> None:
+    """Re-derive 'text' from 'raw' (or from the saved text) with normalize_output, in place.
+    The original file is kept as <name>.prerepair.jsonl."""
+    rows = [json.loads(l) for l in path.open(encoding="utf-8")]
+    path.rename(path.with_suffix(".prerepair.jsonl"))
+    fixed = 0
+    with path.open("w", encoding="utf-8") as f:
+        for r in rows:
+            src = r.get("raw", r["text"])
+            text, rc = normalize_output(src)
+            if text != r["text"]:
+                fixed += 1
+                r.setdefault("raw", src)
+                r["text"], r["reasoning_chars"] = text, r.get("reasoning_chars", 0) + rc
+            f.write(json.dumps(r) + "\n")
+    print(f"repaired {fixed}/{len(rows)} rows in {path}")
+
+
 def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False,
          reasoning_effort: str | None = None) -> dict:
     req_body = {"model": model, "messages": [{"role": "user", "content": prompt}],
@@ -96,13 +151,13 @@ def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think
             msg = out["choices"][0]["message"]
             raw = msg.get("content") or ""
             reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
-            think = THINK.findall(raw)
-            text = THINK.sub("", raw)
-            if "<think>" in text:  # unterminated reasoning (ran out of tokens)
-                text = ""
-            return {"text": text.strip(), "reasoning_chars": len(reasoning) + sum(map(len, think)),
-                    "finish": out["choices"][0].get("finish_reason"), "usage": out.get("usage", {}),
-                    "latency": round(time.time() - t0, 3)}
+            text, rc = normalize_output(raw)
+            rec = {"text": text, "reasoning_chars": len(reasoning) + rc,
+                   "finish": out["choices"][0].get("finish_reason"), "usage": out.get("usage", {}),
+                   "latency": round(time.time() - t0, 3)}
+            if text != raw.strip():
+                rec["raw"] = raw  # keep the untouched model output whenever cleaning changed it
+            return rec
         except Exception as e:  # noqa: BLE001
             err = repr(e)
             time.sleep(min(60, 2 ** attempt))
@@ -110,6 +165,10 @@ def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think
 
 
 def main() -> None:
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "--repair":
+        repair(Path(sys.argv[2]))
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-label", required=True)
     ap.add_argument("--url", default="http://127.0.0.1:8000/v1/chat/completions")
