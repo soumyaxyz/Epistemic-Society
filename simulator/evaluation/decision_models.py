@@ -81,13 +81,13 @@ def laya_state(r: dict) -> dict:
             "subject": r["subject"], "body": r["body"]}
 
 
-def laya_probs(rows: list[dict], model: str | None = None, batch: int = 32) -> np.ndarray:
-    from laya import Router  # local import: optional dependency
-    router = Router()
+def laya_probs(rows: list[dict], path: str | None = None) -> np.ndarray:
+    """Zero-shot via laya.Router, or a fine-tuned local checkpoint via laya.load(path)."""
+    import laya  # local import: optional dependency
+    agent = laya.load(path) if path else laya.Router()
     out = []
     for i, r in enumerate(rows):
-        kw = {"model": model} if model else {}
-        res = router.predict(laya_state(r), QUESTION, **kw)
+        res = agent.predict(laya_state(r), QUESTION)
         out.append(float(res["answers"]["replied"]["noul"]))
         if (i + 1) % 500 == 0:
             print(f"laya {i+1}/{len(rows)}", flush=True)
@@ -104,6 +104,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["base-rate", "statistical"])
     ap.add_argument("--calib-n", type=int, default=4000, help="G-train instances used to recalibrate Laya")
+    ap.add_argument("--laya-ft-path", default=None, help="fine-tuned Laya checkpoint dir (laya-ft arm)")
     ap.add_argument("--out", type=Path, default=ROOT / "results/decision_models.json")
     a = ap.parse_args()
     train, dev = load("G-train"), load("G-dev")
@@ -121,6 +122,8 @@ def main() -> None:
                 sub = train[: a.calib_n]
                 p = platt(laya_probs(sub), np.array([r["replied"] for r in sub], float), p)
                 name = "laya-zs-cal"
+        elif name == "laya-ft":
+            p = laya_probs(dev, path=a.laya_ft_path)
         else:
             raise SystemExit(f"unknown model {name}")
         res[name] = score(y, p)
