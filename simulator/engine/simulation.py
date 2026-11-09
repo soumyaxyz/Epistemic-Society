@@ -568,7 +568,8 @@ class Simulation(DiscreteEventScheduler):
         return ReaderView(agent_id=agent_id, known=self.ledger.H(agent_id, t), believed=self.beliefs.B(agent_id, t),
                           commitments=self.commitments.C(agent_id, t),
                           claim_text=lambda c: self.claim_text(c) if self.ledger.knows(agent_id, c, t) else None,
-                          implicatures=self.implicatures)
+                          implicatures=self.implicatures,
+                          tag_text=lambda c: self.claim_text(c) if c in self.world.claims else None)
 
     def read_message(self, agent_id: str, message_id: str):
         """The recipient reads one delivered message: its reader slot turns

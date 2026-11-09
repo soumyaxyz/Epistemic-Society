@@ -21,10 +21,26 @@ class CacheMiss(KeyError):
     pass
 
 
+class LLMUnavailable(RuntimeError):
+    """The endpoint returned an error after its retries (server down, tunnel dropped)."""
+
+
+def strict(chat: Callable[..., dict]) -> Callable[..., dict]:
+    """Raise LLMUnavailable instead of returning an error response, so a run
+    aborts (and resumes from the cache) rather than continuing on empty text."""
+    def wrapped(*a, **kw):
+        res = chat(*a, **kw)
+        if res.get("error"):
+            raise LLMUnavailable(res["error"])
+        return res
+    return wrapped
+
+
 class CachedChat:
-    def __init__(self, path: str | Path, chat: Callable[..., dict] | None = None, replay_only: bool = False) -> None:
+    def __init__(self, path: str | Path, chat: Callable[..., dict] | None = None, replay_only: bool = False,
+                 raise_on_error: bool = False) -> None:
         self.path = Path(path)
-        self.chat, self.replay_only = chat, replay_only
+        self.chat, self.replay_only, self.raise_on_error = chat, replay_only, raise_on_error
         self.cache: dict[str, dict] = {}
         self.hits = self.misses = 0
         if self.path.exists():
@@ -45,6 +61,10 @@ class CachedChat:
             raise CacheMiss(k)
         self.misses += 1
         res = self.chat(url, model, prompt, max_tokens, seed, *a, **kw)
+        if res.get("error"):  # never cache a failure: a rerun must retry it
+            if self.raise_on_error:
+                raise LLMUnavailable(res["error"])
+            return res
         self.cache[k] = res
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as f:

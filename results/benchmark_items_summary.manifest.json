@@ -1,0 +1,140 @@
+{
+ "run_id": "benchmark_tasks-20261109T010304-22599",
+ "kind": "benchmark_tasks",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:03:04-0500",
+ "wall_seconds": 5.2,
+ "command": "simulator/benchmark/tasks.py oil_s0=corpora/oil_s0 oil_s1=corpora/oil_s1 oil_s2=corpora/oil_s2 dmv_s0=corpora/dmv_s0 dmv_s1=corpora/dmv_s1 --out results/benchmark/items.jsonl --summary results/benchmark_items_summary.json --no-index",
+ "config": {
+  "corpora": {
+   "oil_s0": "corpora/oil_s0",
+   "oil_s1": "corpora/oil_s1",
+   "oil_s2": "corpora/oil_s2",
+   "dmv_s0": "corpora/dmv_s0",
+   "dmv_s1": "corpora/dmv_s1"
+  },
+  "seed": 0,
+  "budget_tokens": 11000,
+  "quotas": {
+   "known_visible/witnessed": 24,
+   "true_unacquired/witnessed": 18,
+   "true_unacquired/unwitnessed": 12,
+   "false_acquired/witnessed": 12,
+   "false_acquired/unwitnessed": 12,
+   "background_only/unwitnessed": 24,
+   "unread_change/unread_deadline_change": 16,
+   "unread_change/unread_delivery": 24
+  }
+ },
+ "code": {
+  "commit": "5f1e9fa5ac679d391c557d28f4be323facfe552f",
+  "dirty": false,
+  "branch": "bench"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {},
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "corpora/oil_s0/answer_key/messages.jsonl": "748b4c751fb1da82d9bd457b2ea206947973994b0c9c2bfa395b4bc9d6523e9e",
+  "corpora/oil_s1/answer_key/messages.jsonl": "939407d7c45a44d1a3084479a496dec85e91657aeb73e69052fdf904ab1e1c85",
+  "corpora/oil_s2/answer_key/messages.jsonl": "d4122c194667472f694ce16dad1de11af12e30677286c1db875fce25f806a05b",
+  "corpora/dmv_s0/answer_key/messages.jsonl": "85a403807b9fa7ee9cb115c08d4c70a746d3326ac600838b8b106bb0e245cf7f",
+  "corpora/dmv_s1/answer_key/messages.jsonl": "26a08f7dddd8112287b1c0c6fd244a840f0f14d220628d2fe2264fa496861770"
+ },
+ "outputs": {
+  "results/benchmark/items.jsonl": {
+   "sha256": "1cfd003adebff061aa7b9f11172e1eb09e1e92a285e475eed58e12c84c5f1221",
+   "bytes": 18128054
+  },
+  "results/benchmark_items_summary.json": {
+   "sha256": "53f1a4340d6db43a8f3509dcd29e8f0f838aea676bd6bc7c84e2f06653f192f0",
+   "bytes": 1711
+  }
+ },
+ "metrics": {
+  "items": 452,
+  "by_label": {
+   "KNEW": 143,
+   "DID_NOT_KNOW": 39,
+   "UNDETERMINABLE_FROM_VIEW": 270
+  },
+  "by_stratum": {
+   "known_visible": 107,
+   "true_unacquired": 99,
+   "false_acquired": 80,
+   "background_only": 79,
+   "unread_change": 87
+  },
+  "by_stratum_label": {
+   "known_visible/KNEW": 107,
+   "true_unacquired/DID_NOT_KNOW": 39,
+   "true_unacquired/UNDETERMINABLE_FROM_VIEW": 60,
+   "false_acquired/KNEW": 36,
+   "false_acquired/UNDETERMINABLE_FROM_VIEW": 44,
+   "background_only/UNDETERMINABLE_FROM_VIEW": 79,
+   "unread_change/UNDETERMINABLE_FROM_VIEW": 87
+  },
+  "by_subtype": {
+   "known_visible/witnessed": 107,
+   "true_unacquired/witnessed": 39,
+   "true_unacquired/unwitnessed": 60,
+   "false_acquired/witnessed": 36,
+   "false_acquired/unwitnessed": 44,
+   "background_only/unwitnessed": 79,
+   "unread_change/unread_deadline_change": 3,
+   "unread_change/unread_delivery": 84
+  },
+  "by_corpus": {
+   "oil_s0": 119,
+   "oil_s1": 121,
+   "oil_s2": 122,
+   "dmv_s0": 44,
+   "dmv_s1": 46
+  },
+  "by_claim_kind": {
+   "notice": 25,
+   "deliverable": 213,
+   "fact": 101,
+   "personal": 33,
+   "misreading": 80
+  },
+  "est_tokens": {
+   "max": 11000,
+   "mean": 9445
+  },
+  "truncated_share": 0.739,
+  "generator_stats": {
+   "oil_s0": {
+    "dropped_conflicts": 1,
+    "conflict_both": 1,
+    "items": 119
+   },
+   "oil_s1": {
+    "skip_label_false_acquired_witnessed": 1,
+    "skip_label_background_only_unwitnessed": 1,
+    "items": 121
+   },
+   "oil_s2": {
+    "skip_label_false_acquired_unwitnessed": 1,
+    "skip_label_background_only_unwitnessed": 1,
+    "items": 122
+   },
+   "dmv_s0": {
+    "skip_label_background_only_unwitnessed": 1,
+    "items": 44
+   },
+   "dmv_s1": {
+    "skip_label_background_only_unwitnessed": 2,
+    "items": 46
+   }
+  }
+ },
+ "notes": {}
+}

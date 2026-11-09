@@ -1,0 +1,95 @@
+{
+ "run_id": "closed_world-20261109T012101-64346",
+ "kind": "closed_world",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:21:01-0500",
+ "wall_seconds": 519.5,
+ "command": "code-bench/simulator/evaluation/closed_world.py --gen results/writer_grid_v2_crossjudge/gen --out results/writer_grid_v2_crossjudge/cw --controls --workers 64 --hf-model openai/gpt-oss-120b",
+ "config": {
+  "url": "http://127.0.0.1:8000/v1/chat/completions",
+  "served_name": "pkg-sim",
+  "hf_model": "openai/gpt-oss-120b",
+  "gen": "results/writer_grid_v2_crossjudge/gen",
+  "out": "results/writer_grid_v2_crossjudge/cw",
+  "only": null,
+  "controls": true,
+  "workers": 64,
+  "limit": 0,
+  "decoding": {
+   "temperature": 0,
+   "json_schema": true,
+   "thinking": false
+  }
+ },
+ "code": {
+  "commit": "c2534cf460f256b190d523459dfbcca76f27d11f",
+  "branch": "bench",
+  "dirty": false,
+  "synced": "2026-11-09T01:09:24-0500"
+ },
+ "models": {
+  "openai/gpt-oss-120b": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+ },
+ "environment": {
+  "host": "g4-standard-48-3",
+  "python": "3.12.8",
+  "packages": {},
+  "slurm": {
+   "SLURM_JOB_ID": "64346",
+   "SLURM_JOB_NAME": "xjudge-gptoss120b",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-1",
+   "SLURM_JOB_NODELIST": "g4-standard-48-3",
+   "SLURM_GPUS_ON_NODE": "1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:",
+   "PKG_TP": "1",
+   "PKG_MODEL": "openai/gpt-oss-120b",
+   "PKG_LORA_PATH": "",
+   "PKG_NOTHINK": "0",
+   "PKG_ENFORCE_EAGER": "1",
+   "PKG_JUDGE_REASONING_EFFORT": "low",
+   "PKG_MAXLEN": "16384",
+   "PKG_JUDGE_MAX_TOKENS": "4000",
+   "PKG_VLLM_MODULE": "vllm/0.22.1"
+  }
+ },
+ "inputs": {
+  "code-bench/calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "code-bench/calibration/skeletons/dev_skeletons_claims.jsonl": "56cba36bcf7ddebdb663b6d4854b5086831e1388a3e07bb8b55748545ff702e0"
+ },
+ "outputs": {
+  "results/writer_grid_v2_crossjudge/cw/control_real.cw.jsonl": {
+   "sha256": "dd7d64e8a2ca1e9c78b4624840a8ae0b62acabebf4d70d1c4f399b8d6063f242",
+   "bytes": 86472
+  },
+  "results/writer_grid_v2_crossjudge/cw/control_shuffled.cw.jsonl": {
+   "sha256": "fa9c04ba17959c8189e5f0fb81a6685b42abb1f145b85437fdc7817852d0b57b",
+   "bytes": 190008
+  },
+  "results/writer_grid_v2_crossjudge/cw/mistral-small-24b.cw.jsonl": {
+   "sha256": "d8f6f98c4d8e6a377b17220c988acbaffabbcc3a98247d4059ed63cde870d83b",
+   "bytes": 57635
+  },
+  "results/writer_grid_v2_crossjudge/cw/phi-4.cw.jsonl": {
+   "sha256": "e809de24fb57d922f8904c065f475e1e88777fcbed5733f19394726c7418fa79",
+   "bytes": 99452
+  },
+  "results/writer_grid_v2_crossjudge/cw/qwen2.5-14b.cw.jsonl": {
+   "sha256": "2f3c2655175c64a42d0293c6be52144be7c9cf0451c0be48c68e133235862520",
+   "bytes": 84766
+  },
+  "results/writer_grid_v2_crossjudge/cw/qwen3-32b.cw.jsonl": {
+   "sha256": "73f38e778c457cacf3ab0c88d2a178083887100b269d2d61439ce0c5f98eabc1",
+   "bytes": 48889
+  }
+ },
+ "metrics": {
+  "judged": 900,
+  "errors": 1,
+  "wall_s": 519.5
+ },
+ "notes": {}
+}

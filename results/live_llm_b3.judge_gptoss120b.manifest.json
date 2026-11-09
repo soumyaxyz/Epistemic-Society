@@ -1,0 +1,68 @@
+{
+ "run_id": "live_run_judge-20261109T102102-64396",
+ "kind": "live_run_judge",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T10:21:02-0500",
+ "wall_seconds": 829.7,
+ "command": "code-bench/simulator/evaluation/live_run.py judge --inp results/live_llm/judge_in.jsonl --out results/live_llm/judge_gptoss120b.jsonl --workers 64 --judge-model openai/gpt-oss-120b",
+ "config": {
+  "cmd": "judge",
+  "corpus": null,
+  "inp": "results/live_llm/judge_in.jsonl",
+  "out": "results/live_llm/judge_gptoss120b.jsonl",
+  "judge": null,
+  "judge_model": "openai/gpt-oss-120b",
+  "url": "http://127.0.0.1:8000/v1/chat/completions",
+  "workers": 64
+ },
+ "code": {
+  "commit": "779402e85466c542b4205d8fa30c4dd20e57c9ed",
+  "branch": "bench",
+  "dirty": false,
+  "synced": "2026-11-09T10:17:02-0500"
+ },
+ "models": {
+  "openai/gpt-oss-120b": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+ },
+ "environment": {
+  "host": "g4-standard-48-3",
+  "python": "3.12.8",
+  "packages": {},
+  "slurm": {
+   "SLURM_JOB_ID": "64396",
+   "SLURM_JOB_NAME": "live-judge-gptoss120b",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-1",
+   "SLURM_JOB_NODELIST": "g4-standard-48-3",
+   "SLURM_GPUS_ON_NODE": "1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:",
+   "PKG_TP": "1",
+   "PKG_MODEL": "openai/gpt-oss-120b",
+   "PKG_LORA_PATH": "",
+   "PKG_NOTHINK": "0",
+   "PKG_ENFORCE_EAGER": "1",
+   "PKG_JUDGE_REASONING_EFFORT": "low",
+   "PKG_MAXLEN": "16384",
+   "PKG_JUDGE_MAX_TOKENS": "4000",
+   "PKG_VLLM_MODULE": "vllm/0.22.1"
+  }
+ },
+ "inputs": {
+  "results/live_llm/judge_in.jsonl": "baf8082174b9ca3ecc312c835ee783498819c09621c0ff43f813854c8fcde77d"
+ },
+ "outputs": {
+  "results/live_llm/judge_gptoss120b.jsonl": {
+   "sha256": "06a472647fdb911ffbc7bed598bb97020290e92d1b7236150f900ac6a98ef45c",
+   "bytes": 1677465
+  }
+ },
+ "metrics": {
+  "judged": 3567,
+  "errors": 1,
+  "previously_done": 0
+ },
+ "notes": {}
+}

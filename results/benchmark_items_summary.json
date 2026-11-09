@@ -1,0 +1,78 @@
+{
+ "items": 452,
+ "by_label": {
+  "KNEW": 143,
+  "DID_NOT_KNOW": 39,
+  "UNDETERMINABLE_FROM_VIEW": 270
+ },
+ "by_stratum": {
+  "known_visible": 107,
+  "true_unacquired": 99,
+  "false_acquired": 80,
+  "background_only": 79,
+  "unread_change": 87
+ },
+ "by_stratum_label": {
+  "known_visible/KNEW": 107,
+  "true_unacquired/DID_NOT_KNOW": 39,
+  "true_unacquired/UNDETERMINABLE_FROM_VIEW": 60,
+  "false_acquired/KNEW": 36,
+  "false_acquired/UNDETERMINABLE_FROM_VIEW": 44,
+  "background_only/UNDETERMINABLE_FROM_VIEW": 79,
+  "unread_change/UNDETERMINABLE_FROM_VIEW": 87
+ },
+ "by_subtype": {
+  "known_visible/witnessed": 107,
+  "true_unacquired/witnessed": 39,
+  "true_unacquired/unwitnessed": 60,
+  "false_acquired/witnessed": 36,
+  "false_acquired/unwitnessed": 44,
+  "background_only/unwitnessed": 79,
+  "unread_change/unread_deadline_change": 3,
+  "unread_change/unread_delivery": 84
+ },
+ "by_corpus": {
+  "oil_s0": 119,
+  "oil_s1": 121,
+  "oil_s2": 122,
+  "dmv_s0": 44,
+  "dmv_s1": 46
+ },
+ "by_claim_kind": {
+  "notice": 25,
+  "deliverable": 213,
+  "fact": 101,
+  "personal": 33,
+  "misreading": 80
+ },
+ "est_tokens": {
+  "max": 11000,
+  "mean": 9445
+ },
+ "truncated_share": 0.739,
+ "generator_stats": {
+  "oil_s0": {
+   "dropped_conflicts": 1,
+   "conflict_both": 1,
+   "items": 119
+  },
+  "oil_s1": {
+   "skip_label_false_acquired_witnessed": 1,
+   "skip_label_background_only_unwitnessed": 1,
+   "items": 121
+  },
+  "oil_s2": {
+   "skip_label_false_acquired_unwitnessed": 1,
+   "skip_label_background_only_unwitnessed": 1,
+   "items": 122
+  },
+  "dmv_s0": {
+   "skip_label_background_only_unwitnessed": 1,
+   "items": 44
+  },
+  "dmv_s1": {
+   "skip_label_background_only_unwitnessed": 2,
+   "items": 46
+  }
+ }
+}

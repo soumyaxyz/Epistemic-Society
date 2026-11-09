@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -73,30 +74,97 @@ def test_llm_writer_output_with_reasoning_trace_is_cleaned():
     assert text == "Hi Bob [#F1]" and rc > 0
 
 
-def test_llm_reader_maps_tags_and_registers_misreadings():
+def label_of(prompt: str, content: str) -> str:
+    return re.search(r"(S\d+)\. " + re.escape(content), prompt).group(1)
+
+
+def reader_stub(answer):
+    """answer(prompt) -> dict; returns a chat stub recording prompts and kwargs."""
+    calls = []
+
+    def chat(url, model, prompt, max_tokens, seed, *a, **k):
+        calls.append({"prompt": prompt, "kw": k})
+        return {"text": json.dumps(answer(prompt))}
+    chat.calls = calls
+    return chat
+
+
+def test_llm_reader_reads_stripped_text_maps_statements_and_registers_misreadings():
     sim = world()
     out = send(sim, speech_act="inform", claims=("F1",))
     sim.run(until=20)
-    reply = json.dumps({"speech_act": "inform", "tagged": ["F1"], "new_statements": ["the inspection is cancelled"],
-                        "implies": []})
-    reader = LLMReader("http://stub", chat=fake_chat([reply]))
+    chat = reader_stub(lambda p: {"speech_act": "inform", "stated": [label_of(p, sim.claim_text("F1"))],
+                                  "other_facts": ["the inspection is cancelled"]})
+    reader = LLMReader("http://stub", chat=chat, no_think=True)
     sim.readers["bob"] = reader
     sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
     sim.run(until=40)
     rec = out["act"].receptions["bob"]
     assert rec.understood == ("F1",) and len(rec.misread) == 1
     assert sim.world.claims[rec.misread[0]].content == "the inspection is cancelled"
-    assert "Q3 budget" not in reader.calls[0]["prompt"]  # the reader sees only its own knowledge
+    prompt = chat.calls[0]["prompt"]
+    assert "[#" not in prompt and "F1" not in prompt  # tags and ids never reach the model
+    assert "Q3 budget" not in prompt  # Bob knows nothing else, so there are no decoys
+    assert chat.calls[0]["kw"] == {"no_think": True, "temperature": 0.0}
 
 
-def test_llm_reader_cannot_acquire_tags_absent_from_the_text():
+def test_llm_reader_decoys_acquire_nothing_and_unpicked_claims_are_missed():
     sim = world()
+    sim.give("bob", "F2")
     out = send(sim, speech_act="inform", claims=("F1",))
     sim.run(until=20)
-    sim.readers["bob"] = LLMReader("http://stub", chat=fake_chat([json.dumps({"tagged": ["F1", "F2"]})]))
+    reader = LLMReader("http://stub", chat=reader_stub(lambda p: {"stated": [label_of(p, "The Q3 budget was cut by 8%")]}))
+    sim.readers["bob"] = reader
     sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
     sim.run(until=40)
-    assert not sim.ledger.knows("bob", "F2", 40)
+    assert not sim.ledger.knows("bob", "F1", 40)  # missed
+    assert reader.calls[0]["decoy_picks"] == ["F2"] and reader.calls[0]["understood"] == []
+    assert {c["claim"]: c["tagged"] for c in reader.calls[0]["candidates"]} == {"F1": True, "F2": False}
+
+
+def test_llm_reader_cannot_acquire_claims_absent_from_the_text():
+    sim = world()
+    out = send(sim, speech_act="social")
+    sim.run(until=20)
+    sim.readers["bob"] = LLMReader("http://stub", chat=reader_stub(lambda p: {"stated": ["S1", "S7", "F2"]}))
+    sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
+    sim.run(until=40)
+    assert not sim.ledger.knows("bob", "F2", 40) and not sim.ledger.knows("bob", "F1", 40)
+
+
+def test_llm_reader_parses_json_wrapped_in_text():
+    assert LLMReader.parse('Sure! ```json\n{"stated": ["S2"]}\n``` done') == {"stated": ["S2"]}
+    assert LLMReader.parse("no json") == {}
+
+
+def test_llm_writer_prompt_strips_parent_tags_and_passes_no_think():
+    sim = world()
+    first = send(sim, speech_act="inform", claims=("F1",))
+    sim.run(until=20)
+    sim.give("bob", "F1")
+    chat_calls = []
+
+    def wchat(url, model, prompt, max_tokens, seed, *a, **k):
+        chat_calls.append((prompt, k))
+        return {"text": "Thanks Alice, noted."}
+    sim.writers["bob"] = LLMWriter("http://stub", chat=wchat, no_think=True)
+    reply = SemanticAct(act_id=sim.nid("act", "bob"), sender="bob", to=("alice",), speech_act="acknowledge",
+                        in_reply_to=first["act"].act_id)
+    sim.at(30, lambda: sim.submit(reply))
+    sim.run(until=40)
+    prompt, kw = chat_calls[0]
+    assert "pipeline inspection" in prompt and "[#F1]" not in prompt and kw == {"no_think": True}
+
+
+def test_cache_never_stores_endpoint_errors(tmp_path):
+    from simulator.slots.llm_cache import CachedChat, LLMUnavailable, strict
+    bad = lambda *a, **k: {"text": "", "error": "URLError(refused)"}  # noqa: E731
+    c = CachedChat(tmp_path / "c.jsonl", bad)
+    assert c("u", "m", "p", 1, 0)["error"] and not c.cache and not (tmp_path / "c.jsonl").exists()
+    with pytest.raises(LLMUnavailable):
+        CachedChat(tmp_path / "c.jsonl", bad, raise_on_error=True)("u", "m", "p", 1, 0)
+    with pytest.raises(LLMUnavailable):
+        strict(bad)("u", "m", "p", 1, 0)
 
 
 def test_llm_extractor_flags_unmatched_statements():
@@ -201,3 +269,20 @@ def test_llm_cache_replays_identically_without_the_endpoint(tmp_path):
     assert run(replay) == first and replay.hits == 1 and len(live.calls) == 1
     with pytest.raises(CacheMiss):
         CachedChat(tmp_path / "empty.jsonl", replay_only=True)("u", "m", "p", 1, 0)
+
+
+def test_llm_reader_drops_other_facts_that_restate_offered_statements():
+    sim = world()
+    sim.give("bob", "F2")
+    out = send(sim, speech_act="inform", claims=("F1",))
+    sim.run(until=20)
+    reader = LLMReader("http://stub", chat=reader_stub(lambda p: {
+        "stated": [label_of(p, sim.claim_text("F1"))],
+        "other_facts": ["The pipeline inspection was moved to Friday.", "The Q3 budget was cut by 8%",
+                        "The crane rental ends Monday"]}))
+    sim.readers["bob"] = reader
+    sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
+    sim.run(until=40)
+    rec = out["act"].receptions["bob"]
+    assert len(rec.misread) == 1 and sim.world.claims[rec.misread[0]].content == "The crane rental ends Monday"
+    assert len(reader.calls[0]["other_facts_restating_candidates"]) == 2
