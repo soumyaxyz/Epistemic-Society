@@ -29,6 +29,7 @@ results/writer_grid_v2_cw/*.jsonl*
 # benchmark items and predictions carry generated email text and raw model output
 results/benchmark/*.jsonl
 results/benchmark/preds/
+results/benchmark/preds_live/
 # live-LLM corpora, LLM caches and judge outputs
 results/live_llm/
 # cross-judge raw outputs
