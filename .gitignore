@@ -25,3 +25,11 @@ CODE_VERSION
 results/writer_grid/*.jsonl
 results/writer_grid_v2/*.jsonl*
 results/writer_grid_v2_cw/*.jsonl*
+
+# benchmark items and predictions carry generated email text and raw model output
+results/benchmark/*.jsonl
+results/benchmark/preds/
+# live-LLM corpora, LLM caches and judge outputs
+results/live_llm/
+# cross-judge raw outputs
+results/writer_grid_v2_crossjudge/

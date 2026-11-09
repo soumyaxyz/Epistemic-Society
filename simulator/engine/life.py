@@ -545,6 +545,8 @@ class AgentRuntime:
             sim.complete_commitment(c, f"handled.{self.id}")
 
     def _follow_up(self, c, t: float) -> None:
+        if c.resolved_at is not None:  # answered (or abandoned) since the follow-up item was queued
+            return
         n = c.data.get("followups", 0)
         if n >= 1 or c.counterpart not in self.sim.mailboxes:
             self.sim.complete_commitment(c, f"followup.{self.id}", outcome="abandoned")

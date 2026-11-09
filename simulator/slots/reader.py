@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
@@ -83,7 +84,9 @@ class IdentityReader:
 class NoisyReader:
     """Misreads each understood claim with probability `p_misread`, seeded
     by (seed, reader, message): the reader takes away a distorted version
-    instead, which the engine registers as a new false claim."""
+    of the message's own sentence for that claim (a shifted number or a
+    negation, `distort_text`) instead, which the engine registers as a new
+    false claim with that content."""
 
     def __init__(self, base: Reader | None = None, p_misread: float = 0.05, seed: int = 0) -> None:
         self.base = base or IdentityReader()
@@ -96,12 +99,57 @@ class NoisyReader:
         kept: list[str] = []
         for c in res.understood:
             if rng.random() < self.p:
-                res.misread.append((c, "(as understood) " + _distort(c, rng)))
+                sentence = claim_sentence(message.body, c)
+                res.misread.append((c, distort_text(sentence, rng) if sentence else "(as understood) " + _distort(c, rng)))
             else:
                 kept.append(c)
         res.understood = kept
         res.inferred = _implied(kept, view)
         return res
+
+
+_OPENER = re.compile(r"^(FYI:|Quick update:|Heads up:|For your awareness:|Passing this along:|Here's what I have:|"
+                     r"To answer your question:|On your question:|Sure,|Re:)\s*", re.I)
+_NEGATIONS = [(" is ", " is not "), (" are ", " are not "), (" will ", " will not "), (" has ", " has not "),
+              (" have ", " have not "), (" was ", " was not "), (" needs ", " no longer needs "),
+              (" requires ", " no longer requires ")]
+
+
+def claim_sentence(body: str, claim_id: str) -> str | None:
+    """The text the message itself uses for an asserted claim: the stretch of
+    its (unquoted) line before the claim's tag, without other tags or a
+    template opener. None if the tag is absent."""
+    tag = f"[#{claim_id}]"
+    for line in unquoted(body).splitlines():
+        if tag in line:
+            before = re.sub(r"\[[#?][^\]]+\]", "|", line.split(tag)[0]).split("|")[-1]
+            before = re.split(r"(?<=[.!?])\s+", before.strip())[-1] if before.strip() else ""
+            before = _OPENER.sub("", before).strip()
+            return before or None
+    return None
+
+
+def distort_text(sentence: str, rng: random.Random) -> str:
+    """A plausible misreading of a sentence: one number shifted, else a
+    negation inserted, else the whole statement negated."""
+    nums = list(re.finditer(r"\d+", sentence))
+    if nums:
+        m = rng.choice(nums)
+        n = int(m.group())
+        if n <= 31:
+            new = max(1, n + rng.choice([-3, -2, -1, 1, 2, 3]))
+            new = new if new != n else n + 1
+        else:
+            new = n + rng.choice([-1, 1]) * max(1, n // 5)
+        return sentence[:m.start()] + str(new) + sentence[m.end():]
+    padded = f" {sentence} "
+    for a, b in _NEGATIONS:  # an already negated sentence is misread as its positive
+        if b in padded:
+            return padded.replace(b, a, 1).strip()
+    for a, b in _NEGATIONS:
+        if a in padded:
+            return padded.replace(a, b, 1).strip()
+    return "It is not the case that " + sentence[:1].lower() + sentence[1:]
 
 
 def _distort(claim_id: str, rng: random.Random) -> str:

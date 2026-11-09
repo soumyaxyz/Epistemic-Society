@@ -2,7 +2,7 @@
 
   python -m simulator.generate scenario.yaml --seed N --out DIR [--days D]
         [--decision rule|statistical] [--decision-weights W.json]
-        [--writer template|llm] [--reader identity|llm] [--llm-url URL] [--llm-model NAME]
+        [--writer template|llm] [--reader identity|noisy|llm] [--p-misread P] [--llm-url URL] [--llm-model NAME]
         [--hawkes] [--include-warmup] [--keep-tags] [--no-index]
 
 Rule mode (the default: rule decisions, template writer, identity reader) is
@@ -39,6 +39,9 @@ def make_slots(a) -> dict:
             raise SystemExit("--writer llm needs --llm-url")
         from simulator.slots.writer import LLMWriter
         kw["writer"] = LLMWriter(a.llm_url, a.llm_model, seed=a.seed, chat=chat)
+    if a.reader == "noisy":
+        from simulator.slots.reader import NoisyReader
+        kw["reader"] = NoisyReader(p_misread=a.p_misread, seed=a.seed)
     if a.reader == "llm":
         if not a.llm_url:
             raise SystemExit("--reader llm needs --llm-url")
@@ -56,7 +59,8 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--decision", default="rule", choices=["rule", "statistical", "laya", "llm_in_character"])
     ap.add_argument("--decision-weights", default=None)
     ap.add_argument("--writer", default="template", choices=["template", "llm"])
-    ap.add_argument("--reader", default="identity", choices=["identity", "llm"])
+    ap.add_argument("--reader", default="identity", choices=["identity", "noisy", "llm"])
+    ap.add_argument("--p-misread", type=float, default=0.05, help="misreading rate for --reader noisy")
     ap.add_argument("--llm-url", default=None)
     ap.add_argument("--llm-model", default="pkg-sim")
     ap.add_argument("--llm-cache", default=None, help="JSONL cache of LLM outputs keyed by input (replay, counterfactuals)")
