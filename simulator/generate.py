@@ -1,0 +1,99 @@
+"""Generate a corpus from a scenario spec.
+
+  python -m simulator.generate scenario.yaml --seed N --out DIR [--days D]
+        [--decision rule|statistical] [--decision-weights W.json]
+        [--writer template|llm] [--reader identity|llm] [--llm-url URL] [--llm-model NAME]
+        [--hawkes] [--include-warmup] [--keep-tags] [--no-index]
+
+Rule mode (the default: rule decisions, template writer, identity reader) is
+exactly reproducible from spec + seed. LLM writer/reader adapters are opt-in
+and need --llm-url (an OpenAI-compatible endpoint); their I/O is logged in
+the answer key (llm_calls.jsonl) for replay.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+from simulator.runlog import Run
+from simulator.scenario.loader import load_spec, build
+from simulator.tracking.corpus import write_corpus
+
+
+def make_slots(a) -> dict:
+    kw = {}
+    if a.decision == "statistical":
+        kw["decision"] = {"type": "statistical", "weights": a.decision_weights}
+    elif a.decision != "rule":
+        kw["decision"] = a.decision
+    if a.writer == "llm":
+        if not a.llm_url:
+            raise SystemExit("--writer llm needs --llm-url")
+        from simulator.slots.writer import LLMWriter
+        kw["writer"] = LLMWriter(a.llm_url, a.llm_model, seed=a.seed)
+    if a.reader == "llm":
+        if not a.llm_url:
+            raise SystemExit("--reader llm needs --llm-url")
+        from simulator.slots.reader import LLMReader
+        kw["reader"] = LLMReader(a.llm_url, a.llm_model)
+    return kw
+
+
+def main(argv: list[str] | None = None) -> dict:
+    ap = argparse.ArgumentParser(prog="python -m simulator.generate")
+    ap.add_argument("scenario", type=Path)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--days", type=float, default=None)
+    ap.add_argument("--decision", default="rule", choices=["rule", "statistical", "laya", "llm_in_character"])
+    ap.add_argument("--decision-weights", default=None)
+    ap.add_argument("--writer", default="template", choices=["template", "llm"])
+    ap.add_argument("--reader", default="identity", choices=["identity", "llm"])
+    ap.add_argument("--llm-url", default=None)
+    ap.add_argument("--llm-model", default="pkg-sim")
+    ap.add_argument("--hawkes", action="store_true")
+    ap.add_argument("--include-warmup", action="store_true")
+    ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
+    ap.add_argument("--no-index", action="store_true", help="do not append to results/runs/index.jsonl")
+    a = ap.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
+    with Run("generate", cfg, inputs=[a.scenario], manifest_path=a.out / "manifest.json",
+             index=not a.no_index) as run:
+        t0 = time.time()
+        spec = load_spec(a.scenario)
+        res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **make_slots(a))
+        from simulator.agents.profile import AUTHOR_PRIORS
+        from simulator.engine.priority import PRIORS
+        from simulator.scenario.schema import AUTHOR_PRIORS as SCEN_PRIORS
+        run.notes["author_priors"] = {"profile": AUTHOR_PRIORS, "priority": PRIORS, "scenario": SCEN_PRIORS,
+                                      "used_by_agent": res.priors_used}
+        t_build = time.time() - t0
+        res.sim.run(until=res.end)
+        t_sim = time.time() - t0 - t_build
+        stats = write_corpus(res, a.out, include_warmup=a.include_warmup, strip=not a.keep_tags)
+        llm_logs = []
+        for slot in (*res.sim.writers.values(), *res.sim.readers.values()):
+            llm_logs.extend(getattr(slot, "calls", []))
+        if llm_logs:
+            with (a.out / "answer_key" / "llm_calls.jsonl").open("w", encoding="utf-8") as f:
+                for row in llm_logs:
+                    f.write(json.dumps(row, default=str) + "\n")
+        stats["runtime_s"] = {"build": round(t_build, 2), "simulate": round(t_sim, 2),
+                              "total": round(time.time() - t0, 2)}
+        (a.out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
+        run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
+                             and p.parent.name not in ("inbox", "sent"))
+        run.metrics = {k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s",
+                                             "missed_deadlines", "misreadings")}
+        run.notes["seed"] = a.seed
+    print(json.dumps({k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s")},
+                     default=str))
+    return stats
+
+
+if __name__ == "__main__":
+    main()

@@ -134,7 +134,8 @@ class TemplateWriter:
             due = task.get("due")
             ask = rng.choice(["Could you send me", "Can you put together", "Would you be able to get me",
                               "Please send over"])
-            lines.append(f"{ask} {noun}" + (f" by {ctx.when(due)}?" if due is not None else "?"))
+            end = "." if ask.startswith("Please") else "?"
+            lines.append(f"{ask} {noun}" + (f" by {ctx.when(due)}{end}" if due is not None else end))
             lines.extend(claim_sentences(act.claims))
             lines.extend(f"Re: {s}" for s in ref_sentences(act.refs))
         elif sa == "question":

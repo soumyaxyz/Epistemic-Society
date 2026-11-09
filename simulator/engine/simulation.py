@@ -203,12 +203,12 @@ class Simulation(DiscreteEventScheduler):
         return person
 
     def add_agent(self, profile, *, decision=None, writer: Writer | None = None, reader: Reader | None = None,
-                  hawkes: bool = False):
+                  hawkes: bool = False, domain: str | None = None):
         """Register a full agent: identity, profile, and its life loop.
         Automated identities get no life loop (see simulator/engine/automated.py)."""
         from simulator.engine.life import AgentRuntime
         self.add_person(profile.agent_id, profile.name, actor_type=profile.actor_type, style=profile.style,
-                        writer=writer, reader=reader)
+                        writer=writer, reader=reader, domain=domain)
         self.profiles[profile.agent_id] = profile
         for other in profile.relationships:
             self.address_book[profile.agent_id].add(other)

@@ -156,7 +156,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
         if p is None:
             continue
         model = make_decision_model(a.get("decision") or gen_decision, sim.agents)
-        rt = sim.add_agent(p, decision=model, writer=writer, reader=reader, hawkes=hawkes)
+        dom = (orgs.get(p.org) or {}).get("domain") if p.org else st.get("personal_domain", "mail.example.net")
+        rt = sim.add_agent(p, decision=model, writer=writer, reader=reader, hawkes=hawkes, domain=dom)
         for r in a.get("recurring", []) or []:
             rt.recurring.append({"id": f"{p.agent_id}.{r['id']}", "description": r["description"],
                                  "weekday": parse_days([r.get("weekday", "Fri")])[0], "hour": float(r.get("hour", 16)),

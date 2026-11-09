@@ -44,6 +44,7 @@ INTENT_IMPORTANCE = {"routine_request": 0.45, "fyi": 0.4, "question": 0.4, "soci
                      "schedule_meeting": 0.45, "chat_ping": 0.35}
 DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", "your notes on {t}",
                  "the {t} draft", "an update on {t}", "the {t} figures for this week"]
+CC_INTENTS = {"routine_request", "fyi", "status_update", "coordinate", "question", "inform", "deliver"}
 PERSONAL_PLANS = ["I'm taking Friday afternoon off", "I'll be out at a dentist appointment Tuesday morning",
                   "we're heading out of town this weekend", "I'm working from home tomorrow",
                   "I'm coaching my kid's soccer game Saturday", "I'm finally repainting the kitchen this weekend"]
@@ -95,6 +96,7 @@ class AgentRuntime:
         self.sent_to: Counter = Counter()
         self.received_from: Counter = Counter()
         self.impacts: list[dict] = []
+        self.told: dict[str, set[str]] = {}  # claim -> who I already told (my own memory of my sends)
         self._C: list = []
 
     # ------------------------------------------------------------- timing
@@ -455,7 +457,8 @@ class AgentRuntime:
         understood = tuple(rec.understood) if rec else ()
         perceived = (rec.perceived_act if rec else None) or act.speech_act
         topics, cat = tuple(act.topics), act.category
-        fwd = [a for a, w in self.shortlist(cat, topics) if a != msg.sender and a not in msg.to and a not in msg.cc]
+        fwd = [a for a, w in self.shortlist(cat, topics) if a != msg.sender and a not in msg.to and a not in msg.cc
+               and not all(a in self.told.get(c, set()) for c in understood)]
         s = self.state(item_kind="mail", speech_act=perceived, sender=msg.sender,
                        n_recipients=len(msg.to) + len(msg.cc), is_to=self.id in msg.to,
                        status="reply" if act.in_reply_to else ("forward" if act.forward_of else "new"),
@@ -657,7 +660,8 @@ class AgentRuntime:
             if claims:
                 cl = sim.world.claims[claims[0]]
                 to = self._choose(kind, cl.category, cl.topics, self.rng.choice([1, 1, 2]), t=t, mode=mode)
-                to = [a for a in to if sim.ledger.provenance(self.id, claims[0]).source_agent != a]
+                to = [a for a in to if sim.ledger.provenance(self.id, claims[0]).source_agent != a
+                      and a not in self.told.get(claims[0], set())]
                 if to:
                     self.send(to, "inform", claims=claims, topics=cl.topics, category=cl.category, intent=kind,
                               channel=self._pick_channel(self.state(item_kind="intent", speech_act="inform",
@@ -710,7 +714,8 @@ class AgentRuntime:
         elif kind == "inform":
             to = [a for a, w in sorted(self.shortlist(it.category, it.topics), key=lambda x: -x[1]) if w >= 0.35]
             rec = sim.ledger.provenance(self.id, it.claims[0]) if it.claims else None
-            to = [a for a in to if rec is None or rec.source_agent != a][:3]
+            to = [a for a in to if (rec is None or rec.source_agent != a)
+                  and a not in self.told.get(it.claims[0], set())][:3]
             claims = tuple(c for c in it.claims if self._shareable(c))
             if to and claims:
                 self.send(to, "inform", claims=claims, topics=it.topics, category=it.category, intent=kind,
@@ -730,6 +735,15 @@ class AgentRuntime:
         to = tuple(a for a in to if a != self.id)
         if not to:
             return None
+        if (in_reply_to is None and forward_of is None and channel == "email" and not cc
+                and intent in CC_INTENTS and self.rng.random() < self.p.traits.cc_rate):
+            cands = [o for o, r in self.p.relationships.items() if r.type in ("manager", "colleague", "report")
+                     and o not in to and o in self.sim.mailboxes and self.p.relevance(o, category) >= 0.2]
+            if cands:
+                if self.p.manager in cands and self.rng.random() < 0.5:
+                    cc = (self.p.manager,)
+                else:
+                    cc = (self.rng.choice(sorted(cands)),)
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
                           cc=tuple(a for a in cc if a != self.id and a not in to), channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
@@ -739,6 +753,8 @@ class AgentRuntime:
         if out is not None:
             for r in act.recipients:
                 self.sent_to[r] += 1
+                for c in act.claims:
+                    self.told.setdefault(c, set()).add(r)
         return out
 
 

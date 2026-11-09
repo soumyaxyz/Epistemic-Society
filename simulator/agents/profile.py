@@ -83,6 +83,7 @@ class Traits:
     media_habit: float = 0.6  # news exposure
     forward_propensity: float = 0.3
     reply_all: float = 0.2
+    cc_rate: float = 0.25  # new threads that cc a manager or colleague
 
 
 AUTHOR_PRIORS = {
