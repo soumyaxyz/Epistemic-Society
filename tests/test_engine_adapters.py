@@ -269,3 +269,20 @@ def test_llm_cache_replays_identically_without_the_endpoint(tmp_path):
     assert run(replay) == first and replay.hits == 1 and len(live.calls) == 1
     with pytest.raises(CacheMiss):
         CachedChat(tmp_path / "empty.jsonl", replay_only=True)("u", "m", "p", 1, 0)
+
+
+def test_llm_reader_drops_other_facts_that_restate_offered_statements():
+    sim = world()
+    sim.give("bob", "F2")
+    out = send(sim, speech_act="inform", claims=("F1",))
+    sim.run(until=20)
+    reader = LLMReader("http://stub", chat=reader_stub(lambda p: {
+        "stated": [label_of(p, sim.claim_text("F1"))],
+        "other_facts": ["The pipeline inspection was moved to Friday.", "The Q3 budget was cut by 8%",
+                        "The crane rental ends Monday"]}))
+    sim.readers["bob"] = reader
+    sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
+    sim.run(until=40)
+    rec = out["act"].receptions["bob"]
+    assert len(rec.misread) == 1 and sim.world.claims[rec.misread[0]].content == "The crane rental ends Monday"
+    assert len(reader.calls[0]["other_facts_restating_candidates"]) == 2

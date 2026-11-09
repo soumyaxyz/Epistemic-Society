@@ -159,6 +159,19 @@ def _distort(claim_id: str, rng: random.Random) -> str:
                        "something different from"]) + f" [{claim_id}]"
 
 
+_WORD = re.compile(r"[a-z0-9$%]+")
+
+
+def _restates(a: str, b: str, thr: float = 0.6) -> bool:
+    """True if one sentence's content words (length >= 3) are mostly contained in the other's."""
+    wa = {w for w in _WORD.findall(a.lower()) if len(w) >= 3}
+    wb = {w for w in _WORD.findall(b.lower()) if len(w) >= 3}
+    if not wa or not wb:
+        return False
+    inter = len(wa & wb)
+    return inter / len(wa) >= thr or inter / len(wb) >= thr
+
+
 class LLMReader:
     """Recipient-side LLM reader (live mode).
 
@@ -246,13 +259,16 @@ class LLMReader:
                 picked.append(cands[int(m.group(1)) - 1])
         understood = list(dict.fromkeys(c for c, _t, tagged in picked if tagged))
         decoy_picks = list(dict.fromkeys(c for c, _t, tagged in picked if not tagged))
-        other = [str(x).strip() for x in (data.get("other_facts") or []) if str(x).strip()]
+        other_all = [str(x).strip() for x in (data.get("other_facts") or []) if str(x).strip()]
+        # a model often repeats an offered statement under other_facts: that is not a new statement
+        other = [x for x in other_all if not any(_restates(x, text) for _c, text, _t in cands)]
         act = data.get("speech_act") if data.get("speech_act") in self.ACTS else message.meta.get("speech_act")
         own = unquoted(message.body)
         self.calls.append({"message_id": message.message_id, "reader": view.agent_id, "prompt": prompt,
                            "response": res, "parsed": bool(data),
                            "candidates": [{"claim": c, "tagged": t} for c, _x, t in cands],
-                           "understood": understood, "decoy_picks": decoy_picks, "other_facts": other})
+                           "understood": understood, "decoy_picks": decoy_picks, "other_facts": other,
+                           "other_facts_restating_candidates": [x for x in other_all if x not in other]})
         return ReadResult(understood=understood, mentioned=list(dict.fromkeys(MENTION_MARK.findall(own))),
                           inferred=_implied(understood, view), misread=[(None, x) for x in other],
                           perceived_act=act, task=message.meta.get("task"), meeting=message.meta.get("meeting"),
