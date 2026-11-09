@@ -134,6 +134,10 @@ def compare(wg2: Path, new_dir: Path, sample_path: Path) -> dict:
                                     "cross_judge": rank("cross_judge", "coverage", True)},
                        "fabrication": {"qwen3-32b_judge": rank("qwen3-32b_judge", "fabrication", False),
                                        "cross_judge": rank("cross_judge", "fabrication", False)}}
+    # judge sanity: each reference against another email's claims (pairs differ between runs: unpaired)
+    sh_old = [r for r in _jsonl(wg2 / "results/writer_grid_v2_cw/control_shuffled.cw.jsonl") if not r.get("error")]
+    sh_new = [r for r in _jsonl(new_dir / "control_shuffled.cw.jsonl") if not r.get("error")]
+    out["_control_shuffled_unpaired"] = {"qwen3-32b_judge": _agg(sh_old), "cross_judge": _agg(sh_new)}
     out["_sample"] = {k: v for k, v in sample.items() if k != "skeleton_ids"}
     return out
 

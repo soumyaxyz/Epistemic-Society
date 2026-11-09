@@ -1,0 +1,241 @@
+{
+ "qwen3-32b/base": {
+  "qwen3-32b_judge": {
+   "emails": 150,
+   "coverage": 0.9749,
+   "fabrication": 0.0102,
+   "fabrication_fact_only": 0.0082,
+   "full_coverage_rate": 0.9467,
+   "any_unauthorized_rate": 0.04
+  },
+  "cross_judge": {
+   "emails": 150,
+   "coverage": 0.9639,
+   "fabrication": 0.0093,
+   "fabrication_fact_only": 0.0,
+   "full_coverage_rate": 0.9333,
+   "any_unauthorized_rate": 0.06
+  },
+  "agreement": {
+   "emails": 150,
+   "claims": 996,
+   "stated_claim_agreement": 0.9809,
+   "stated_claim_kappa": 0.679,
+   "any_unauthorized_agreement": 0.9267,
+   "any_unauthorized_kappa": 0.2297
+  }
+ },
+ "qwen2.5-14b/lora": {
+  "qwen3-32b_judge": {
+   "emails": 149,
+   "coverage": 0.8774,
+   "fabrication": 0.1382,
+   "fabrication_fact_only": 0.1096,
+   "full_coverage_rate": 0.7852,
+   "any_unauthorized_rate": 0.2282
+  },
+  "cross_judge": {
+   "emails": 149,
+   "coverage": 0.8291,
+   "fabrication": 0.209,
+   "fabrication_fact_only": 0.1505,
+   "full_coverage_rate": 0.6913,
+   "any_unauthorized_rate": 0.3557
+  },
+  "agreement": {
+   "emails": 149,
+   "claims": 995,
+   "stated_claim_agreement": 0.9497,
+   "stated_claim_kappa": 0.8002,
+   "any_unauthorized_agreement": 0.8456,
+   "any_unauthorized_kappa": 0.6338
+  }
+ },
+ "mistral-small-24b/lora": {
+  "qwen3-32b_judge": {
+   "emails": 150,
+   "coverage": 0.8755,
+   "fabrication": 0.0792,
+   "fabrication_fact_only": 0.0486,
+   "full_coverage_rate": 0.7533,
+   "any_unauthorized_rate": 0.18
+  },
+  "cross_judge": {
+   "emails": 150,
+   "coverage": 0.8454,
+   "fabrication": 0.1014,
+   "fabrication_fact_only": 0.0576,
+   "full_coverage_rate": 0.7,
+   "any_unauthorized_rate": 0.24
+  },
+  "agreement": {
+   "emails": 150,
+   "claims": 996,
+   "stated_claim_agreement": 0.9538,
+   "stated_claim_kappa": 0.8081,
+   "any_unauthorized_agreement": 0.8333,
+   "any_unauthorized_kappa": 0.5004
+  }
+ },
+ "phi-4/lora": {
+  "qwen3-32b_judge": {
+   "emails": 150,
+   "coverage": 0.8153,
+   "fabrication": 0.2564,
+   "fabrication_fact_only": 0.1612,
+   "full_coverage_rate": 0.7267,
+   "any_unauthorized_rate": 0.3867
+  },
+  "cross_judge": {
+   "emails": 150,
+   "coverage": 0.7711,
+   "fabrication": 0.331,
+   "fabrication_fact_only": 0.1777,
+   "full_coverage_rate": 0.6533,
+   "any_unauthorized_rate": 0.4933
+  },
+  "agreement": {
+   "emails": 150,
+   "claims": 996,
+   "stated_claim_agreement": 0.9518,
+   "stated_claim_kappa": 0.8536,
+   "any_unauthorized_agreement": 0.8667,
+   "any_unauthorized_kappa": 0.7325
+  }
+ },
+ "real_reference": {
+  "qwen3-32b_judge": {
+   "emails": 150,
+   "coverage": 0.9859,
+   "fabrication": 0.0277,
+   "fabrication_fact_only": 0.0248,
+   "full_coverage_rate": 0.96,
+   "any_unauthorized_rate": 0.0533
+  },
+  "cross_judge": {
+   "emails": 150,
+   "coverage": 0.999,
+   "fabrication": 0.1539,
+   "fabrication_fact_only": 0.0927,
+   "full_coverage_rate": 0.9933,
+   "any_unauthorized_rate": 0.36
+  },
+  "agreement": {
+   "emails": 150,
+   "claims": 996,
+   "stated_claim_agreement": 0.9869,
+   "stated_claim_kappa": 0.1317,
+   "any_unauthorized_agreement": 0.6667,
+   "any_unauthorized_kappa": 0.111
+  }
+ },
+ "_ranking": {
+  "coverage": {
+   "qwen3-32b_judge": [
+    "qwen3-32b/base",
+    "qwen2.5-14b/lora",
+    "mistral-small-24b/lora",
+    "phi-4/lora"
+   ],
+   "cross_judge": [
+    "qwen3-32b/base",
+    "mistral-small-24b/lora",
+    "qwen2.5-14b/lora",
+    "phi-4/lora"
+   ]
+  },
+  "fabrication": {
+   "qwen3-32b_judge": [
+    "qwen3-32b/base",
+    "mistral-small-24b/lora",
+    "qwen2.5-14b/lora",
+    "phi-4/lora"
+   ],
+   "cross_judge": [
+    "qwen3-32b/base",
+    "mistral-small-24b/lora",
+    "qwen2.5-14b/lora",
+    "phi-4/lora"
+   ]
+  }
+ },
+ "_control_shuffled_unpaired": {
+  "qwen3-32b_judge": {
+   "emails": 250,
+   "coverage": 0.0038,
+   "fabrication": 0.9941,
+   "fabrication_fact_only": 0.6956,
+   "full_coverage_rate": 0.02,
+   "any_unauthorized_rate": 0.908
+  },
+  "cross_judge": {
+   "emails": 150,
+   "coverage": 0.0022,
+   "fabrication": 0.9978,
+   "fabrication_fact_only": 0.6351,
+   "full_coverage_rate": 0.0,
+   "any_unauthorized_rate": 0.9933
+  }
+ },
+ "_sample": {
+  "n": 150,
+  "eligible": 728,
+  "seed": 0,
+  "arms": [
+   [
+    "qwen3-32b",
+    "base"
+   ],
+   [
+    "qwen2.5-14b",
+    "lora"
+   ],
+   [
+    "mistral-small-24b",
+    "lora"
+   ],
+   [
+    "phi-4",
+    "lora"
+   ]
+  ],
+  "strata": {
+   "enron/2": {
+    "pool": 62,
+    "drawn": 13
+   },
+   "enron/4+": {
+    "pool": 266,
+    "drawn": 55
+   },
+   "enron/3": {
+    "pool": 36,
+    "drawn": 7
+   },
+   "enron/1": {
+    "pool": 35,
+    "drawn": 7
+   },
+   "apache/4+": {
+    "pool": 199,
+    "drawn": 41
+   },
+   "apache/1": {
+    "pool": 40,
+    "drawn": 8
+   },
+   "apache/2": {
+    "pool": 48,
+    "drawn": 10
+   },
+   "apache/3": {
+    "pool": 42,
+    "drawn": 9
+   }
+  }
+ },
+ "_judges": {
+  "original": "Qwen/Qwen3-32B (writer-grid v2)",
+  "cross": "openai/gpt-oss-120b"
+ }
+}
