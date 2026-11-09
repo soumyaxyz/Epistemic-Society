@@ -25,3 +25,7 @@ CODE_VERSION
 results/writer_grid/*.jsonl
 results/writer_grid_v2/*.jsonl*
 results/writer_grid_v2_cw/*.jsonl*
+
+# calibration ablation / sealed evaluation raw corpora (generated email text)
+results/calibration_ablation/raw/
+results/sealed_e2e/raw/

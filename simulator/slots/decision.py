@@ -141,9 +141,32 @@ def features(s: DecisionState) -> dict[str, float]:
             "tie": s.tie, "relevance": s.relevance, f"mode={s.mode}": 1.0}
 
 
+def features_es_v1(s: DecisionState) -> dict[str, float]:
+    """Feature set shared with the corpus side (calibration/fit_structural.py
+    `es_v1_row`): only quantities both an Enron header and the simulator's
+    local state carry. Questions and requests both count as `q` (a request
+    asks for something; Enron has no separate request label)."""
+    status = s.status if s.status in ("new", "reply", "forward") else "new"
+    return {"log_nrec": math.log(max(s.n_recipients, 1)), "is_to": float(s.is_to), f"hour={s.hour}": 1.0,
+            f"wd={s.weekday}": 1.0, f"status={status}": 1.0, "q": float(s.speech_act in ("question", "request")),
+            "log_ab": math.log1p(s.prior_a_to_b), "log_ba": math.log1p(s.prior_b_to_a),
+            "never_ab": float(s.prior_a_to_b == 0), "never_ba": float(s.prior_b_to_a == 0),
+            f"ra={s.archetype}": 1.0}
+
+
+FEATURE_SETS = {"corpus_v0": features, "es_v1": features_es_v1}
+
+
 class StatisticalDecision(RuleDecision):
     """Logistic P(reply); forwarding and channel/recipient choice as in the
-    rule model unless the weights file overrides them."""
+    rule model unless the weights file overrides them.
+
+    Weights with `feature_set: es_v1` (corpus-fitted by calibration/
+    fit_structural.py) score every incoming message, replies included. With
+    `gate_obligations: true` the life loop also draws whether a read question
+    or request is answered at all; an unanswered one is resolved with outcome
+    "unanswered". `intercept_shift` is the simulated-moments correction
+    stored with the calibration profile."""
 
     name = "statistical"
 
@@ -152,18 +175,21 @@ class StatisticalDecision(RuleDecision):
             weights = WEIGHTS_DIR / "statistical_prior.json"
         if not isinstance(weights, dict):
             weights = json.loads(Path(weights).read_text())
-        self.intercept = float(weights.get("intercept", 0.0))
+        self.intercept = float(weights.get("intercept", 0.0)) + float(weights.get("intercept_shift", 0.0))
         self.weights = {k: float(v) for k, v in weights.get("weights", {}).items()}
         self.source = weights.get("source", "unknown")
+        self.feature_set = weights.get("feature_set", "corpus_v0")
+        self.gate = bool(weights.get("gate_obligations", False))
+        self._features = FEATURE_SETS[self.feature_set]
 
     def p_reply(self, s: DecisionState) -> float:
-        z = self.intercept + sum(self.weights.get(k, 0.0) * v for k, v in features(s).items())
+        z = self.intercept + sum(self.weights.get(k, 0.0) * v for k, v in self._features(s).items())
         return _sigmoid(z)
 
     def respond(self, s: DecisionState) -> Decision:
         if s.speech_act == "inform" and s.severity >= 0.5 and s.forward_candidates > 0:
             return Decision("forward", s.traits.get("forward_propensity", 0.3), "inform", model=self.name)
-        if s.speech_act in ("answer", "accept", "decline", "acknowledge"):
+        if s.speech_act in ("answer", "accept", "decline", "acknowledge") and self.feature_set == "corpus_v0":
             return Decision("ignore", 1.0, model=self.name)
         return Decision("reply", self.p_reply(s), REPLY_ACT.get(s.speech_act or "", "acknowledge"), model=self.name)
 
@@ -171,17 +197,19 @@ class StatisticalDecision(RuleDecision):
         return sorted(shortlist, key=lambda x: -x[1])[:k]
 
 
-def fit_weights(rows: list[dict], C: float = 1.0) -> dict:
+def fit_weights(rows: list[dict], C: float = 1.0, feature_fn=None) -> dict:
     """Fit StatisticalDecision weights from decision rows shaped like
-    calibration/decisions/*.jsonl (uses decision_models.features on them).
+    calibration/decisions/*.jsonl (uses decision_models.features on them, or
+    `feature_fn`, e.g. calibration/fit_structural.es_v1_row).
     Returns the JSON-ready dict; the caller decides where it may be stored
     (training-isolation rules apply to corpus-derived weights)."""
     from sklearn.feature_extraction import DictVectorizer
     from sklearn.linear_model import LogisticRegression
 
-    from simulator.evaluation.decision_models import features as corpus_features
+    if feature_fn is None:
+        from simulator.evaluation.decision_models import features as feature_fn
     vec = DictVectorizer()
-    X = vec.fit_transform([corpus_features(r) for r in rows])
+    X = vec.fit_transform([feature_fn(r) for r in rows])
     m = LogisticRegression(C=C, max_iter=2000).fit(X, [r["replied"] for r in rows])
     return {"source": "fit_weights", "n": len(rows), "intercept": float(m.intercept_[0]),
             "weights": {name: float(w) for name, w in zip(vec.get_feature_names_out(), m.coef_[0])}}
