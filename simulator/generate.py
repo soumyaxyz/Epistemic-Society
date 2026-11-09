@@ -25,6 +25,11 @@ from simulator.tracking.corpus import write_corpus
 
 def make_slots(a) -> dict:
     kw = {}
+    chat = None
+    if getattr(a, "llm_cache", None):
+        from simulator.slots.llm_cache import CachedChat
+        from simulator.evaluation.writer_grid import chat as live_chat
+        chat = CachedChat(a.llm_cache, None if a.replay else live_chat, replay_only=a.replay)
     if a.decision == "statistical":
         kw["decision"] = {"type": "statistical", "weights": a.decision_weights}
     elif a.decision != "rule":
@@ -33,12 +38,12 @@ def make_slots(a) -> dict:
         if not a.llm_url:
             raise SystemExit("--writer llm needs --llm-url")
         from simulator.slots.writer import LLMWriter
-        kw["writer"] = LLMWriter(a.llm_url, a.llm_model, seed=a.seed)
+        kw["writer"] = LLMWriter(a.llm_url, a.llm_model, seed=a.seed, chat=chat)
     if a.reader == "llm":
         if not a.llm_url:
             raise SystemExit("--reader llm needs --llm-url")
         from simulator.slots.reader import LLMReader
-        kw["reader"] = LLMReader(a.llm_url, a.llm_model)
+        kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat)
     return kw
 
 
@@ -54,6 +59,8 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--reader", default="identity", choices=["identity", "llm"])
     ap.add_argument("--llm-url", default=None)
     ap.add_argument("--llm-model", default="pkg-sim")
+    ap.add_argument("--llm-cache", default=None, help="JSONL cache of LLM outputs keyed by input (replay, counterfactuals)")
+    ap.add_argument("--replay", action="store_true", help="serve LLM calls only from --llm-cache")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
