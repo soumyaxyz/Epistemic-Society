@@ -1,11 +1,11 @@
 {
- "run_id": "calibration_ablation-20261109T014441-41814",
+ "run_id": "calibration_ablation-20261109T101658-60735",
  "kind": "calibration_ablation",
  "status": "ok",
  "error": null,
- "started": "2026-11-09T01:44:41-0500",
- "wall_seconds": 75.3,
- "command": "simulator/evaluation/calibration_ablation.py --seeds 20",
+ "started": "2026-11-09T10:16:58-0500",
+ "wall_seconds": 310.5,
+ "command": "simulator/evaluation/calibration_ablation.py --seeds 20 --text --llm-model archetype",
  "config": {
   "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
   "seeds": "20",
@@ -13,14 +13,15 @@
   "raw": "results/calibration_ablation/raw",
   "out": "results/calibration_ablation.json",
   "llm_url": "None",
-  "llm_model": "pkg-sim",
+  "llm_model": "archetype",
   "llm_cache": "None",
   "full_seeds": "None",
   "workers": "8",
-  "no_control": "False"
+  "no_control": "False",
+  "text": "True"
  },
  "code": {
-  "commit": "b6fc0cd59a13a0e1286af5fe4aa4b38fa55cc7d0",
+  "commit": "1b688f383578983be018052ff3db9dabdf8f92fd",
   "dirty": true,
   "branch": "calib"
  },
@@ -30,7 +31,8 @@
   "python": "3.11.16",
   "packages": {
    "numpy": "2.4.6",
-   "sklearn": "1.9.0"
+   "sklearn": "1.9.0",
+   "simpy": "4.1.2"
   },
   "slurm": {},
   "gpu": null,
@@ -42,8 +44,8 @@
  },
  "outputs": {
   "results/calibration_ablation.json": {
-   "sha256": "7f3eceaf09f1d70824da3a9cf94ec2c8ec59389abffec146f1d57a82366eb420",
-   "bytes": 26800
+   "sha256": "3b128951451dfc65151e37a2cccd5b7d7c5150d592d6fff417c4bb6b98876f2c",
+   "bytes": 34309
   }
  },
  "metrics": {
@@ -71,6 +73,14 @@
    "delta_meta_mailbox": 0.9937081339712919,
    "delta_meta_group": 0.9776687500000001
   },
+  "full": {
+   "reply_rate": 0.07090978593272171,
+   "ks_latency": 0.11083568919611837,
+   "ks_degree": 0.6624185783064288,
+   "path_length": 1.94006919006919,
+   "delta_meta_mailbox": 0.9834376150165625,
+   "delta_meta_group": 0.9659174311926606
+  },
   "control: real Feb-Apr 2001 vs D_G-dev": {
    "reply_rate": 0.05444565524478347,
    "ks_latency": 0.10577746071653997,
@@ -81,8 +91,6 @@
   }
  },
  "notes": {
-  "pending": {
-   "full": "needs a live LLM writer endpoint (--llm-url); hook ready"
-  }
+  "pending": {}
  }
 }

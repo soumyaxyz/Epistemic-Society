@@ -44,7 +44,9 @@
    "n_group": [
     400,
     400
-   ]
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 1.0
   },
   {
    "arm": "structural",
@@ -79,7 +81,9 @@
    "n_group": [
     400,
     400
-   ]
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 1.0
   },
   {
    "arm": "archetypes",
@@ -114,7 +118,46 @@
    "n_group": [
     400,
     400
-   ]
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 1.0
+  },
+  {
+   "arm": "full",
+   "reply_rate": 0.07090978593272171,
+   "reply_rate_real": 0.06342753903729513,
+   "ks_latency": 0.11083568919611837,
+   "ks_degree": 0.6624185783064288,
+   "path_length": 1.94006919006919,
+   "path_length_real": 3.3859677378686124,
+   "ks_volume": 0.317489114658926,
+   "ks_thread_length": 0.10124268226855604,
+   "ks_to_new": 0.28543802767860116,
+   "rhythm_js": 0.09550924665282112,
+   "reciprocity": 0.883540046247635,
+   "reciprocity_real": 0.28132283861997376,
+   "clustering": 0.6556488479264169,
+   "clustering_real": 0.37192811063272035,
+   "cc_share": 0.0770478507704785,
+   "external_share": 0.214382265477156,
+   "delta_meta_mailbox": 0.9834376150165625,
+   "auroc_mailbox": 0.9917188075082812,
+   "auroc_mailbox_ci95": [
+    0.9796581707765918,
+    0.999355907250644
+   ],
+   "delta_meta_group": 0.9659174311926606,
+   "auroc_group": 0.9829587155963303,
+   "n_mailbox": [
+    209,
+    52
+   ],
+   "n_group": [
+    400,
+    109
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 0.9992424880060602
   },
   {
    "arm": "control: real Feb-Apr 2001 vs D_G-dev",
@@ -149,12 +192,12 @@
    "n_group": [
     400,
     400
-   ]
+   ],
+   "auroc_text_mailbox": null,
+   "auroc_text_group": null
   }
  ],
- "pending": {
-  "full": "needs a live LLM writer endpoint (--llm-url); hook ready"
- },
+ "pending": {},
  "arms": {
   "uncalibrated": {
    "real": {
@@ -366,7 +409,25 @@
     "uncalibrated_s17",
     "uncalibrated_s18",
     "uncalibrated_s19"
-   ]
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      209,
+      209
+     ]
+    },
+    "group": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      400,
+      400
+     ]
+    }
+   }
   },
   "structural": {
    "real": {
@@ -578,7 +639,25 @@
     "structural_s17",
     "structural_s18",
     "structural_s19"
-   ]
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      209,
+      209
+     ]
+    },
+    "group": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      400,
+      400
+     ]
+    }
+   }
   },
   "archetypes": {
    "real": {
@@ -790,7 +869,237 @@
     "archetypes_s17",
     "archetypes_s18",
     "archetypes_s19"
-   ]
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      209,
+      209
+     ]
+    },
+    "group": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      400,
+      400
+     ]
+    }
+   }
+  },
+  "full": {
+   "real": {
+    "messages": 26318,
+    "reply_rate": 0.06342753903729513,
+    "reply_n": 15498,
+    "latency_p50_h": 2.316666666666667,
+    "to_new_mean": 3.46071315872515,
+    "cc_share": 0.17034771774832938,
+    "thread_len_mean": 1.7066338110368977,
+    "external_share": 0.1443145346171481,
+    "volume_median": 10.0,
+    "weekend_share": 0.03862272057990712,
+    "reciprocity": 0.28132283861997376,
+    "clustering": 0.37192811063272035,
+    "path_length": 3.3859677378686124,
+    "graph_nodes": 80.25
+   },
+   "sim": {
+    "messages": 3779,
+    "reply_rate": 0.07090978593272171,
+    "reply_n": 5232,
+    "latency_p50_h": 2.0579516677723992,
+    "to_new_mean": 1.450733752620545,
+    "cc_share": 0.0770478507704785,
+    "thread_len_mean": 1.2584082584082583,
+    "external_share": 0.214382265477156,
+    "volume_median": 39.5,
+    "weekend_share": 0.003784806704514734,
+    "reciprocity": 0.883540046247635,
+    "clustering": 0.6556488479264169,
+    "path_length": 1.94006919006919,
+    "graph_nodes": 27.5
+   },
+   "distances": {
+    "rhythm_js": 0.09550924665282112,
+    "rhythm_ks_hour_of_week": 0.06358359520260455,
+    "reply_rate": {
+     "real": 0.06342753903729513,
+     "sim": 0.07090978593272171,
+     "abs_diff": 0.007482246895426578
+    },
+    "latency_ks": 0.11083568919611837,
+    "latency_w1_log": 0.233140061426966,
+    "to_new_ks": 0.28543802767860116,
+    "n_rec_w1_log": 0.3190623695909477,
+    "cc_share": {
+     "real": 0.17034771774832938,
+     "sim": 0.0770478507704785
+    },
+    "thread_length_ks": 0.10124268226855604,
+    "thread_length_w1_log": 0.10271665406188865,
+    "external_share": {
+     "real": 0.1443145346171481,
+     "sim": 0.214382265477156
+    },
+    "volume_ks": 0.317489114658926,
+    "volume_w1_log": 1.0659059886533622,
+    "degree_ks": 0.6624185783064288,
+    "reciprocity": {
+     "real": 0.28132283861997376,
+     "sim": 0.883540046247635
+    },
+    "clustering": {
+     "real": 0.37192811063272035,
+     "sim": 0.6556488479264169
+    },
+    "path_length": {
+     "real": 3.3859677378686124,
+     "sim": 1.94006919006919
+    },
+    "graph_nodes": {
+     "real": 80.25,
+     "sim": 27.5
+    }
+   },
+   "discriminator": {
+    "features": {
+     "mailbox": [
+      "log_n",
+      "mean_log_rec",
+      "multi_rec_share",
+      "cc_share",
+      "reply_share",
+      "forward_share",
+      "offhours_share",
+      "weekend_share",
+      "log_median_gap_h",
+      "burstiness",
+      "log_distinct_rec",
+      "rec_diversity",
+      "external_share",
+      "own_thread_repeat_share",
+      "hour_entropy"
+     ],
+     "group": [
+      "log_size",
+      "n_senders",
+      "log_participants",
+      "log_span_h",
+      "log_median_gap_h",
+      "burstiness",
+      "mean_log_rec",
+      "cc_share",
+      "reply_share",
+      "offhours_share"
+     ]
+    },
+    "mailbox": {
+     "n_real": 209,
+     "n_sim": 52,
+     "logreg": {
+      "auroc": 0.9743283032756715,
+      "delta": 0.9486566065513431,
+      "ci95": [
+       0.9533492822966507,
+       0.9904398233345602
+      ],
+      "delta_upper95": 0.9760857563489145
+     },
+     "gbt": {
+      "auroc": 0.9917188075082812,
+      "delta": 0.9834376150165625,
+      "ci95": [
+       0.9796581707765918,
+       0.999355907250644
+      ],
+      "delta_upper95": 0.9979849098270153
+     },
+     "univariate_auroc": {
+      "log_n": 0.6346613912403386,
+      "mean_log_rec": 0.24139676113360325,
+      "multi_rec_share": 0.22313213102686788,
+      "cc_share": 0.28731137283768865,
+      "reply_share": 0.41746411483253587,
+      "forward_share": 0.16576186970923815,
+      "offhours_share": 0.39749723960250277,
+      "weekend_share": 0.49447920500552073,
+      "log_median_gap_h": 0.5091093117408907,
+      "burstiness": 0.5021163047478837,
+      "log_distinct_rec": 0.19663231505336767,
+      "rec_diversity": 0.10199668752300332,
+      "external_share": 0.6635075450864925,
+      "own_thread_repeat_share": 0.39248251748251745,
+      "hour_entropy": 0.6060912771439086
+     },
+     "primary": "gbt",
+     "auroc": 0.9917188075082812,
+     "delta": 0.9834376150165625
+    },
+    "group": {
+     "n_real": 400,
+     "n_sim": 109,
+     "logreg": {
+      "auroc": 0.9517889908256881,
+      "delta": 0.9035779816513763,
+      "ci95": [
+       0.9332069954128441,
+       0.9688537844036698
+      ],
+      "delta_upper95": 0.9318394495412845
+     },
+     "gbt": {
+      "auroc": 0.9829587155963303,
+      "delta": 0.9659174311926606,
+      "ci95": [
+       0.9727270642201835,
+       0.9910802752293578
+      ],
+      "delta_upper95": 0.9798646788990826
+     },
+     "univariate_auroc": {
+      "log_size": 0.2665825688073395,
+      "n_senders": 0.6164908256880735,
+      "log_participants": 0.2599770642201835,
+      "log_span_h": 0.6826834862385321,
+      "log_median_gap_h": 0.7954357798165138,
+      "burstiness": 0.23761467889908258,
+      "mean_log_rec": 0.29874999999999996,
+      "cc_share": 0.3639220183486238,
+      "reply_share": 0.7927408256880734,
+      "offhours_share": 0.3052293577981652
+     },
+     "primary": "gbt",
+     "auroc": 0.9829587155963303,
+     "delta": 0.9659174311926606
+    }
+   },
+   "thinning": 1.0,
+   "real_source": "enron:G-dev:2001-07-01..2001-10-01",
+   "runs": [
+    "full_s0",
+    "full_s1"
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      52,
+      52
+     ]
+    },
+    "group": {
+     "auroc": 0.9992424880060602,
+     "delta": 0.9984849760121204,
+     "n": [
+      109,
+      109
+     ]
+    }
+   }
   },
   "control_real_vs_real": {
    "real": {
@@ -983,5 +1292,5 @@
    "real_source": "enron:G-dev:2001-07-01..2001-10-01"
   }
  },
- "markdown": "| Arm | Reply rate | KS latency | KS degree | Path length | KS volume | KS thread len | KS To | Rhythm JS | Reciprocity | AUROC mailbox | \u0394_meta mailbox | AUROC group | \u0394_meta group |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| uncalibrated | 0.405 | 0.298 | 0.604 | 2.050 | 0.701 | 0.422 | 0.339 | 0.089 | 0.887 | 1.000 | 1.000 | 0.991 | 0.983 |\n| structural | 0.069 | 0.173 | 0.628 | 2.003 | 0.333 | 0.097 | 0.287 | 0.080 | 0.916 | 0.999 | 0.997 | 0.988 | 0.977 |\n| archetypes | 0.074 | 0.140 | 0.641 | 2.007 | 0.366 | 0.097 | 0.285 | 0.081 | 0.928 | 0.997 | 0.994 | 0.989 | 0.978 |\n| control: real Feb-Apr 2001 vs D_G-dev | 0.054 | 0.106 | 0.179 | 3.616 | 0.314 | 0.393 | 0.175 | 0.026 | 0.449 | 0.937 | 0.874 | 0.891 | 0.781 |\n| Enron D_G-dev | 0.063 | 0 | 0 | 3.386 | 0 | 0 | 0 | 0 | 0.281 | 0.5 | 0 | 0.5 | 0 |"
+ "markdown": "| Arm | Reply rate | KS latency | KS degree | Path length | KS volume | KS thread len | KS To | Rhythm JS | Reciprocity | AUROC mailbox | \u0394_meta mailbox | AUROC group | \u0394_meta group |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| uncalibrated | 0.405 | 0.298 | 0.604 | 2.050 | 0.701 | 0.422 | 0.339 | 0.089 | 0.887 | 1.000 | 1.000 | 0.991 | 0.983 |\n| structural | 0.069 | 0.173 | 0.628 | 2.003 | 0.333 | 0.097 | 0.287 | 0.080 | 0.916 | 0.999 | 0.997 | 0.988 | 0.977 |\n| archetypes | 0.074 | 0.140 | 0.641 | 2.007 | 0.366 | 0.097 | 0.285 | 0.081 | 0.928 | 0.997 | 0.994 | 0.989 | 0.978 |\n| full | 0.071 | 0.111 | 0.662 | 1.940 | 0.317 | 0.101 | 0.285 | 0.096 | 0.884 | 0.992 | 0.983 | 0.983 | 0.966 |\n| control: real Feb-Apr 2001 vs D_G-dev | 0.054 | 0.106 | 0.179 | 3.616 | 0.314 | 0.393 | 0.175 | 0.026 | 0.449 | 0.937 | 0.874 | 0.891 | 0.781 |\n| Enron D_G-dev | 0.063 | 0 | 0 | 3.386 | 0 | 0 | 0 | 0 | 0.281 | 0.5 | 0 | 0.5 | 0 |"
 }
