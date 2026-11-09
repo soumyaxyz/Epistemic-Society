@@ -258,6 +258,12 @@ class AgentRuntime:
         box = self.sim.mailboxes[self.id]
         for e in box.unread():
             out.append(self._mail_item(self.sim.messages[e.message_id], t, e.delivered_at))
+        for act_id, t_del in self.sim.chat_unread.get(self.id, {}).items():
+            act = self.sim.acts[act_id]
+            imp = 0.5 * decay(t - t_del, PRIORS["mail_half_life_min"])
+            rel = relevance(self.p, act.sender, act.topics, act.category)
+            urg = self.related_urgency(act.topics, act.sender, t)
+            out.append(Item("chat", act, priority(imp, rel, urg), imp, rel, urg))
         for mid, t_read in list(self.deferred.items()):
             it = self._mail_item(self.sim.messages[mid], t, t_read)
             it.kind = "deferred"
@@ -285,6 +291,10 @@ class AgentRuntime:
         sim, t = self.sim, self.sim.env.now
         mode = self.mode(t)
         since = 0.0 if self.last_checkin is None else t - self.last_checkin
+        for name in ("news", "records"):
+            ch = sim.channels.get(name)
+            if ch is not None:
+                ch.on_checkin(sim, self, t, mode)
         self._C = sim.commitments.C(self.id, t)
         self._spawn_intents(mode, since, t)
         self._spawn_recurring(t)
@@ -376,6 +386,18 @@ class AgentRuntime:
         elif item.kind == "deferred":
             del self.deferred[item.ref.message_id]
             self._respond(item.ref, item, t, mode, None)
+        elif item.kind == "chat":
+            act = item.ref
+            res = self.sim.channels["chat"].read(self.sim, self.id, act.act_id)
+            if res is None:
+                return
+            if res.perceived_act in OBLIGATING_ACTS:
+                for c in self.sim.commitments.C(self.id, t):
+                    if c.ref_act == act.act_id and c.resolved_at is None:
+                        self._C = self.sim.commitments.C(self.id, t)
+                        self._handle_commitment(c, t, mode)
+                return
+            self._respond_act(act, item, t, mode)
         elif item.kind == "commitment":
             self._handle_commitment(item.ref, t, mode)
         elif item.kind == "followup":
@@ -423,22 +445,28 @@ class AgentRuntime:
         return sev
 
     def _respond(self, msg, item: Item, t: float, mode: str, res) -> None:
-        act = self.sim.acts[msg.act_id]
+        self._respond_act(self.sim.acts[msg.act_id], item, t, mode)
+
+    def _respond_act(self, act, item: Item, t: float, mode: str) -> None:
+        """Decide what to do with a read (non-obligating) message on any
+        channel: reply, forward, defer or ignore."""
+        msg = act  # topics, category, recipients and thread refs live on the act as received
         rec = act.receptions.get(self.id)
         understood = tuple(rec.understood) if rec else ()
-        perceived = (rec.perceived_act if rec else None) or msg.meta.get("speech_act")
-        topics, cat = tuple(msg.meta.get("topics", ())), msg.meta.get("category", "routine")
+        perceived = (rec.perceived_act if rec else None) or act.speech_act
+        topics, cat = tuple(act.topics), act.category
         fwd = [a for a, w in self.shortlist(cat, topics) if a != msg.sender and a not in msg.to and a not in msg.cc]
         s = self.state(item_kind="mail", speech_act=perceived, sender=msg.sender,
                        n_recipients=len(msg.to) + len(msg.cc), is_to=self.id in msg.to,
-                       status="reply" if msg.in_reply_to else ("forward" if msg.meta.get("forward") else "new"),
+                       status="reply" if act.in_reply_to else ("forward" if act.forward_of else "new"),
                        t=t, mode=mode, item=item, topics=topics, category=cat,
                        severity=self._severity(understood), n_claims=len(understood), forward_candidates=len(fwd))
         d = self.decision.respond(s)
         if d.action == "ignore" or self.rng.random() >= d.p:
             return
         if d.action == "defer":
-            self.deferred[msg.message_id] = t
+            if act.message_id:
+                self.deferred[act.message_id] = t
             return
         if d.action == "forward":
             claims = tuple(c for c in understood if self._shareable(c))

@@ -110,6 +110,7 @@ class Simulation(DiscreteEventScheduler):
         self.profiles: dict = {}
         self.deadline_claims: dict[str, list[str]] = defaultdict(list)  # task -> deadline-version claims
         self.missed: list[dict] = []
+        self.chat_unread: dict[str, dict[str, float]] = defaultdict(dict)  # agent -> {act_id: delivered}
         self.finalized = False
         self._ctr: dict[str, int] = defaultdict(int)
         self._pred_index: dict[str, list[str]] = defaultdict(list)
