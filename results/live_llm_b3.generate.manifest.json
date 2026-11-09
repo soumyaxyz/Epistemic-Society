@@ -1,0 +1,555 @@
+{
+ "run_id": "generate-20261109T012912-32477",
+ "kind": "generate",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:29:12-0500",
+ "wall_seconds": 12787.9,
+ "command": "simulator/generate.py simulator/scenario/scenarios/houston_oil_2025.yaml --seed 0 --out live/oil_s0_live --writer llm --reader llm --llm-url http://127.0.0.1:18123/v1/chat/completions --llm-no-think --llm-cache live/llm_cache_qwen3-32b.jsonl --no-index",
+ "config": {
+  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+  "seed": 0,
+  "out": "live/oil_s0_live",
+  "days": null,
+  "decision": "rule",
+  "decision_weights": null,
+  "writer": "llm",
+  "reader": "llm",
+  "p_misread": 0.05,
+  "llm_url": "http://127.0.0.1:18123/v1/chat/completions",
+  "llm_model": "pkg-sim",
+  "llm_no_think": true,
+  "llm_cache": "live/llm_cache_qwen3-32b.jsonl",
+  "replay": false,
+  "hawkes": false,
+  "include_warmup": false,
+  "keep_tags": false,
+  "no_index": true
+ },
+ "code": {
+  "commit": "d5b6bc94742d1629991f2fc2b8ac117d4cb491cb",
+  "dirty": false,
+  "branch": "bench"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "simpy": "4.1.2"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "simulator/scenario/scenarios/houston_oil_2025.yaml": "638cdbe01853fe9dfa126dbb5fc31dd304e237619c9dca8d0c54efdb4b7c7c19"
+ },
+ "outputs": {
+  "live/oil_s0_live/answer_key/acts.jsonl": {
+   "sha256": "f257dccd48291886497ef88a2d8515e0ff14c6d0a4d30e8f327644ff54883c7d",
+   "bytes": 4059338
+  },
+  "live/oil_s0_live/answer_key/audit.jsonl": {
+   "sha256": "b34dd381c12950e8e81a476b44c17a5b88a206486269201c4754506ee50a7a0e",
+   "bytes": 874759
+  },
+  "live/oil_s0_live/answer_key/calls.json": {
+   "sha256": "796e79b29ff96d28e417cb1897e8fb0657f2c871f8b6230bf4df224ae564b6b9",
+   "bytes": 7927
+  },
+  "live/oil_s0_live/answer_key/commitments.jsonl": {
+   "sha256": "43c60db4bd5d019fc370bcc5c9bf08d0836e90e80d72b2c412b861da3abfb454",
+   "bytes": 1120815
+  },
+  "live/oil_s0_live/answer_key/events.jsonl": {
+   "sha256": "4659e8ed89d0ed209cb78e8cab3a33cc8067922b35198a08d63711e6dbe7edff",
+   "bytes": 5621742
+  },
+  "live/oil_s0_live/answer_key/knowledge.jsonl": {
+   "sha256": "5085e76ff338e5126f046b3e4a061304899ca57e42995240e441add15b438eba",
+   "bytes": 2170922
+  },
+  "live/oil_s0_live/answer_key/llm_calls.jsonl": {
+   "sha256": "a916dad424f2a87b59aed2c3f0def3613df999dc935f72e6a4859c15a19b073e",
+   "bytes": 10626979
+  },
+  "live/oil_s0_live/answer_key/meetings.json": {
+   "sha256": "e859c9525971316d158b85c92aebcd2110905e2306caa3f168a674c84610da64",
+   "bytes": 54632
+  },
+  "live/oil_s0_live/answer_key/messages.jsonl": {
+   "sha256": "bcab6ee318e4f0823378759832252bd13fe9526407ca3153c4ac558e3570e714",
+   "bytes": 4733698
+  },
+  "live/oil_s0_live/answer_key/missed.json": {
+   "sha256": "59a2a63356b6792a97e833178a3ec338c3289a06a945d696ad37cc859cad02ab",
+   "bytes": 308
+  },
+  "live/oil_s0_live/answer_key/news.json": {
+   "sha256": "5f8ad8727c4d067bb27c66a5cbc7457a7cb3cb9d3f7a07f3e4f867aa51b76cf4",
+   "bytes": 7502
+  },
+  "live/oil_s0_live/answer_key/observability.json": {
+   "sha256": "e9548146d74da94a0cb908aa73b36570b660f15a9da3417b324c6e378fb230ca",
+   "bytes": 328469
+  },
+  "live/oil_s0_live/answer_key/protected.json": {
+   "sha256": "817ff2310d8c6564699f8dcf13340f1d6bb077a040243572dbf03674a732bb34",
+   "bytes": 36
+  },
+  "live/oil_s0_live/answer_key/provenance.json": {
+   "sha256": "6eedd99a037877d697f05d0853a35f45781dfc2e7d52ff17aeb3823fe4a9dd2c",
+   "bytes": 2756639
+  },
+  "live/oil_s0_live/answer_key/reads.jsonl": {
+   "sha256": "84538633269c2ce1391964e81f36760f5a550ec6c779a08d9b4ca069f4a94fb2",
+   "bytes": 912455
+  },
+  "live/oil_s0_live/answer_key/rejected.jsonl": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "live/oil_s0_live/answer_key/snapshots.jsonl": {
+   "sha256": "8e9b3686e4cbec032a87a06c6ada5e6f921683f3339eddbf7cb238347244747b",
+   "bytes": 5201878
+  },
+  "live/oil_s0_live/answer_key/world.json": {
+   "sha256": "71600f81ff2f48ade87c4926819e61af5dd95001873ddea5d7049347df7a9f85",
+   "bytes": 822382
+  },
+  "live/oil_s0_live/mailboxes/jenna_cole/messages.jsonl": {
+   "sha256": "a3c931683230bd2986cc6d4ae6470b7db7ce65ab34847eeb68a38c9b2171ca5c",
+   "bytes": 746128
+  },
+  "live/oil_s0_live/mailboxes/luis_herrera/messages.jsonl": {
+   "sha256": "9304d09c1cd8c5f2d3c0919c6cd6d51ff4a0d0da4e6f7e892aa72336f5180c06",
+   "bytes": 323494
+  },
+  "live/oil_s0_live/mailboxes/maria_delgado/messages.jsonl": {
+   "sha256": "103b76a9429502b71e28e8c7fbf9af01c2588abdb7c1f2c266155523a74d6df3",
+   "bytes": 589474
+  },
+  "live/oil_s0_live/mailboxes/priya_nair/messages.jsonl": {
+   "sha256": "87756e1f6d49bc10a555e5256685b2983fef20c7d51f0becf2f40ddcb00ec51b",
+   "bytes": 385123
+  },
+  "live/oil_s0_live/mailboxes/tom_becker/messages.jsonl": {
+   "sha256": "ab6d034c7a135bce77e7aaf06f9ebc32f199630d79e8ec740f0b4fa8df969914",
+   "bytes": 496799
+  },
+  "live/oil_s0_live/scenario.frozen.yaml": {
+   "sha256": "dfa689c85f052a930dbe4ada15f9fc468f587a75d78ebaaa7227bd47b81eca5d",
+   "bytes": 22422
+  },
+  "live/oil_s0_live/stats.json": {
+   "sha256": "921edefa9055a2016e81e972fed7e4ec333dc6b7c72e4a3fb78cca87e5f84587",
+   "bytes": 3504
+  }
+ },
+ "metrics": {
+  "emails": 3498,
+  "acts_all_channels": 4143,
+  "reply_rate": 0.459,
+  "uar": {
+   "messages": 3609,
+   "asserted_claims": 2876,
+   "unsupported": 0,
+   "uar": 0.0
+  },
+  "runtime_s": {
+   "build": 0.56,
+   "simulate": 12784.92,
+   "total": 12787.91
+  },
+  "missed_deadlines": 1,
+  "misreadings": 394
+ },
+ "notes": {
+  "author_priors": {
+   "profile": {
+    "traits": {
+     "responsiveness": 1.0,
+     "off_hours_tolerance": 0.0,
+     "attention_budget": 6,
+     "verbosity": 0.5,
+     "initiation_rate": 0.5,
+     "chat_preference": 0.2,
+     "call_preference": 0.15,
+     "media_habit": 0.6,
+     "forward_propensity": 0.3,
+     "reply_all": 0.2,
+     "cc_rate": 0.25
+    },
+    "schedule": {
+     "work": "08:30-17:30",
+     "sleep": "23:00-06:30",
+     "days": "Mon-Fri"
+    },
+    "relationship_types": {
+     "family": {
+      "weight": 0.9,
+      "relevance": {
+       "crisis": 1.0,
+       "personal": 1.0,
+       "social": 0.9,
+       "market": 0.1,
+       "routine": 0.2,
+       "regulatory": 0.1,
+       "operations": 0.1
+      }
+     },
+     "friend": {
+      "weight": 0.7,
+      "relevance": {
+       "crisis": 0.8,
+       "personal": 0.8,
+       "social": 0.9,
+       "market": 0.2,
+       "routine": 0.2,
+       "regulatory": 0.1,
+       "operations": 0.1
+      }
+     },
+     "manager": {
+      "weight": 0.8,
+      "relevance": {
+       "crisis": 0.8,
+       "personal": 0.2,
+       "social": 0.3,
+       "market": 0.7,
+       "routine": 0.9,
+       "regulatory": 0.8,
+       "operations": 0.8
+      }
+     },
+     "report": {
+      "weight": 0.7,
+      "relevance": {
+       "crisis": 0.7,
+       "personal": 0.2,
+       "social": 0.3,
+       "market": 0.6,
+       "routine": 0.9,
+       "regulatory": 0.6,
+       "operations": 0.8
+      }
+     },
+     "colleague": {
+      "weight": 0.6,
+      "relevance": {
+       "crisis": 0.6,
+       "personal": 0.2,
+       "social": 0.4,
+       "market": 0.6,
+       "routine": 0.8,
+       "regulatory": 0.6,
+       "operations": 0.7
+      }
+     },
+     "professor": {
+      "weight": 0.6,
+      "relevance": {
+       "crisis": 0.3,
+       "personal": 0.1,
+       "social": 0.1,
+       "routine": 0.8,
+       "academic": 0.9
+      }
+     },
+     "student": {
+      "weight": 0.5,
+      "relevance": {
+       "crisis": 0.3,
+       "personal": 0.1,
+       "social": 0.1,
+       "routine": 0.7,
+       "academic": 0.9
+      }
+     },
+     "client": {
+      "weight": 0.6,
+      "relevance": {
+       "crisis": 0.5,
+       "personal": 0.05,
+       "social": 0.1,
+       "market": 0.8,
+       "routine": 0.7,
+       "regulatory": 0.5,
+       "operations": 0.6
+      }
+     },
+     "vendor": {
+      "weight": 0.5,
+      "relevance": {
+       "crisis": 0.5,
+       "personal": 0.05,
+       "social": 0.1,
+       "market": 0.8,
+       "routine": 0.7,
+       "regulatory": 0.5,
+       "operations": 0.6
+      }
+     },
+     "regulator": {
+      "weight": 0.5,
+      "relevance": {
+       "crisis": 0.6,
+       "regulatory": 1.0,
+       "routine": 0.5,
+       "market": 0.3
+      }
+     },
+     "regulated": {
+      "weight": 0.4,
+      "relevance": {
+       "crisis": 0.6,
+       "regulatory": 1.0,
+       "routine": 0.5,
+       "market": 0.3
+      }
+     },
+     "service_provider": {
+      "weight": 0.3,
+      "relevance": {
+       "crisis": 0.05,
+       "personal": 0.3,
+       "social": 0.3,
+       "routine": 0.5
+      }
+     },
+     "customer": {
+      "weight": 0.3,
+      "relevance": {
+       "crisis": 0.05,
+       "personal": 0.3,
+       "social": 0.3,
+       "routine": 0.5
+      }
+     },
+     "institution": {
+      "weight": 0.3,
+      "relevance": {
+       "crisis": 0.2,
+       "routine": 0.6,
+       "regulatory": 0.5,
+       "market": 0.3
+      }
+     }
+    },
+    "intent_mix": {
+     "working": {
+      "routine_request": 0.28,
+      "fyi": 0.18,
+      "question": 0.14,
+      "social": 0.14,
+      "status_update": 0.12,
+      "schedule_meeting": 0.08,
+      "chat_ping": 0.06
+     },
+     "off_hours": {
+      "social": 0.7,
+      "fyi": 0.2,
+      "question": 0.1
+     }
+    }
+   },
+   "priority": {
+    "thresholds": {
+     "working": 0.15,
+     "off_hours": 0.55,
+     "unavailable": 0.85
+    },
+    "interrupt": {
+     "working": 0.0,
+     "off_hours": 0.5,
+     "unavailable": 0.75
+    },
+    "temperature": 0.05,
+    "urgency_tau_min": 1440.0,
+    "mail_half_life_min": 4320.0,
+    "intent_half_life_min": 1440.0,
+    "drop_after_min": 10080.0,
+    "drop_floor": 0.03,
+    "unread_importance": 0.4,
+    "reply_to_me_bonus": 0.2,
+    "commitment_base": 0.1,
+    "soft_reply_deadline_min": 1440.0,
+    "intent_impact": 0.35,
+    "disrupt_impact": 0.6,
+    "scope_closeness": {
+     "world": 0.3,
+     "nation": 0.35,
+     "city_local": 0.6,
+     "city_other": 0.1,
+     "org_member": 0.6,
+     "org_other": 0.05,
+     "team_member": 0.8,
+     "team_other": 0.05,
+     "personal": 1.0
+    }
+   },
+   "scenario": {
+    "setting": {
+     "days": 30,
+     "warmup_days": 3,
+     "timezone": "UTC",
+     "chat": true,
+     "domain": "example.com"
+    },
+    "auto_relationships": {
+     "same_department": {
+      "type": "colleague",
+      "weight": 0.6
+     },
+     "same_org": {
+      "type": "colleague",
+      "weight": 0.3
+     },
+     "manager": {
+      "type": "manager"
+     }
+    },
+    "categories": [
+     "crisis",
+     "market",
+     "regulatory",
+     "operations",
+     "routine",
+     "personal",
+     "social",
+     "academic"
+    ],
+    "event": {
+     "severity": 0.3,
+     "scope": "world",
+     "channel": "news",
+     "reach": 1.0
+    },
+    "commitment": {
+     "weight": 0.6,
+     "effort": 1
+    }
+   },
+   "used_by_agent": {
+    "maria_delgado": [
+     "schedule",
+     "intent_mix"
+    ],
+    "tom_becker": [
+     "schedule",
+     "intent_mix"
+    ],
+    "priya_nair": [
+     "schedule",
+     "intent_mix"
+    ],
+    "jenna_cole": [
+     "schedule",
+     "intent_mix"
+    ],
+    "luis_herrera": [
+     "schedule",
+     "intent_mix"
+    ],
+    "robert_hale": [
+     "schedule",
+     "intent_mix"
+    ],
+    "diane_wu": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "sam_okafor": [
+     "schedule",
+     "intent_mix"
+    ],
+    "kevin_tran": [
+     "schedule",
+     "intent_mix"
+    ],
+    "rosa_mendez": [
+     "traits",
+     "intent_mix"
+    ],
+    "mark_feld": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "amy_cho": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "dwayne_price": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "carla_jones": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "ben_ross": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "peter_lang": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "nikos_pappas": [
+     "schedule",
+     "intent_mix"
+    ],
+    "elena_ruiz": [
+     "schedule",
+     "traits",
+     "intent_mix"
+    ],
+    "olivia_grant": [
+     "schedule",
+     "intent_mix"
+    ],
+    "henry_vale": [
+     "schedule",
+     "intent_mix"
+    ],
+    "ana_herrera": [
+     "intent_mix"
+    ],
+    "carlos_herrera": [
+     "schedule",
+     "intent_mix"
+    ],
+    "david_delgado": [
+     "intent_mix"
+    ],
+    "linda_becker": [
+     "intent_mix"
+    ],
+    "kate_cole": [
+     "schedule",
+     "intent_mix"
+    ],
+    "sara_kim": [
+     "schedule",
+     "intent_mix"
+    ],
+    "joe_martinez": [
+     "intent_mix"
+    ],
+    "nina_patel": [
+     "intent_mix"
+    ]
+   }
+  },
+  "seed": 0
+ }
+}

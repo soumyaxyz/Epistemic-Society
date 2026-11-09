@@ -1,0 +1,50 @@
+{
+ "run_id": "live_run_judge-20261109T101703-60816",
+ "kind": "live_run_judge",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T10:17:03-0500",
+ "wall_seconds": 862.1,
+ "command": "simulator/evaluation/live_run.py judge --inp live/judge_in.jsonl --out live/judge_qwen3-32b.jsonl --workers 16 --url http://127.0.0.1:18123/v1/chat/completions --judge-model Qwen/Qwen3-32B",
+ "config": {
+  "cmd": "judge",
+  "corpus": null,
+  "inp": "live/judge_in.jsonl",
+  "out": "live/judge_qwen3-32b.jsonl",
+  "judge": null,
+  "judge_model": "Qwen/Qwen3-32B",
+  "url": "http://127.0.0.1:18123/v1/chat/completions",
+  "workers": 16
+ },
+ "code": {
+  "commit": "779402e85466c542b4205d8fa30c4dd20e57c9ed",
+  "dirty": true,
+  "branch": "bench"
+ },
+ "models": {
+  "Qwen/Qwen3-32B": null
+ },
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {},
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "live/judge_in.jsonl": "baf8082174b9ca3ecc312c835ee783498819c09621c0ff43f813854c8fcde77d"
+ },
+ "outputs": {
+  "live/judge_qwen3-32b.jsonl": {
+   "sha256": "bbd71dec78bd5cc36e6c810017c235b126b891bdce1a02c67b5a2f273c3d09f9",
+   "bytes": 1365892
+  }
+ },
+ "metrics": {
+  "judged": 3567,
+  "errors": 0,
+  "previously_done": 0
+ },
+ "notes": {}
+}

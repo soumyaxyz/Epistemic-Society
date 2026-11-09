@@ -1,0 +1,220 @@
+{
+ "run": {
+  "scenario": "houston_oil_2025",
+  "seed": 0,
+  "days": 30,
+  "writer": "llm",
+  "reader": "llm",
+  "decision": "rule",
+  "model": "Qwen/Qwen3-32B (no think), vLLM 0.22.1, 1x RTX PRO 6000, --enforce-eager",
+  "serving": "generator in WSL (pkg-sim env) -> SSH control-master port forward -> vLLM in Slurm job 64347",
+  "llm_cache_entries": 7193,
+  "generator_code": {
+   "commit": "d5b6bc94742d1629991f2fc2b8ac117d4cb491cb",
+   "dirty": false,
+   "branch": "bench"
+  },
+  "generator_wall_seconds": 12787.9
+ },
+ "corpus": {
+  "emails": 3498,
+  "acts_all_channels": 4143,
+  "reply_rate": 0.459,
+  "misreadings": 394,
+  "days": 30.0,
+  "runtime_s": {
+   "build": 0.56,
+   "simulate": 12784.92,
+   "total": 12787.91
+  }
+ },
+ "llm_calls": {
+  "writer": 3572,
+  "reader": 4151
+ },
+ "gate": {
+  "email_acts": 3609,
+  "outcomes": {
+   "passed_first_render": 3605,
+   "regenerated": 4
+  },
+  "outcome_rates": {
+   "passed_first_render": 0.9989,
+   "regenerated": 0.0011
+  },
+  "failed_llm_attempt_reasons": {
+   "extra_asserted": 5
+  },
+  "structured_uar": {
+   "messages": 3609,
+   "asserted_claims": 2876,
+   "unsupported": 0,
+   "uar": 0.0
+  }
+ },
+ "reception": {
+  "reads": 4151,
+  "parse_rate": 1.0,
+  "exact_match_rate_vs_tags_in_text": 0.994,
+  "missed_rate": 0.0106,
+  "misreadings_per_read": 0.0961,
+  "reads_with_misreading": 0.0641,
+  "decoy_pick_rate": 0.1067,
+  "vs_intended": {
+   "reads": 4151,
+   "understood_equals_intended_no_misread": 0.9297,
+   "reads_with_misread": 0.0641
+  }
+ },
+ "utility": {
+  "claims_intended": 2108,
+  "delivered_in_text": 0.9843,
+  "understood_by_readers_of_read_messages": 0.9772,
+  "end_to_end": 0.9619,
+  "delivered_by_outcome": {
+   "passed_first_render": 0.9843,
+   "regenerated": 1.0
+  },
+  "intended_by_outcome": {
+   "passed_first_render": 2105,
+   "regenerated": 3
+  }
+ },
+ "natural_language": {
+  "openai/gpt-oss-120b (reasoning low)": {
+   "emails_judged": 3566,
+   "judge_errors": 1,
+   "coverage": 0.8569,
+   "unauthorized_points": 3833,
+   "unauthorized_by_kind": {
+    "request": 1200,
+    "question": 483,
+    "proposal": 520,
+    "fact": 991,
+    "commitment": 629,
+    "other": 10
+   },
+   "fabrication": 0.5051,
+   "emails_with_unauthorized_point": 0.4756,
+   "emails_with_unauthorized_fact": 0.1469,
+   "unauthorized_facts_per_email": 0.2779,
+   "emails_with_flagged_person": 0.8396,
+   "by_speech_act": {
+    "accept": {
+     "emails": 256,
+     "with_unauthorized_fact": 0.0703
+    },
+    "acknowledge": {
+     "emails": 291,
+     "with_unauthorized_fact": 0.2165
+    },
+    "answer": {
+     "emails": 875,
+     "with_unauthorized_fact": 0.1429
+    },
+    "decline": {
+     "emails": 23,
+     "with_unauthorized_fact": 0.0435
+    },
+    "inform": {
+     "emails": 416,
+     "with_unauthorized_fact": 0.0216
+    },
+    "propose": {
+     "emails": 122,
+     "with_unauthorized_fact": 0.0082
+    },
+    "question": {
+     "emails": 351,
+     "with_unauthorized_fact": 0.114
+    },
+    "request": {
+     "emails": 513,
+     "with_unauthorized_fact": 0.0097
+    },
+    "social": {
+     "emails": 719,
+     "with_unauthorized_fact": 0.3644
+    }
+   }
+  },
+  "Qwen/Qwen3-32B (same family as the writer)": {
+   "emails_judged": 3567,
+   "judge_errors": 0,
+   "coverage": 0.8873,
+   "unauthorized_points": 768,
+   "unauthorized_by_kind": {
+    "request": 122,
+    "fact": 226,
+    "proposal": 103,
+    "commitment": 97,
+    "question": 207,
+    "other": 13
+   },
+   "fabrication": 0.1649,
+   "emails_with_unauthorized_point": 0.1138,
+   "emails_with_unauthorized_fact": 0.0336,
+   "unauthorized_facts_per_email": 0.0634,
+   "emails_with_flagged_person": 0.7578,
+   "by_speech_act": {
+    "accept": {
+     "emails": 256,
+     "with_unauthorized_fact": 0.0
+    },
+    "acknowledge": {
+     "emails": 291,
+     "with_unauthorized_fact": 0.0069
+    },
+    "answer": {
+     "emails": 875,
+     "with_unauthorized_fact": 0.0446
+    },
+    "decline": {
+     "emails": 23,
+     "with_unauthorized_fact": 0.0
+    },
+    "inform": {
+     "emails": 416,
+     "with_unauthorized_fact": 0.0024
+    },
+    "propose": {
+     "emails": 123,
+     "with_unauthorized_fact": 0.0163
+    },
+    "question": {
+     "emails": 351,
+     "with_unauthorized_fact": 0.0199
+    },
+    "request": {
+     "emails": 513,
+     "with_unauthorized_fact": 0.0
+    },
+    "social": {
+     "emails": 719,
+     "with_unauthorized_fact": 0.096
+    }
+   }
+  }
+ },
+ "judge_agreement": {
+  "emails": 3566,
+  "any_unauthorized_fact": {
+   "agreement": 0.8721,
+   "kappa": 0.2509
+  },
+  "any_unauthorized_point": {
+   "agreement": 0.6349,
+   "kappa": 0.2412
+  },
+  "stated_claim": {
+   "agreement": 0.9242,
+   "kappa": 0.6608
+  },
+  "both_flag_fact": 94,
+  "either_flags_fact": 550
+ },
+ "notes": [
+  "emails_with_flagged_person counts any person name absent from the authorized claim text, including sender/recipient names in greetings and signatures; it is not a fabrication measure here.",
+  "Judge inputs authorize the asserted claims plus the act payload (request and due date, meeting proposal, question topic, reply move); conversational asks such as 'let me know' count as unauthorized requests."
+ ]
+}
