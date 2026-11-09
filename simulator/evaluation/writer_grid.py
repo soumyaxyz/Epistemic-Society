@@ -158,9 +158,9 @@ def repair(path: Path) -> None:
 
 
 def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False,
-         reasoning_effort: str | None = None) -> dict:
+         reasoning_effort: str | None = None, temperature: float = 0.8) -> dict:
     req_body = {"model": model, "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": max_tokens, "temperature": 0.8, "seed": seed}
+                "max_tokens": max_tokens, "temperature": temperature, "seed": seed}
     if no_think:  # Qwen3-style hybrid models: write directly, no reasoning trace
         req_body["chat_template_kwargs"] = {"enable_thinking": False}
     if reasoning_effort:  # gpt-oss style: bound the reasoning trace so the answer fits the budget

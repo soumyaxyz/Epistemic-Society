@@ -39,6 +39,8 @@ class ReaderView:
     commitments: list  # C_i(t)
     claim_text: Callable[[str], str | None]  # content of claims the reader knows (None otherwise)
     implicatures: dict[str, list[str]] = field(default_factory=dict)  # author-supplied "A implies B"
+    # content of a claim whose tag the message carries (LLM reader's matching instrument; never shown as ids)
+    tag_text: Callable[[str], str | None] = lambda c: None
 
 
 @dataclass
@@ -158,46 +160,100 @@ def _distort(claim_id: str, rng: random.Random) -> str:
 
 
 class LLMReader:
-    """Recipient-conditioned LLM reader adapter (stub; no live calls in
-    tests). The prompt holds the message text and the reader's own known
-    claims only. The model answers which known claims the email asserts,
-    which new statements it makes (mapped to misreadings when they match no
-    known claim), and what it implies."""
+    """Recipient-side LLM reader (live mode).
+
+    The model reads the message as its recipient sees it: subject plus the
+    message's own text with claim tags stripped (quoted history is not read,
+    as in the identity reader). It gets a shuffled list of candidate
+    statements, labelled S1..Sn: the claims whose tags the text carries
+    (their content comes from `ReaderView.tag_text`, the matching instrument;
+    the model never sees ids or tags) plus up to `n_decoys` claims the reader
+    already knows. It answers which statements the email states, which other
+    concrete facts it states, and the speech act.
+      understood = picked candidates that the text tags (only tagged claims
+                   can be acquired: the closed-world guarantee holds);
+      misread    = other facts (new false claims originating in this reading);
+      decoy picks are logged and acquire nothing (the reader already knew them);
+      tagged claims not picked are missed (not acquired).
+    Every call, with candidates and the parsed answer, is logged in `calls`."""
 
     name = "llm"
+    ACTS = ("inform", "request", "question", "answer", "propose", "accept", "decline", "acknowledge", "social")
 
     def __init__(self, url: str, model: str = "pkg-sim", chat: Callable[..., dict] | None = None,
-                 max_tokens: int = 400) -> None:
+                 max_tokens: int = 400, no_think: bool = False, n_decoys: int = 2, seed: int = 0) -> None:
         self.url, self.model, self.max_tokens = url, model, max_tokens
+        self.no_think, self.n_decoys, self.seed = no_think, n_decoys, seed
         if chat is None:
             from simulator.evaluation.writer_grid import chat as _chat
             chat = _chat
         self.chat = chat
         self.calls: list[dict] = []
 
-    def prompt(self, message: Message, view: ReaderView) -> str:
-        known = "\n".join(f"- {c}: {view.claim_text(c)}" for c in sorted(view.known) if view.claim_text(c))
-        return ("You are reading an email you received. Using only the email and what you already know, say "
-                "what it tells you.\nWhat you already know:\n" + (known or "(nothing relevant)") +
-                f"\n\nSubject: {message.subject}\n\n{unquoted(message.body)}\n\n"
+    def candidates(self, message: Message, view: ReaderView) -> list[tuple[str, str, bool]]:
+        own = unquoted(message.body)
+        tagged = [c for c in dict.fromkeys(ASSERT_MARK.findall(own)) if view.tag_text(c)]
+        rng = random.Random(f"{self.seed}:{view.agent_id}:{message.message_id}")
+        pool = sorted(c for c in view.known if c not in tagged and view.claim_text(c))
+        decoys = rng.sample(pool, min(self.n_decoys, len(pool)))
+        cands = [(c, view.tag_text(c), True) for c in tagged] + [(c, view.claim_text(c), False) for c in decoys]
+        rng.shuffle(cands)
+        return cands
+
+    def prompt(self, message: Message, view: ReaderView, cands) -> str:
+        from simulator.slots.extractor import strip_markers
+        listing = "\n".join(f"S{i}. {text}" for i, (_c, text, _t) in enumerate(cands, 1)) or "(none)"
+        return ("You received the email below. Read it as its recipient would.\n\n"
+                f"Subject: {message.subject}\n\n{strip_markers(unquoted(message.body)).strip()}\n\n"
+                f"Statements:\n{listing}\n\n"
                 'Answer with JSON only: {"speech_act": one of inform|request|question|answer|propose|accept|'
-                'decline|acknowledge|social, "tagged": [tags like F1 that the email asserts], '
-                '"new_statements": [facts it states that you cannot match to a tag], "implies": [tags it implies]}')
+                'decline|acknowledge|social, "stated": [labels such as "S1" of the statements the email itself '
+                'states as true; the same meaning is enough, but not statements it only asks about, alludes to '
+                'or contradicts], "other_facts": [any other concrete fact the email states that is not in the '
+                'list, as short sentences; leave out greetings, thanks, pleasantries, requests and questions]}')
+
+    @staticmethod
+    def parse(text: str) -> dict:
+        text = text or ""
+        start = text.find("{")
+        while start != -1:
+            depth = 0
+            for j in range(start, len(text)):
+                if text[j] == "{":
+                    depth += 1
+                elif text[j] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        try:
+                            d = json.loads(text[start:j + 1])
+                            if isinstance(d, dict):
+                                return d
+                        except json.JSONDecodeError:
+                            pass
+                        break
+            start = text.find("{", start + 1)
+        return {}
 
     def read(self, message: Message, view: ReaderView) -> ReadResult:
-        prompt = self.prompt(message, view)
-        res = self.chat(self.url, self.model, prompt, self.max_tokens, 0)
-        self.calls.append({"message_id": message.message_id, "reader": view.agent_id, "prompt": prompt,
-                           "response": res})
-        try:
-            data = json.loads(res.get("text") or "{}")
-        except json.JSONDecodeError:
-            data = {}
+        cands = self.candidates(message, view)
+        prompt = self.prompt(message, view, cands)
+        res = self.chat(self.url, self.model, prompt, self.max_tokens, 0, no_think=self.no_think, temperature=0.0)
+        data = self.parse(res.get("text") or "")
+        picked = []
+        for lab in data.get("stated") or []:
+            m = re.fullmatch(r"\s*S?(\d+)\s*", str(lab))
+            if m and 1 <= int(m.group(1)) <= len(cands):
+                picked.append(cands[int(m.group(1)) - 1])
+        understood = list(dict.fromkeys(c for c, _t, tagged in picked if tagged))
+        decoy_picks = list(dict.fromkeys(c for c, _t, tagged in picked if not tagged))
+        other = [str(x).strip() for x in (data.get("other_facts") or []) if str(x).strip()]
+        act = data.get("speech_act") if data.get("speech_act") in self.ACTS else message.meta.get("speech_act")
         own = unquoted(message.body)
-        tags_in_text = set(ASSERT_MARK.findall(own))
-        understood = [c for c in data.get("tagged", []) if c in tags_in_text]
-        misread = [(None, str(s)) for s in data.get("new_statements", [])]
-        inferred = [c for c in data.get("implies", []) if c in view.known or c in tags_in_text]
-        return ReadResult(understood=understood, mentioned=list(MENTION_MARK.findall(own)), inferred=inferred,
-                          misread=misread, perceived_act=data.get("speech_act") or message.meta.get("speech_act"),
-                          task=message.meta.get("task"), meeting=message.meta.get("meeting"), reader=self.name)
+        self.calls.append({"message_id": message.message_id, "reader": view.agent_id, "prompt": prompt,
+                           "response": res, "parsed": bool(data),
+                           "candidates": [{"claim": c, "tagged": t} for c, _x, t in cands],
+                           "understood": understood, "decoy_picks": decoy_picks, "other_facts": other})
+        return ReadResult(understood=understood, mentioned=list(dict.fromkeys(MENTION_MARK.findall(own))),
+                          inferred=_implied(understood, view), misread=[(None, x) for x in other],
+                          perceived_act=act, task=message.meta.get("task"), meeting=message.meta.get("meeting"),
+                          reader=self.name)

@@ -29,7 +29,11 @@ def make_slots(a) -> dict:
     if getattr(a, "llm_cache", None):
         from simulator.slots.llm_cache import CachedChat
         from simulator.evaluation.writer_grid import chat as live_chat
-        chat = CachedChat(a.llm_cache, None if a.replay else live_chat, replay_only=a.replay)
+        chat = CachedChat(a.llm_cache, None if a.replay else live_chat, replay_only=a.replay, raise_on_error=True)
+    elif a.writer == "llm" or a.reader == "llm":
+        from simulator.slots.llm_cache import strict
+        from simulator.evaluation.writer_grid import chat as live_chat
+        chat = strict(live_chat)
     if a.decision == "statistical":
         kw["decision"] = {"type": "statistical", "weights": a.decision_weights}
     elif a.decision != "rule":
@@ -38,7 +42,7 @@ def make_slots(a) -> dict:
         if not a.llm_url:
             raise SystemExit("--writer llm needs --llm-url")
         from simulator.slots.writer import LLMWriter
-        kw["writer"] = LLMWriter(a.llm_url, a.llm_model, seed=a.seed, chat=chat)
+        kw["writer"] = LLMWriter(a.llm_url, a.llm_model, seed=a.seed, chat=chat, no_think=a.llm_no_think)
     if a.reader == "noisy":
         from simulator.slots.reader import NoisyReader
         kw["reader"] = NoisyReader(p_misread=a.p_misread, seed=a.seed)
@@ -46,7 +50,7 @@ def make_slots(a) -> dict:
         if not a.llm_url:
             raise SystemExit("--reader llm needs --llm-url")
         from simulator.slots.reader import LLMReader
-        kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat)
+        kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat, no_think=a.llm_no_think, seed=a.seed)
     return kw
 
 
@@ -63,6 +67,7 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--p-misread", type=float, default=0.05, help="misreading rate for --reader noisy")
     ap.add_argument("--llm-url", default=None)
     ap.add_argument("--llm-model", default="pkg-sim")
+    ap.add_argument("--llm-no-think", action="store_true", help="Qwen3-style models: disable the reasoning trace")
     ap.add_argument("--llm-cache", default=None, help="JSONL cache of LLM outputs keyed by input (replay, counterfactuals)")
     ap.add_argument("--replay", action="store_true", help="serve LLM calls only from --llm-cache")
     ap.add_argument("--hawkes", action="store_true")
@@ -87,8 +92,11 @@ def main(argv: list[str] | None = None) -> dict:
         t_sim = time.time() - t0 - t_build
         stats = write_corpus(res, a.out, include_warmup=a.include_warmup, strip=not a.keep_tags)
         llm_logs = []
+        seen_slots = set()
         for slot in (*res.sim.writers.values(), *res.sim.readers.values()):
-            llm_logs.extend(getattr(slot, "calls", []))
+            if id(slot) not in seen_slots:  # one slot instance is shared by every agent
+                seen_slots.add(id(slot))
+                llm_logs.extend(getattr(slot, "calls", []))
         if llm_logs:
             with (a.out / "answer_key" / "llm_calls.jsonl").open("w", encoding="utf-8") as f:
                 for row in llm_logs:
