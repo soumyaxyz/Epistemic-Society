@@ -51,6 +51,24 @@ class Claim:
     valid_from: float = 0.0
     valid_to: float | None = None
     modality: str = "assertion"
+    # Engine metadata (simulator/engine/simulation.py). None of it is
+    # evidence: it describes the claim for priority, rendering and export.
+    #   topics/category: the shared scenario taxonomy (concern overlap,
+    #     relationship relevance per event category);
+    #   kind: fact | personal | plan | decision | opinion | deliverable |
+    #     notice | meeting | misreading;
+    #   protected: a protected-fact label (Paper 2), or None;
+    #   origin_agent: the agent that originated the claim, if any;
+    #   effect: a structured side effect a holder can act on, e.g.
+    #     {"deadline": {"task": "T1", "due": <minutes>}};
+    #   seq: registration order, used to order versions of one predicate.
+    topics: tuple[str, ...] = ()
+    category: str = "routine"
+    kind: str = "fact"
+    protected: str | None = None
+    origin_agent: str | None = None
+    effect: dict | None = None
+    seq: int = 0
 
 
 class WorldState:
@@ -71,6 +89,12 @@ class WorldState:
         modality: str = "assertion",
         t_from: float = 0.0,
         e_origin: str = WORLD_GENESIS,
+        topics: tuple[str, ...] = (),
+        category: str = "routine",
+        kind: str = "fact",
+        protected: str | None = None,
+        origin_agent: str | None = None,
+        effect: dict | None = None,
     ) -> None:
         """Register a new claim and the fluent version it makes true in
         W(t) from `t_from` onward. Defaults (`t_from=0.0`,
@@ -90,6 +114,13 @@ class WorldState:
             polarity=polarity,
             valid_from=t_from,
             modality=modality,
+            topics=tuple(topics),
+            category=category,
+            kind=kind,
+            protected=protected,
+            origin_agent=origin_agent,
+            effect=effect,
+            seq=len(self.claims),
         )
         self.fluents[claim_id].append(
             Fluent(id=claim_id, q=predicate or claim_id, v=(args, polarity), t_from=t_from, e_origin=e_origin)

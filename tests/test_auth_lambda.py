@@ -118,7 +118,31 @@ def test_validate_or_reject_still_raises_epistemic_leakage():
         validator.validate_or_reject("alice", {"F1"}, 10.0)
 
 
-def test_channel_ok_stub_always_passes():
-    """R_ij(t) typed relationships don't exist yet -- documents that
-    ChannelOK is a stub, not silently assumed away."""
-    assert EpistemicValidator.channel_ok("alice", "email", 10.0) is True
+def test_channel_ok_without_policy_passes_and_with_policy_is_consulted():
+    """Without an installed channel policy (the legacy scheduler) ChannelOK
+    is the old always-True stub; the engine installs a relationship-based
+    policy, and a refusal there rejects the whole act."""
+    ledger = KnowledgeLedger()
+    validator = EpistemicValidator(ledger)
+    assert validator.channel_ok("alice", "email", 10.0) is True
+    validator.channel_policy = lambda agent, channel, recipients, t: channel != "call"
+    assert validator.channel_ok("alice", "call", 10.0) is False
+    ledger.observe(KnowledgeRecord("alice", "F1", 1.0, "e1"))
+    verdict = validator.check_act("alice", "inform", ["F1"], 10.0, channel="call")
+    assert not verdict.ok and not verdict.channel_ok
+
+
+def test_check_act_separates_asserted_claims_from_mentioned_refs():
+    """Speech-act differentiation: the object of a question is mentioned,
+    not asserted. It needs acquaintance (any evidence or belief), not
+    support; a ref the agent never encountered is still refused."""
+    ledger = KnowledgeLedger()
+    beliefs = BeliefLedger()
+    validator = EpistemicValidator(ledger, beliefs)
+    beliefs.form(Belief("b1", "alice", "F2", 0.2, (), 1.0))  # a weak hunch
+    ledger.observe(KnowledgeRecord("alice", "F1", 1.0, "e1", record_id="r1"))
+    v = validator.check_act("alice", "question", ["F1"], 10.0, refs=["F2"])
+    assert v.ok and v.evidence == {"F1": ["r1"]}
+    assert not validator.check_act("alice", "inform", ["F2"], 10.0).ok  # too weak to assert
+    v = validator.check_act("alice", "question", [], 10.0, refs=["F3"])
+    assert not v.ok and v.unmentionable == {"F3"}
