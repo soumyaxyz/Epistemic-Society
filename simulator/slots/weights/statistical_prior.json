@@ -1,0 +1,9 @@
+{
+ "source": "author prior (hand-set; replace with fit_weights output on calibration decision rows)",
+ "intercept": -1.6,
+ "weights": {
+  "act=social": 1.4, "act=question": 1.2, "act=request": 1.2, "act=inform": -0.2, "act=propose": 0.8,
+  "tie": 1.6, "relevance": 0.8, "never_ba": -0.4, "log_ba": 0.2, "log_ab": 0.1,
+  "mode=off_hours": -0.6, "mode=unavailable": -1.5, "log_nrec": -0.5, "status=reply": 0.3
+ }
+}

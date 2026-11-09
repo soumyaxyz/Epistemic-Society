@@ -107,6 +107,10 @@ class Simulation(DiscreteEventScheduler):
         self.acquisition_listeners: list[Callable[[KnowledgeRecord, bool], None]] = []
         self.act_listeners: list[Callable[[SemanticAct], None]] = []
         self.warmup_end = 0.0
+        self.profiles: dict = {}
+        self.deadline_claims: dict[str, list[str]] = defaultdict(list)  # task -> deadline-version claims
+        self.missed: list[dict] = []
+        self.finalized = False
         self._ctr: dict[str, int] = defaultdict(int)
         self._pred_index: dict[str, list[str]] = defaultdict(list)
         self.validator.channel_policy = self._channel_policy
@@ -150,6 +154,9 @@ class Simulation(DiscreteEventScheduler):
         self.world.add_claim(claim_id, content, t_from=t, e_origin=e_origin, polarity=polarity,
                              predicate=predicate, **meta)
         self._pred_index[predicate or claim_id].append(claim_id)
+        effect = meta.get("effect") or {}
+        if "deadline" in effect:
+            self.deadline_claims[effect["deadline"]["task"]].append(claim_id)
         self._wnode(claim_id)
         return claim_id
 
@@ -193,6 +200,96 @@ class Simulation(DiscreteEventScheduler):
         person = SimPerson(agent_id, display, shares_with=[])
         self.agents[agent_id] = person
         return person
+
+    def add_agent(self, profile, *, decision=None, writer: Writer | None = None, reader: Reader | None = None,
+                  hawkes: bool = False):
+        """Register a full agent: identity, profile, and its life loop.
+        Automated identities get no life loop (see simulator/engine/automated.py)."""
+        from simulator.engine.life import AgentRuntime
+        self.add_person(profile.agent_id, profile.name, actor_type=profile.actor_type, style=profile.style,
+                        writer=writer, reader=reader)
+        self.profiles[profile.agent_id] = profile
+        for other in profile.relationships:
+            self.address_book[profile.agent_id].add(other)
+            self.phone_book[profile.agent_id].add(other)
+        if profile.actor_type == "automated":
+            return None
+        rt = AgentRuntime(self, profile, decision, hawkes=hawkes)
+        self.runtimes[profile.agent_id] = rt
+        return rt
+
+    def add_commitment(self, agent_id: str, kind: str, *, deadline: float | None = None, description: str = "",
+                       counterpart: str | None = None, topics: tuple[str, ...] = (), weight: float = 0.6,
+                       effort: int = 1, task: str | None = None, not_before: float | None = None,
+                       source_event: str = "genesis", at: float | None = None) -> Commitment:
+        c = Commitment(agent_id, kind, self.env.now if at is None else at, source_event,
+                       commitment_id=self.nid("C", agent_id), deadline=deadline, task=task, counterpart=counterpart,
+                       topics=tuple(topics), weight=weight, description=description, effort=effort,
+                       data={"not_before": not_before} if not_before is not None else {})
+        self.commitments.establish(c)
+        return c
+
+    # ------------------------------------------------------------- deadlines
+    @staticmethod
+    def _due(claim) -> float:
+        return float(claim.effect["deadline"]["due"])
+
+    def known_deadline(self, agent_id: str, c: Commitment, t: float) -> float | None:
+        """The deadline agent_id KNOWS for c at t: the newest deadline-change
+        claim for c's task in its own H_i(t), else the deadline it was given.
+        Never the world's (epistemic coupling)."""
+        if c.task and c.task in self.deadline_claims:
+            known = [self.world.claims[x] for x in self.deadline_claims[c.task] if self.ledger.knows(agent_id, x, t)]
+            if known:
+                return self._due(max(known, key=lambda cl: cl.seq))
+        return c.deadline
+
+    def true_deadline(self, c: Commitment, t: float) -> float | None:
+        if c.task and c.task in self.deadline_claims:
+            holding = [self.world.claims[x] for x in self.deadline_claims[c.task] if self.world.holds(x, t)]
+            if holding:
+                return self._due(max(holding, key=lambda cl: cl.seq))
+        return c.deadline
+
+    def complete_commitment(self, c: Commitment, source_event: str, outcome: str = "done") -> None:
+        t = self.env.now
+        self.commitments.resolve_id(c.commitment_id, t, source_event, outcome=outcome)
+        if outcome == "done":
+            due = self.true_deadline(c, t)
+            if due is not None and t > due and c.kind in ("task", "request"):
+                self._record_miss(c, due, t)
+
+    def _record_miss(self, c: Commitment, due: float, completed: float | None) -> None:
+        unread = []
+        for x in self.deadline_claims.get(c.task or "", []):
+            for msg in self.messages.values():
+                if x in self.acts[msg.act_id].claims and c.agent_id in self.acts[msg.act_id].recipients:
+                    e = self.mailboxes[c.agent_id].entry(msg.message_id, "inbox")
+                    if e is not None and e.delivered_at <= due and (e.read_at is None or e.read_at > due):
+                        unread.append({"message_id": msg.message_id, "claim": x, "delivered_at": e.delivered_at,
+                                       "read_at": e.read_at})
+        known = self.known_deadline(c.agent_id, c, due)
+        cause = "unread_deadline_change" if unread else ("known_deadline_differed" if known != due else "late")
+        self.missed.append({"agent": c.agent_id, "commitment_id": c.commitment_id, "task": c.task,
+                            "description": c.description, "true_due": due, "known_due_at_true_due": known,
+                            "completed_at": completed, "cause": cause, "unread_updates": unread})
+
+    def finalize(self) -> None:
+        """End of run: every open task/request whose true deadline passed is missed."""
+        if self.finalized:
+            return
+        self.finalized = True
+        t = self.env.now
+        for c in self.commitments.all():
+            if c.resolved_at is None and c.kind in ("task", "request"):
+                due = self.true_deadline(c, t)
+                if due is not None and due < t:
+                    self._record_miss(c, due, None)
+
+    def run(self, until: float) -> None:
+        for rt in self.runtimes.values():
+            rt.start()
+        self.env.run(until=until)
 
     def address(self, agent_id: str) -> str:
         local = agent_id.replace("_", ".")
@@ -360,7 +457,8 @@ class Simulation(DiscreteEventScheduler):
                                 act.claims, (act.sender,), causal_parent=act.in_reply_to, channel=act.channel,
                                 act_id=act.act_id))
         self._close_on_send(act)
-        if act.speech_act in OBLIGATING_ACTS and act.channel in ("email", "chat") and act.to:
+        if act.speech_act in OBLIGATING_ACTS and act.channel in ("email", "chat") and act.to \
+                and act.intent != "follow_up":
             due = (act.task or {}).get("due")
             self.commitments.establish(Commitment(
                 act.sender, "awaiting_reply", t, f"act.{act.act_id}", commitment_id=self.nid("C", act.sender),

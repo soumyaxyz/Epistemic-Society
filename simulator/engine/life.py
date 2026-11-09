@@ -1,0 +1,719 @@
+"""The agent life loop: each agent lives on its own timeline (a SimPy process).
+
+docs/architecture.md Part 0, "Behavior model":
+
+    loop:
+        wait until next check-in      # weekly 7x24 intensity (+ optional Hawkes
+                                      # self-excitation); or an interrupt
+        delivered mail -> queue       # mail is only seen at a check-in
+        refresh priorities            # importance * relevance + urgency, decayed
+        act on items whose priority clears the current mode's threshold,
+            highest first, up to the attention budget (probabilistic, seeded):
+            read + reply / forward / ignore, advance a commitment, run an intent
+        every outgoing act: Auth_Lambda -> (email) render -> audit -> send
+
+One queue per agent holds unread mail, the agent's own commitments C_i(t) and
+self-initiated intents. Urgency comes only from deadlines the agent knows
+(its own C_i, with deadline changes read off its own H_i): an unread deadline
+change creates no urgency, so the agent misses the real deadline and the
+answer key records why. High-impact events (severity x closeness) create
+intents and interrupt any mode whose (finite) interrupt threshold they clear.
+
+Nothing here reads whether an agent is tracked, the world state, or another
+agent's ledgers; all randomness comes from the agent's own seeded stream.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from collections import Counter
+from dataclasses import dataclass, field
+
+import simpy
+
+from simulator.agents.profile import OFF_HOURS_INTENT_MIX, AgentProfile
+from simulator.engine.acts import OBLIGATING_ACTS, SemanticAct
+from simulator.engine.calendar import BASE_RATES, WeeklyBaseline
+from simulator.engine.priority import (
+    PRIORS, clip, deadline_pressure, decay, impact, p_act, priority, relevance,
+)
+from simulator.slots.decision import DecisionModel, DecisionState, RuleDecision
+
+INTENT_IMPORTANCE = {"routine_request": 0.45, "fyi": 0.4, "question": 0.4, "social": 0.35, "status_update": 0.5,
+                     "schedule_meeting": 0.45, "chat_ping": 0.35}
+DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", "your notes on {t}",
+                 "the {t} draft", "an update on {t}", "the {t} figures for this week"]
+PERSONAL_PLANS = ["I'm taking Friday afternoon off", "I'll be out at a dentist appointment Tuesday morning",
+                  "we're heading out of town this weekend", "I'm working from home tomorrow",
+                  "I'm coaching my kid's soccer game Saturday", "I'm finally repainting the kitchen this weekend"]
+STATUS_LINES = ["{t} work is on track for this week", "{t} items are slightly behind; catching up tomorrow",
+                "{t} review is done; two follow-ups open", "{t} numbers are in and look in line"]
+
+
+@dataclass
+class Intent:
+    kind: str
+    created: float
+    importance: float
+    topics: tuple[str, ...] = ()
+    category: str = "routine"
+    claims: tuple[str, ...] = ()
+    recipients: tuple[str, ...] = ()
+    data: dict = field(default_factory=dict)
+
+
+@dataclass
+class Item:
+    kind: str  # mail | deferred | commitment | followup | intent
+    ref: object
+    prio: float
+    importance: float = 0.0
+    rel: float = 0.0
+    urg: float = 0.0
+
+
+class AgentRuntime:
+    def __init__(self, sim, profile: AgentProfile, decision: DecisionModel | None = None, *,
+                 hawkes: bool = False, hawkes_alpha: float = 0.5, hawkes_beta_min: float = 45.0) -> None:
+        self.sim, self.p = sim, profile
+        self.id = profile.agent_id
+        self.decision = decision or RuleDecision()
+        self.rng = random.Random(f"{sim.seed}:life:{self.id}")
+        self.baseline = WeeklyBaseline.from_schedule(profile.schedule, profile.traits.responsiveness)
+        self.hawkes, self.h_alpha, self.h_beta = hawkes, hawkes_alpha, hawkes_beta_min
+        self.intents: list[Intent] = []
+        self.deferred: dict[str, float] = {}
+        self.checkins: list[tuple[float, str, int]] = []
+        self.actions: list[float] = []
+        self.recurring: list[dict] = []
+        self._recurring_done: set[tuple[str, float]] = set()
+        self.proc = None
+        self.waiting = False
+        self.last_checkin: float | None = None
+        self.recent_impact = (0.0, 0.0)
+        self.sent_to: Counter = Counter()
+        self.received_from: Counter = Counter()
+        self.impacts: list[dict] = []
+        self._C: list = []
+
+    # ------------------------------------------------------------- timing
+    def mode(self, t: float) -> str:
+        return self.p.schedule.mode(self.sim.calendar, t)
+
+    def rate(self, t: float) -> float:
+        """Check-ins per hour at t: weekly baseline in local time, holidays
+        and unavailable periods applied, times a stress boost after a recent
+        high-impact event, plus Hawkes self-excitation if enabled."""
+        cal = self.sim.calendar
+        local = cal.local(t, self.p.schedule.tz)
+        r = self.baseline.rate(local)
+        if self.p.schedule.unavailable_reason(t) is not None:
+            r = BASE_RATES["unavailable"] * self.p.traits.responsiveness
+        elif local.date() in cal.holidays and r == BASE_RATES["working"] * self.p.traits.responsiveness:
+            r = BASE_RATES["off_hours"] * self.p.traits.responsiveness
+        imp, t_imp = self.recent_impact
+        if imp > 0:
+            r *= 1.0 + 4.0 * imp * decay(t - t_imp, 12 * 60.0)
+        if self.hawkes and self.actions:
+            r += sum(self.h_alpha * 60.0 / self.h_beta * math.exp(-(t - a) / self.h_beta)
+                     for a in self.actions[-20:] if t - a < 8 * self.h_beta)
+        return max(r, 1e-4)
+
+    def next_delay(self, t0: float) -> float:
+        """Exact sampling from the piecewise-constant (hourly) intensity."""
+        e = self.rng.expovariate(1.0)
+        t = t0
+        for _ in range(24 * 60):
+            seg_end = (math.floor(t / 60.0) + 1) * 60.0
+            r = self.rate(t) / 60.0
+            if r * (seg_end - t) >= e:
+                return t + e / r - t0
+            e -= r * (seg_end - t)
+            t = seg_end
+        return t - t0
+
+    def start(self) -> None:
+        if self.proc is None:
+            self.proc = self.sim.env.process(self.loop())
+
+    def loop(self):
+        env = self.sim.env
+        while True:
+            self.waiting = True
+            try:
+                yield env.timeout(self.next_delay(env.now))
+            except simpy.Interrupt:
+                pass
+            self.waiting = False
+            self.check_in()
+
+    def interrupt(self, reason: str) -> None:
+        if self.proc is not None and self.waiting and self.proc is not self.sim.env.active_process:
+            self.waiting = False
+            self.proc.interrupt(reason)
+
+    # ------------------------------------------------------------ signals
+    def on_mail(self, msg) -> None:
+        self.received_from[msg.sender] += 1
+
+    def on_acquire(self, rec, first: bool) -> None:
+        if not first:
+            return
+        claim = self.sim.world.claims.get(rec.fact_id)
+        ev = (claim.effect or {}).get("event") if claim is not None else None
+        if not ev:
+            return
+        prof = self.p
+        imp = impact(ev, prof, same_org=prof.org is not None and prof.org in ev.get("orgs", ()),
+                     same_team=prof.department is not None and prof.department in ev.get("teams", ()))
+        t = rec.learned_at
+        self.impacts.append({"claim": rec.fact_id, "t": t, "impact": imp, "channel": rec.channel})
+        if imp > self.recent_impact[0] * decay(t - self.recent_impact[1], 12 * 60.0):
+            self.recent_impact = (imp, t)
+        if imp >= PRIORS["intent_impact"]:
+            self._impact_intents(rec.fact_id, claim, ev, imp, t)
+        if imp >= PRIORS["disrupt_impact"]:
+            for c in self.sim.commitments.C(self.id, t):
+                if c.kind == "appointment" and c.deadline is not None and 0 <= c.deadline - t <= 3 * 1440:
+                    self.intents.append(Intent("cancel", t, clip(imp + 0.1), c.topics, "personal",
+                                               data={"commitment": c.commitment_id}))
+        mode = self.mode(t)
+        if imp >= PRIORS["interrupt"][mode] and mode != "working":
+            self.interrupt(f"impact {imp:.2f} from {rec.fact_id}")
+
+    def _impact_intents(self, cid: str, claim, ev: dict, imp: float, t: float) -> None:
+        cat = claim.category
+        topics = claim.topics
+        rels = self.p.relationships
+        close = [o for o, r in rels.items() if r.type in ("family", "friend")
+                 and (self.p.relevance(o, cat) >= 0.5 or cat in ("crisis", "personal"))]
+        if close and cat in ("crisis", "personal", "social"):
+            self.intents.append(Intent("check_on", t, clip(imp + 0.15), topics, cat, (cid,), tuple(close)))
+        work = [o for o, r in rels.items() if r.type in ("colleague", "manager", "report", "client", "vendor")
+                and self.p.relevance(o, cat) >= 0.4]
+        if work and self.p.concern_overlap(topics) >= 0.3:
+            self.intents.append(Intent("coordinate", t, clip(imp + 0.05), topics, cat, (cid,), tuple(work)))
+        self.intents.append(Intent("inform", t, clip(imp * 0.9), topics, cat, (cid,)))
+
+    # ------------------------------------------------------------ queue
+    def known_deadline(self, c, t: float) -> float | None:
+        return self.sim.known_deadline(self.id, c, t)
+
+    def related_urgency(self, topics, counterpart: str | None, t: float, exclude: str | None = None) -> float:
+        u = 0.0
+        ts = set(topics)
+        for c in self._C:
+            if c.commitment_id == exclude or c.kind in ("awaiting_reply", "rsvp"):
+                continue
+            if (counterpart is not None and c.counterpart == counterpart) or (ts & set(c.topics)):
+                u += c.weight * deadline_pressure(self.known_deadline(c, t), t)
+        return clip(u)
+
+    def _mail_item(self, msg, t: float, delivered: float) -> Item:
+        meta = msg.meta
+        topics, cat = tuple(meta.get("topics", ())), meta.get("category", "routine")
+        imp = PRIORS["unread_importance"]
+        parent = self.sim.messages.get(msg.in_reply_to) if msg.in_reply_to else None
+        if parent is not None and parent.sender == self.id:
+            imp += PRIORS["reply_to_me_bonus"]
+        imp *= decay(t - delivered, PRIORS["mail_half_life_min"])
+        rel = relevance(self.p, msg.sender, topics, cat)
+        urg = self.related_urgency(topics, msg.sender, t)
+        return Item("mail", msg, priority(imp, rel, urg), imp, rel, urg)
+
+    def commitment_deadline(self, c, t: float) -> float | None:
+        d = self.known_deadline(c, t)
+        soft = c.established_at + PRIORS["soft_reply_deadline_min"]
+        if c.kind in ("question", "request") and d is None:
+            d = soft
+        elif c.kind == "rsvp":
+            d = soft if d is None else min(d, soft)
+        return d
+
+    def _commitment_item(self, c, t: float) -> Item | None:
+        if c.kind == "awaiting_reply":
+            if self.known_deadline(c, t) is not None and t >= self.known_deadline(c, t):
+                return Item("followup", c, priority(0.35, 1.0, 0.0), 0.35, 1.0)
+            return None
+        nb = c.data.get("not_before")
+        if nb is not None and t < nb:
+            return None
+        if c.kind == "appointment":
+            if c.deadline is None or t < c.deadline - 90:
+                return None
+        deadline = self.commitment_deadline(c, t)
+        own = c.weight * deadline_pressure(deadline, t)
+        urg = clip(own + self.related_urgency(c.topics, c.counterpart, t, exclude=c.commitment_id))
+        imp = PRIORS["commitment_base"] * c.weight
+        return Item("commitment", c, priority(imp, 1.0, urg), imp, 1.0, urg)
+
+    def _intent_item(self, it: Intent, t: float) -> Item:
+        imp = it.importance * decay(t - it.created, PRIORS["intent_half_life_min"])
+        urg = self.related_urgency(it.topics, None, t)
+        return Item("intent", it, priority(imp, 1.0, urg), imp, 1.0, urg)
+
+    def items(self, t: float) -> list[Item]:
+        out: list[Item] = []
+        box = self.sim.mailboxes[self.id]
+        for e in box.unread():
+            out.append(self._mail_item(self.sim.messages[e.message_id], t, e.delivered_at))
+        for mid, t_read in list(self.deferred.items()):
+            it = self._mail_item(self.sim.messages[mid], t, t_read)
+            it.kind = "deferred"
+            out.append(it)
+        for c in self._C:
+            it = self._commitment_item(c, t)
+            if it is not None:
+                out.append(it)
+        for intent in self.intents:
+            out.append(self._intent_item(intent, t))
+        return out
+
+    # ------------------------------------------------------------ check-in
+    def threshold(self, mode: str) -> float:
+        thr = PRIORS["thresholds"][mode]
+        if mode == "off_hours":
+            thr -= self.p.traits.off_hours_tolerance
+        return thr
+
+    def budget(self, mode: str) -> int:
+        b = self.p.traits.attention_budget
+        return b if mode == "working" else max(1, b // 3) if mode == "off_hours" else 1
+
+    def check_in(self) -> None:
+        sim, t = self.sim, self.sim.env.now
+        mode = self.mode(t)
+        since = 0.0 if self.last_checkin is None else t - self.last_checkin
+        self._C = sim.commitments.C(self.id, t)
+        self._spawn_intents(mode, since, t)
+        self._spawn_recurring(t)
+        self._C = sim.commitments.C(self.id, t)
+        thr, budget = self.threshold(mode), self.budget(mode)
+        ranked = sorted(self.items(t), key=lambda i: -i.prio)[: 4 * budget + 4]
+        acted = 0
+        for item in ranked:
+            if acted >= budget:
+                break
+            if self.rng.random() < p_act(item.prio, thr):
+                self.handle(item, t, mode, thr)
+                acted += 1
+                self._C = sim.commitments.C(self.id, t)
+        self._expire(t)
+        self.checkins.append((t, mode, acted))
+        if acted:
+            self.actions.append(t)
+        self.last_checkin = t
+
+    def _poisson(self, lam: float) -> int:
+        if lam <= 0:
+            return 0
+        n, p, limit = 0, 1.0, math.exp(-min(lam, 30))
+        while True:
+            p *= self.rng.random()
+            if p <= limit:
+                return n
+            n += 1
+
+    def _spawn_intents(self, mode: str, since: float, t: float) -> None:
+        if mode == "unavailable" or since <= 0:
+            return
+        hours = min(since, 180.0) / 60.0
+        rate = self.p.traits.initiation_rate * (1.0 if mode == "working" else 0.15)
+        mix = self.p.intent_mix if mode == "working" else OFF_HOURS_INTENT_MIX
+        kinds, weights = list(mix), list(mix.values())
+        for _ in range(self._poisson(rate * hours)):
+            kind = self.rng.choices(kinds, weights)[0]
+            topic = self._pick_topic()
+            imp = INTENT_IMPORTANCE.get(kind, 0.4) + (0.15 if kind == "social" and mode == "off_hours" else 0.0)
+            self.intents.append(Intent(kind, t, imp, (topic,) if topic else (), "social" if kind == "social"
+                                       else "routine"))
+
+    def _pick_topic(self) -> str | None:
+        if not self.p.concerns:
+            return None
+        topics, w = zip(*self.p.concerns.items())
+        return self.rng.choices(topics, w)[0]
+
+    def _spawn_recurring(self, t: float) -> None:
+        cal = self.sim.calendar
+        for spec in self.recurring:
+            local = cal.local(t, self.p.schedule.tz)
+            days_ahead = (spec["weekday"] - local.weekday()) % 7
+            due_local = (local + _td(days=days_ahead)).replace(hour=int(spec["hour"]),
+                                                              minute=int(round((spec["hour"] % 1) * 60)),
+                                                              second=0, microsecond=0)
+            due = cal.minutes(due_local)
+            if due < t:
+                due = cal.minutes(due_local + _td(days=7))
+            lead = spec.get("lead_days", 1.0) * 1440
+            if t < due - lead or (spec["id"], due) in self._recurring_done:
+                continue
+            self._recurring_done.add((spec["id"], due))
+            self.sim.add_commitment(self.id, "task", deadline=due, description=spec["description"],
+                                    counterpart=spec.get("counterpart"), topics=tuple(spec.get("topics", ())),
+                                    weight=spec.get("weight", 0.6), effort=spec.get("effort", 1),
+                                    task=f"{spec['id']}@{int(due)}", not_before=due - lead,
+                                    source_event=f"recurring.{spec['id']}")
+
+    def _expire(self, t: float) -> None:
+        keep = []
+        for it in self.intents:
+            age = t - it.created
+            if age > PRIORS["drop_after_min"] or it.importance * decay(age, PRIORS["intent_half_life_min"]) < \
+                    PRIORS["drop_floor"]:
+                continue
+            keep.append(it)
+        self.intents = keep
+        for mid, tr in list(self.deferred.items()):
+            if t - tr > PRIORS["drop_after_min"]:
+                del self.deferred[mid]
+
+    # ------------------------------------------------------------ handlers
+    def handle(self, item: Item, t: float, mode: str, thr: float) -> None:
+        if item.kind == "mail":
+            self._handle_mail(item, t, mode, thr)
+        elif item.kind == "deferred":
+            del self.deferred[item.ref.message_id]
+            self._respond(item.ref, item, t, mode, None)
+        elif item.kind == "commitment":
+            self._handle_commitment(item.ref, t, mode)
+        elif item.kind == "followup":
+            self._follow_up(item.ref, t)
+        elif item.kind == "intent":
+            self.intents.remove(item.ref)
+            self._run_intent(item.ref, t, mode)
+
+    def _handle_mail(self, item: Item, t: float, mode: str, thr: float) -> None:
+        msg = item.ref
+        res = self.sim.read_message(self.id, msg.message_id)
+        if res is None:
+            return
+        if res.perceived_act in OBLIGATING_ACTS or res.perceived_act == "propose":
+            new = [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") == msg.message_id]
+            for c in new:
+                self._C = self.sim.commitments.C(self.id, t)
+                ci = self._commitment_item(c, t)
+                if ci is not None and self.rng.random() < p_act(ci.prio, thr):
+                    self._handle_commitment(c, t, mode)
+            return
+        self._respond(msg, item, t, mode, res)
+
+    def state(self, *, item_kind: str, speech_act: str | None, sender: str | None, n_recipients: int, is_to: bool,
+              status: str, t: float, mode: str, item: Item | None = None, topics=(), category="routine",
+              severity: float = 0.0, n_claims: int = 0, forward_candidates: int = 0) -> DecisionState:
+        local = self.sim.calendar.local(t, self.p.schedule.tz)
+        sp = self.sim.profiles.get(sender) if sender else None
+        return DecisionState(
+            agent_id=self.id, role=self.p.role, archetype=self.p.style, item_kind=item_kind, speech_act=speech_act,
+            sender=sender, sender_role=sp.role if sp else ("automated" if sender else None),
+            n_recipients=n_recipients, is_to=is_to, status=status, hour=local.hour, weekday=local.weekday(),
+            mode=mode, priority=item.prio if item else 0.0, importance=item.importance if item else 0.0,
+            relevance=item.rel if item else 0.0, urgency=item.urg if item else 0.0,
+            tie=self.p.tie(sender) if sender else 0.0, prior_a_to_b=self.received_from.get(sender, 0),
+            prior_b_to_a=self.sent_to.get(sender, 0), topics=tuple(topics), category=category, severity=severity,
+            n_claims=n_claims, forward_candidates=forward_candidates, traits=dict(self.p.traits.__dict__))
+
+    def _severity(self, claims) -> float:
+        sev = 0.0
+        for c in claims:
+            cl = self.sim.world.claims.get(c)
+            if cl is not None and cl.effect and "event" in cl.effect:
+                sev = max(sev, float(cl.effect["event"].get("severity", 0.0)))
+        return sev
+
+    def _respond(self, msg, item: Item, t: float, mode: str, res) -> None:
+        act = self.sim.acts[msg.act_id]
+        rec = act.receptions.get(self.id)
+        understood = tuple(rec.understood) if rec else ()
+        perceived = (rec.perceived_act if rec else None) or msg.meta.get("speech_act")
+        topics, cat = tuple(msg.meta.get("topics", ())), msg.meta.get("category", "routine")
+        fwd = [a for a, w in self.shortlist(cat, topics) if a != msg.sender and a not in msg.to and a not in msg.cc]
+        s = self.state(item_kind="mail", speech_act=perceived, sender=msg.sender,
+                       n_recipients=len(msg.to) + len(msg.cc), is_to=self.id in msg.to,
+                       status="reply" if msg.in_reply_to else ("forward" if msg.meta.get("forward") else "new"),
+                       t=t, mode=mode, item=item, topics=topics, category=cat,
+                       severity=self._severity(understood), n_claims=len(understood), forward_candidates=len(fwd))
+        d = self.decision.respond(s)
+        if d.action == "ignore" or self.rng.random() >= d.p:
+            return
+        if d.action == "defer":
+            self.deferred[msg.message_id] = t
+            return
+        if d.action == "forward":
+            claims = tuple(c for c in understood if self._shareable(c))
+            if not claims:
+                return
+            ranked = self.decision.recipients(s, [(a, w) for a, w in self.shortlist(cat, topics) if a in fwd], 2)
+            if ranked:
+                self.send([a for a, _ in ranked], "inform", claims=claims, topics=topics, category=cat,
+                          forward_of=act.act_id, intent="forward", channel=act.channel if act.channel != "email"
+                          else "email")
+            return
+        to = [msg.sender]
+        cc = []
+        if self.rng.random() < self.p.traits.reply_all:
+            cc = [r for r in (*msg.to, *msg.cc) if r != self.id and r != msg.sender]
+        claims: tuple[str, ...] = ()
+        if d.speech_act == "social" and self.rng.random() < 0.2:
+            claims = (self._personal_plan(),)
+        channel = self._pick_channel(s, to, default=act.channel if act.channel in ("email", "chat") else "email")
+        self.send(to, d.speech_act or "acknowledge", cc=cc, claims=claims, topics=topics, category=cat,
+                  in_reply_to=act.act_id, intent="reply", channel=channel)
+
+    def _handle_commitment(self, c, t: float, mode: str) -> None:
+        sim = self.sim
+        if c.resolved_at is not None:
+            return
+        ref = sim.acts.get(c.ref_act) if c.ref_act else None
+        reply_channel = ref.channel if ref is not None and ref.channel in ("email", "chat") else "email"
+        if c.kind == "question":
+            claims = self.select_claims(c.topics, t, exclude_source=c.counterpart, k=3)
+            if c.counterpart in sim.agents or sim.actor_types.get(c.counterpart) == "automated":
+                self.send([c.counterpart], "answer", claims=claims, topics=c.topics, in_reply_to=c.ref_act,
+                          intent="answer", channel=reply_channel)
+            if c.resolved_at is None:
+                sim.complete_commitment(c, f"handled.{self.id}")
+        elif c.kind == "request":
+            c.progress += 1
+            if c.progress >= c.effort:
+                noun = c.data.get("noun") or c.description
+                cid = sim.originate(self.id, f"{noun[:1].upper() + noun[1:]} from {self.p.name} is ready",
+                                    kind="deliverable", topics=c.topics)
+                self.send([c.counterpart], "answer", claims=(cid,), topics=c.topics, in_reply_to=c.ref_act,
+                          intent="deliver", channel=reply_channel)
+                if c.resolved_at is None:
+                    sim.complete_commitment(c, f"handled.{self.id}")
+            elif "accepted" not in c.data:
+                self.send([c.counterpart], "accept", topics=c.topics, in_reply_to=c.ref_act, intent="accept",
+                          channel=reply_channel)
+        elif c.kind == "task":
+            c.progress += 1
+            if c.progress >= c.effort:
+                cid = sim.originate(self.id, f"{c.description} is done ({self.p.name})", kind="deliverable",
+                                    topics=c.topics)
+                if c.counterpart and c.counterpart != self.id:
+                    self.send([c.counterpart], "inform", claims=(cid,), topics=c.topics, intent="task_done")
+                sim.complete_commitment(c, f"task.{self.id}")
+        elif c.kind == "rsvp":
+            m = c.data.get("meeting") or {}
+            start = m.get("start")
+            ok = start is not None and self.mode(start) == "working"
+            self.send([c.counterpart], "accept" if ok else "decline", topics=c.topics, in_reply_to=c.ref_act,
+                      intent="rsvp", channel=reply_channel)
+            if ok and "meeting" in sim.channels:
+                sim.channels["meeting"].rsvp(sim, m.get("meeting_id"), self.id, True)
+            if c.resolved_at is None:
+                sim.complete_commitment(c, f"rsvp.{self.id}", outcome="accept" if ok else "decline")
+        elif c.kind == "appointment":
+            if c.counterpart and "meeting" in sim.channels and c.counterpart in sim.agents:
+                sim.channels["meeting"].hold(sim, self.id, [c.counterpart], topics=c.topics, category="personal",
+                                             purpose=c.description)
+            sim.complete_commitment(c, f"appointment.{self.id}")
+        else:
+            sim.complete_commitment(c, f"handled.{self.id}")
+
+    def _follow_up(self, c, t: float) -> None:
+        n = c.data.get("followups", 0)
+        if n >= 1 or c.counterpart not in self.sim.mailboxes:
+            self.sim.complete_commitment(c, f"followup.{self.id}", outcome="abandoned")
+            return
+        c.data["followups"] = n + 1
+        c.deadline = t + 2 * 1440.0
+        self.send([c.counterpart], "question", topics=c.topics, in_reply_to=c.ref_act, intent="follow_up")
+
+    # ------------------------------------------------------------ intents
+    def shortlist(self, category: str, topics=(), types: tuple[str, ...] | None = None) -> list[tuple[str, float]]:
+        out = []
+        for other, r in self.p.relationships.items():
+            if types is not None and r.type not in types:
+                continue
+            if other not in self.sim.mailboxes:
+                continue
+            w = self.p.relevance(other, category)
+            op = self.sim.profiles.get(other)
+            if op is not None and topics:
+                w = clip(w * (0.6 + 0.4 * op.concern_overlap(topics)))  # what I know of their interests
+            out.append((other, w))
+        return out
+
+    def _choose(self, kind: str, category: str, topics, k: int = 1, types=None, t: float = 0.0,
+                mode: str = "working") -> list[str]:
+        sl = self.shortlist(category, topics, types)
+        if not sl:
+            return []
+        s = self.state(item_kind="intent", speech_act=kind, sender=None, n_recipients=0, is_to=True,
+                       status="new", t=t, mode=mode, topics=topics, category=category)
+        ranked = self.decision.recipients(s, sl, max(k * 3, 3))
+        if not ranked:
+            return []
+        # sample within the decision's shortlist, weighted by relevance (seeded)
+        chosen: list[str] = []
+        pool = list(ranked)
+        while pool and len(chosen) < k:
+            a = self.rng.choices([x for x, _ in pool], [max(w, 1e-3) for _, w in pool])[0]
+            chosen.append(a)
+            pool = [x for x in pool if x[0] != a]
+        return chosen
+
+    def _shareable(self, cid: str) -> bool:
+        c = self.sim.world.claims.get(cid)
+        if c is None:
+            return False
+        return c.protected is None or c.origin_agent == self.id
+
+    def select_claims(self, topics, t: float, *, exclude_source: str | None = None, k: int = 3,
+                      recent_min: float | None = None) -> tuple[str, ...]:
+        """Claims I actively believe (B_i), on these topics, freshest first."""
+        ts = set(topics)
+        cands = []
+        for cid in self.sim.beliefs.B(self.id, t):
+            c = self.sim.world.claims.get(cid)
+            if c is None or (ts and not ts & set(c.topics)) or not self._shareable(cid):
+                continue
+            if c.kind in ("meeting",):
+                continue
+            rec = self.sim.ledger.provenance(self.id, cid)
+            if rec is None:
+                continue
+            if exclude_source and rec.source_agent == exclude_source:
+                continue
+            if recent_min is not None and t - rec.learned_at > recent_min:
+                continue
+            cands.append((rec.learned_at, cid))
+        cands.sort(reverse=True)
+        return tuple(cid for _, cid in cands[:k])
+
+    def _noun(self, topic: str | None) -> str:
+        t = (topic or "project").replace("_", " ")
+        pool = self.p.nouns.get(topic or "", []) or DEFAULT_NOUNS
+        return self.rng.choice(pool).format(t=t)
+
+    def _due_in_days(self, t: float, days: int, hour: int = 17) -> float:
+        cal = self.sim.calendar
+        local = cal.local(t, self.p.schedule.tz) + _td(days=days)
+        while local.weekday() >= 5:
+            local += _td(days=1)
+        return cal.minutes(local.replace(hour=hour, minute=0, second=0, microsecond=0))
+
+    def _personal_plan(self) -> str:
+        return self.sim.originate(self.id, f"{self.p.name.split()[0]} says {self.rng.choice(PERSONAL_PLANS)}",
+                                  kind="personal", topics=("personal",), category="personal")
+
+    def _pick_channel(self, s: DecisionState, to: list[str], default: str = "email") -> str:
+        sim = self.sim
+        can_call = "call" in sim.channels and len(to) == 1 and (sim.open_addressing or to[0] in sim.phone_book[self.id])
+        op = sim.profiles.get(to[0]) if to else None
+        can_chat = "chat" in sim.channels and op is not None and op.org is not None and op.org == self.p.org
+        if default == "chat" and can_chat and self.rng.random() < 0.8:
+            return "chat"
+        probs = self.decision.channel(s, can_call=can_call, can_chat=can_chat)
+        ch = self.rng.choices(list(probs), list(probs.values()))[0]
+        return ch if ch == "email" or ch in sim.channels else "email"
+
+    def _run_intent(self, it: Intent, t: float, mode: str) -> None:
+        sim, kind = self.sim, it.kind
+        topic = it.topics[0] if it.topics else None
+        if kind == "routine_request":
+            to = self._choose(kind, "routine", it.topics, 1, ("colleague", "report", "manager", "client", "vendor"),
+                              t, mode)
+            if to:
+                due = self._due_in_days(t, self.rng.choice([1, 2, 3]))
+                self.send(to, "request", topics=it.topics, task={"noun": self._noun(topic), "due": due,
+                                                                "effort": self.rng.choice([1, 1, 2])},
+                          intent=kind)
+        elif kind == "fyi":
+            claims = self.select_claims(it.topics, t, k=2, recent_min=3 * 1440)
+            if not claims:
+                claims = self.select_claims((), t, k=1, recent_min=2 * 1440)
+            if claims:
+                cl = sim.world.claims[claims[0]]
+                to = self._choose(kind, cl.category, cl.topics, self.rng.choice([1, 1, 2]), t=t, mode=mode)
+                to = [a for a in to if sim.ledger.provenance(self.id, claims[0]).source_agent != a]
+                if to:
+                    self.send(to, "inform", claims=claims, topics=cl.topics, category=cl.category, intent=kind,
+                              channel=self._pick_channel(self.state(item_kind="intent", speech_act="inform",
+                                                                    sender=None, n_recipients=len(to), is_to=True,
+                                                                    status="new", t=t, mode=mode), to))
+        elif kind in ("question", "chat_ping"):
+            to = self._choose(kind, "routine", it.topics, 1, t=t, mode=mode)
+            if to:
+                ch = "chat" if kind == "chat_ping" and "chat" in sim.channels else "email"
+                self.send(to, "question", topics=it.topics, intent=kind, channel=ch)
+        elif kind == "social":
+            to = self._choose(kind, "social", ("personal",), 1, ("family", "friend", "colleague"), t, mode)
+            if to:
+                claims = (self._personal_plan(),) if self.rng.random() < 0.25 else ()
+                self.send(to, "social", claims=claims, topics=("personal",), category="social", intent=kind)
+        elif kind == "status_update":
+            mgr = self.p.manager or next((o for o, r in self.p.relationships.items() if r.type == "manager"), None)
+            if mgr and mgr in sim.mailboxes:
+                cid = sim.originate(self.id, self.rng.choice(STATUS_LINES).format(
+                    t=(topic or "project").replace("_", " ").capitalize()), kind="deliverable", topics=it.topics)
+                self.send([mgr], "inform", claims=(cid,), topics=it.topics, intent=kind)
+        elif kind == "schedule_meeting":
+            if "meeting" in sim.channels:
+                to = self._choose(kind, "routine", it.topics, self.rng.choice([2, 2, 3]),
+                                  ("colleague", "report", "manager"), t, mode)
+                if to:
+                    sim.channels["meeting"].propose(sim, self, to, topics=it.topics, t=t)
+        elif kind == "check_on":
+            to = list(it.recipients)
+            ranked = sorted(to, key=lambda a: -self.p.tie(a))[:2]
+            if ranked:
+                ch = self._pick_channel(self.state(item_kind="intent", speech_act="question", sender=None,
+                                                   n_recipients=1, is_to=True, status="new", t=t, mode=mode),
+                                        ranked[:1])
+                self.send(ranked[:1], "question", claims=it.claims, topics=it.topics, category=it.category,
+                          intent=kind, channel=ch, importance=it.importance)
+                if len(ranked) > 1:
+                    self.send(ranked[1:], "social", claims=it.claims, topics=it.topics, category=it.category,
+                              intent=kind, importance=it.importance)
+        elif kind == "coordinate":
+            to = sorted(it.recipients, key=lambda a: -self.p.relevance(a, it.category))[:3]
+            if to:
+                s = self.state(item_kind="intent", speech_act="request", sender=None, n_recipients=len(to),
+                               is_to=True, status="new", t=t, mode=mode)
+                s.urgency = it.importance
+                ch = self._pick_channel(s, to[:1]) if len(to) == 1 else "email"
+                self.send(to, "request", claims=it.claims, topics=it.topics, category=it.category, intent=kind,
+                          channel=ch, task={"noun": f"your read on what this means for us ({self._noun(topic)})",
+                                            "due": t + 4 * 60, "effort": 1}, importance=it.importance)
+        elif kind == "inform":
+            to = [a for a, w in sorted(self.shortlist(it.category, it.topics), key=lambda x: -x[1]) if w >= 0.35]
+            rec = sim.ledger.provenance(self.id, it.claims[0]) if it.claims else None
+            to = [a for a in to if rec is None or rec.source_agent != a][:3]
+            claims = tuple(c for c in it.claims if self._shareable(c))
+            if to and claims:
+                self.send(to, "inform", claims=claims, topics=it.topics, category=it.category, intent=kind,
+                          importance=it.importance)
+        elif kind == "cancel":
+            c = sim.commitments.get(it.data.get("commitment"))
+            if c is not None and c.resolved_at is None:
+                if c.counterpart in sim.mailboxes:
+                    self.send([c.counterpart], "decline", topics=c.topics, category="personal", intent="cancel")
+                sim.complete_commitment(c, f"cancel.{self.id}", outcome="cancelled")
+
+    # ------------------------------------------------------------ sending
+    def send(self, to, speech_act: str, *, cc=(), claims=(), refs=(), topics=(), category: str = "routine",
+             channel: str = "email", in_reply_to: str | None = None, forward_of: str | None = None,
+             task: dict | None = None, meeting: dict | None = None, intent: str | None = None,
+             importance: float = 0.5):
+        to = tuple(a for a in to if a != self.id)
+        if not to:
+            return None
+        act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
+                          cc=tuple(a for a in cc if a != self.id and a not in to), channel=channel,
+                          speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
+                          category=category, in_reply_to=in_reply_to, forward_of=forward_of, task=task,
+                          meeting=meeting, intent=intent, importance=importance)
+        out = self.sim.submit(act)
+        if out is not None:
+            for r in act.recipients:
+                self.sent_to[r] += 1
+        return out
+
+
+def _td(**kw):
+    from datetime import timedelta
+    return timedelta(**kw)
