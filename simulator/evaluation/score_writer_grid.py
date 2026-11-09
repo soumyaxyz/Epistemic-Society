@@ -87,7 +87,7 @@ def load_refs() -> dict:
 
 def score_dir(src: str, refs: dict, keep: set | None = None, models: set | None = None) -> dict:
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
-    for f in sorted(Path(src).glob("*.jsonl")):
+    for f in sorted(f for f in Path(src).glob("*.jsonl") if not f.name.endswith(".prerepair.jsonl")):
         if f.name.endswith((".prerepair.jsonl", ".cw.jsonl")):
             continue
         for l in f.open(encoding="utf-8"):
@@ -171,7 +171,7 @@ def main_v2(src: str = "results/writer_grid_v2", v1: str = "results/writer_grid"
     from simulator.runlog import Run
     run = Run("score_writer_grid_v2", {"src": src, "v1": v1, "cw": cw, "cv_folds": 5,
                                        "auditors": ["tfidf word1-2+char2-5 logreg", "style5 logreg"]},
-              inputs=[SKELETONS, CLAIMS, *sorted(Path(src).glob("*.jsonl")), *sorted(Path(cw).glob("*.cw.jsonl"))],
+              inputs=[SKELETONS, CLAIMS, *sorted(f for f in Path(src).glob("*.jsonl") if not f.name.endswith(".prerepair.jsonl")), *sorted(Path(cw).glob("*.cw.jsonl"))],
               manifest_path=dest.with_suffix(".manifest.json"))
     run.outputs, run.metrics = [dest], {"n_groups": len(v2)}
     run.write()
@@ -184,7 +184,7 @@ def main(src: str = "results/writer_grid") -> None:
     from simulator.runlog import Run
     run = Run("score_writer_grid", {"src": src, "cv_folds": 5, "auditors": ["tfidf word1-2+char2-5 logreg", "style5 logreg"],
                                     "quote_strip": CUT.pattern},
-              inputs=[SKELETONS, *sorted(Path(src).glob("*.jsonl"))], manifest_path=dest.with_suffix(".manifest.json"))
+              inputs=[SKELETONS, *sorted(f for f in Path(src).glob("*.jsonl") if not f.name.endswith(".prerepair.jsonl"))], manifest_path=dest.with_suffix(".manifest.json"))
     run.outputs, run.metrics = [dest], {"n_groups": len(out)}
     run.write()
 
