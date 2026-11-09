@@ -1,0 +1,94 @@
+{
+ "run_id": "fit_moments-20261109T014321-39583",
+ "kind": "fit_moments",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:43:21-0500",
+ "wall_seconds": 78.2,
+ "command": "calibration/fit_moments.py --scenario simulator/scenario/scenarios/houston_oil_2025.yaml",
+ "config": {
+  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+  "name": "enron_v1",
+  "iters": 6,
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "only": null
+ },
+ "code": {
+  "commit": "b6fc0cd59a13a0e1286af5fe4aa4b38fa55cc7d0",
+  "dirty": true,
+  "branch": "calib"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/profiles/enron_v1.json": "80ff58c97565eecaec51646a3809b5751d60ae1c9b98e0439936675b809bd00c",
+  "simulator/scenario/scenarios/houston_oil_2025.yaml": "638cdbe01853fe9dfa126dbb5fc31dd304e237619c9dca8d0c54efdb4b7c7c19"
+ },
+ "outputs": {
+  "calibration/profiles/enron_v1.json": {
+   "sha256": "80ff58c97565eecaec51646a3809b5751d60ae1c9b98e0439936675b809bd00c",
+   "bytes": 30826
+  }
+ },
+ "metrics": {
+  "moments": {
+   "volume_scale": 0.16448,
+   "responsiveness": 0.45341,
+   "intercept_shift": -0.65475,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.07277644174896113,
+    "latency_p50_h": 3.0178280933035744,
+    "volume_p50_per_window": 39.0
+   },
+   "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  },
+  "moments_arch": {
+   "volume_scale": 0.13972,
+   "responsiveness": 0.44177,
+   "intercept_shift": -0.73042,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.07486843969806921,
+    "latency_p50_h": 2.4956417836083307,
+    "volume_p50_per_window": 43.5
+   },
+   "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  }
+ },
+ "notes": {}
+}

@@ -1,0 +1,325 @@
+{
+ "mode": "rehearsal",
+ "generator": {
+  "commit": "71911c31d913d183c479a046f53f3769c2071917",
+  "dirty": false
+ },
+ "arm": [
+  "--writer",
+  "template",
+  "--reader",
+  "identity",
+  "--calibration",
+  "enron_v1",
+  "--archetypes",
+  "sampled"
+ ],
+ "n_runs": 20,
+ "delta_margin": 0.13,
+ "audit_real": "enron:G-train:2001-02-01..2001-05-01",
+ "test_real": "enron:G-dev:2001-07-01..2001-10-01",
+ "structure_stats": {
+  "test_real": {
+   "messages": 26318,
+   "reply_rate": 0.06342753903729513,
+   "reply_n": 15498,
+   "latency_p50_h": 2.316666666666667,
+   "to_new_mean": 3.46071315872515,
+   "cc_share": 0.17034771774832938,
+   "thread_len_mean": 1.7066338110368977,
+   "external_share": 0.1443145346171481,
+   "volume_median": 10.0,
+   "weekend_share": 0.03862272057990712,
+   "reciprocity": 0.28132283861997376,
+   "clustering": 0.37192811063272035,
+   "path_length": 3.3859677378686124,
+   "graph_nodes": 80.25
+  },
+  "test_sim": {
+   "messages": 39560,
+   "reply_rate": 0.07501160400503945,
+   "reply_n": 60324,
+   "latency_p50_h": 2.5615458227528465,
+   "to_new_mean": 1.4390876809614859,
+   "cc_share": 0.07247162022703818,
+   "thread_len_mean": 1.2748541780799845,
+   "external_share": 0.20479876160990712,
+   "volume_median": 41.0,
+   "weekend_share": 0.0029927760577915376,
+   "reciprocity": 0.9171537154478067,
+   "clustering": 0.6202392174000423,
+   "path_length": 2.0053418803418803,
+   "graph_nodes": 27.75
+  }
+ },
+ "units": {
+  "mailbox": {
+   "n_audit": [
+    256,
+    256
+   ],
+   "n_test": [
+    209,
+    209
+   ],
+   "auditors": {
+    "text": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "delta_ci90": [
+      0.9999999999999998,
+      1.0
+     ],
+     "equivalent": false
+    },
+    "stylometric": {
+     "auroc": 0.9763283807605136,
+     "delta": 0.9526567615210273,
+     "delta_ci90": [
+      0.9249078546736567,
+      0.9756026647741582
+     ],
+     "equivalent": false
+    },
+    "structure_logreg": {
+     "auroc": 0.9570751585357478,
+     "delta": 0.9141503170714955,
+     "delta_ci90": [
+      0.8790732812893476,
+      0.9474851766214143
+     ],
+     "equivalent": false
+    },
+    "structure_gbt": {
+     "auroc": 0.9990842700487627,
+     "delta": 0.9981685400975253,
+     "delta_ci90": [
+      0.9957876422243082,
+      0.9999999999999998
+     ],
+     "equivalent": false
+    },
+    "combined": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "delta_ci90": [
+      0.9999999999999998,
+      1.0
+     ],
+     "equivalent": false
+    }
+   },
+   "hybrids": {
+    "real_structure_generated_text": {
+     "text": {
+      "auroc": 1.0,
+      "delta": 1.0,
+      "delta_ci90": [
+       0.9999999999999998,
+       1.0
+      ],
+      "equivalent": false
+     },
+     "structure_gbt": {
+      "auroc": 0.49999999999999994,
+      "delta": -1.1102230246251565e-16,
+      "delta_ci90": [
+       -0.09214647100570028,
+       0.0931560632769397
+      ],
+      "equivalent": true
+     },
+     "combined": {
+      "auroc": 1.0,
+      "delta": 1.0,
+      "delta_ci90": [
+       0.9999999999999998,
+       1.0
+      ],
+      "equivalent": false
+     }
+    },
+    "generated_structure_real_text": {
+     "text": {
+      "auroc": 0.1311096357684119,
+      "delta": -0.7377807284631762,
+      "delta_ci90": [
+       -0.792136169043749,
+       -0.679984432590829
+      ],
+      "equivalent": false
+     },
+     "structure_gbt": {
+      "auroc": 0.9990842700487627,
+      "delta": 0.9981685400975253,
+      "delta_ci90": [
+       0.9957876422243082,
+       0.9999999999999998
+      ],
+      "equivalent": false
+     },
+     "combined": {
+      "auroc": 0.6832032233694283,
+      "delta": 0.3664064467388566,
+      "delta_ci90": [
+       0.27999130056546306,
+       0.45486824935326564
+      ],
+      "equivalent": false
+     }
+    }
+   },
+   "diagnosis": "both language and structure",
+   "primary": {
+    "auroc": 1.0,
+    "delta": 1.0,
+    "delta_ci90": [
+     0.9999999999999998,
+     1.0
+    ],
+    "equivalent": false
+   }
+  },
+  "group": {
+   "n_audit": [
+    400,
+    400
+   ],
+   "n_test": [
+    400,
+    400
+   ],
+   "auditors": {
+    "text": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "delta_ci90": [
+      0.9999999999999998,
+      1.0
+     ],
+     "equivalent": false
+    },
+    "stylometric": {
+     "auroc": 0.9620124999999999,
+     "delta": 0.9240249999999999,
+     "delta_ci90": [
+      0.90455,
+      0.9416625000000001
+     ],
+     "equivalent": false
+    },
+    "structure_logreg": {
+     "auroc": 0.8885500000000001,
+     "delta": 0.7771000000000001,
+     "delta_ci90": [
+      0.736191875,
+      0.819743125
+     ],
+     "equivalent": false
+    },
+    "structure_gbt": {
+     "auroc": 0.9760906250000001,
+     "delta": 0.9521812500000002,
+     "delta_ci90": [
+      0.9359987500000002,
+      0.9671509375
+     ],
+     "equivalent": false
+    },
+    "combined": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "delta_ci90": [
+      0.9999999999999998,
+      1.0
+     ],
+     "equivalent": false
+    }
+   },
+   "hybrids": {
+    "real_structure_generated_text": {
+     "text": {
+      "auroc": 1.0,
+      "delta": 1.0,
+      "delta_ci90": [
+       0.9999999999999998,
+       1.0
+      ],
+      "equivalent": false
+     },
+     "structure_gbt": {
+      "auroc": 0.5,
+      "delta": 0.0,
+      "delta_ci90": [
+       -0.06749781249999987,
+       0.06648750000000003
+      ],
+      "equivalent": true
+     },
+     "combined": {
+      "auroc": 1.0,
+      "delta": 1.0,
+      "delta_ci90": [
+       0.9999999999999998,
+       1.0
+      ],
+      "equivalent": false
+     }
+    },
+    "generated_structure_real_text": {
+     "text": {
+      "auroc": 0.1635,
+      "delta": -0.673,
+      "delta_ci90": [
+       -0.717868125,
+       -0.627315625
+      ],
+      "equivalent": false
+     },
+     "structure_gbt": {
+      "auroc": 0.9760906250000001,
+      "delta": 0.9521812500000002,
+      "delta_ci90": [
+       0.9359987500000002,
+       0.9671509375
+      ],
+      "equivalent": false
+     },
+     "combined": {
+      "auroc": 0.6433625000000001,
+      "delta": 0.2867250000000001,
+      "delta_ci90": [
+       0.22191593749999994,
+       0.35061968750000005
+      ],
+      "equivalent": false
+     }
+    }
+   },
+   "diagnosis": "both language and structure",
+   "primary": {
+    "auroc": 1.0,
+    "delta": 1.0,
+    "delta_ci90": [
+     0.9999999999999998,
+     1.0
+    ],
+    "equivalent": false
+   }
+  }
+ },
+ "drift_control_structure": {
+  "mailbox": {
+   "auroc": 0.9349581339712918,
+   "delta": 0.8699162679425836,
+   "n_real": 256,
+   "n_sim": 209
+  },
+  "group": {
+   "auroc": 0.88695,
+   "delta": 0.7739,
+   "n_real": 400,
+   "n_sim": 400
+  }
+ }
+}

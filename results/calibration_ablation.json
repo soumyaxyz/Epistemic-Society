@@ -1,0 +1,1296 @@
+{
+ "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+ "seeds": 20,
+ "real": "enron G-dev",
+ "real_window": [
+  "2001-07-01",
+  "2001-10-01"
+ ],
+ "control_window": [
+  "2001-02-01",
+  "2001-05-01"
+ ],
+ "table": [
+  {
+   "arm": "uncalibrated",
+   "reply_rate": 0.4047351493780757,
+   "reply_rate_real": 0.06342753903729513,
+   "ks_latency": 0.29796438935332925,
+   "ks_degree": 0.604257528556594,
+   "path_length": 2.05,
+   "path_length_real": 3.3859677378686124,
+   "ks_volume": 0.7014513788098694,
+   "ks_thread_length": 0.4215416815452506,
+   "ks_to_new": 0.33933182604097556,
+   "rhythm_js": 0.08926633672602373,
+   "reciprocity": 0.8872826696640697,
+   "reciprocity_real": 0.28132283861997376,
+   "clustering": 0.5635179299640084,
+   "clustering_real": 0.37192811063272035,
+   "cc_share": 0.07533996531897418,
+   "external_share": 0.33156886008944053,
+   "delta_meta_mailbox": 0.9996411483253587,
+   "auroc_mailbox": 0.9998205741626793,
+   "auroc_mailbox_ci95": [
+    0.9993540669856459,
+    1.0
+   ],
+   "delta_meta_group": 0.98285,
+   "auroc_group": 0.991425,
+   "n_mailbox": [
+    209,
+    400
+   ],
+   "n_group": [
+    400,
+    400
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 1.0
+  },
+  {
+   "arm": "structural",
+   "reply_rate": 0.068989626046371,
+   "reply_rate_real": 0.06342753903729513,
+   "ks_latency": 0.17279843340625195,
+   "ks_degree": 0.6277787994806034,
+   "path_length": 2.0033068783068786,
+   "path_length_real": 3.3859677378686124,
+   "ks_volume": 0.3332950713824521,
+   "ks_thread_length": 0.09705759664296632,
+   "ks_to_new": 0.2866156270405855,
+   "rhythm_js": 0.0800150717828477,
+   "reciprocity": 0.915917089507924,
+   "reciprocity_real": 0.28132283861997376,
+   "clustering": 0.6250670410529157,
+   "clustering_real": 0.37192811063272035,
+   "cc_share": 0.07564345866445261,
+   "external_share": 0.23111137468864903,
+   "delta_meta_mailbox": 0.997488038277512,
+   "auroc_mailbox": 0.998744019138756,
+   "auroc_mailbox_ci95": [
+    0.9972003588516747,
+    0.9997488038277512
+   ],
+   "delta_meta_group": 0.9766375,
+   "auroc_group": 0.98831875,
+   "n_mailbox": [
+    209,
+    400
+   ],
+   "n_group": [
+    400,
+    400
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 1.0
+  },
+  {
+   "arm": "archetypes",
+   "reply_rate": 0.07359066015151018,
+   "reply_rate_real": 0.06342753903729513,
+   "ks_latency": 0.13981355050112157,
+   "ks_degree": 0.6413642287062982,
+   "path_length": 2.0066442816442818,
+   "path_length_real": 3.3859677378686124,
+   "ks_volume": 0.36567255021302497,
+   "ks_thread_length": 0.09689087583942702,
+   "ks_to_new": 0.28519109425580624,
+   "rhythm_js": 0.0814789787051032,
+   "reciprocity": 0.9280733235071785,
+   "reciprocity_real": 0.28132283861997376,
+   "clustering": 0.6364514279314146,
+   "clustering_real": 0.37192811063272035,
+   "cc_share": 0.07389492101065198,
+   "external_share": 0.2113158030154891,
+   "delta_meta_mailbox": 0.9937081339712919,
+   "auroc_mailbox": 0.9968540669856459,
+   "auroc_mailbox_ci95": [
+    0.9930248205741627,
+    0.9996175239234449
+   ],
+   "delta_meta_group": 0.9776687500000001,
+   "auroc_group": 0.988834375,
+   "n_mailbox": [
+    209,
+    400
+   ],
+   "n_group": [
+    400,
+    400
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 1.0
+  },
+  {
+   "arm": "full",
+   "reply_rate": 0.07090978593272171,
+   "reply_rate_real": 0.06342753903729513,
+   "ks_latency": 0.11083568919611837,
+   "ks_degree": 0.6624185783064288,
+   "path_length": 1.94006919006919,
+   "path_length_real": 3.3859677378686124,
+   "ks_volume": 0.317489114658926,
+   "ks_thread_length": 0.10124268226855604,
+   "ks_to_new": 0.28543802767860116,
+   "rhythm_js": 0.09550924665282112,
+   "reciprocity": 0.883540046247635,
+   "reciprocity_real": 0.28132283861997376,
+   "clustering": 0.6556488479264169,
+   "clustering_real": 0.37192811063272035,
+   "cc_share": 0.0770478507704785,
+   "external_share": 0.214382265477156,
+   "delta_meta_mailbox": 0.9834376150165625,
+   "auroc_mailbox": 0.9917188075082812,
+   "auroc_mailbox_ci95": [
+    0.9796581707765918,
+    0.999355907250644
+   ],
+   "delta_meta_group": 0.9659174311926606,
+   "auroc_group": 0.9829587155963303,
+   "n_mailbox": [
+    209,
+    52
+   ],
+   "n_group": [
+    400,
+    109
+   ],
+   "auroc_text_mailbox": 1.0,
+   "auroc_text_group": 0.9992424880060602
+  },
+  {
+   "arm": "control: real Feb-Apr 2001 vs D_G-dev",
+   "reply_rate": 0.05444565524478347,
+   "reply_rate_real": 0.06342753903729513,
+   "ks_latency": 0.10577746071653997,
+   "ks_degree": 0.1786743515850144,
+   "path_length": 3.6162459196146295,
+   "path_length_real": 3.3859677378686124,
+   "ks_volume": 0.31425792647344875,
+   "ks_thread_length": 0.39291849697937925,
+   "ks_to_new": 0.174837193306848,
+   "rhythm_js": 0.025977338692879624,
+   "reciprocity": 0.4494105171018446,
+   "reciprocity_real": 0.28132283861997376,
+   "clustering": 0.36175670916576935,
+   "clustering_real": 0.37192811063272035,
+   "cc_share": 0.15897532491994726,
+   "external_share": 0.23385184482595087,
+   "delta_meta_mailbox": 0.8744392942583732,
+   "auroc_mailbox": 0.9372196471291866,
+   "auroc_mailbox_ci95": [
+    0.9140237178528708,
+    0.9580222973983253
+   ],
+   "delta_meta_group": 0.7810625,
+   "auroc_group": 0.89053125,
+   "n_mailbox": [
+    209,
+    256
+   ],
+   "n_group": [
+    400,
+    400
+   ],
+   "auroc_text_mailbox": null,
+   "auroc_text_group": null
+  }
+ ],
+ "pending": {},
+ "arms": {
+  "uncalibrated": {
+   "real": {
+    "messages": 26318,
+    "reply_rate": 0.06342753903729513,
+    "reply_n": 15498,
+    "latency_p50_h": 2.316666666666667,
+    "to_new_mean": 3.46071315872515,
+    "cc_share": 0.17034771774832938,
+    "thread_len_mean": 1.7066338110368977,
+    "external_share": 0.1443145346171481,
+    "volume_median": 10.0,
+    "weekend_share": 0.03862272057990712,
+    "reciprocity": 0.28132283861997376,
+    "clustering": 0.37192811063272035,
+    "path_length": 3.3859677378686124,
+    "graph_nodes": 80.25
+   },
+   "sim": {
+    "messages": 66542,
+    "reply_rate": 0.4047351493780757,
+    "reply_n": 77421,
+    "latency_p50_h": 0.7432152608368132,
+    "to_new_mean": 1.1265015137211498,
+    "cc_share": 0.07533996531897418,
+    "thread_len_mean": 2.074057912289998,
+    "external_share": 0.33156886008944053,
+    "volume_median": 112.5,
+    "weekend_share": 0.01740135681908065,
+    "reciprocity": 0.8872826696640697,
+    "clustering": 0.5635179299640084,
+    "path_length": 2.05,
+    "graph_nodes": 27.0
+   },
+   "distances": {
+    "rhythm_js": 0.08926633672602373,
+    "rhythm_ks_hour_of_week": 0.059940399849480075,
+    "reply_rate": {
+     "real": 0.06342753903729513,
+     "sim": 0.4047351493780757,
+     "abs_diff": 0.34130761034078055
+    },
+    "latency_ks": 0.29796438935332925,
+    "latency_w1_log": 0.6220314012069728,
+    "to_new_ks": 0.33933182604097556,
+    "n_rec_w1_log": 0.4080545235531737,
+    "cc_share": {
+     "real": 0.17034771774832938,
+     "sim": 0.07533996531897418
+    },
+    "thread_length_ks": 0.4215416815452506,
+    "thread_length_w1_log": 0.21389750082022516,
+    "external_share": {
+     "real": 0.1443145346171481,
+     "sim": 0.33156886008944053
+    },
+    "volume_ks": 0.7014513788098694,
+    "volume_w1_log": 2.12410755830167,
+    "degree_ks": 0.604257528556594,
+    "reciprocity": {
+     "real": 0.28132283861997376,
+     "sim": 0.8872826696640697
+    },
+    "clustering": {
+     "real": 0.37192811063272035,
+     "sim": 0.5635179299640084
+    },
+    "path_length": {
+     "real": 3.3859677378686124,
+     "sim": 2.05
+    },
+    "graph_nodes": {
+     "real": 80.25,
+     "sim": 27.0
+    }
+   },
+   "discriminator": {
+    "features": {
+     "mailbox": [
+      "log_n",
+      "mean_log_rec",
+      "multi_rec_share",
+      "cc_share",
+      "reply_share",
+      "forward_share",
+      "offhours_share",
+      "weekend_share",
+      "log_median_gap_h",
+      "burstiness",
+      "log_distinct_rec",
+      "rec_diversity",
+      "external_share",
+      "own_thread_repeat_share",
+      "hour_entropy"
+     ],
+     "group": [
+      "log_size",
+      "n_senders",
+      "log_participants",
+      "log_span_h",
+      "log_median_gap_h",
+      "burstiness",
+      "mean_log_rec",
+      "cc_share",
+      "reply_share",
+      "offhours_share"
+     ]
+    },
+    "mailbox": {
+     "n_real": 209,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.9989952153110048,
+      "delta": 0.9979904306220095,
+      "ci95": [
+       0.9966985645933014,
+       1.0
+      ],
+      "delta_upper95": 1.0
+     },
+     "gbt": {
+      "auroc": 0.9998205741626793,
+      "delta": 0.9996411483253587,
+      "ci95": [
+       0.9993540669856459,
+       1.0
+      ],
+      "delta_upper95": 1.0
+     },
+     "univariate_auroc": {
+      "log_n": 0.8758672248803828,
+      "mean_log_rec": 0.1502571770334928,
+      "multi_rec_share": 0.15562799043062203,
+      "cc_share": 0.3122607655502393,
+      "reply_share": 0.7480442583732058,
+      "forward_share": 0.12709330143540673,
+      "offhours_share": 0.4108971291866029,
+      "weekend_share": 0.6647727272727272,
+      "log_median_gap_h": 0.2997607655502392,
+      "burstiness": 0.6976555023923445,
+      "log_distinct_rec": 0.16796052631578948,
+      "rec_diversity": 0.014700956937799055,
+      "external_share": 0.6974461722488039,
+      "own_thread_repeat_share": 0.3885107655502392,
+      "hour_entropy": 0.745299043062201
+     },
+     "primary": "gbt",
+     "auroc": 0.9998205741626793,
+     "delta": 0.9996411483253587
+    },
+    "group": {
+     "n_real": 400,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.9759999999999999,
+      "delta": 0.9519999999999997,
+      "ci95": [
+       0.96518734375,
+       0.9856251562500001
+      ],
+      "delta_upper95": 0.968914375
+     },
+     "gbt": {
+      "auroc": 0.991425,
+      "delta": 0.98285,
+      "ci95": [
+       0.98425796875,
+       0.99705671875
+      ],
+      "delta_upper95": 0.992663125
+     },
+     "univariate_auroc": {
+      "log_size": 0.34895625,
+      "n_senders": 0.688540625,
+      "log_participants": 0.19187500000000002,
+      "log_span_h": 0.4305375,
+      "log_median_gap_h": 0.5957375,
+      "burstiness": 0.2229,
+      "mean_log_rec": 0.25954374999999996,
+      "cc_share": 0.336775,
+      "reply_share": 0.813053125,
+      "offhours_share": 0.33546562500000005
+     },
+     "primary": "gbt",
+     "auroc": 0.991425,
+     "delta": 0.98285
+    }
+   },
+   "thinning": 1.0,
+   "real_source": "enron:G-dev:2001-07-01..2001-10-01",
+   "runs": [
+    "uncalibrated_s0",
+    "uncalibrated_s1",
+    "uncalibrated_s2",
+    "uncalibrated_s3",
+    "uncalibrated_s4",
+    "uncalibrated_s5",
+    "uncalibrated_s6",
+    "uncalibrated_s7",
+    "uncalibrated_s8",
+    "uncalibrated_s9",
+    "uncalibrated_s10",
+    "uncalibrated_s11",
+    "uncalibrated_s12",
+    "uncalibrated_s13",
+    "uncalibrated_s14",
+    "uncalibrated_s15",
+    "uncalibrated_s16",
+    "uncalibrated_s17",
+    "uncalibrated_s18",
+    "uncalibrated_s19"
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      209,
+      209
+     ]
+    },
+    "group": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      400,
+      400
+     ]
+    }
+   }
+  },
+  "structural": {
+   "real": {
+    "messages": 26318,
+    "reply_rate": 0.06342753903729513,
+    "reply_n": 15498,
+    "latency_p50_h": 2.316666666666667,
+    "to_new_mean": 3.46071315872515,
+    "cc_share": 0.17034771774832938,
+    "thread_len_mean": 1.7066338110368977,
+    "external_share": 0.1443145346171481,
+    "volume_median": 10.0,
+    "weekend_share": 0.03862272057990712,
+    "reciprocity": 0.28132283861997376,
+    "clustering": 0.37192811063272035,
+    "path_length": 3.3859677378686124,
+    "graph_nodes": 80.25
+   },
+   "sim": {
+    "messages": 34524,
+    "reply_rate": 0.068989626046371,
+    "reply_n": 52921,
+    "latency_p50_h": 3.0458425639073052,
+    "to_new_mean": 1.4346077244503457,
+    "cc_share": 0.07564345866445261,
+    "thread_len_mean": 1.2648007033997655,
+    "external_share": 0.23111137468864903,
+    "volume_median": 40.0,
+    "weekend_share": 0.0045071758984699326,
+    "reciprocity": 0.915917089507924,
+    "clustering": 0.6250670410529157,
+    "path_length": 2.0033068783068786,
+    "graph_nodes": 27.95
+   },
+   "distances": {
+    "rhythm_js": 0.0800150717828477,
+    "rhythm_ks_hour_of_week": 0.05684793855832948,
+    "reply_rate": {
+     "real": 0.06342753903729513,
+     "sim": 0.068989626046371,
+     "abs_diff": 0.005562087009075872
+    },
+    "latency_ks": 0.17279843340625195,
+    "latency_w1_log": 0.4326287591396628,
+    "to_new_ks": 0.2866156270405855,
+    "n_rec_w1_log": 0.321115990392399,
+    "cc_share": {
+     "real": 0.17034771774832938,
+     "sim": 0.07564345866445261
+    },
+    "thread_length_ks": 0.09705759664296632,
+    "thread_length_w1_log": 0.10078179491603548,
+    "external_share": {
+     "real": 0.1443145346171481,
+     "sim": 0.23111137468864903
+    },
+    "volume_ks": 0.3332950713824521,
+    "volume_w1_log": 0.9919231767274259,
+    "degree_ks": 0.6277787994806034,
+    "reciprocity": {
+     "real": 0.28132283861997376,
+     "sim": 0.915917089507924
+    },
+    "clustering": {
+     "real": 0.37192811063272035,
+     "sim": 0.6250670410529157
+    },
+    "path_length": {
+     "real": 3.3859677378686124,
+     "sim": 2.0033068783068786
+    },
+    "graph_nodes": {
+     "real": 80.25,
+     "sim": 27.95
+    }
+   },
+   "discriminator": {
+    "features": {
+     "mailbox": [
+      "log_n",
+      "mean_log_rec",
+      "multi_rec_share",
+      "cc_share",
+      "reply_share",
+      "forward_share",
+      "offhours_share",
+      "weekend_share",
+      "log_median_gap_h",
+      "burstiness",
+      "log_distinct_rec",
+      "rec_diversity",
+      "external_share",
+      "own_thread_repeat_share",
+      "hour_entropy"
+     ],
+     "group": [
+      "log_size",
+      "n_senders",
+      "log_participants",
+      "log_span_h",
+      "log_median_gap_h",
+      "burstiness",
+      "mean_log_rec",
+      "cc_share",
+      "reply_share",
+      "offhours_share"
+     ]
+    },
+    "mailbox": {
+     "n_real": 209,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.9873325358851675,
+      "delta": 0.9746650717703349,
+      "ci95": [
+       0.9730236244019138,
+       0.9984814593301437
+      ],
+      "delta_upper95": 0.9935956937799042
+     },
+     "gbt": {
+      "auroc": 0.998744019138756,
+      "delta": 0.997488038277512,
+      "ci95": [
+       0.9972003588516747,
+       0.9997488038277512
+      ],
+      "delta_upper95": 0.9992595693779907
+     },
+     "univariate_auroc": {
+      "log_n": 0.6216686602870813,
+      "mean_log_rec": 0.2270394736842105,
+      "multi_rec_share": 0.207816985645933,
+      "cc_share": 0.27885167464114835,
+      "reply_share": 0.4574043062200957,
+      "forward_share": 0.17082535885167466,
+      "offhours_share": 0.39485645933014357,
+      "weekend_share": 0.49474880382775116,
+      "log_median_gap_h": 0.5225239234449761,
+      "burstiness": 0.4908133971291866,
+      "log_distinct_rec": 0.18213516746411482,
+      "rec_diversity": 0.07995813397129187,
+      "external_share": 0.6921232057416269,
+      "own_thread_repeat_share": 0.4586184210526316,
+      "hour_entropy": 0.6111244019138756
+     },
+     "primary": "gbt",
+     "auroc": 0.998744019138756,
+     "delta": 0.997488038277512
+    },
+    "group": {
+     "n_real": 400,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.9556875,
+      "delta": 0.911375,
+      "ci95": [
+       0.939645625,
+       0.9697832812499999
+      ],
+      "delta_upper95": 0.93597
+     },
+     "gbt": {
+      "auroc": 0.98831875,
+      "delta": 0.9766375,
+      "ci95": [
+       0.98222453125,
+       0.99347609375
+      ],
+      "delta_upper95": 0.9858887500000002
+     },
+     "univariate_auroc": {
+      "log_size": 0.27363125000000005,
+      "n_senders": 0.607978125,
+      "log_participants": 0.24122187499999997,
+      "log_span_h": 0.6953,
+      "log_median_gap_h": 0.803725,
+      "burstiness": 0.23118125,
+      "mean_log_rec": 0.285540625,
+      "cc_share": 0.35132187499999995,
+      "reply_share": 0.794909375,
+      "offhours_share": 0.29617499999999997
+     },
+     "primary": "gbt",
+     "auroc": 0.98831875,
+     "delta": 0.9766375
+    }
+   },
+   "thinning": 1.0,
+   "real_source": "enron:G-dev:2001-07-01..2001-10-01",
+   "runs": [
+    "structural_s0",
+    "structural_s1",
+    "structural_s2",
+    "structural_s3",
+    "structural_s4",
+    "structural_s5",
+    "structural_s6",
+    "structural_s7",
+    "structural_s8",
+    "structural_s9",
+    "structural_s10",
+    "structural_s11",
+    "structural_s12",
+    "structural_s13",
+    "structural_s14",
+    "structural_s15",
+    "structural_s16",
+    "structural_s17",
+    "structural_s18",
+    "structural_s19"
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      209,
+      209
+     ]
+    },
+    "group": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      400,
+      400
+     ]
+    }
+   }
+  },
+  "archetypes": {
+   "real": {
+    "messages": 26318,
+    "reply_rate": 0.06342753903729513,
+    "reply_n": 15498,
+    "latency_p50_h": 2.316666666666667,
+    "to_new_mean": 3.46071315872515,
+    "cc_share": 0.17034771774832938,
+    "thread_len_mean": 1.7066338110368977,
+    "external_share": 0.1443145346171481,
+    "volume_median": 10.0,
+    "weekend_share": 0.03862272057990712,
+    "reciprocity": 0.28132283861997376,
+    "clustering": 0.37192811063272035,
+    "path_length": 3.3859677378686124,
+    "graph_nodes": 80.25
+   },
+   "sim": {
+    "messages": 39666,
+    "reply_rate": 0.07359066015151018,
+    "reply_n": 60986,
+    "latency_p50_h": 2.43418582720889,
+    "to_new_mean": 1.4553628773281952,
+    "cc_share": 0.07389492101065198,
+    "thread_len_mean": 1.2715906905174073,
+    "external_share": 0.2113158030154891,
+    "volume_median": 39.0,
+    "weekend_share": 0.0030875315185509185,
+    "reciprocity": 0.9280733235071785,
+    "clustering": 0.6364514279314146,
+    "path_length": 2.0066442816442818,
+    "graph_nodes": 27.85
+   },
+   "distances": {
+    "rhythm_js": 0.0814789787051032,
+    "rhythm_ks_hour_of_week": 0.062360789988657794,
+    "reply_rate": {
+     "real": 0.06342753903729513,
+     "sim": 0.07359066015151018,
+     "abs_diff": 0.010163121114215051
+    },
+    "latency_ks": 0.13981355050112157,
+    "latency_w1_log": 0.33735806417437697,
+    "to_new_ks": 0.28519109425580624,
+    "n_rec_w1_log": 0.3208570707446121,
+    "cc_share": {
+     "real": 0.17034771774832938,
+     "sim": 0.07389492101065198
+    },
+    "thread_length_ks": 0.09689087583942702,
+    "thread_length_w1_log": 0.09832654324561717,
+    "external_share": {
+     "real": 0.1443145346171481,
+     "sim": 0.2113158030154891
+    },
+    "volume_ks": 0.36567255021302497,
+    "volume_w1_log": 1.0938533530906447,
+    "degree_ks": 0.6413642287062982,
+    "reciprocity": {
+     "real": 0.28132283861997376,
+     "sim": 0.9280733235071785
+    },
+    "clustering": {
+     "real": 0.37192811063272035,
+     "sim": 0.6364514279314146
+    },
+    "path_length": {
+     "real": 3.3859677378686124,
+     "sim": 2.0066442816442818
+    },
+    "graph_nodes": {
+     "real": 80.25,
+     "sim": 27.85
+    }
+   },
+   "discriminator": {
+    "features": {
+     "mailbox": [
+      "log_n",
+      "mean_log_rec",
+      "multi_rec_share",
+      "cc_share",
+      "reply_share",
+      "forward_share",
+      "offhours_share",
+      "weekend_share",
+      "log_median_gap_h",
+      "burstiness",
+      "log_distinct_rec",
+      "rec_diversity",
+      "external_share",
+      "own_thread_repeat_share",
+      "hour_entropy"
+     ],
+     "group": [
+      "log_size",
+      "n_senders",
+      "log_participants",
+      "log_span_h",
+      "log_median_gap_h",
+      "burstiness",
+      "mean_log_rec",
+      "cc_share",
+      "reply_share",
+      "offhours_share"
+     ]
+    },
+    "mailbox": {
+     "n_real": 209,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.9857894736842105,
+      "delta": 0.9715789473684211,
+      "ci95": [
+       0.9707269736842105,
+       0.9970933014354068
+      ],
+      "delta_upper95": 0.9917488038277511
+     },
+     "gbt": {
+      "auroc": 0.9968540669856459,
+      "delta": 0.9937081339712919,
+      "ci95": [
+       0.9930248205741627,
+       0.9996175239234449
+      ],
+      "delta_upper95": 0.998446172248804
+     },
+     "univariate_auroc": {
+      "log_n": 0.6438875598086125,
+      "mean_log_rec": 0.23301435406698565,
+      "multi_rec_share": 0.21222488038277512,
+      "cc_share": 0.2819856459330144,
+      "reply_share": 0.45002990430622014,
+      "forward_share": 0.16737440191387565,
+      "offhours_share": 0.3639473684210527,
+      "weekend_share": 0.4902033492822967,
+      "log_median_gap_h": 0.5150478468899521,
+      "burstiness": 0.4993421052631579,
+      "log_distinct_rec": 0.18476674641148327,
+      "rec_diversity": 0.07595693779904306,
+      "external_share": 0.6609808612440191,
+      "own_thread_repeat_share": 0.4450777511961722,
+      "hour_entropy": 0.6133672248803828
+     },
+     "primary": "gbt",
+     "auroc": 0.9968540669856459,
+     "delta": 0.9937081339712919
+    },
+    "group": {
+     "n_real": 400,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.95221875,
+      "delta": 0.9044375,
+      "ci95": [
+       0.93539515625,
+       0.96765703125
+      ],
+      "delta_upper95": 0.9305756249999999
+     },
+     "gbt": {
+      "auroc": 0.988834375,
+      "delta": 0.9776687500000001,
+      "ci95": [
+       0.9820435937499999,
+       0.9938753124999999
+      ],
+      "delta_upper95": 0.9865631249999998
+     },
+     "univariate_auroc": {
+      "log_size": 0.27441875000000004,
+      "n_senders": 0.61185,
+      "log_participants": 0.25618125,
+      "log_span_h": 0.6711,
+      "log_median_gap_h": 0.78656875,
+      "burstiness": 0.22264999999999996,
+      "mean_log_rec": 0.29535,
+      "cc_share": 0.35738749999999997,
+      "reply_share": 0.79594375,
+      "offhours_share": 0.30057500000000004
+     },
+     "primary": "gbt",
+     "auroc": 0.988834375,
+     "delta": 0.9776687500000001
+    }
+   },
+   "thinning": 1.0,
+   "real_source": "enron:G-dev:2001-07-01..2001-10-01",
+   "runs": [
+    "archetypes_s0",
+    "archetypes_s1",
+    "archetypes_s2",
+    "archetypes_s3",
+    "archetypes_s4",
+    "archetypes_s5",
+    "archetypes_s6",
+    "archetypes_s7",
+    "archetypes_s8",
+    "archetypes_s9",
+    "archetypes_s10",
+    "archetypes_s11",
+    "archetypes_s12",
+    "archetypes_s13",
+    "archetypes_s14",
+    "archetypes_s15",
+    "archetypes_s16",
+    "archetypes_s17",
+    "archetypes_s18",
+    "archetypes_s19"
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      209,
+      209
+     ]
+    },
+    "group": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      400,
+      400
+     ]
+    }
+   }
+  },
+  "full": {
+   "real": {
+    "messages": 26318,
+    "reply_rate": 0.06342753903729513,
+    "reply_n": 15498,
+    "latency_p50_h": 2.316666666666667,
+    "to_new_mean": 3.46071315872515,
+    "cc_share": 0.17034771774832938,
+    "thread_len_mean": 1.7066338110368977,
+    "external_share": 0.1443145346171481,
+    "volume_median": 10.0,
+    "weekend_share": 0.03862272057990712,
+    "reciprocity": 0.28132283861997376,
+    "clustering": 0.37192811063272035,
+    "path_length": 3.3859677378686124,
+    "graph_nodes": 80.25
+   },
+   "sim": {
+    "messages": 3779,
+    "reply_rate": 0.07090978593272171,
+    "reply_n": 5232,
+    "latency_p50_h": 2.0579516677723992,
+    "to_new_mean": 1.450733752620545,
+    "cc_share": 0.0770478507704785,
+    "thread_len_mean": 1.2584082584082583,
+    "external_share": 0.214382265477156,
+    "volume_median": 39.5,
+    "weekend_share": 0.003784806704514734,
+    "reciprocity": 0.883540046247635,
+    "clustering": 0.6556488479264169,
+    "path_length": 1.94006919006919,
+    "graph_nodes": 27.5
+   },
+   "distances": {
+    "rhythm_js": 0.09550924665282112,
+    "rhythm_ks_hour_of_week": 0.06358359520260455,
+    "reply_rate": {
+     "real": 0.06342753903729513,
+     "sim": 0.07090978593272171,
+     "abs_diff": 0.007482246895426578
+    },
+    "latency_ks": 0.11083568919611837,
+    "latency_w1_log": 0.233140061426966,
+    "to_new_ks": 0.28543802767860116,
+    "n_rec_w1_log": 0.3190623695909477,
+    "cc_share": {
+     "real": 0.17034771774832938,
+     "sim": 0.0770478507704785
+    },
+    "thread_length_ks": 0.10124268226855604,
+    "thread_length_w1_log": 0.10271665406188865,
+    "external_share": {
+     "real": 0.1443145346171481,
+     "sim": 0.214382265477156
+    },
+    "volume_ks": 0.317489114658926,
+    "volume_w1_log": 1.0659059886533622,
+    "degree_ks": 0.6624185783064288,
+    "reciprocity": {
+     "real": 0.28132283861997376,
+     "sim": 0.883540046247635
+    },
+    "clustering": {
+     "real": 0.37192811063272035,
+     "sim": 0.6556488479264169
+    },
+    "path_length": {
+     "real": 3.3859677378686124,
+     "sim": 1.94006919006919
+    },
+    "graph_nodes": {
+     "real": 80.25,
+     "sim": 27.5
+    }
+   },
+   "discriminator": {
+    "features": {
+     "mailbox": [
+      "log_n",
+      "mean_log_rec",
+      "multi_rec_share",
+      "cc_share",
+      "reply_share",
+      "forward_share",
+      "offhours_share",
+      "weekend_share",
+      "log_median_gap_h",
+      "burstiness",
+      "log_distinct_rec",
+      "rec_diversity",
+      "external_share",
+      "own_thread_repeat_share",
+      "hour_entropy"
+     ],
+     "group": [
+      "log_size",
+      "n_senders",
+      "log_participants",
+      "log_span_h",
+      "log_median_gap_h",
+      "burstiness",
+      "mean_log_rec",
+      "cc_share",
+      "reply_share",
+      "offhours_share"
+     ]
+    },
+    "mailbox": {
+     "n_real": 209,
+     "n_sim": 52,
+     "logreg": {
+      "auroc": 0.9743283032756715,
+      "delta": 0.9486566065513431,
+      "ci95": [
+       0.9533492822966507,
+       0.9904398233345602
+      ],
+      "delta_upper95": 0.9760857563489145
+     },
+     "gbt": {
+      "auroc": 0.9917188075082812,
+      "delta": 0.9834376150165625,
+      "ci95": [
+       0.9796581707765918,
+       0.999355907250644
+      ],
+      "delta_upper95": 0.9979849098270153
+     },
+     "univariate_auroc": {
+      "log_n": 0.6346613912403386,
+      "mean_log_rec": 0.24139676113360325,
+      "multi_rec_share": 0.22313213102686788,
+      "cc_share": 0.28731137283768865,
+      "reply_share": 0.41746411483253587,
+      "forward_share": 0.16576186970923815,
+      "offhours_share": 0.39749723960250277,
+      "weekend_share": 0.49447920500552073,
+      "log_median_gap_h": 0.5091093117408907,
+      "burstiness": 0.5021163047478837,
+      "log_distinct_rec": 0.19663231505336767,
+      "rec_diversity": 0.10199668752300332,
+      "external_share": 0.6635075450864925,
+      "own_thread_repeat_share": 0.39248251748251745,
+      "hour_entropy": 0.6060912771439086
+     },
+     "primary": "gbt",
+     "auroc": 0.9917188075082812,
+     "delta": 0.9834376150165625
+    },
+    "group": {
+     "n_real": 400,
+     "n_sim": 109,
+     "logreg": {
+      "auroc": 0.9517889908256881,
+      "delta": 0.9035779816513763,
+      "ci95": [
+       0.9332069954128441,
+       0.9688537844036698
+      ],
+      "delta_upper95": 0.9318394495412845
+     },
+     "gbt": {
+      "auroc": 0.9829587155963303,
+      "delta": 0.9659174311926606,
+      "ci95": [
+       0.9727270642201835,
+       0.9910802752293578
+      ],
+      "delta_upper95": 0.9798646788990826
+     },
+     "univariate_auroc": {
+      "log_size": 0.2665825688073395,
+      "n_senders": 0.6164908256880735,
+      "log_participants": 0.2599770642201835,
+      "log_span_h": 0.6826834862385321,
+      "log_median_gap_h": 0.7954357798165138,
+      "burstiness": 0.23761467889908258,
+      "mean_log_rec": 0.29874999999999996,
+      "cc_share": 0.3639220183486238,
+      "reply_share": 0.7927408256880734,
+      "offhours_share": 0.3052293577981652
+     },
+     "primary": "gbt",
+     "auroc": 0.9829587155963303,
+     "delta": 0.9659174311926606
+    }
+   },
+   "thinning": 1.0,
+   "real_source": "enron:G-dev:2001-07-01..2001-10-01",
+   "runs": [
+    "full_s0",
+    "full_s1"
+   ],
+   "text_auditor": {
+    "mailbox": {
+     "auroc": 1.0,
+     "delta": 1.0,
+     "n": [
+      52,
+      52
+     ]
+    },
+    "group": {
+     "auroc": 0.9992424880060602,
+     "delta": 0.9984849760121204,
+     "n": [
+      109,
+      109
+     ]
+    }
+   }
+  },
+  "control_real_vs_real": {
+   "real": {
+    "messages": 26318,
+    "reply_rate": 0.06342753903729513,
+    "reply_n": 15498,
+    "latency_p50_h": 2.316666666666667,
+    "to_new_mean": 3.46071315872515,
+    "cc_share": 0.17034771774832938,
+    "thread_len_mean": 1.7066338110368977,
+    "external_share": 0.1443145346171481,
+    "volume_median": 10.0,
+    "weekend_share": 0.03862272057990712,
+    "reciprocity": 0.28132283861997376,
+    "clustering": 0.37192811063272035,
+    "path_length": 3.3859677378686124,
+    "graph_nodes": 80.25
+   },
+   "sim": {
+    "messages": 87283,
+    "reply_rate": 0.05444565524478347,
+    "reply_n": 74331,
+    "latency_p50_h": 2.466666666666667,
+    "to_new_mean": 2.235810709088172,
+    "cc_share": 0.15897532491994726,
+    "thread_len_mean": 3.9804359722728933,
+    "external_share": 0.23385184482595087,
+    "volume_median": 50.0,
+    "weekend_share": 0.02851290261819552,
+    "reciprocity": 0.4494105171018446,
+    "clustering": 0.36175670916576935,
+    "path_length": 3.6162459196146295,
+    "graph_nodes": 115.66666666666667
+   },
+   "distances": {
+    "rhythm_js": 0.025977338692879624,
+    "rhythm_ks_hour_of_week": 0.01825404147588852,
+    "reply_rate": {
+     "real": 0.06342753903729513,
+     "sim": 0.05444565524478347,
+     "abs_diff": 0.008981883792511663
+    },
+    "latency_ks": 0.10577746071653997,
+    "latency_w1_log": 0.2308180940426616,
+    "to_new_ks": 0.174837193306848,
+    "n_rec_w1_log": 0.18419674029236272,
+    "cc_share": {
+     "real": 0.17034771774832938,
+     "sim": 0.15897532491994726
+    },
+    "thread_length_ks": 0.39291849697937925,
+    "thread_length_w1_log": 0.4515367592078722,
+    "external_share": {
+     "real": 0.1443145346171481,
+     "sim": 0.23385184482595087
+    },
+    "volume_ks": 0.31425792647344875,
+    "volume_w1_log": 1.2062247118538494,
+    "degree_ks": 0.1786743515850144,
+    "reciprocity": {
+     "real": 0.28132283861997376,
+     "sim": 0.4494105171018446
+    },
+    "clustering": {
+     "real": 0.37192811063272035,
+     "sim": 0.36175670916576935
+    },
+    "path_length": {
+     "real": 3.3859677378686124,
+     "sim": 3.6162459196146295
+    },
+    "graph_nodes": {
+     "real": 80.25,
+     "sim": 115.66666666666667
+    }
+   },
+   "discriminator": {
+    "features": {
+     "mailbox": [
+      "log_n",
+      "mean_log_rec",
+      "multi_rec_share",
+      "cc_share",
+      "reply_share",
+      "forward_share",
+      "offhours_share",
+      "weekend_share",
+      "log_median_gap_h",
+      "burstiness",
+      "log_distinct_rec",
+      "rec_diversity",
+      "external_share",
+      "own_thread_repeat_share",
+      "hour_entropy"
+     ],
+     "group": [
+      "log_size",
+      "n_senders",
+      "log_participants",
+      "log_span_h",
+      "log_median_gap_h",
+      "burstiness",
+      "mean_log_rec",
+      "cc_share",
+      "reply_share",
+      "offhours_share"
+     ]
+    },
+    "mailbox": {
+     "n_real": 209,
+     "n_sim": 256,
+     "logreg": {
+      "auroc": 0.9097076854066984,
+      "delta": 0.8194153708133969,
+      "ci95": [
+       0.8799080442583732,
+       0.937130401465311
+      ],
+      "delta_upper95": 0.8670547996411484
+     },
+     "gbt": {
+      "auroc": 0.9372196471291866,
+      "delta": 0.8744392942583732,
+      "ci95": [
+       0.9140237178528708,
+       0.9580222973983253
+      ],
+      "delta_upper95": 0.912085077751196
+     },
+     "univariate_auroc": {
+      "log_n": 0.7131616327751196,
+      "mean_log_rec": 0.4013438247607655,
+      "multi_rec_share": 0.40244654605263164,
+      "cc_share": 0.47722600179425834,
+      "reply_share": 0.633279754784689,
+      "forward_share": 0.2131242523923445,
+      "offhours_share": 0.5924603767942583,
+      "weekend_share": 0.5567434210526315,
+      "log_median_gap_h": 0.10713217703349284,
+      "burstiness": 0.8087432715311004,
+      "log_distinct_rec": 0.5310630980861244,
+      "rec_diversity": 0.1813228917464115,
+      "external_share": 0.6091694078947368,
+      "own_thread_repeat_share": 0.8968675239234449,
+      "hour_entropy": 0.5671071321770335
+     },
+     "primary": "gbt",
+     "auroc": 0.9372196471291866,
+     "delta": 0.8744392942583732
+    },
+    "group": {
+     "n_real": 400,
+     "n_sim": 400,
+     "logreg": {
+      "auroc": 0.803640625,
+      "delta": 0.60728125,
+      "ci95": [
+       0.7726632812500001,
+       0.8370202343750002
+      ],
+      "delta_upper95": 0.6641100000000002
+     },
+     "gbt": {
+      "auroc": 0.89053125,
+      "delta": 0.7810625,
+      "ci95": [
+       0.8663594531250001,
+       0.9105008593750001
+      ],
+      "delta_upper95": 0.8154759374999998
+     },
+     "univariate_auroc": {
+      "log_size": 0.597953125,
+      "n_senders": 0.3573875000000001,
+      "log_participants": 0.414490625,
+      "log_span_h": 0.344821875,
+      "log_median_gap_h": 0.213025,
+      "burstiness": 0.64736875,
+      "mean_log_rec": 0.47572812500000006,
+      "cc_share": 0.500709375,
+      "reply_share": 0.46270625,
+      "offhours_share": 0.48292500000000005
+     },
+     "primary": "gbt",
+     "auroc": 0.89053125,
+     "delta": 0.7810625
+    }
+   },
+   "thinning": 1.0,
+   "real_source": "enron:G-dev:2001-07-01..2001-10-01"
+  }
+ },
+ "markdown": "| Arm | Reply rate | KS latency | KS degree | Path length | KS volume | KS thread len | KS To | Rhythm JS | Reciprocity | AUROC mailbox | \u0394_meta mailbox | AUROC group | \u0394_meta group |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| uncalibrated | 0.405 | 0.298 | 0.604 | 2.050 | 0.701 | 0.422 | 0.339 | 0.089 | 0.887 | 1.000 | 1.000 | 0.991 | 0.983 |\n| structural | 0.069 | 0.173 | 0.628 | 2.003 | 0.333 | 0.097 | 0.287 | 0.080 | 0.916 | 0.999 | 0.997 | 0.988 | 0.977 |\n| archetypes | 0.074 | 0.140 | 0.641 | 2.007 | 0.366 | 0.097 | 0.285 | 0.081 | 0.928 | 0.997 | 0.994 | 0.989 | 0.978 |\n| full | 0.071 | 0.111 | 0.662 | 1.940 | 0.317 | 0.101 | 0.285 | 0.096 | 0.884 | 0.992 | 0.983 | 0.983 | 0.966 |\n| control: real Feb-Apr 2001 vs D_G-dev | 0.054 | 0.106 | 0.179 | 3.616 | 0.314 | 0.393 | 0.175 | 0.026 | 0.449 | 0.937 | 0.874 | 0.891 | 0.781 |\n| Enron D_G-dev | 0.063 | 0 | 0 | 3.386 | 0 | 0 | 0 | 0 | 0.281 | 0.5 | 0 | 0.5 | 0 |"
+}

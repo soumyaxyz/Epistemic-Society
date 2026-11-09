@@ -25,6 +25,10 @@ A scenario is one YAML file. Sections:
   scripted     author-scripted acts: at, from, to, cc, channel, speech_act,
                claims, refs, topics, category, task
   generation   seed, decision, writer, reader, hawkes
+  calibration  profile (name under calibration/profiles or a path), archetypes
+               (off | sampled | by_role), role_map {role substring: archetype},
+               seed: an empirical overlay applied at build time
+               (simulator/scenario/calibration.py)
 
 Agent entry fields: id, name, tracked, org, department, role, manager,
 timezone, city, schedule {work, sleep, days, unavailable: [{from, to,
@@ -33,7 +37,7 @@ relevance}], commitments [{id, kind, description, deadline, counterpart,
 topics, weight, effort, not_before, task}], recurring [{id, description,
 weekday, hour, counterpart, topics, weight, lead_days}], knowledge [claim
 ids], personal_facts [{id, content, topics, protected}], traits, style,
-ties_places, decision, intent_mix.
+ties_places, decision, intent_mix, archetype, weekly_rates (7x24).
 
 Every field has a default; `AUTHOR_PRIORS` below plus
 simulator.agents.profile.AUTHOR_PRIORS and simulator.engine.priority.PRIORS
@@ -55,10 +59,10 @@ AUTHOR_PRIORS = {
 }
 
 TOP_LEVEL = {"scenario", "setting", "taxonomy", "organizations", "defaults", "agents", "groups", "claims",
-             "timeline", "scripted", "generation"}
+             "timeline", "scripted", "generation", "calibration"}
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
-                "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind"}
+                "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates"}
 GROUP_KINDS = {"people", "institution_staff", "automated"}
 CHANNELS = {"news", "records", "direct", "org"}
 SCOPES = {"world", "nation", "city", "org", "team", "personal"}

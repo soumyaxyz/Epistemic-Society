@@ -1,0 +1,118 @@
+"""Simulated-moments step of the structural calibration.
+
+Three engine scalars have no closed-form corpus counterpart, because the
+statistic they govern emerges from the whole life loop. Each is set so a
+calibrated simulation reproduces its D_G-train target (never D_G-dev):
+
+  volume_scale     initiation rate per unit of relative volume
+                   -> median messages sent per actor per active 30-day window
+                   = the D_G-train median
+  responsiveness   check-in rate scale
+                   -> median reply latency = D_G-train median latency
+  intercept_shift  logit shift on the fitted reply model (the simulator's
+                   feature distribution differs from Enron's)
+                   -> reply rate (build_decisions rule) = D_G-train rate
+
+Fixed-point iteration with multiplicative / logit updates on a few seeds
+reserved for calibration (100+), separately for the pooled overlay
+(profile["moments"]) and the archetype overlay (profile["moments_arch"]).
+
+Run: python -m calibration.fit_moments --scenario simulator/scenario/scenarios/houston_oil_2025.yaml
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import shutil
+import tempfile
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+
+from simulator.evaluation import structural as S
+
+PROFILES = Path("calibration/profiles")
+
+
+def _one(args) -> dict:
+    scenario, profile_path, archetypes, seed, days = args
+    from simulator.generate import main as gen
+    out = Path(tempfile.mkdtemp(prefix=f"es_mom_{seed}_"))
+    try:
+        argv = [scenario, "--seed", str(seed), "--out", str(out), "--no-index", "--calibration", profile_path,
+                "--archetypes", archetypes]
+        if days:
+            argv += ["--days", str(days)]
+        gen(argv)
+        t = S.load_sim(out)
+        rp = S.reply_pairs(t)
+        return {"rate": rp["rate"], "lat": rp["latency_h"], "per_window": S.volume(t)}
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+
+
+def logit(p: float) -> float:
+    p = min(max(p, 1e-4), 1 - 1e-4)
+    return math.log(p / (1 - p))
+
+
+def fit(scenario: str, profile_path: Path, key: str, archetypes: str, seeds: list[int], iters: int,
+        restart: bool = True) -> dict:
+    P = json.loads(profile_path.read_text())
+    tgt = {"rate": P["targets"]["reply_rate"], "lat": P["targets"]["latency_h"]["p50"],
+           "vol": P["pooled"]["volume_per_window"]["actor_windows"]["p50"]}
+    start = {"volume_scale": 0.5, "responsiveness": 1.0, "intercept_shift": 0.0}
+    prev = P.get(key) or {}
+    mom = {k: float(prev.get(k, v)) for k, v in start.items()} if not restart else start
+    trace = []
+    for it in range(iters):
+        P[key] = mom
+        profile_path.write_text(json.dumps(P, indent=1))
+        with Pool(len(seeds)) as pool:
+            res = pool.map(_one, [(scenario, str(profile_path), archetypes, s, None) for s in seeds])
+        rate = float(np.mean([r["rate"] for r in res]))
+        lat = float(np.median([x for r in res for x in r["lat"]])) if any(r["lat"] for r in res) else float("nan")
+        vol = float(np.median([x for r in res for x in r["per_window"]]))
+        trace.append({"iter": it, **{k: round(v, 5) for k, v in mom.items()}, "sim_rate": rate, "sim_lat_p50": lat,
+                      "sim_vol_p50": vol})
+        print(json.dumps(trace[-1]), flush=True)
+        mom = {"volume_scale": mom["volume_scale"] * (tgt["vol"] / max(vol, 1e-3)) ** 0.8,
+               "responsiveness": float(np.clip(mom["responsiveness"] * (lat / tgt["lat"]) ** 0.7, 0.05, 20.0))
+               if lat == lat else mom["responsiveness"],
+               "intercept_shift": mom["intercept_shift"] + 0.8 * (logit(tgt["rate"]) - logit(rate))}
+    final = {**trace[-1]}
+    out = {k: trace[-1][k] for k in ("volume_scale", "responsiveness", "intercept_shift")}
+    out.update({"targets": tgt, "achieved": {"reply_rate": final["sim_rate"], "latency_p50_h": final["sim_lat_p50"],
+                                              "volume_p50_per_window": final["sim_vol_p50"]},
+                "scenario": scenario, "seeds": seeds, "trace": trace})
+    P[key] = out
+    profile_path.write_text(json.dumps(P, indent=1))
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scenario", required=True)
+    ap.add_argument("--name", default="enron_v1")
+    ap.add_argument("--iters", type=int, default=6)
+    ap.add_argument("--seeds", type=int, nargs="+", default=[100, 101, 102, 103])
+    ap.add_argument("--only", choices=["moments", "moments_arch"], default=None)
+    a = ap.parse_args()
+    from simulator.runlog import Run
+    path = PROFILES / f"{a.name}.json"
+    with Run("fit_moments", vars(a), inputs=[path, Path(a.scenario)],
+             manifest_path=PROFILES / f"{a.name}.moments.manifest.json", index=False) as run:
+        for key, arch in (("moments", "off"), ("moments_arch", "sampled")):
+            if a.only and key != a.only:
+                continue
+            run.metrics[key] = {k: v for k, v in fit(a.scenario, path, key, arch, a.seeds, a.iters).items()
+                                if k != "trace"}
+        run.outputs = [path]
+    print(json.dumps(run.metrics, indent=1))
+
+
+if __name__ == "__main__":
+    main()

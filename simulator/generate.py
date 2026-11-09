@@ -4,6 +4,7 @@
         [--decision rule|statistical] [--decision-weights W.json]
         [--writer template|llm] [--reader identity|noisy|llm] [--p-misread P] [--llm-url URL] [--llm-model NAME]
         [--hawkes] [--include-warmup] [--keep-tags] [--no-index]
+        [--calibration PROFILE [--archetypes off|sampled|by_role]]
 
 Rule mode (the default: rule decisions, template writer, identity reader) is
 exactly reproducible from spec + seed. LLM writer/reader adapters are opt-in
@@ -74,6 +75,9 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
     ap.add_argument("--no-index", action="store_true", help="do not append to results/runs/index.jsonl")
+    ap.add_argument("--calibration", default=None,
+                    help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
+    ap.add_argument("--archetypes", default="off", choices=["off", "sampled", "by_role"])
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
@@ -81,6 +85,9 @@ def main(argv: list[str] | None = None) -> dict:
              index=not a.no_index) as run:
         t0 = time.time()
         spec = load_spec(a.scenario)
+        if a.calibration:
+            spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
+                                   "archetypes": a.archetypes}
         res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **make_slots(a))
         from simulator.agents.profile import AUTHOR_PRIORS
         from simulator.engine.priority import PRIORS
@@ -109,6 +116,10 @@ def main(argv: list[str] | None = None) -> dict:
         run.metrics = {k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s",
                                              "missed_deadlines", "misreadings")}
         run.notes["seed"] = a.seed
+        if res.spec.get("calibration"):
+            c = res.spec["calibration"]
+            run.notes["calibration"] = {k: c.get(k) for k in ("profile", "profile_name", "profile_version",
+                                                              "archetypes", "moments", "applied")}
     print(json.dumps({k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s")},
                      default=str))
     return stats

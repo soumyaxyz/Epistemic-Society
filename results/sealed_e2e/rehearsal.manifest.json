@@ -1,0 +1,67 @@
+{
+ "run_id": "sealed_e2e_rehearsal-20261109T014822-43751",
+ "kind": "sealed_e2e_rehearsal",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:48:22-0500",
+ "wall_seconds": 387.6,
+ "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 20 --calibration enron_v1 --archetypes sampled",
+ "config": {
+  "rehearse": "True",
+  "sealed": "False",
+  "confirm": "False",
+  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+  "n": "20",
+  "calibration": "enron_v1",
+  "archetypes": "sampled",
+  "writer": "template",
+  "reader": "identity",
+  "llm_url": "None",
+  "llm_model": "pkg-sim",
+  "llm_cache": "None",
+  "workers": "8"
+ },
+ "code": {
+  "commit": "71911c31d913d183c479a046f53f3769c2071917",
+  "dirty": false,
+  "branch": "calib"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "simulator/scenario/scenarios/houston_oil_2025.yaml": "638cdbe01853fe9dfa126dbb5fc31dd304e237619c9dca8d0c54efdb4b7c7c19"
+ },
+ "outputs": {
+  "results/sealed_e2e/rehearsal.json": {
+   "sha256": "49f2afcdffc85c9c7b76dbdd96e1341cdb6dadb148f8e1a95da8bcf87db84906",
+   "bytes": 6567
+  }
+ },
+ "metrics": {
+  "mailbox": {
+   "text": 1.0,
+   "stylometric": 0.9763283807605136,
+   "structure_logreg": 0.9570751585357478,
+   "structure_gbt": 0.9990842700487627,
+   "combined": 1.0
+  },
+  "group": {
+   "text": 1.0,
+   "stylometric": 0.9620124999999999,
+   "structure_logreg": 0.8885500000000001,
+   "structure_gbt": 0.9760906250000001,
+   "combined": 1.0
+  }
+ },
+ "notes": {}
+}

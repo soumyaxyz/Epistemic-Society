@@ -69,6 +69,9 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     if errors:
         raise ScenarioError(errors)
     spec = copy.deepcopy(spec)
+    if spec.get("calibration") and not (spec["calibration"] or {}).get("applied"):
+        from simulator.scenario.calibration import apply_calibration
+        spec = apply_calibration(spec)
     st = _merge(AUTHOR_PRIORS["setting"], spec.get("setting"))
     gen = spec.get("generation") or {}
     seed = int(seed if seed is not None else gen.get("seed", 0))
@@ -135,7 +138,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                          schedule=schedule, concerns={k: float(v) for k, v in (a.get("concerns") or {}).items()},
                          traits=traits, style=a.get("style", "neutral"), ties_places=tuple(a.get("ties_places", ())),
                          tracked=bool(a.get("tracked")), intent_mix=a.get("intent_mix") or dict(DEFAULT_INTENT_MIX),
-                         nouns={**nouns, **(a.get("nouns") or {})}, group=gid)
+                         nouns={**nouns, **(a.get("nouns") or {})}, group=gid,
+                         weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"))
         if not a.get("concerns"):
             used.append("concerns")
         if not a.get("intent_mix"):

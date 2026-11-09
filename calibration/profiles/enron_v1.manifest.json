@@ -1,0 +1,47 @@
+{
+ "run_id": "fit_structural-20261109T014259-39453",
+ "kind": "fit_structural",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:42:59-0500",
+ "wall_seconds": 21.9,
+ "command": "calibration/fit_structural.py",
+ "config": {
+  "name": "enron_v1",
+  "no_apache": false,
+  "apache_only": false
+ },
+ "code": {
+  "commit": "b6fc0cd59a13a0e1286af5fe4aa4b38fa55cc7d0",
+  "dirty": true,
+  "branch": "calib"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/processed/structural_enron.jsonl": "35403983b4dd4bb6517a45bd7e39b3dd6a784c0c3895d677e5b61d7465e980bc"
+ },
+ "outputs": {
+  "calibration/profiles/enron_v1.json": {
+   "sha256": "0d522e4efdbee808c262e4f570977b7614b5ca514eea7cc635daeaa430d2ae39",
+   "bytes": 27295
+  }
+ },
+ "metrics": {
+  "reply_rate": 0.07144572696062503,
+  "k": 3,
+  "silhouette": 0.1815094008879036,
+  "decision_rows": 212343
+ },
+ "notes": {}
+}

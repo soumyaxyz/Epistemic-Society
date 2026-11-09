@@ -34,3 +34,11 @@ results/benchmark/preds_live/
 results/live_llm/
 # cross-judge raw outputs
 results/writer_grid_v2_crossjudge/
+
+# calibration ablation / sealed evaluation raw corpora (generated email text)
+results/calibration_ablation/raw/
+results/sealed_e2e/raw/
+# local symlinks to the main checkout's data
+calibration/processed
+calibration/decisions
+data/
