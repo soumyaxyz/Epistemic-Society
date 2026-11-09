@@ -20,3 +20,8 @@ tinytroupe.*.log
 calibration/skeletons/
 calibration/decisions/
 CODE_VERSION
+
+# generated text and judge outputs (contain corpus-derived content)
+results/writer_grid/*.jsonl
+results/writer_grid_v2/*.jsonl*
+results/writer_grid_v2_cw/*.jsonl*

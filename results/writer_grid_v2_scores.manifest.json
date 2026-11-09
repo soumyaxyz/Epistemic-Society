@@ -1,0 +1,72 @@
+{
+ "run_id": "score_writer_grid_v2-20261108T220625-16081",
+ "kind": "score_writer_grid_v2",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-08T22:06:25-0500",
+ "wall_seconds": 0.0,
+ "command": "simulator/evaluation/score_writer_grid.py --v2",
+ "config": {
+  "src": "results/writer_grid_v2",
+  "v1": "results/writer_grid",
+  "cw": "results/writer_grid_v2_cw",
+  "cv_folds": 5,
+  "auditors": [
+   "tfidf word1-2+char2-5 logreg",
+   "style5 logreg"
+  ]
+ },
+ "code": {
+  "commit": "5f5af2e4e5439c780042f848d73d50ecc904eb01",
+  "dirty": false,
+  "branch": "writer-grid-v2"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/skeletons/dev_skeletons_claims.jsonl": "47f03ff4241acba023804419f60911e08d64320334996df9942818d445252ccb",
+  "results/writer_grid_v2/granite3.3-8b.jsonl": "8312cb14d984a65a8abe5f9193dabd92fb31301fec094bdb969a6abedb55c569",
+  "results/writer_grid_v2/mistral-7b.jsonl": "3d3557ebc419815652bf35f401a0f2cf45aac7b2bb4f7522af310a9ccf8a51d2",
+  "results/writer_grid_v2/mistral-small-24b.jsonl": "7d5d4026e9f0216cc00a7b8cf6da293f8b5d64df21b695396355d30ff9ef3f2a",
+  "results/writer_grid_v2/olmo2-13b.jsonl": "80ba44aeb5da0e5c7efcb2d51ceb4c6438fd9c5e9c04a200be2199a2622ea031",
+  "results/writer_grid_v2/olmo2-7b.jsonl": "e25331e526e53f115275cdaedefb76698049ed329b2e4ab52944af836a01ef96",
+  "results/writer_grid_v2/phi-4.jsonl": "fcd4c6c3c634dd8c9cea55eab8cadb1790c7748571e04f7d00d7e6b95fbe04fb",
+  "results/writer_grid_v2/qwen2.5-14b.jsonl": "72ff901031c401e5a794cf76405732b2bb476fb5577403af48d9dad364c9c354",
+  "results/writer_grid_v2/qwen3-14b.jsonl": "482315e8ab3c32d0157a8c87b7151e060adde2fc6468af46b7c01b730af31f86",
+  "results/writer_grid_v2/qwen3-32b.jsonl": "82221505f9ff956287c27c0ef1d376ae915a5c1557a6e381bdd817e99a4013b4",
+  "results/writer_grid_v2/qwen3-8b.jsonl": "20215e5a63d18185eec4588b8c81954d28a68a7828fe4cc31dd1184ec1d0229f",
+  "results/writer_grid_v2_cw/control_real.cw.jsonl": "ccc22c2a58fa729b784e861693bde6c85fc515740f0e4113a7020cc8b421e8a7",
+  "results/writer_grid_v2_cw/control_shuffled.cw.jsonl": "9f63985bfcd70f8fb2973c2bf0a83651e489f2538cf0b77286aad61ddfb57ddb",
+  "results/writer_grid_v2_cw/granite3.3-8b.cw.jsonl": "ff95c8f9cfe7ea9fc6b521758e1ea8b9d5579fec8b2e67f37d4d10c7e155bb51",
+  "results/writer_grid_v2_cw/mistral-7b.cw.jsonl": "f2d62036030165347fce17eec5810ef8af19fbc8e354e264c41e43cb8961f872",
+  "results/writer_grid_v2_cw/mistral-small-24b.cw.jsonl": "bc1668f2b24ee97abb85e65d3871d4f1bca1506b88a4d7b97f6fa72ccb7d3fee",
+  "results/writer_grid_v2_cw/olmo2-13b.cw.jsonl": "5ac5a07c9c6523cc0e24036be0abdfd9a23c86ec00962fdaf3a05b94e01692c7",
+  "results/writer_grid_v2_cw/olmo2-7b.cw.jsonl": "ce4eda4044e1bd2d8ba635c12a46bbe05bc3652b13895ebd064ebeffe6e61e7b",
+  "results/writer_grid_v2_cw/phi-4.cw.jsonl": "742167ad78ce98b99de40814aad1b61f1e692e85bf998cc4098a35e5664b8762",
+  "results/writer_grid_v2_cw/qwen2.5-14b.cw.jsonl": "34bd661144e55f75b1fff827036fd6639c46f421fec2f72ffbe58a1f18ae580f",
+  "results/writer_grid_v2_cw/qwen3-14b.cw.jsonl": "bb22cdab013f1fb09c98d9c0a9db3617723b2b1f39030e931ee8741a4987769d",
+  "results/writer_grid_v2_cw/qwen3-32b.cw.jsonl": "9113eddebde4c1405932ffdb671c86cb053130722afe182910206cdc1c27f029",
+  "results/writer_grid_v2_cw/qwen3-8b.cw.jsonl": "1bfbc16c7be7743953957aa19a6ff471cd8d82649bf2102710df92b7980ca41e"
+ },
+ "outputs": {
+  "results/writer_grid_v2_scores.json": {
+   "sha256": "c3eedbf1088db526b2d8fd3c4517c06205cab328c52351add4f6f52ffe46d536",
+   "bytes": 31023
+  }
+ },
+ "metrics": {
+  "n_groups": 38
+ },
+ "notes": {}
+}
