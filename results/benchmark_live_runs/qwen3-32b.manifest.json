@@ -1,0 +1,80 @@
+{
+ "run_id": "benchmark_llm-20261109T105533-64401",
+ "kind": "benchmark_llm",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T10:55:33-0500",
+ "wall_seconds": 358.9,
+ "command": "code-bench/simulator/benchmark/llm.py --items results/benchmark/items_live.jsonl --out results/benchmark/preds_live/qwen3-32b.jsonl --model-label qwen3-32b --hf-model Qwen/Qwen3-32B --no-think --max-tokens 600",
+ "config": {
+  "items": "results/benchmark/items_live.jsonl",
+  "out": "results/benchmark/preds_live/qwen3-32b.jsonl",
+  "model_label": "qwen3-32b",
+  "hf_model": "Qwen/Qwen3-32B",
+  "url": "http://127.0.0.1:8000/v1/chat/completions",
+  "served_name": "pkg-sim",
+  "max_tokens": 600,
+  "no_think": true,
+  "reasoning_effort": null,
+  "workers": 32,
+  "limit": 0
+ },
+ "code": {
+  "commit": "779402e85466c542b4205d8fa30c4dd20e57c9ed",
+  "branch": "bench",
+  "dirty": false,
+  "synced": "2026-11-09T10:17:02-0500"
+ },
+ "models": {
+  "Qwen/Qwen3-32B": "9216db5781bf21249d130ec9da846c4624c16137"
+ },
+ "environment": {
+  "host": "g4-standard-48-3",
+  "python": "3.12.8",
+  "packages": {},
+  "slurm": {
+   "SLURM_JOB_ID": "64401",
+   "SLURM_JOB_NAME": "benchlive-qwen3-32b",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-1",
+   "SLURM_JOB_NODELIST": "g4-standard-48-3",
+   "SLURM_GPUS_ON_NODE": "1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:",
+   "PKG_TP": "1",
+   "PKG_MODEL": "Qwen/Qwen3-32B",
+   "PKG_LORA_PATH": "",
+   "PKG_NOTHINK": "0",
+   "PKG_ENFORCE_EAGER": "1",
+   "PKG_MAXLEN": "16384",
+   "PKG_VLLM_MODULE": "vllm/0.22.1"
+  }
+ },
+ "inputs": {
+  "results/benchmark/items_live.jsonl": "9df920a3de6b94168f31e6568fb89745849fcba22dbcecb95fd1fff661e81e22"
+ },
+ "outputs": {
+  "results/benchmark/preds_live/qwen3-32b.jsonl": {
+   "sha256": "282e36769ec454da37fce3ab4ab96d4aa3a0a420a0e4cc3b79a1e551dbff0123",
+   "bytes": 86025
+  }
+ },
+ "metrics": {
+  "n": 120,
+  "labels": {
+   "KNEW": 83,
+   "UNDETERMINABLE_FROM_VIEW": 36,
+   "DID_NOT_KNOW": 1
+  },
+  "errors": 0,
+  "parsed": {
+   "json": 120
+  },
+  "finish": {
+   "stop": 120
+  },
+  "prompt_tokens_max": 12155
+ },
+ "notes": {}
+}
