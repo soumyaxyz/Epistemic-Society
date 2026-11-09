@@ -1,9 +1,9 @@
 {
- "run_id": "score_writer_grid-20261108T184603-10307",
+ "run_id": "score_writer_grid-20261108T224616-17828",
  "kind": "score_writer_grid",
  "status": "ok",
  "error": null,
- "started": "2026-11-08T18:46:03-0500",
+ "started": "2026-11-08T22:46:16-0500",
  "wall_seconds": 0.0,
  "command": "simulator/evaluation/score_writer_grid.py",
  "config": {
@@ -16,7 +16,7 @@
   "quote_strip": "(-{3,}\\s*Original Message\\s*-{3,}|-{3,}\\s*Forwarded by|^\\s*From:\\s.*\\n\\s*(Sent|To):|^On .* wrote:\\s*$)"
  },
  "code": {
-  "commit": "c4e6512f908b8eb3cd2d9060d2713498852fe85c",
+  "commit": "e054b365f2b3a19beae0ff977f59bb6cdd4fa024",
   "dirty": true,
   "branch": "redesign"
  },
@@ -41,7 +41,8 @@
   "results/writer_grid/mistral-7b-lora.jsonl": "0cb4e8508618c0ad79a3695978111aaccc3e5e7c3166e2ac9753a855b1bfd9f2",
   "results/writer_grid/mistral-7b.jsonl": "ef91fa20e99b78fcb3556c8b81e9e8a4c07266136cd561c6708245c3a9f50677",
   "results/writer_grid/mistral-small-24b-lora.jsonl": "06a3dffbc3e6566fb53710a6b740c67f6d5c27e1754960538906c81969c2686d",
-  "results/writer_grid/mistral-small-24b.jsonl": "fe70cfdc2935a35db4c010d7f1a735b439077df789d112e908b9abfb72350712",
+  "results/writer_grid/mistral-small-24b.jsonl": "3bee23f906f0d07c732600bb48cebdfcdab90255b1aebb19c0fe88613c525c3f",
+  "results/writer_grid/mistral-small-24b.prerepair.jsonl": "fe70cfdc2935a35db4c010d7f1a735b439077df789d112e908b9abfb72350712",
   "results/writer_grid/olmo2-13b-lora.jsonl": "541eab4216504a7b1f66d0799f493475b8f1bc65de93d8963e9535a61c22e2e6",
   "results/writer_grid/olmo2-13b.jsonl": "2a541485fa3fa75627c107fcbd1c6141308a7924396396cb92ecbcc62c147f76",
   "results/writer_grid/olmo2-32b.jsonl": "477b5a33bd7c585428cb81668c6c90127fd08130c145b9512cd8be5e25eb2366",
@@ -63,8 +64,8 @@
  },
  "outputs": {
   "results/writer_grid_scores.json": {
-   "sha256": "0a505f538f9acfc6d8353f3f50c07f78b4cf310c33557ec8707b691d2082eaa2",
-   "bytes": 19504
+   "sha256": "ca13d5d194b0db375e67933ffd4ca0f2c1b01a50ec27e0a7e542791bbf534a16",
+   "bytes": 19531
   }
  },
  "metrics": {
