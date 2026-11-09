@@ -71,7 +71,7 @@ class Simulation(DiscreteEventScheduler):
         TinyPerson.clear_agents()  # TinyTroupe's global name registry: one live simulation at a time
         world, ledger, beliefs = WorldState(), KnowledgeLedger(), BeliefLedger()
         super().__init__(world, ledger, EpistemicValidator(ledger, beliefs), {})
-        self.seed = seed
+        self.run_seed = seed  # (not `seed`: DiscreteEventScheduler.seed is a method)
         self.calendar = calendar
         self.beliefs = beliefs
         self.commitments = CommitmentLedger()

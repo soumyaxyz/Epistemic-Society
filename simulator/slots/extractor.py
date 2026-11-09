@@ -65,7 +65,9 @@ class MarkerExtractor:
         out = Extraction(set(ASSERT_MARK.findall(own)), set(MENTION_MARK.findall(own)))
         if self._code_re is not None:
             lowered = {k.lower(): v for k, v in self.codenames.items()}
-            for m in self._code_re.finditer(ASSERT_MARK.sub("", MENTION_MARK.sub("", own))):
+            # a tagged line is already accounted for by its tag; scan the rest for untagged codenames
+            untagged = "\n".join(ln for ln in own.splitlines() if not ASSERT_MARK.search(ln) and not MENTION_MARK.search(ln))
+            for m in self._code_re.finditer(untagged):
                 cid = lowered[m.group(1).lower()]
                 if cid not in out.mentioned:
                     out.asserted.add(cid)

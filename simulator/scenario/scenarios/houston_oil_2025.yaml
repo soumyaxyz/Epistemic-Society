@@ -1,0 +1,303 @@
+# A small, FICTIONAL Houston oil company through a Venezuela-related crisis, January 2025.
+# Company, people, banks, brokers and the regulator are invented. World events are generic and
+# author-provided (no real-person facts, no claim that any real event happened as written).
+# Five tracked agents (K) and 25 outside agents in groups M1..M6. All defaults not written here
+# are author priors (see simulator/scenario/schema.py and simulator/agents/profile.py).
+scenario:
+  id: houston_oil_2025
+  name: Gulfstar Petroleum, January 2025
+  description: Mid-size Houston refiner and crude buyer; supply, sanctions and family stress from a Venezuela crisis.
+
+setting:
+  place: Houston, TX
+  timezone: America/Chicago
+  start: 2025-01-06
+  days: 30
+  warmup_days: 3
+  holidays: [2025-01-20]
+  domain: gulfstarpetro.example
+  chat: true
+
+taxonomy:
+  topics:
+    oil_price: {nouns: ["the WTI/Brent spread sheet", "today's crude price deck", "the hedge P&L"]}
+    sanctions: {nouns: ["the sanctions screening log", "the license tracker", "the counterparty screening results"]}
+    venezuela: {nouns: ["the Venezuela exposure summary", "the cargo origin list"]}
+    shipping: {nouns: ["the vessel schedule", "the charter quote", "the bill of lading copies", "the demurrage estimate"]}
+    refinery_ops: {nouns: ["the unit 3 maintenance plan", "the throughput report", "the turnaround schedule"]}
+    safety: {nouns: ["the incident report", "the safety walk notes"]}
+    compliance: {nouns: ["the attestation draft", "the KYC file", "the audit checklist"]}
+    finance: {nouns: ["the Q4 close schedule", "the cash forecast", "the board deck numbers"]}
+    banking: {nouns: ["the credit line summary", "the letter of credit draft"]}
+    insurance: {nouns: ["the cargo insurance certificate", "the renewal quote"]}
+    hr: {nouns: ["the timesheet", "the benefits form"]}
+    scheduling: {nouns: ["the calendar holds", "the travel itinerary"]}
+    family: {}
+    personal: {}
+    health: {}
+    sports: {}
+  categories: [crisis, market, regulatory, operations, routine, personal, social]
+
+organizations:
+  - id: gulfstar
+    name: Gulfstar Petroleum
+    domain: gulfstarpetro.example
+    departments: [executive, trading, refinery, compliance, finance, field_ops, hr]
+    records:
+      - id: market_feed
+        readers: [maria_delgado, sam_okafor, kevin_tran]
+        writers: []
+        watchers: [market_alerts]
+      - id: sanctions_bulletin
+        readers: [priya_nair, mark_feld]
+        writers: [priya_nair]
+        watchers: []
+    standing_meetings:
+      - {id: trading_morning, organizer: sam_okafor, attendees: [maria_delgado, kevin_tran], weekday: Mon, hour: 8, topics: [oil_price, shipping, venezuela]}
+      - {id: trading_morning_wed, organizer: sam_okafor, attendees: [maria_delgado, kevin_tran], weekday: Wed, hour: 8, topics: [oil_price, shipping, venezuela]}
+      - {id: ops_review, organizer: tom_becker, attendees: [rosa_mendez, dwayne_price, luis_herrera], weekday: Tue, hour: 9, topics: [refinery_ops, safety]}
+      - {id: exec_staff, organizer: robert_hale, attendees: [diane_wu, sam_okafor, tom_becker, mark_feld], weekday: Thu, hour: 10, topics: [finance, venezuela, sanctions]}
+  - id: lonestar_bank
+    name: Lone Star Commerce Bank
+    domain: lonestarbank.example
+  - id: gulf_mutual
+    name: Gulf Mutual Marine Insurance
+    domain: gulfmutual.example
+  - id: aegean_brokers
+    name: Aegean Shipbrokers
+    domain: aegeanbrokers.example
+  - id: fso
+    name: Federal Sanctions Office
+    domain: fso.example.gov
+
+defaults:
+  traits: {initiation_rate: 0.45}
+
+agents:
+  - id: maria_delgado
+    name: Maria Delgado
+    tracked: true
+    org: gulfstar
+    department: trading
+    role: crude trader
+    manager: sam_okafor
+    city: Houston
+    concerns: {oil_price: 0.9, sanctions: 0.8, shipping: 0.7, venezuela: 0.7, personal: 0.3, sports: 0.3}
+    relationships:
+      - {to: nikos_pappas, type: vendor, weight: 0.7}
+      - {to: carla_jones, type: vendor, weight: 0.4}
+      - {to: david_delgado, type: family}
+      - {to: nina_patel, type: service_provider}
+      - {to: priya_nair, type: colleague, weight: 0.6}
+    recurring:
+      - {id: weekly_position, description: "Weekly crude position report", weekday: Fri, hour: 15, counterpart: sam_okafor, topics: [oil_price], weight: 0.7}
+    commitments:
+      - {kind: appointment, description: "personal training session", deadline: 2025-01-18T09:00, counterpart: nina_patel, topics: [sports], weight: 0.4}
+    knowledge: [F-SUPPLY, F-CARGO-MV, F-HEDGE]
+    traits: {initiation_rate: 0.6, call_preference: 0.25, chat_preference: 0.35, media_habit: 0.9, off_hours_tolerance: 0.1}
+    style: enron_high-reply_rate_0
+    personal_facts:
+      - {id: P-MARIA-RACE, content: "Maria is running the Houston half marathon on January 19", topics: [sports, personal]}
+  - id: tom_becker
+    name: Tom Becker
+    tracked: true
+    org: gulfstar
+    department: refinery
+    role: refinery operations manager
+    manager: robert_hale
+    city: Pasadena
+    concerns: {refinery_ops: 0.9, safety: 0.9, oil_price: 0.4, venezuela: 0.4, family: 0.6}
+    relationships:
+      - {to: linda_becker, type: family}
+      - {to: joe_martinez, type: service_provider}
+      - {to: peter_lang, type: vendor, weight: 0.4}
+    commitments:
+      - {kind: task, task: unit3_plan, description: "Unit 3 maintenance plan to the CEO", deadline: 2025-01-17T17:00, counterpart: robert_hale, topics: [refinery_ops], weight: 0.8, effort: 2, not_before: 2025-01-13}
+    knowledge: [F-UNIT3-SLATE, F-SUPPLY]
+    traits: {initiation_rate: 0.45, call_preference: 0.35, attention_budget: 5, media_habit: 0.5}
+    style: terse
+    personal_facts:
+      - {id: P-TOM-KID, content: "Tom's daughter starts college in Austin in the fall", topics: [family, personal]}
+  - id: priya_nair
+    name: Priya Nair
+    tracked: true
+    org: gulfstar
+    department: compliance
+    role: compliance officer
+    manager: mark_feld
+    city: Houston
+    concerns: {sanctions: 1.0, compliance: 0.9, venezuela: 0.7, banking: 0.5, health: 0.3}
+    relationships:
+      - {to: olivia_grant, type: regulator, weight: 0.5}
+      - {to: carla_jones, type: vendor, weight: 0.5}
+      - {to: sara_kim, type: friend}
+    commitments:
+      - {kind: task, task: attestation, description: "Annual sanctions compliance attestation", deadline: 2025-01-24T17:00, counterpart: mark_feld, topics: [sanctions, compliance], weight: 0.9, effort: 3, not_before: 2025-01-13}
+    knowledge: [F-SUPPLY, F-SCREEN-POLICY]
+    traits: {initiation_rate: 0.4, off_hours_tolerance: 0.15, media_habit: 0.9}
+    style: formal
+    personal_facts:
+      - {id: P-PRIYA-NEW, content: "Priya joined Gulfstar four months ago from a bank compliance team", topics: [personal]}
+  - id: jenna_cole
+    name: Jenna Cole
+    tracked: true
+    org: gulfstar
+    department: finance
+    role: executive assistant to the CFO
+    manager: diane_wu
+    city: Houston
+    concerns: {scheduling: 0.9, finance: 0.6, hr: 0.5, personal: 0.5, family: 0.6}
+    relationships:
+      - {to: kate_cole, type: family}
+      - {to: carla_jones, type: vendor, weight: 0.4}
+      - {to: amy_cho, type: colleague, weight: 0.6}
+    recurring:
+      - {id: cfo_week, description: "CFO weekly calendar and travel summary", weekday: Mon, hour: 9, counterpart: diane_wu, topics: [scheduling], weight: 0.6, lead_days: 2}
+    commitments:
+      - {kind: task, task: board_deck, description: "CFO board deck appendix", deadline: 2025-01-30T12:00, counterpart: diane_wu, topics: [finance], weight: 0.8, effort: 3, not_before: 2025-01-21}
+    knowledge: [F-Q4-CLOSE, F-BOARD-DATE]
+    traits: {initiation_rate: 0.7, attention_budget: 8, chat_preference: 0.4, responsiveness: 1.2}
+    style: enron_high-greeting_rate_2
+    personal_facts:
+      - {id: P-JENNA-WEDDING, content: "Jenna is planning her wedding for May", topics: [personal, family]}
+  - id: luis_herrera
+    name: Luis Herrera
+    tracked: true
+    org: gulfstar
+    department: field_ops
+    role: field engineer
+    manager: dwayne_price
+    city: Houston
+    ties_places: [Venezuela, Maracaibo]
+    concerns: {family: 1.0, venezuela: 0.9, refinery_ops: 0.6, safety: 0.6, personal: 0.4}
+    relationships:
+      - {to: ana_herrera, type: family, weight: 1.0}
+      - {to: carlos_herrera, type: family, weight: 0.9}
+      - {to: joe_martinez, type: service_provider}
+    commitments:
+      - {kind: appointment, description: "haircut", deadline: 2025-01-25T10:00, counterpart: joe_martinez, topics: [personal], weight: 0.4}
+    knowledge: [F-UNIT3-SLATE]
+    traits: {initiation_rate: 0.35, off_hours_tolerance: 0.1, media_habit: 0.8}
+    style: neutral
+    personal_facts:
+      - {id: P-LUIS-MOM, content: "Luis's mother lives in Maracaibo", topics: [family], protected: family_location}
+
+groups:
+  - id: M1
+    name: Gulfstar colleagues and leadership
+    kind: people
+    org: gulfstar
+    members:
+      - {id: robert_hale, name: Robert Hale, department: executive, role: CEO, concerns: {finance: 0.8, venezuela: 0.6, refinery_ops: 0.6, sanctions: 0.6}, style: formal, traits: {initiation_rate: 0.3}}
+      - {id: diane_wu, name: Diane Wu, department: finance, role: CFO, manager: robert_hale, concerns: {finance: 0.9, banking: 0.8, sanctions: 0.5}, style: enron_high-reply_rate_0}
+      - {id: sam_okafor, name: Sam Okafor, department: trading, role: head of trading, manager: robert_hale, concerns: {oil_price: 0.9, shipping: 0.7, venezuela: 0.7, sanctions: 0.6}, traits: {initiation_rate: 0.6, call_preference: 0.3}}
+      - {id: kevin_tran, name: Kevin Tran, department: trading, role: junior trader, manager: sam_okafor, concerns: {oil_price: 0.8, shipping: 0.6, sports: 0.5}, traits: {initiation_rate: 0.5, chat_preference: 0.5}}
+      - {id: rosa_mendez, name: Rosa Mendez, department: refinery, role: shift lead, manager: tom_becker, city: Pasadena, concerns: {refinery_ops: 0.9, safety: 0.9}, schedule: {work: "06:00-16:00", sleep: "21:30-05:00"}}
+      - {id: mark_feld, name: Mark Feld, department: compliance, role: general counsel, manager: robert_hale, concerns: {sanctions: 0.9, compliance: 0.8, finance: 0.4}, style: formal}
+      - {id: amy_cho, name: Amy Cho, department: hr, role: HR lead, concerns: {hr: 0.9, scheduling: 0.4}, style: warm}
+      - {id: dwayne_price, name: Dwayne Price, department: field_ops, role: field supervisor, manager: tom_becker, concerns: {safety: 0.8, refinery_ops: 0.7}, style: terse}
+  - id: M2
+    name: banks, insurers and shipping brokers
+    kind: institution_staff
+    members:
+      - {id: carla_jones, name: Carla Jones, org: lonestar_bank, role: relationship manager, concerns: {banking: 0.9, sanctions: 0.6, finance: 0.6}, relationships: [{to: diane_wu, type: client, weight: 0.7}], knowledge: [F-BANK-POLICY, DL-BANK-1], style: formal}
+      - {id: ben_ross, name: Ben Ross, org: lonestar_bank, role: trade finance analyst, concerns: {banking: 0.8, shipping: 0.5}, relationships: [{to: carla_jones, type: colleague}, {to: maria_delgado, type: client, weight: 0.4}]}
+      - {id: peter_lang, name: Peter Lang, org: gulf_mutual, role: marine underwriter, concerns: {insurance: 0.9, shipping: 0.7, venezuela: 0.4}, relationships: [{to: maria_delgado, type: client, weight: 0.5}, {to: nikos_pappas, type: colleague, weight: 0.4}]}
+      - {id: nikos_pappas, name: Nikos Pappas, org: aegean_brokers, role: shipbroker, timezone: America/New_York, concerns: {shipping: 1.0, oil_price: 0.7, venezuela: 0.6}, relationships: [{to: sam_okafor, type: client, weight: 0.5}], knowledge: [F-CARGO-MV], traits: {call_preference: 0.4}}
+      - {id: elena_ruiz, name: Elena Ruiz, org: aegean_brokers, role: operations coordinator, timezone: America/New_York, concerns: {shipping: 0.9}, relationships: [{to: nikos_pappas, type: colleague, weight: 0.7}]}
+  - id: M3
+    name: sanctions regulator staff
+    kind: institution_staff
+    org: fso
+    members:
+      - {id: olivia_grant, name: Olivia Grant, role: licensing analyst, timezone: America/New_York, concerns: {sanctions: 1.0, compliance: 0.7}, style: formal, traits: {initiation_rate: 0.15}}
+      - {id: henry_vale, name: Henry Vale, role: enforcement counsel, timezone: America/New_York, manager: olivia_grant, concerns: {sanctions: 0.9}, style: formal, traits: {initiation_rate: 0.1}}
+  - id: M4
+    name: family and friends
+    kind: people
+    members:
+      - {id: ana_herrera, name: Ana Herrera, role: retired teacher, timezone: America/Caracas, city: Maracaibo, concerns: {family: 1.0, venezuela: 0.8, health: 0.5}, relationships: [{to: carlos_herrera, type: family}], traits: {initiation_rate: 0.2, media_habit: 0.9}, schedule: {work: "09:00-12:00", sleep: "22:00-06:00", days: Mon-Sun}}
+      - {id: carlos_herrera, name: Carlos Herrera, role: pharmacist, timezone: America/Caracas, city: Caracas, concerns: {family: 0.9, venezuela: 0.9}, traits: {initiation_rate: 0.3}}
+      - {id: david_delgado, name: David Delgado, role: high school teacher, city: Houston, concerns: {family: 0.9, sports: 0.7, personal: 0.6}, traits: {initiation_rate: 0.3}, schedule: {work: "07:30-15:30", sleep: "22:30-06:00"}}
+      - {id: linda_becker, name: Linda Becker, role: nurse, city: Pasadena, concerns: {family: 0.9, health: 0.7}, traits: {initiation_rate: 0.25}, schedule: {work: "07:00-19:00", sleep: "22:00-05:30", days: "Mon,Wed,Fri"}}
+      - {id: kate_cole, name: Kate Cole, role: graphic designer, city: Dallas, concerns: {family: 0.8, personal: 0.7}, traits: {initiation_rate: 0.3}}
+      - {id: sara_kim, name: Sara Kim, role: physical therapist, city: Houston, concerns: {health: 0.8, sports: 0.6, personal: 0.6}, traits: {initiation_rate: 0.25}}
+  - id: M5
+    name: everyday services
+    kind: people
+    members:
+      - {id: joe_martinez, name: Joe Martinez, role: barber, city: Houston, concerns: {personal: 0.5, sports: 0.6}, schedule: {work: "09:00-18:00", days: Tue-Sat}, traits: {initiation_rate: 0.1}}
+      - {id: nina_patel, name: Nina Patel, role: personal trainer, city: Houston, concerns: {sports: 0.9, health: 0.8}, schedule: {work: "06:00-14:00", days: Mon-Sat}, traits: {initiation_rate: 0.15}}
+  - id: M6
+    name: automated market alerts and HR mail
+    kind: automated
+    org: gulfstar
+    members:
+      - id: market_alerts
+        name: Gulfstar Market Data
+        rules:
+          - {type: relay, to: [maria_delgado, sam_okafor, kevin_tran], topics: [oil_price]}
+          - {type: periodic, to: [maria_delgado, sam_okafor, kevin_tran], days: Mon-Fri, hour: 6.5, content: "Daily crude benchmark summary no. {n} for {date}", topics: [oil_price], category: market}
+      - id: hr_notices
+        name: Gulfstar HR
+        rules:
+          - {type: periodic, to: [maria_delgado, tom_becker, priya_nair, jenna_cole, luis_herrera, kevin_tran, rosa_mendez, dwayne_price], days: Fri, hour: 10, content: "Reminder: submit timesheets for the week ending {date}", topics: [hr], category: routine}
+          - {type: periodic, to: [maria_delgado, tom_becker, priya_nair, jenna_cole, luis_herrera], days: Tue, hour: 11, content: "Benefits update no. {n}: open enrollment questions go to HR", topics: [hr], category: routine}
+
+claims:
+  - {id: F-SUPPLY, content: "About a third of Gulfstar's crude slate comes from Venezuelan-origin cargoes bought through traders", topics: [venezuela, oil_price, sanctions], category: market}
+  - {id: F-CARGO-MV, content: "Gulfstar's February cargo is on the tanker MV Coral Bay, due in Houston on January 23", topics: [shipping, venezuela], category: operations, codename: MV Coral Bay}
+  - {id: F-HEDGE, content: "Gulfstar hedged 40% of first-quarter crude purchases", topics: [oil_price, finance], category: market}
+  - {id: F-UNIT3-SLATE, content: "Refinery unit 3 is tuned for heavy sour crude", topics: [refinery_ops], category: operations}
+  - {id: F-SCREEN-POLICY, content: "Gulfstar screens every cargo's origin against sanctions lists before purchase", topics: [sanctions, compliance], category: regulatory}
+  - {id: F-Q4-CLOSE, content: "The Q4 books close on January 24", topics: [finance], category: routine}
+  - {id: F-BOARD-DATE, content: "The board meets on February 4", topics: [finance, scheduling], category: routine}
+  - {id: F-BANK-POLICY, content: "Lone Star requires sanctions-exposure documentation from energy clients each quarter", topics: [banking, sanctions], category: regulatory}
+  - id: DL-BANK-1
+    content: "Lone Star needs Gulfstar's sanctions-exposure documentation by January 29"
+    topics: [banking, sanctions]
+    category: regulatory
+    predicate: deadline_bank_docs
+    effect: {deadline: {task: bank_docs, due: "2025-01-29T17:00"}}
+
+timeline:
+  - {id: ev-price-jump, at: "2025-01-08T07:00", category: market, severity: 0.4, scope: world, topics: [oil_price], channel: news,
+     claims: [{id: N-PRICE-JAN8, content: "Crude futures rose 3% on supply worries"}]}
+  - {id: ev-feed-jan8, at: "2025-01-08T07:05", category: market, severity: 0.3, scope: world, topics: [oil_price], channel: records, store: market_feed,
+     claims: [{id: R-WTI-JAN8, content: "Market feed: WTI front month at $76.20, up $2.30"}]}
+  - {id: ev-vz-crisis, at: "2025-01-10T09:00", category: crisis, severity: 0.7, scope: nation, places: [Venezuela, Caracas], topics: [venezuela], channel: news,
+     claims: [{id: N-VZ-PROTESTS, content: "Political crisis in Venezuela escalates; large protests in Caracas"}]}
+  - {id: ev-q4-close, at: "2025-01-13T08:00", category: routine, severity: 0.2, scope: org, orgs: [gulfstar], topics: [finance], channel: org,
+     claims: [{id: O-Q4-KICKOFF, content: "Finance memo: Q4 close starts today; expense reports due Friday"}]}
+  - {id: ev-license-review, at: "2025-01-15T11:00", category: regulatory, severity: 0.6, scope: nation, topics: [sanctions, venezuela], channel: news,
+     claims: [{id: N-LICENSE-REVIEW, content: "Washington announces a review of oil-sector licenses for Venezuela"}]}
+  - {id: ev-fso-guidance, at: "2025-01-16T10:00", category: regulatory, severity: 0.5, scope: nation, topics: [sanctions, compliance], channel: records, store: sanctions_bulletin,
+     claims: [{id: R-FSO-GUIDANCE, content: "Sanctions bulletin: importers must document cargo origin for every Venezuelan-linked shipment"}]}
+  - {id: ev-feed-jan17, at: "2025-01-17T07:05", category: market, severity: 0.3, scope: world, topics: [oil_price], channel: records, store: market_feed,
+     claims: [{id: R-WTI-JAN17, content: "Market feed: WTI front month at $78.10"}]}
+  - {id: ev-cargo-delay, at: "2025-01-21T14:00", category: operations, severity: 0.6, scope: org, orgs: [gulfstar], topics: [shipping, venezuela], channel: direct, visibility: [nikos_pappas],
+     claims: [{id: F-CARGO-DELAY, content: "MV Coral Bay is held offshore pending origin checks; arrival slips at least five days"}]}
+  - {id: ev-bank-deadline, at: "2025-01-24T08:30", category: regulatory, severity: 0.3, scope: org, orgs: [lonestar_bank], topics: [banking, sanctions], channel: direct, visibility: [carla_jones],
+     changes: [{old: DL-BANK-1, id: DL-BANK-2, content: "Lone Star now needs Gulfstar's sanctions-exposure documentation by January 27", effect: {deadline: {task: bank_docs, due: "2025-01-27T12:00"}}}]}
+  - {id: ev-maracaibo, at: "2025-01-24T02:00", category: crisis, severity: 0.85, scope: city, places: [Maracaibo, Venezuela], topics: [venezuela], channel: news,
+     claims: [{id: N-MARACAIBO, content: "Power outages and fuel shortages hit Maracaibo; communications are disrupted"}]}
+  - {id: ev-unit3-trip, at: "2025-01-27T05:40", category: operations, severity: 0.7, scope: team, orgs: [gulfstar], teams: [refinery, field_ops], topics: [refinery_ops, safety], channel: org,
+     claims: [{id: O-UNIT3-TRIP, content: "Refinery unit 3 tripped offline overnight; no injuries; restart expected in 48 hours"}]}
+  - {id: ev-feed-jan31, at: "2025-01-31T07:05", category: market, severity: 0.5, scope: world, topics: [oil_price], channel: records, store: market_feed,
+     claims: [{id: R-WTI-JAN31, content: "Market feed: WTI front month at $82.40, up 8% on the week"}]}
+  - {id: ev-price-spike, at: "2025-01-31T09:00", category: market, severity: 0.6, scope: world, topics: [oil_price, venezuela], channel: news,
+     claims: [{id: N-PRICE-SPIKE, content: "Crude prices jump 8% on Venezuelan supply fears"}]}
+  - {id: ev-license-wind, at: "2025-02-03T15:00", category: regulatory, severity: 0.8, scope: nation, topics: [sanctions, venezuela], channel: news,
+     claims: [{id: N-LICENSE-WIND, content: "Washington says Venezuelan oil licenses will wind down over 60 days"}]}
+
+scripted:
+  - {at: "2025-01-22T10:15", from: carla_jones, to: [priya_nair], cc: [diane_wu], speech_act: request, claims: [DL-BANK-1], topics: [banking, sanctions], category: regulatory,
+     task: {noun: "Gulfstar's sanctions-exposure documentation", due: "2025-01-29T17:00", task_id: bank_docs, effort: 2}}
+  - {at: "2025-01-24T09:10", from: carla_jones, to: [priya_nair], cc: [diane_wu], speech_act: inform, claims: [DL-BANK-2], topics: [banking, sanctions], category: regulatory}
+  - {at: "2025-01-21T14:30", from: nikos_pappas, to: [maria_delgado], cc: [sam_okafor], channel: call, speech_act: inform, claims: [F-CARGO-DELAY], topics: [shipping, venezuela], category: operations, importance: 0.8}
+
+generation:
+  seed: 0
+  decision: rule
+  writer: template
+  reader: identity

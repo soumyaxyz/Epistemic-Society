@@ -79,7 +79,7 @@ class AgentRuntime:
         self.sim, self.p = sim, profile
         self.id = profile.agent_id
         self.decision = decision or RuleDecision()
-        self.rng = random.Random(f"{sim.seed}:life:{self.id}")
+        self.rng = random.Random(f"{sim.run_seed}:life:{self.id}")
         self.baseline = WeeklyBaseline.from_schedule(profile.schedule, profile.traits.responsiveness)
         self.hawkes, self.h_alpha, self.h_beta = hawkes, hawkes_alpha, hawkes_beta_min
         self.intents: list[Intent] = []

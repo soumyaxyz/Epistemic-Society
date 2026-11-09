@@ -127,7 +127,7 @@ class ChatChannel(_Channel):
             act.receptions[r].t_received = t
             rt = sim.runtimes.get(r)
             if rt is not None and rt.mode(t) == "working":
-                rng = random.Random(f"{sim.seed}:chat:{act.act_id}:{r}")
+                rng = random.Random(f"{sim.run_seed}:chat:{act.act_id}:{r}")
                 sim.at(t + rng.uniform(2, 10), lambda rt=rt: rt.interrupt("chat notification"))
 
     def read(self, sim, agent_id: str, act_id: str) -> ReadResult | None:
@@ -160,7 +160,7 @@ class CallChannel(_Channel):
     def transmit(self, sim, act: SemanticAct) -> None:
         t = act.t
         callee = act.to[0]
-        rng = random.Random(f"{sim.seed}:call:{act.act_id}")
+        rng = random.Random(f"{sim.run_seed}:call:{act.act_id}")
         if act.intent != "in_call" and not self.available(sim, callee, act.sender, act.importance, t):
             act.status = "missed"
             self.log.append({"act_id": act.act_id, "caller": act.sender, "callee": callee, "t": t, "answered": False})
@@ -311,7 +311,7 @@ class NewsChannel(_Channel):
             close = max(p.concern_overlap(topics), 1.0 if set(places) & set(p.ties_places) else 0.0,
                         1.0 if p.city and p.city in places else 0.0)
             expo = min(1.0, reach * p.traits.media_habit * (0.35 + 0.65 * close) * (1.5 if severity >= 0.8 else 1.0))
-            rng = random.Random(f"{sim.seed}:news:{event_id}:{agent_id}")
+            rng = random.Random(f"{sim.run_seed}:news:{event_id}:{agent_id}")
             if rng.random() >= expo:
                 continue
             mean = 60.0 if severity >= 0.8 else 360.0 * (1.3 - expo)
