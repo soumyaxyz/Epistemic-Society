@@ -36,10 +36,22 @@ class KnowledgeLedger:
         # answered by scanning _records was ~90% of engine time at N=155
         # (simulator/evaluation/scale_benchmark.py profile, 2026-11-07).
         self._first: dict[tuple[str, str], float] = {}
+        # (agent_id, fact_id) -> every record, in observation order. Lets the
+        # engine cite the evidence that authorized an assertion without a scan.
+        self._by_key: dict[tuple[str, str], list[KnowledgeRecord]] = defaultdict(list)
+
+    def evidence(self, agent_id: str, fact_id: str, at_time: float) -> list[KnowledgeRecord]:
+        """Every acquisition record agent_id holds for fact_id as of at_time:
+        the J_k candidates Auth_Lambda may cite for an assertion of fact_id."""
+        return [r for r in self._by_key.get((agent_id, fact_id), []) if r.learned_at <= at_time]
+
+    def records(self, agent_id: str) -> list[KnowledgeRecord]:
+        return list(self._records[agent_id])
 
     def observe(self, record: KnowledgeRecord) -> None:
         self._records[record.agent_id].append(record)
         key = (record.agent_id, record.fact_id)
+        self._by_key[key].append(record)
         prev = self._first.get(key)
         if prev is None or record.learned_at < prev:
             self._first[key] = record.learned_at
@@ -70,14 +82,11 @@ class KnowledgeLedger:
 
     def provenance(self, agent_id: str, fact_id: str) -> KnowledgeRecord | None:
         """The earliest record explaining how/when agent_id first learned fact_id."""
-        candidates = [r for r in self._records[agent_id] if r.fact_id == fact_id]
+        candidates = self._by_key.get((agent_id, fact_id), [])
         if not candidates:
             return None
         return min(candidates, key=lambda r: r.learned_at)
 
     def history(self, agent_id: str, fact_id: str) -> list[KnowledgeRecord]:
         """Every time agent_id observed fact_id (e.g. heard it from multiple sources)."""
-        return sorted(
-            (r for r in self._records[agent_id] if r.fact_id == fact_id),
-            key=lambda r: r.learned_at,
-        )
+        return sorted(self._by_key.get((agent_id, fact_id), []), key=lambda r: r.learned_at)

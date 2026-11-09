@@ -1,0 +1,141 @@
+# Port of the institutional/DMV scenario (simulator/scenarios/heterogeneous_actors.py,
+# e2_institutional_actors.py) to the engine: a state budget cut (news), a DMV-internal
+# records-system outage (org memo, members only), and a registration renewal that reaches
+# the resident only through the automated notifier watching the registration records.
+# Fictional people and office. All defaults not written here are author priors.
+scenario:
+  id: dmv_institutional
+  name: DMV branch, one week
+  description: Easy default scenario; institutional gating and an automated identity.
+
+setting:
+  place: Richmond, VA
+  timezone: America/New_York
+  start: 2025-03-03
+  days: 7
+  warmup_days: 1
+  domain: dmv.example.gov
+  chat: true
+
+taxonomy:
+  topics:
+    budget: {nouns: ["the budget memo", "the staffing plan", "the overtime numbers"]}
+    it_systems: {nouns: ["the outage checklist", "the system status note"]}
+    vehicle_registration: {nouns: ["the renewal queue report", "the registration backlog numbers"]}
+    customer_service: {nouns: ["the walk-in schedule", "the complaint log"]}
+    personal: {}
+    family: {}
+  categories: [crisis, market, regulatory, operations, routine, personal, social]
+
+organizations:
+  - id: dmv
+    name: Department of Motor Vehicles, Midtown branch
+    domain: dmv.example.gov
+    departments: [counter, back_office]
+    records:
+      - id: registration_records
+        readers: [clerk_alice, clerk_bob]
+        writers: [clerk_alice, clerk_bob]
+        watchers: [dmv_auto_notify]
+    standing_meetings:
+      - id: branch_huddle
+        organizer: branch_manager
+        attendees: [clerk_alice, clerk_bob]
+        weekday: Mon
+        hour: 8.75
+        topics: [customer_service, budget]
+
+agents:
+  - id: clerk_alice
+    name: Alice Moreno
+    tracked: true
+    org: dmv
+    department: counter
+    role: counter clerk
+    manager: branch_manager
+    concerns: {customer_service: 0.8, vehicle_registration: 0.7, budget: 0.5, it_systems: 0.4}
+    style: warm
+  - id: clerk_bob
+    name: Bob Lindqvist
+    org: dmv
+    department: back_office
+    role: records clerk
+    manager: branch_manager
+    concerns: {it_systems: 0.8, vehicle_registration: 0.6, budget: 0.4}
+    style: terse
+  - id: branch_manager
+    name: Grace Whitfield
+    org: dmv
+    department: back_office
+    role: branch manager
+    concerns: {budget: 0.9, customer_service: 0.7, it_systems: 0.5}
+    style: formal
+  - id: resident_carol
+    name: Carol Jennings
+    tracked: true
+    role: resident
+    concerns: {vehicle_registration: 0.7, family: 0.9}
+    relationships:
+      - {to: dan_jennings, type: family}
+    personal_facts:
+      - {id: P-CAROL-MOVE, content: "Carol is moving to a new apartment at the end of the month", topics: [personal]}
+
+groups:
+  - id: M1
+    name: family
+    kind: people
+    members:
+      - id: dan_jennings
+        name: Dan Jennings
+        role: resident
+        concerns: {family: 0.9}
+  - id: M2
+    name: DMV automated systems
+    kind: automated
+    org: dmv
+    members:
+      - id: dmv_auto_notify
+        name: DMV Notifications
+        rules:
+          - {type: relay, to: [resident_carol], topics: [vehicle_registration]}
+
+claims:
+  - {id: F-DMV-HOURS, content: "The Midtown branch opens at 8am on weekdays", topics: [customer_service]}
+
+timeline:
+  - id: exo-budget
+    at: 2025-03-03T07:30
+    category: regulatory
+    severity: 0.5
+    scope: nation
+    topics: [budget]
+    channel: news
+    claims:
+      - {id: F-BUDGET, content: "The state legislature cut the DMV operating budget by 8%"}
+  - id: dmv-exo-outage
+    at: 2025-03-04T09:00
+    category: operations
+    severity: 0.4
+    scope: org
+    orgs: [dmv]
+    topics: [it_systems]
+    channel: org
+    claims:
+      - {id: F-OUTAGE, content: "The DMV records system will be offline for maintenance this weekend"}
+  - id: dmv-exo-renewal
+    at: 2025-03-05T06:00
+    category: routine
+    severity: 0.2
+    scope: personal
+    affected: [resident_carol]
+    topics: [vehicle_registration]
+    channel: records
+    store: registration_records
+    claims:
+      - {id: F-RENEWAL, content: "Carol Jennings's vehicle registration renewal is due by March 31"}
+
+generation:
+  seed: 0
+  decision: rule
+  writer: template
+  reader: identity
