@@ -160,12 +160,14 @@ def _distort(claim_id: str, rng: random.Random) -> str:
 
 
 _WORD = re.compile(r"[a-z0-9$%]+")
+_STOP = {"the", "and", "for", "from", "with", "this", "that", "was", "were", "are", "has", "have", "had", "will",
+         "our", "your", "its", "his", "her", "their", "all", "but", "not", "now", "been", "into", "than", "then"}
 
 
 def _restates(a: str, b: str, thr: float = 0.6) -> bool:
-    """True if one sentence's content words (length >= 3) are mostly contained in the other's."""
-    wa = {w for w in _WORD.findall(a.lower()) if len(w) >= 3}
-    wb = {w for w in _WORD.findall(b.lower()) if len(w) >= 3}
+    """True if one sentence's content words (length >= 3, no stopwords) are mostly contained in the other's."""
+    wa = {w for w in _WORD.findall(a.lower()) if len(w) >= 3 and w not in _STOP}
+    wb = {w for w in _WORD.findall(b.lower()) if len(w) >= 3 and w not in _STOP}
     if not wa or not wb:
         return False
     inter = len(wa & wb)
