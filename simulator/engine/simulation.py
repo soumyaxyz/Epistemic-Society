@@ -383,6 +383,9 @@ class Simulation(DiscreteEventScheduler):
             return False  # only exogenous sources broadcast news; agents forward it on other channels
         if channel == "records":
             return all(agent_id in self.record_access.get(r, set()) for r in recipients)
+        if channel == "talk":  # word of mouth reaches only people the teller knows personally (D9)
+            p = self.profiles.get(agent_id)
+            return p is not None and all(r in p.relationships for r in recipients)
         if self.open_addressing:
             return True
         book = self.phone_book[agent_id] if channel == "call" else self.address_book[agent_id]

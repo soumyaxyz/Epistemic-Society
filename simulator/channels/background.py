@@ -18,6 +18,7 @@ docs/architecture.md Part 0, "Channels". Rules every channel here follows:
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass, field, replace
 
@@ -289,10 +290,30 @@ class MeetingChannel(_Channel):
                 self.receive(sim, r, act, role="attendee", obligate=act.speech_act in OBLIGATING_ACTS)
 
 
+# D9 (docs/architecture.md section 11): the world keeps happening outside email. Public events reach people
+# through the news and through word of mouth, both untracked. Every parameter is a distribution parameter;
+# these are author priors (scenario `setting.news` overrides them), to be set from studies of how news of
+# public events spreads (media vs interpersonal first source by event importance), never from Enron.
+NEWS_PRIORS = {
+    "habit_mean": 0.5, "habit_conc": 4.0,      # person's news habit ~ Beta(mean, concentration)
+    "lag_median_min": 240.0, "lag_median_severe_min": 30.0, "lag_sigma": 1.0,   # media lag ~ LogNormal
+    "tell_p": 0.5, "hop_decay": 0.5, "max_hops": 4,  # word of mouth: P(tell a contact) = tell_p x severity x tie x decay^hop
+    "tell_median_min": 180.0, "tell_median_severe_min": 30.0, "tell_sigma": 1.0,   # telling lag ~ LogNormal
+}
+
+
+def _lognormal(rng: random.Random, median: float, sigma: float) -> float:
+    return median * math.exp(rng.gauss(0.0, sigma))
+
+
 class NewsChannel(_Channel):
-    """World -> exposed agents. Exposure = reach x media habit x closeness of
-    the story to the agent; lag shorter for severe news; perceived only while
-    awake unless severe (>= 0.8). Per (event, agent) seeded streams."""
+    """World -> exposed people, high and low fidelity alike (D9). Exposure =
+    reach x the person's news habit (sampled once per person from the
+    population Beta) x closeness of the story to the person; the media lag is
+    log-normal, shorter for severe news; a high-fidelity agent perceives only
+    while awake unless the news is severe (>= 0.8), a low-fidelity one not
+    before 07:00 local. A person who perceived the news may tell contacts by
+    word of mouth (`TalkChannel`). Per (event, person) seeded streams."""
 
     name = "news"
 
@@ -300,6 +321,25 @@ class NewsChannel(_Channel):
         super().__init__(meaning)
         self.pending: dict[str, list[tuple[str, tuple[str, ...], float]]] = {}
         self.log: list[dict] = []
+        self.params = dict(NEWS_PRIORS)
+        self._habit: dict[str, float] = {}
+        self._events: dict[str, dict] = {}
+
+    def habit(self, sim, agent_id: str) -> float:
+        """The person's news habit: Beta around the person's own media_habit trait (the population
+        mean when the profile carries none) with the population concentration; 0 and 1 stay put."""
+        h = self._habit.get(agent_id)
+        if h is None:
+            prof = sim.profiles.get(agent_id)
+            m = getattr(getattr(prof, "traits", None), "media_habit", None)
+            m = float(self.params["habit_mean"] if m is None else m)
+            k = float(self.params["habit_conc"])
+            if m <= 0.0 or m >= 1.0 or k <= 0:
+                h = min(max(m, 0.0), 1.0)
+            else:
+                h = random.Random(f"{sim.run_seed}:news_habit:{agent_id}").betavariate(m * k, (1 - m) * k)
+            self._habit[agent_id] = h
+        return h
 
     def broadcast(self, sim, event_id: str, claims, *, severity: float = 0.3, topics=(), places=(), reach: float = 1.0,
                   scope: str = "world") -> None:
@@ -309,36 +349,107 @@ class NewsChannel(_Channel):
         sim._pnode(event_id, "observation")
         for c in claims:
             sim._pedge("caused", sim._wnode(c), event_id)
-        for agent_id, rt in sim.runtimes.items():
-            p = rt.p
+        self._events[event_id] = {"severity": severity, "topics": tuple(topics)}
+        P = self.params
+        for agent_id, p in sorted(sim.profiles.items()):
+            if agent_id in sim.lists or sim.actor_types.get(agent_id, "human") != "human":
+                continue
             close = max(p.concern_overlap(topics), 1.0 if set(places) & set(p.ties_places) else 0.0,
                         1.0 if p.city and p.city in places else 0.0)
-            expo = min(1.0, reach * p.traits.media_habit * (0.35 + 0.65 * close) * (1.5 if severity >= 0.8 else 1.0))
+            expo = min(1.0, reach * self.habit(sim, agent_id) * (0.35 + 0.65 * close) * (1.5 if severity >= 0.8 else 1.0))
             rng = random.Random(f"{sim.run_seed}:news:{event_id}:{agent_id}")
             if rng.random() >= expo:
                 continue
-            mean = 60.0 if severity >= 0.8 else 360.0 * (1.3 - expo)
-            lag = rng.expovariate(1.0 / mean)
+            med = P["lag_median_severe_min"] if severity >= 0.8 else P["lag_median_min"]
+            lag = _lognormal(rng, float(med), float(P["lag_sigma"]))
             self.log.append({"event": event_id, "agent": agent_id, "exposure": round(expo, 3), "lag_min": round(lag, 1)})
             sim.at(t0 + lag, lambda a=agent_id: self._expose(sim, a, event_id, tuple(claims), severity))
 
     def _expose(self, sim, agent_id: str, event_id: str, claims, severity: float) -> None:
-        rt = sim.runtimes[agent_id]
         t = sim.env.now
-        if rt.mode(t) == "unavailable" and severity < 0.8:
-            self.pending.setdefault(agent_id, []).append((event_id, claims, severity))
-            return
+        rt = sim.runtimes.get(agent_id)
+        if rt is not None:
+            if rt.mode(t) == "unavailable" and severity < 0.8:
+                self.pending.setdefault(agent_id, []).append((event_id, claims, severity))
+                return
+        elif severity < 0.8:  # a low-fidelity person sees non-severe news from 07:00 local on
+            p = sim.profiles[agent_id]
+            local = sim.calendar.local(t, p.schedule.tz if p.schedule else None)
+            if local.hour < 7:
+                wait = (7 - local.hour) * 60.0 - local.minute
+                sim.at(t + wait, lambda: self._perceive(sim, agent_id, event_id, claims))
+                return
         self._perceive(sim, agent_id, event_id, claims)
 
     def _perceive(self, sim, agent_id: str, event_id: str, claims) -> None:
         t = sim.env.now
         for c in claims:
             sim.acquire(agent_id, c, t, source_event=event_id, mode="perception", channel="news", parents=(event_id,))
+        talk = sim.channels.get("talk")
+        if talk is not None:
+            ev = self._events.get(event_id, {})
+            talk.spread(sim, agent_id, event_id, tuple(claims), float(ev.get("severity", 0.3)),
+                        ev.get("topics", ()), hop=0, params=self.params)
 
     def on_checkin(self, sim, runtime, t: float, mode: str) -> None:
         if mode != "unavailable":
             for event_id, claims, _sev in self.pending.pop(runtime.id, []):
                 self._perceive(sim, runtime.id, event_id, claims)
+
+
+class TalkChannel(_Channel):
+    """Word of mouth (D9): in-person or phone conversation outside every
+    rendered channel; untracked, so it can distort (the channel's meaning
+    model, D3/D4). A person who learned a public event tells each personal
+    contact with probability tell_p x severity x tie x hop_decay^hop, after a
+    log-normal lag; the telling is an act through Auth_Lambda (the teller must
+    hold the claim; the listener must be a personal contact), and a listener
+    who learned something new may pass it on (up to max_hops)."""
+
+    name = "talk"
+
+    def __init__(self, meaning=None) -> None:
+        super().__init__(meaning)
+        self.log: list[dict] = []
+
+    def spread(self, sim, teller: str, event_id: str, claims, severity: float, topics, *, hop: int,
+               params: dict) -> None:
+        P = params
+        if hop >= int(P["max_hops"]):
+            return
+        p = sim.profiles.get(teller)
+        if p is None:
+            return
+        t = sim.env.now
+        for other, rel in sorted(p.relationships.items()):
+            if other not in sim.profiles or other in sim.lists or sim.actor_types.get(other, "human") != "human":
+                continue
+            rng = random.Random(f"{sim.run_seed}:talk:{event_id}:{teller}:{other}")
+            q = float(P["tell_p"]) * severity * rel.tie() * float(P["hop_decay"]) ** hop
+            if rng.random() >= q:
+                continue
+            med = P["tell_median_severe_min"] if severity >= 0.8 else P["tell_median_min"]
+            lag = _lognormal(rng, float(med), float(P["tell_sigma"]))
+            sim.at(t + lag, lambda o=other: self._tell(sim, teller, o, event_id, claims, severity, topics, hop, P))
+
+    def _tell(self, sim, teller: str, listener: str, event_id: str, claims, severity: float, topics, hop: int,
+              params: dict) -> None:
+        t = sim.env.now
+        new = tuple(c for c in claims if sim.ledger.knows(teller, c, t) and not sim.ledger.knows(listener, c, t))
+        if not new:
+            return
+        act = SemanticAct(act_id=sim.nid("act", teller), sender=teller, to=(listener,), channel="talk",
+                          speech_act="inform", claims=new, topics=tuple(topics), intent="word_of_mouth")
+        if sim.submit(act) is None:
+            return
+        self.log.append({"event": event_id, "teller": teller, "listener": listener, "t": t, "hop": hop + 1,
+                         "claims": list(new)})
+        self.spread(sim, listener, event_id, claims, severity, topics, hop=hop + 1, params=params)
+
+    def transmit(self, sim, act: SemanticAct) -> None:
+        for r in act.to:
+            act.receptions[r] = Reception(r, role="to", t_received=act.t)
+            self.receive(sim, r, act, role="to", obligate=False)
 
 
 class RecordsChannel(_Channel):
@@ -395,9 +506,10 @@ class RecordsChannel(_Channel):
 def install_channels(sim, meaning: MeaningModel | None = None) -> dict:
     """Install all background channels on a Simulation."""
     sim.channels.update({"chat": ChatChannel(meaning), "call": CallChannel(meaning), "meeting": MeetingChannel(meaning),
-                         "news": NewsChannel(meaning), "records": RecordsChannel(meaning)})
+                         "news": NewsChannel(meaning), "records": RecordsChannel(meaning),
+                         "talk": TalkChannel(meaning)})
     return sim.channels
 
 
 __all__ = ["MeaningModel", "NoisyMeaning", "ChatChannel", "CallChannel", "MeetingChannel", "NewsChannel",
-           "RecordsChannel", "install_channels", "replace"]
+           "RecordsChannel", "TalkChannel", "NEWS_PRIORS", "install_channels", "replace"]

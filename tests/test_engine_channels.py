@@ -125,6 +125,39 @@ def test_news_reaches_exposed_agents_with_lag_and_waits_for_waking():
     assert sum(r is not None for r in got.values()) >= 2
 
 
+def test_word_of_mouth_reaches_a_contact_who_never_follows_the_news():
+    """D9: the world keeps happening outside email. Cy never follows the news but hears it from a colleague."""
+    sim, cal, people = office()
+    people["cy"].traits.media_habit = 0.0
+    people["dee"].traits.media_habit = 0.0  # Dee knows nobody: no news, no word of mouth
+    for a in ("ana", "ben"):
+        people[a].traits.media_habit = 1.0
+    news = sim.channels["news"]
+    news.params.update({"tell_p": 1.0, "hop_decay": 1.0, "habit_conc": 0.0})
+    t0 = at(cal, 2025, 3, 4, 9)
+    sim.add_claim("CRISIS", "A refinery fire shut the Gulf export terminal", t=t0, topics=("ops",), category="crisis")
+    sim.at(t0, lambda: news.broadcast(sim, "news.2", ["CRISIS"], severity=1.0, topics=("ops",), reach=1.0))
+    sim.run(until=at(cal, 2025, 3, 5, 18))
+    cy = sim.ledger.provenance("cy", "CRISIS")
+    assert cy is not None and cy.channel == "talk" and cy.mode == "testimony" and cy.source_agent in ("ana", "ben")
+    assert sim.ledger.provenance("dee", "CRISIS") is None
+    talk = [a for a in sim.acts.values() if a.channel == "talk"]
+    assert talk and all(a.intent == "word_of_mouth" for a in talk) and not sim.messages  # untracked, unrendered
+    assert sim.uar_report()["unsupported"] == 0
+
+
+def test_news_reaches_low_fidelity_people():
+    sim, cal, people = office()
+    lo = AgentProfile("eve", "Eve Lin", org="acme", tz=TZ, concerns={"ops": 0.9}, traits=Traits(media_habit=1.0))
+    sim.add_lofi_agent(lo)
+    t0 = at(cal, 2025, 3, 4, 9)
+    sim.add_claim("MKT", "Crude futures fell 6% overnight", t=t0, topics=("ops",), category="market")
+    sim.at(t0, lambda: sim.channels["news"].broadcast(sim, "news.3", ["MKT"], severity=0.5, topics=("ops",)))
+    sim.run(until=at(cal, 2025, 3, 6, 9))
+    r = sim.ledger.provenance("eve", "MKT")
+    assert r is not None and r.channel == "news"
+
+
 def test_records_watchers_relay_by_email_and_readers_look_up():
     sim, cal, _ = office()
     sim.validator.register_policy("automated", "assertion", evidence_only_policy)

@@ -107,6 +107,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     install_channels(sim)
     if not st.get("chat", True):
         del sim.channels["chat"]
+    if st.get("news"):  # D9: news-habit, media-lag and word-of-mouth distribution parameters
+        sim.channels["news"].params.update(st["news"])
     sim.validator.register_policy("automated", "assertion", evidence_only_policy)
 
     tax_topics = (spec.get("taxonomy") or {}).get("topics", {})
