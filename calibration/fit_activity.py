@@ -15,7 +15,12 @@ intercept), so the fit alternates:
 
 Calibration seeds (100+) only; reporting seeds stay untouched.
 
-Run: python -m calibration.fit_activity --name enron_v2 --outer 2 --evals 30
+Quarantined (docs/architecture.md D7): the fit chases a detailed Enron
+match, so it never writes the default profile. It copies `--name` to
+calibration/profiles/quarantine/<name>_activity_fit.json and fits that copy,
+an opt-in profile used only if it holds in a more general setting.
+
+Run: python -m calibration.fit_activity --name enron_v2 --outer 2 --evals 40
 """
 
 from __future__ import annotations
@@ -68,7 +73,13 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--work", type=Path, default=Path.home() / "es_sched_runs/fit_activity")
     a = ap.parse_args()
-    path = PROFILES / f"{a.name}.json"
+    qname = f"quarantine/{a.name}_activity_fit"
+    path = PROFILES / f"{qname}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        P0 = json.loads((PROFILES / f"{a.name}.json").read_text())
+        P0["quarantine"] = {"source": a.name, "why": "Enron-specific joint fit (D7); opt-in only if it generalizes"}
+        path.write_text(json.dumps(P0, indent=1))  # P0["name"] stays the source's, so the lofi overlay resolves
     real = stats(S.load_real("enron", "G-train"), False)
     a.work.mkdir(parents=True, exist_ok=True)
     log = (a.work / "trace.jsonl").open("a")
@@ -79,7 +90,7 @@ def main() -> None:
         out = a.work / f"e{n[0]}"
         n[0] += 1
         with ProcessPoolExecutor(a.workers) as ex:
-            dirs = list(ex.map(run_one, [(s, pop, str(out), a.name) for s in a.seeds]))
+            dirs = list(ex.map(run_one, [(s, pop, str(out), qname) for s in a.seeds]))
         c = compare(real, stats(S.concat([S.load_sim(d, observe="tracked") for d in dirs]), True))
         L = loss(c)
         log.write(json.dumps({"eval": n[0] - 1, "loss": round(L, 4), "pop": pop, "rhythm_js": c["rhythm_js"],
@@ -92,14 +103,16 @@ def main() -> None:
     for it in range(a.outer):
         P = json.loads(path.read_text())
         x0 = from_pop(P.get("schedule_population") or {})
+        # steps of 0.5 in the transformed space (a factor of ~1.6): large enough to move past seed noise
+        simplex = np.vstack([x0] + [x0 + 0.5 * np.eye(len(x0))[i] for i in range(len(x0))])
         r = minimize(evaluate, x0, method="Nelder-Mead",
-                     options={"maxfev": a.evals, "initial_simplex": None, "xatol": 0.05, "fatol": 0.005})
+                     options={"maxfev": a.evals, "initial_simplex": simplex, "xatol": 0.05, "fatol": 0.005})
         P = json.loads(path.read_text())
         P["schedule_population"] = {**to_pop(r.x), "fit": {"loss": float(r.fun), "outer": it, "evals": int(r.nfev),
                                                           "split": "G-train", "seeds": a.seeds}}
         path.write_text(json.dumps(P, indent=1))
         print(json.dumps({"outer": it, "loss": float(r.fun), "pop": P["schedule_population"]}), flush=True)
-        subprocess.run([sys.executable, "-m", "calibration.fit_moments", "--scenario", SCENARIO, "--name", a.name,
+        subprocess.run([sys.executable, "-m", "calibration.fit_moments", "--scenario", SCENARIO, "--name", qname,
                         "--only", "moments_arch", "--suffix", "_meridian", "--iters", "5"], check=True)
 
 

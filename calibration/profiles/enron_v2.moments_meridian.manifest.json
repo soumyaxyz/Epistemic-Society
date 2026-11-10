@@ -1,0 +1,73 @@
+{
+ "run_id": "fit_moments-20261110T172524-463",
+ "kind": "fit_moments",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-10T17:25:24-0500",
+ "wall_seconds": 417.7,
+ "command": "calibration/fit_moments.py --scenario simulator/scenario/scenarios/meridian_2001.yaml --name enron_v2 --only moments_arch --suffix _meridian --iters 6",
+ "config": {
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "name": "enron_v2",
+  "iters": 6,
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "only": "moments_arch",
+  "suffix": "_meridian"
+ },
+ "code": {
+  "commit": "d39671fdd5c1778a5592004eec256797c25b1292",
+  "dirty": true,
+  "branch": "sampled-schedule"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/profiles/enron_v2.json": "438e9de07cfae02f3d759ee18bd17851079b889310019de6fb530e5b1ae93ec7",
+  "simulator/scenario/scenarios/meridian_2001.yaml": "efdb9ae9d31fd5c4c877cc2cf5139c156b2e6dc683c2cf4256737ef911935a85"
+ },
+ "outputs": {
+  "calibration/profiles/enron_v2.json": {
+   "sha256": "438e9de07cfae02f3d759ee18bd17851079b889310019de6fb530e5b1ae93ec7",
+   "bytes": 33980
+  }
+ },
+ "metrics": {
+  "moments_arch_meridian": {
+   "volume_scale": 0.11509,
+   "responsiveness": 1.55143,
+   "intercept_shift": -0.15712,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.07072903738748684,
+    "latency_p50_h": 2.339880513896545,
+    "volume_p50_per_window": 44.0
+   },
+   "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  }
+ },
+ "notes": {}
+}
