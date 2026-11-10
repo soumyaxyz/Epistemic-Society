@@ -201,3 +201,33 @@ def test_calibration_overlay_sets_low_fidelity_parameters():
     assert bob["reactive"]["initiation_per_month"] > 0
     assert "bob" not in out["calibration"]["applied"]  # the high-fidelity overlay stays on high-fidelity agents
     assert "alice" in out["calibration"]["applied"]
+
+
+def _rates(params, n=4000):
+    import random
+    import statistics
+    from simulator.engine.lofi import _logit, responsiveness_offset
+    d = LofiDecision(params.reply)
+    rates = [responsiveness_offset(params, d, random.Random(f"t:{i}"))[1] for i in range(n)]
+    return rates, statistics.median(rates), statistics.pstdev([_logit(r) for r in rates])
+
+
+def test_reply_rate_is_a_bell_curve_over_agents_centered_on_the_parameter():
+    fitted = {"intercept": -3.94, "weights": {"is_to": 0.78}, "rate": 0.06}
+    rates, med, sd = _rates(LofiParams.from_layers({"reply": fitted}))
+    assert abs(med - 0.06) < 0.004 and abs(sd - 0.5) < 0.03  # default: the fitted rate, logit sd 0.5
+    assert len({round(r, 6) for r in rates}) > 1000  # every agent has its own rate
+    _, med, sd = _rates(LofiParams.from_layers({"reply": fitted, "reply_rate": 0.15, "reply_rate_spread": 1.0}))
+    assert abs(med - 0.15) < 0.01 and abs(sd - 1.0) < 0.05
+    rates, _, _ = _rates(LofiParams.from_layers({"reply": fitted, "reply_rate_spread": 0}), n=10)
+    assert all(abs(r - 0.06) < 1e-9 for r in rates)  # spread 0: one shared rate
+
+
+def test_reply_rate_parameter_reaches_agents_and_shifts_replies():
+    spec = _spec(reply={"intercept": -3.94, "weights": {}, "rate": 0.06}, reply_rate=0.06)
+    assert validate(spec) == []
+    bob = build(spec, seed=3).sim.lofi["bob"]
+    over = build(spec, seed=3, lofi_params={"reply_rate": 0.5, "reply_rate_spread": 0.0}).sim.lofi["bob"]
+    assert abs(over.reply_rate - 0.5) < 1e-9 and over.reply_rate > bob.reply_rate
+    f = {"is_to": 1.0}
+    assert over.decision.p_reply(f, over.reply_offset) > bob.decision.p_reply(f, bob.reply_offset)

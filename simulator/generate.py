@@ -52,6 +52,10 @@ def make_slots(a) -> dict:
             raise SystemExit("--reader llm needs --llm-url")
         from simulator.slots.reader import LLMReader
         kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat, no_think=a.llm_no_think, seed=a.seed)
+    lofi_params = {k: v for k, v in (("reply_rate", getattr(a, "lofi_reply_rate", None)),
+                                     ("reply_rate_spread", getattr(a, "lofi_reply_spread", None))) if v is not None}
+    if lofi_params:
+        kw["lofi_params"] = lofi_params  # the last layer: wins over scenario, agent and calibration values
     if getattr(a, "lofi_writer", "template") == "same" and "writer" in kw:
         kw["lofi_writer"] = kw["writer"]  # low-fidelity agents use the run's writer too (default: template)
     return kw
@@ -80,6 +84,10 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--calibration", default=None,
                     help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
     ap.add_argument("--archetypes", default="off", choices=["off", "sampled", "by_role"])
+    ap.add_argument("--lofi-reply-rate", type=float, default=None,
+                    help="center (median over agents) of the low-fidelity baseline reply rate; default: the fitted rate")
+    ap.add_argument("--lofi-reply-spread", type=float, default=None,
+                    help="sd of the per-agent logit offset around --lofi-reply-rate (0: one shared rate)")
     ap.add_argument("--lofi-writer", default="template", choices=["template", "same"],
                     help="writer of low-fidelity agents: the cheap template path, or the run's writer")
     a = ap.parse_args(argv)

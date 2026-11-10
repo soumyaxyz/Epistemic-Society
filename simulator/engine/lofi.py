@@ -14,8 +14,9 @@ fidelity: no life loop, no check-ins, no priority queue. They are reactive:
               `Simulation.read_message` as everyone (reader slot, testimony,
               misreadings, commitments): acquisition only by reading;
   decide      a cheap calibrated logistic P(reply) on header features
-              (`LofiDecision`); most messages get no reply, and an unanswered
-              question or request is resolved `unanswered`;
+              (`LofiDecision`) plus the agent's own responsiveness offset;
+              most messages get no reply, and an unanswered question or
+              request is resolved `unanswered`;
   reply       answer (claims selected from its own B_i), deliver (an
               originated deliverable), accept / decline, acknowledge or
               social, submitted through `Simulation.submit`: the same
@@ -31,6 +32,18 @@ loader gives low-fidelity agents the cheap path (template writer, identity
 reader) unless told otherwise. `Simulation.promote` turns a low-fidelity
 agent into a full one (an `AgentRuntime` on the same profile and ledgers)
 when an event makes it central.
+
+Reply rate. The reply rate is a distribution over agents, not one number.
+Each agent draws a responsiveness offset u_i ~ Normal(0, reply_rate_spread)
+on the logit scale once, from its own seeded stream, so its baseline reply
+probability is sigmoid(logit(reply_rate) + u_i): a bell curve on the logit
+scale whose center (median) is `reply_rate`. Every message is then a
+Bernoulli draw at the logistic P(reply) shifted by the same amount, so header
+features (To vs Cc, a question, recipient count) still move it. `reply_rate`
+defaults to the fitted Enron rate (0.06 for enron_v1_lofi); set it per
+scenario (`defaults.lofi.reply_rate`), per agent (`reactive.reply_rate`) or
+on the command line (`--lofi-reply-rate`). `reply_rate_spread` 0 gives every
+agent the same rate.
 
 All randomness comes from the agent's own seeded stream; nothing here reads
 whether an agent is tracked.
@@ -58,6 +71,10 @@ LOFI_PRIORS: dict = {
     "p_read": 1.0,
     "p_read_list": 0.5,
     "reply_all": 0.2,
+    # center (median over agents) of the baseline reply probability; None: the reply model's own rate
+    "reply_rate": None,
+    # sd of the per-agent responsiveness offset on the logit scale (author prior; 0: one shared rate)
+    "reply_rate_spread": 0.5,
     "initiation_per_month": 1.0,
     "n_to_dist": [1.0],
     "cc_share": 0.1,
@@ -75,6 +92,11 @@ def _sigmoid(z: float) -> float:
     return 1.0 / (1.0 + math.exp(-max(min(z, 30.0), -30.0)))
 
 
+def _logit(p: float) -> float:
+    p = min(max(p, 1e-6), 1 - 1e-6)
+    return math.log(p / (1 - p))
+
+
 class LofiDecision:
     """Calibrated logistic P(reply) on header-level features of a read message:
     is_to, q (the message asks something), log(1 + recipients), internal
@@ -86,8 +108,25 @@ class LofiDecision:
         self.intercept = float(reply.get("intercept", 0.0))
         self.weights = {k: float(v) for k, v in (reply.get("weights") or {}).items()}
 
-    def p_reply(self, f: dict[str, float]) -> float:
-        return _sigmoid(self.intercept + sum(self.weights.get(k, 0.0) * v for k, v in f.items()))
+    def p_reply(self, f: dict[str, float], offset: float = 0.0) -> float:
+        return _sigmoid(self.intercept + offset + sum(self.weights.get(k, 0.0) * v for k, v in f.items()))
+
+    def base_rate(self, reply: dict) -> float:
+        """The model's average reply rate: the fitted `rate` when the profile records it, else sigmoid(intercept)."""
+        r = reply.get("rate")
+        return float(r) if r else _sigmoid(self.intercept)
+
+
+def responsiveness_offset(params: "LofiParams", decision: LofiDecision, rng: random.Random) -> tuple[float, float]:
+    """Logit-scale offset for one agent and its resulting baseline reply rate:
+    shift the model's base rate to the configured center, then add the agent's
+    Normal(0, spread) draw."""
+    base = decision.base_rate(params.reply)
+    shift = _logit(float(params.reply_rate)) - _logit(base) if params.reply_rate is not None else 0.0
+    spread = float(params.reply_rate_spread or 0.0)
+    u = rng.gauss(0.0, spread) if spread > 0 else 0.0
+    off = shift + u
+    return off, _sigmoid(_logit(base) + off)
 
 
 @dataclass
@@ -97,6 +136,8 @@ class LofiParams:
     p_read: float = 1.0
     p_read_list: float = 0.5
     reply_all: float = 0.2
+    reply_rate: float | None = None
+    reply_rate_spread: float = 0.5
     initiation_per_month: float = 1.0
     n_to_dist: list[float] = field(default_factory=lambda: [1.0])
     cc_share: float = 0.1
@@ -127,6 +168,9 @@ class ReactiveAgent:
         self.id = profile.agent_id
         self.decision = decision or LofiDecision(params.reply)
         self.rng = random.Random(f"{sim.run_seed}:lofi:{self.id}")
+        # a separate stream, so the responsiveness draw leaves every other draw of the agent unchanged
+        self.reply_offset, self.reply_rate = responsiveness_offset(
+            params, self.decision, random.Random(f"{sim.run_seed}:lofi-reply:{self.id}"))
         self.promoted_at: float | None = None
         self.sent_to: Counter = Counter()
         self.told: dict[str, set[str]] = {}
@@ -179,7 +223,7 @@ class ReactiveAgent:
         rec = act.receptions.get(self.id)
         role = rec.role if rec is not None else "to"
         new = [c for c in sim.commitments.C(self.id, t) if c.data.get("message_id") == message_id]
-        p = self.decision.p_reply(self.features(act, role)) if role != "list" else 0.0
+        p = self.decision.p_reply(self.features(act, role), self.reply_offset) if role != "list" else 0.0
         if self.rng.random() >= p:
             for c in new:
                 sim.complete_commitment(c, f"unanswered.{self.id}",

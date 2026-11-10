@@ -42,7 +42,9 @@ ids], personal_facts [{id, content, topics, protected}], traits, style,
 ties_places, decision, intent_mix, archetype, weekly_rates (7x24),
 fidelity (high: full life loop; low: reactive, simulator/engine/lofi.py),
 reactive (low fidelity: reply {intercept, weights}, latency_h_quantiles,
-p_read, p_read_list, reply_all, initiation_per_month, activity (volume
+p_read, p_read_list, reply_all, reply_rate (center of the per-agent
+reply-rate distribution), reply_rate_spread (its logit-scale sd),
+initiation_per_month, activity (volume
 rank in (0,1) for the calibration overlay), n_to_dist, cc_share,
 n_cc_dist, weekly_shape, intent_mix, schedule [{every: weekly|monthly,
 weekdays, day, hour, to, speech_act, content, topics, category}]),
@@ -80,7 +82,8 @@ AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager",
                 "fidelity", "reactive", "subscribers"}
 GROUP_KINDS = {"people", "institution_staff", "automated", "list"}
 FIDELITY = {"high", "low"}
-REACTIVE_FIELDS = {"reply", "latency_h_quantiles", "p_read", "p_read_list", "reply_all", "initiation_per_month",
+REACTIVE_FIELDS = {"reply", "latency_h_quantiles", "p_read", "p_read_list", "reply_all", "reply_rate",
+                   "reply_rate_spread", "initiation_per_month",
                    "activity", "n_to_dist", "cc_share", "n_cc_dist", "weekly_shape", "intent_mix", "schedule"}
 CHANNELS = {"news", "records", "direct", "org"}
 SCOPES = {"world", "nation", "city", "org", "team", "personal"}
