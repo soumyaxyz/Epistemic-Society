@@ -77,6 +77,12 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--llm-no-think", action="store_true", help="Qwen3-style models: disable the reasoning trace")
     ap.add_argument("--llm-cache", default=None, help="JSONL cache of LLM outputs keyed by input (replay, counterfactuals)")
     ap.add_argument("--replay", action="store_true", help="serve LLM calls only from --llm-cache")
+    ap.add_argument("--defer-render", action="store_true",
+                    help="simulate with the template writer, then write the LLM text concurrently "
+                         "(simulator/engine/deferred_render.py; identity reader and rule decisions only)")
+    ap.add_argument("--llm-concurrency", type=int, default=32, help="parallel LLM calls for --defer-render")
+    ap.add_argument("--defer-attempts", type=int, default=6,
+                    help="LLM tries per email for --defer-render before the template fallback")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
@@ -100,7 +106,14 @@ def main(argv: list[str] | None = None) -> dict:
         if a.calibration:
             spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
                                    "archetypes": a.archetypes}
-        res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **make_slots(a))
+        slots = make_slots(a)
+        deferred = None
+        if a.defer_render:
+            if a.writer != "llm" or a.reader != "identity" or a.decision not in ("rule", "statistical"):
+                raise SystemExit("--defer-render needs --writer llm, --reader identity and rule or statistical decisions")
+            deferred = slots.pop("writer")  # simulate with the template writer; the LLM writes afterwards
+            slots.pop("lofi_writer", None)
+        res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
         from simulator.agents.profile import AUTHOR_PRIORS
         from simulator.engine.priority import PRIORS
         from simulator.scenario.schema import AUTHOR_PRIORS as SCEN_PRIORS
@@ -108,11 +121,18 @@ def main(argv: list[str] | None = None) -> dict:
                                       "used_by_agent": res.priors_used}
         t_build = time.time() - t0
         res.sim.run(until=res.end, plan_from=0.0)
+        rstats = None
+        if deferred is not None:
+            from simulator.engine.deferred_render import rerender
+            sim, same = res.sim, getattr(a, "lofi_writer", "template") == "same"
+            # high-fidelity agents write with the LLM (low-fidelity ones too with --lofi-writer same)
+            rstats = rerender(sim, deferred, lambda m: same or (m.sender in sim.runtimes and m.sender not in sim.lofi),
+                              workers=a.llm_concurrency, attempts=a.defer_attempts)
         t_sim = time.time() - t0 - t_build
         stats = write_corpus(res, a.out, include_warmup=a.include_warmup, strip=not a.keep_tags)
         llm_logs = []
         seen_slots = set()
-        for slot in (*res.sim.writers.values(), *res.sim.readers.values()):
+        for slot in (*res.sim.writers.values(), *res.sim.readers.values(), *([deferred] if deferred else [])):
             if id(slot) not in seen_slots:  # one slot instance is shared by every agent
                 seen_slots.add(id(slot))
                 llm_logs.extend(getattr(slot, "calls", []))
@@ -122,6 +142,8 @@ def main(argv: list[str] | None = None) -> dict:
                     f.write(json.dumps(row, default=str) + "\n")
         stats["runtime_s"] = {"build": round(t_build, 2), "simulate": round(t_sim, 2),
                               "total": round(time.time() - t0, 2)}
+        if rstats is not None:
+            stats["deferred_render"] = rstats
         (a.out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))
