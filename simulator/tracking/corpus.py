@@ -6,8 +6,9 @@ Layout under OUT/:
   answer_key/world.json            every claim with its fluent versions (W over time), kinds, protected labels
   answer_key/events.jsonl          the complete event log
   answer_key/acts.jsonl            every semantic act on every channel, with per-recipient receptions
-  answer_key/messages.jsonl        every email (tracked or not): headers, raw text with claim tags,
-                                   intended claims, extracted claims, authorizing evidence, audit outcome
+  answer_key/messages.jsonl        every email (tracked or not): headers, text (no claim tags, D1), the
+                                   harness record (intended claims, refs), extracted codename claims,
+                                   authorizing evidence, audit outcome
   answer_key/knowledge.jsonl       every H_i record (channel, mode, source, artifact, parents)
   answer_key/snapshots.jsonl       per agent per day: H, K*, B, open C
   answer_key/commitments.jsonl     every commitment with its lifecycle and outcome
@@ -19,7 +20,7 @@ Layout under OUT/:
   stats.json, scenario.frozen.yaml, manifest.json (simulator.runlog.Run)
 
 Tracking only decides which mailboxes are exported; the answer key covers everyone.
-Mailbox bodies have claim tags stripped (`strip_tags`); the answer key keeps them.
+Email text carries no claim tags (D1); what each message conveys is the harness record in the answer key.
 """
 
 from __future__ import annotations
@@ -223,8 +224,6 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
         hours[sim.calendar.local(m.date, tz).hour] += 1
     weekday = Counter(sim.calendar.local(m.date, sim.profiles[m.sender].tz if m.sender in sim.profiles else None)
                       .strftime("%a") for m in msgs)
-    reads = [r for r in sim.read_log if include_warmup or r["t"] >= start]
-    misread = sum(len(r["misread"]) for r in reads)
     rpd_all = [sent[a] / days for a in humans]
     return {
         "days": days, "agents": len(sim.world.agent_ids), "humans": len(humans), "tracked": sorted(res.tracked),
@@ -250,7 +249,7 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
         "rejected_acts": len(sim.rejected),
         "audit_outcomes": dict(Counter(x["outcome"] for x in sim.audit_log)),
         "sendtime_audit": sendtime_summary(sim),
-        "misreadings": misread, "missed_deadlines": len(sim.missed),
+        "missed_deadlines": len(sim.missed),
         "missed_causes": dict(Counter(m["cause"] for m in sim.missed)),
         "missed_calls": sum(1 for c in sim.channels.get("call").log if not c["answered"]) if "call" in sim.channels
         else 0,

@@ -6,7 +6,9 @@ docs/architecture.md Part 0, "Channels". Rules every channel here follows:
  2. every agent-to-agent transfer went through Auth_Lambda (Simulation.submit)
     before it reaches a channel; news has no agent sender (exogenous only);
  3. no text and no LLM call: understood claims come from a `MeaningModel`
-    over the act (default identity: understood = intended);
+    over the act (default identity: understood = intended). These channels
+    are untracked; a noisy meaning model is the channel's noise, and what an
+    agent takes away from it is an ordinary proposition it holds (D3, D4);
  4. availability rules: a call needs the callee available (else it is a
     missed call and the caller falls back to email); a meeting reaches only
     attendees present at its start; chat waits for the next check-in (a
@@ -34,21 +36,22 @@ class MeaningModel:
 
 
 class NoisyMeaning(MeaningModel):
-    """Each claim is misheard with probability p (seeded per act/agent)."""
+    """Channel noise: each claim is heard distorted with probability p (seeded per act/agent)."""
 
     def __init__(self, p: float = 0.05, seed: int = 0) -> None:
         self.p, self.seed = p, seed
         self.name = f"noisy({p})"
 
     def understand(self, sim, agent_id, act):
+        from simulator.slots.reader import distort_text
         rng = random.Random(f"{self.seed}:{agent_id}:{act.act_id}")
-        ok, bad = [], []
+        ok, heard = [], []
         for c in act.claims:
             if rng.random() < self.p:
-                bad.append((c, f"(as heard) a garbled version of [{c}]"))
+                heard.append((c, distort_text(sim.claim_text(c), rng)))
             else:
                 ok.append(c)
-        return ok, bad
+        return ok, heard
 
 
 class _Channel:
@@ -60,7 +63,7 @@ class _Channel:
     def receive(self, sim, agent_id: str, act: SemanticAct, *, role: str = "to", mode: str = "testimony",
                 obligate: bool = True) -> ReadResult:
         t = sim.env.now
-        understood, misread = self.meaning.understand(sim, agent_id, act)
+        understood, heard = self.meaning.understand(sim, agent_id, act)
         ev = sim.nid(f"rx.{self.name}", agent_id)
         sim.world.record(Event(ev, t, f"{self.name.upper()}_RECEIVED", (agent_id,), (act.sender,),
                                tuple(understood), (agent_id,), causal_parent=f"act.{act.act_id}", channel=self.name,
@@ -72,10 +75,10 @@ class _Channel:
             if c in sim.world.claims:
                 recs.append(sim.acquire(agent_id, c, t, source_event=ev, mode=mode, channel=self.name,
                                         source_agent=act.sender, artifact=act.act_id, parents=(act.act_id,)).record_id)
-        mis_ids = []
-        for about, content in misread:
-            cid = sim.register_misreading(agent_id, about, content, t, ev, act)
-            mis_ids.append(cid)
+        heard_ids = []
+        for about, content in heard:
+            cid = sim.register_reading(agent_id, about, content, t, ev, act)
+            heard_ids.append(cid)
             sim.acquire(agent_id, cid, t, source_event=ev, mode=mode, channel=self.name, source_agent=act.sender,
                         artifact=act.act_id, parents=(act.act_id,))
         inferred = []
@@ -88,10 +91,10 @@ class _Channel:
         rec = act.receptions.setdefault(agent_id, Reception(agent_id, role=role))
         rec.t_received = rec.t_received or t
         rec.t_read, rec.read_event = t, ev
-        rec.understood, rec.inferred, rec.misread = tuple(understood), tuple(inferred), tuple(mis_ids)
+        rec.understood, rec.inferred = (*understood, *heard_ids), tuple(inferred)
         rec.mentioned = tuple(act.refs)
         rec.perceived_act = act.speech_act
-        res = ReadResult(understood=list(understood), mentioned=list(act.refs), inferred=inferred, misread=misread,
+        res = ReadResult(understood=list(understood), mentioned=list(act.refs), inferred=inferred, other=heard,
                          perceived_act=act.speech_act, task=act.task, meeting=act.meeting, reader=self.meaning.name)
         if obligate:
             sim._obligations_on_read(agent_id, act, res, ev, role, act.act_id)

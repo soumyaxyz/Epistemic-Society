@@ -70,7 +70,8 @@ def test_call_to_sleeping_callee_is_missed_and_falls_back_to_email():
     assert out["c"].status == "missed"
     assert not sim.ledger.knows("ben", "OPS", at(cal, 2025, 3, 4, 2, 30))
     fallback = [m for m in sim.messages.values() if m.sender == "ana" and "ben" in m.to]
-    assert fallback and "[#OPS]" in fallback[0].body
+    assert fallback and fallback[0].meta["claims"] == ["OPS"] and "[#" not in fallback[0].body
+    assert sim.claim_text("OPS") in fallback[0].body
 
 
 def test_call_without_a_phone_tie_is_refused_by_channel_ok():

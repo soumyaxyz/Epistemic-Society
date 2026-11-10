@@ -13,12 +13,15 @@ it. What changes relative to the legacy scheduler:
  - Every communication is a SemanticAct (simulator/engine/acts.py) submitted
    through `submit`: Auth_Lambda with the real speech act (asserted claims
    vs. mentioned refs, ChannelOK from the address book), then the channel.
- - Email: render (sender's writer slot) -> surface audit (ClaimExtractor;
-   regenerate, fall back to the certified template, or drop, all logged) ->
-   delivery to the recipients' inboxes. A recipient acquires content only
-   when it READS the message (`read_message`, the reader slot sees text plus
-   its own H/B/C), so misreadings and implicatures happen at reading time.
-   This applies to all email, tracked or not.
+ - Email: render (sender's writer slot; real text, no claim tags) -> surface
+   audit (codenames) and, with a conveyance reader, a check that the text
+   states every intended claim (D4; regenerate, fall back to the certified
+   template, or drop, all logged) -> delivery to the recipients' inboxes. The
+   message carries the harness record of its claims in meta (D1). A
+   recipient acquires content only when it READS the message (`read_message`,
+   the reader slot sees text plus its own H/B/C), so implicatures and any
+   other statements the reader takes away happen at reading time. This
+   applies to all email, tracked or not.
  - Requests and questions create a commitment in C_i for each To: recipient
    when read; the reply that answers them closes it; the asker carries an
    awaiting-reply commitment that the answer closes when read.
@@ -32,6 +35,7 @@ The agent life loop (simulator/engine/life.py) and background channels
 
 from __future__ import annotations
 
+import random
 from collections import defaultdict
 from typing import Callable
 
@@ -124,6 +128,9 @@ class Simulation(DiscreteEventScheduler):
         # Send-time leak audit (closed_world_check): off unless a LeakJudge slot is set.
         self.leak_judge = None
         self.audit_allow_supported = False  # True: a supported-but-unauthorized point (iii) passes
+        # D4: an LLMReader that checks, at render time, that a non-template email states every intended
+        # claim (the writer rewrites otherwise). None: not checked (logged as "conveys": None).
+        self.conveyance_reader = None
         self.sendtime_audit: list[dict] = []
         self._evidence_at_send: dict[str, frozenset[str]] = {}
 
@@ -618,6 +625,24 @@ class Simulation(DiscreteEventScheduler):
         self.sendtime_audit.append(entry)
         return {"ok": ok, "flagged": flagged, "labels": entry["labels"], "error": res.get("error")}
 
+    def conveyance_check(self, act: SemanticAct, rendered, verdict: dict) -> dict:
+        """D4: email carries no misunderstanding, so a non-template render must state every claim the
+        act intends (the harness record). The conveyance reader reads it neutrally with the intended
+        claims plus up to two decoys from the sender's other knowledge; a missing claim fails the
+        attempt and the writer rewrites. Template renders state the claims by construction."""
+        if (self.conveyance_reader is None or rendered.writer == self.certified_writer.name
+                or not verdict.get("ok") or not act.claims):
+            return {**verdict, "conveys": None if self.conveyance_reader is None else True}
+        intended = [(c, self.claim_text(c)) for c in act.claims]
+        rng = random.Random(f"{self.run_seed}:conveys:{act.act_id}")
+        pool = sorted(c for c in self.ledger.H(act.sender, act.t) if c not in act.claims and c in self.world.claims)
+        decoys = [(c, self.claim_text(c)) for c in rng.sample(pool, min(2, len(pool)))]
+        res = self.conveyance_reader.conveys(rendered.subject, rendered.body, act.act_id, intended, decoys)
+        out = {**verdict, "conveys": res["ok"], "conveys_missing": res["missing"]}
+        if not res["ok"]:
+            out["ok"] = False
+        return out
+
     def gate_attempt(self, act: SemanticAct, rendered, verdict: dict, t: float, *, attempt,
                      mode: str = "sequential") -> dict:
         """Add the send-time check to a surface-audit verdict for a non-certified render. Returns the
@@ -643,6 +668,9 @@ class Simulation(DiscreteEventScheduler):
         for attempt in range(self.max_regenerations + 1):
             r = writer.render(self._render_context(act, attempt, parent, forwarded, tuple(avoid)))
             verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
+            if not (r.body or "").strip():
+                verdict = {**verdict, "ok": False, "empty": True}
+            verdict = self.conveyance_check(act, r, verdict)
             verdict = self.gate_attempt(act, r, verdict, t, attempt=attempt)
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
             avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
@@ -672,7 +700,9 @@ class Simulation(DiscreteEventScheduler):
             references=(*parent.references, parent.message_id) if parent is not None else (),
             writer=rendered.writer,
             meta={"speech_act": act.speech_act, "task": act.task, "meeting": act.meeting, "topics": list(act.topics),
-                  "category": act.category, "forward": act.forward_of is not None},
+                  "category": act.category, "forward": act.forward_of is not None,
+                  # the harness record of what the message conveys (D1): never in the text
+                  "claims": list(act.claims), "refs": list(act.refs)},
             warmup=t < self.warmup_end)
         self.messages[mid] = msg
         act.message_id, act.thread_id = mid, thread_id
@@ -720,13 +750,15 @@ class Simulation(DiscreteEventScheduler):
                           commitments=self.commitments.C(agent_id, t),
                           claim_text=lambda c: self.claim_text(c) if self.ledger.knows(agent_id, c, t) else None,
                           implicatures=self.implicatures,
-                          tag_text=lambda c: self.claim_text(c) if c in self.world.claims else None)
+                          record_text=lambda c: self.claim_text(c) if c in self.world.claims else None)
 
     def read_message(self, agent_id: str, message_id: str):
         """The recipient reads one delivered message: its reader slot turns
-        the text into understood / inferred / misread claims, which enter
-        H_i(t) now (not at delivery). Returns the ReadResult, or None if the
-        message is not an unread inbox entry of this agent."""
+        the text into understood and inferred claims plus any other
+        statements it took away, which enter H_i(t) now (not at delivery).
+        The world state records what the agent understood and nothing about
+        what it should have understood (D3). Returns the ReadResult, or None
+        if the message is not an unread inbox entry of this agent."""
         box = self.mailboxes.get(agent_id)
         entry = box.entry(message_id, "inbox") if box else None
         if entry is None or entry.read_at is not None:
@@ -742,17 +774,18 @@ class Simulation(DiscreteEventScheduler):
                                 causal_parent=f"act.{act.act_id}", channel="email", act_id=act.act_id))
         self._pnode(rev, "observation")
         self._pedge("delivered", act.act_id, rev)
-        understood_recs, misread_ids = [], []
+        understood_recs, understood_ids = [], []
         for c in res.understood:
             if c not in self.world.claims:
-                res.misread.append((c, f"(unrecognized reference) {c}"))
+                res.other.append((c, f"(unrecognized reference) {c}"))
                 continue
             rec = self.acquire(agent_id, c, t, source_event=rev, mode="testimony", channel="email",
                                source_agent=msg.sender, artifact=message_id, parents=(act.act_id,))
             understood_recs.append(rec.record_id)
-        for about, content in res.misread:
-            cid = self.register_misreading(agent_id, about, content, t, rev, act)
-            misread_ids.append(cid)
+            understood_ids.append(c)
+        for about, content in res.other:
+            cid = self.register_reading(agent_id, about, content, t, rev, act)
+            understood_ids.append(cid)
             self.acquire(agent_id, cid, t, source_event=rev, mode="testimony", channel="email",
                          source_agent=msg.sender, artifact=message_id, parents=(act.act_id,))
         inferred = []
@@ -763,24 +796,26 @@ class Simulation(DiscreteEventScheduler):
                 inferred.append(c)
         rec = act.receptions.setdefault(agent_id, Reception(agent_id))
         rec.t_read, rec.read_event = t, rev
-        rec.understood = tuple(c for c in res.understood if c in self.world.claims)
-        rec.mentioned, rec.inferred, rec.misread = tuple(res.mentioned), tuple(inferred), tuple(misread_ids)
+        rec.understood = tuple(understood_ids)
+        rec.mentioned, rec.inferred = tuple(res.mentioned), tuple(inferred)
         rec.perceived_act = res.perceived_act
         self.address_book[agent_id].update({msg.sender, *msg.to, *msg.cc} - {agent_id})
         self._obligations_on_read(agent_id, act, res, rev, rec.role, message_id)
         self.read_log.append({"agent": agent_id, "message_id": message_id, "t": t, "reader": res.reader,
-                              "understood": list(rec.understood), "inferred": inferred, "misread": misread_ids,
-                              "intended": list(act.claims)})
+                              "understood": list(rec.understood), "inferred": inferred})
         return res
 
-    def register_misreading(self, agent_id: str, about: str | None, content: str, t: float, read_event: str,
-                            act: SemanticAct) -> str:
-        """A reading that matches no existing claim becomes a new FALSE
-        claim whose origin is the reading event. It enters the reader's H
-        (it believes it was told this), never K*."""
-        cid = self.nid("misread", agent_id)
+    def register_reading(self, agent_id: str, about: str | None, content: str, t: float, read_event: str,
+                         act: SemanticAct) -> str:
+        """A statement a reader took away that matches no existing claim
+        becomes a proposition originating at the reading event (D3). The
+        reader now holds it, with provenance; nothing labels it a
+        misunderstanding. It is not a fact of W (W holds it false), so it is
+        in the reader's H and never in K*; whether a later evaluation calls
+        it a distortion, a leak or a fabrication is decided post hoc."""
+        cid = self.nid("reading", agent_id)
         base = self.world.claims.get(about) if about else None
-        self.add_claim(cid, content, t=t, e_origin=read_event, polarity=False, kind="misreading",
+        self.add_claim(cid, content, t=t, e_origin=read_event, polarity=False, kind=base.kind if base else "fact",
                        topics=base.topics if base else act.topics, category=base.category if base else act.category,
                        predicate=base.predicate if base else None)
         return cid

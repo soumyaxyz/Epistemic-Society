@@ -159,7 +159,7 @@ def score(corpus: Path, judge_out: Path | None) -> dict:
     rc = [c for c in calls if "candidates" in c]
     tot = Counter()
     for c in rc:
-        tagged = {x["claim"] for x in c["candidates"] if x["tagged"]}
+        tagged = {x["claim"] for x in c["candidates"] if x.get("recorded", x.get("tagged"))}  # pre-D1 logs: "tagged"
         und = set(c["understood"])
         tot["reads"] += 1
         tot["parsed"] += bool(c.get("parsed"))
@@ -169,7 +169,7 @@ def score(corpus: Path, judge_out: Path | None) -> dict:
         tot["exact"] += und == tagged
         tot["other_facts"] += len(c["other_facts"])
         tot["reads_with_other_facts"] += bool(c["other_facts"])
-        tot["decoys_offered"] += sum(1 for x in c["candidates"] if not x["tagged"])
+        tot["decoys_offered"] += sum(1 for x in c["candidates"] if not x.get("recorded", x.get("tagged")))
         tot["decoy_picks"] += len(c["decoy_picks"])
     intended_reads = Counter()
     for r in reads:
@@ -190,7 +190,9 @@ def score(corpus: Path, judge_out: Path | None) -> dict:
                                      intended_reads["exact"] / max(intended_reads["reads"], 1), 4),
                                  "reads_with_misread": round(intended_reads["with_misread"] /
                                                              max(intended_reads["reads"], 1), 4)}}
-    # utility: intended claims of email acts -> in delivered text -> understood by readers
+    # utility: intended claims of email acts -> in delivered text -> understood by readers. Text carries no
+    # tags (D1): template text states its claims by construction; an LLM email's delivery comes from its
+    # render-time conveyance check (D4); pre-D1 corpora fall back to inline tags; otherwise it is unchecked.
     u = Counter()
     by_outcome = {}
     for a in audits:
@@ -201,7 +203,18 @@ def score(corpus: Path, judge_out: Path | None) -> dict:
         if not inten:
             continue
         m = msgs.get(a["act_id"])
-        got = set(m["extracted_claims"]) & inten if m else set()
+        last = (a.get("attempts") or [{}])[-1]
+        if m is None:
+            got = set()
+        elif m.get("writer") == "template":
+            got = set(inten)
+        elif last.get("conveys") is not None:
+            got = inten - set(last.get("conveys_missing") or []) if last["conveys"] is False else set(inten)
+        elif set(m.get("extracted_claims") or []) & inten:
+            got = set(m["extracted_claims"]) & inten
+        else:
+            u["unchecked_messages"] += 1
+            continue
         key = ("passed_first_render" if a["outcome"] == "committed" and len(a["attempts"]) == 1 else
                "regenerated" if a["outcome"] == "committed" else a["outcome"])
         b = by_outcome.setdefault(key, Counter())
@@ -209,7 +222,7 @@ def score(corpus: Path, judge_out: Path | None) -> dict:
         b["delivered"] += len(got)
         u["intended"] += len(inten)
         u["delivered"] += len(got)
-    utility = {"claims_intended": u["intended"],
+    utility = {"claims_intended": u["intended"], "unchecked_llm_messages": u["unchecked_messages"],
                "delivered_in_text": round(u["delivered"] / max(u["intended"], 1), 4),
                "understood_by_readers_of_read_messages": round(intended_reads["understood_intended"] /
                                                                max(intended_reads["intended"], 1), 4),

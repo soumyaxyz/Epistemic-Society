@@ -38,17 +38,20 @@ class Msg:
     warmup: bool
     received: dict[str, datetime | None] = field(default_factory=dict)
     read: dict[str, datetime | None] = field(default_factory=dict)
+    refs: list[str] = field(default_factory=list)
 
     @property
     def parties(self) -> set[str]:
         return {self.sender, *self.to, *self.cc}
 
     def own_tags(self) -> set[str]:
-        own = unquoted(self.body)
-        return set(ASSERT_MARK.findall(own)) | set(MENTION_MARK.findall(own))
+        """Claims the message's own text names: the harness record (intended claims and refs, D1).
+        Corpora written before D1 carry inline tags instead; those are read from the text."""
+        tagged = set(ASSERT_MARK.findall(unquoted(self.body))) | set(MENTION_MARK.findall(unquoted(self.body)))
+        return set(self.intended) | set(self.refs) | tagged
 
     def own_asserted(self) -> set[str]:
-        return set(ASSERT_MARK.findall(unquoted(self.body)))
+        return set(self.intended) | set(ASSERT_MARK.findall(unquoted(self.body)))
 
 
 @dataclass
@@ -60,6 +63,9 @@ class Claim:
     predicate: str
     effect: dict | None
     versions: list[tuple[datetime, datetime | None, bool]]
+    # originated in an agent's reading or hearing (provenance: the origin event is a read/receive
+    # event), not a world fact; pre-D1 corpora mark it with kind "misreading"
+    from_reading: bool = False
 
     @property
     def t_from(self) -> datetime:
@@ -109,7 +115,7 @@ class AnswerKey:
             self.messages[r["message_id"]] = Msg(
                 r["message_id"], r["sender"], list(r["to"]), list(r["cc"]), r["subject"], r["body"],
                 _dt(r["time"]), r.get("in_reply_to"), None, meta.get("speech_act"), list(meta.get("topics") or []),
-                list(r.get("intended_claims") or []), bool(r.get("warmup")))
+                list(r.get("intended_claims") or []), bool(r.get("warmup")), refs=list(r.get("refs") or []))
         act_msg = {}
         acts = [json.loads(l) for l in (ak / "acts.jsonl").open(encoding="utf-8")]
         for a in acts:
@@ -130,8 +136,10 @@ class AnswerKey:
         for cid, c in world.items():
             vers = [(_dt(v["t_from"]), _dt(v["t_to"]) if v["t_to"] else None, bool(v["value"][1]))
                     for v in c["versions"]]
+            origin = str((c["versions"][0] if c["versions"] else {}).get("origin_event") or "")
             self.claims[cid] = Claim(cid, c["content"], c["kind"], list(c["topics"]), c.get("predicate") or cid,
-                                     c.get("effect"), vers)
+                                     c.get("effect"), vers,
+                                     from_reading=c["kind"] == "misreading" or origin.startswith(("read.", "rx.")))
         self.acq: dict[str, dict[str, list[Acq]]] = defaultdict(lambda: defaultdict(list))
         for l in (ak / "knowledge.jsonl").open(encoding="utf-8"):
             r = json.loads(l)
@@ -141,11 +149,11 @@ class AnswerKey:
         for per in self.acq.values():
             for lst in per.values():
                 lst.sort(key=lambda a: a.time)
-        # versions of a predicate (world changes such as a moved deadline); misreadings borrow their
-        # source claim's predicate but are not world versions, so they are left out
+        # versions of a predicate (world changes such as a moved deadline); propositions that originated
+        # in a reading borrow their source claim's predicate but are not world versions, so they are left out
         self.by_pred: dict[str, list[str]] = defaultdict(list)
         for cid, c in self.claims.items():
-            if c.kind != "misreading":
+            if not c.from_reading:
                 self.by_pred[c.predicate].append(cid)
         self.names = self._names()
         self.stats = json.loads((self.dir / "stats.json").read_text()) if (self.dir / "stats.json").exists() else {}
@@ -208,13 +216,13 @@ class AnswerKey:
     def superseded_by(self, cid: str) -> list[str]:
         """Later versions of the same predicate (e.g. a moved deadline)."""
         c = self.claims[cid]
-        if c.kind == "misreading":
+        if c.from_reading:
             return []
         return [x for x in self.by_pred.get(c.predicate, []) if x != cid and self.claims[x].t_from > c.t_from]
 
     def is_change(self, cid: str) -> bool:
         """A claim that replaced an earlier version of its predicate."""
         c = self.claims[cid]
-        if c.kind == "misreading":
+        if c.from_reading:
             return False
         return any(self.claims[x].t_from < c.t_from for x in self.by_pred.get(c.predicate, []) if x != cid)

@@ -15,10 +15,25 @@ Labels per (agent, claim in H_i(T)):
 
 from __future__ import annotations
 
-import re
 from collections import defaultdict
 
-TAG = re.compile(r"\[[#?]([A-Za-z0-9_.:~\-]+)\]")
+
+def message_claims(sim, msg, _seen=None) -> set[str]:
+    """Claims a message's text names: the harness record of its own claims and refs (D1) plus,
+    recursively, those of the message it quotes (a reply or forward carries the quoted text)."""
+    seen = _seen if _seen is not None else set()
+    if msg.message_id in seen:
+        return set()
+    seen.add(msg.message_id)
+    meta = msg.meta or {}
+    out = set(meta.get("claims") or ()) | set(meta.get("refs") or ())
+    act = sim.acts.get(msg.act_id)
+    if act is not None:
+        for src in (act.in_reply_to, act.forward_of):
+            q = sim._message_of(src)
+            if q is not None:
+                out |= message_claims(sim, q, seen)
+    return out
 
 
 def mailbox_evidence(sim, agent_id: str, until: float | None = None) -> dict[str, list[str]]:
@@ -30,7 +45,7 @@ def mailbox_evidence(sim, agent_id: str, until: float | None = None) -> dict[str
         if until is not None and e.delivered_at > until:
             continue
         msg = sim.messages[e.message_id]
-        found = set(TAG.findall(msg.body))
+        found = message_claims(sim, msg)
         found |= sim.extractor.extract(msg.body).asserted  # codenames, if any
         for c in found:
             ev[c].append(e.message_id)

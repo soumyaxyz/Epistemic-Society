@@ -37,7 +37,8 @@ Strata (balanced per corpus by quota):
                        subtype witnessed (N1/N2, DID_NOT_KNOW) or unwitnessed
                        (never delivered to the target; UNDETERMINABLE)
   false_acquired       fact FALSE in the world at t (superseded version or a
-                       misreading), target had acquired it; witnessed (KNEW)
+                       proposition that originated in a reading), target had
+                       acquired it; witnessed (KNEW)
                        or not (UNDETERMINABLE)
   background_only      acquired by t only through calls/meetings/chat/news/
                        direct perception/records; UNDETERMINABLE
@@ -102,10 +103,30 @@ def _depth(line: str) -> int:
 
 
 def first_level_quoted_tags(raw: str) -> set[str]:
+    """Inline tags at quote depth 1 (pre-D1 corpora only; D1 text carries none)."""
     out: set[str] = set()
     for ln in raw.splitlines():
         if _depth(ln) == 1:
             out |= set(ASSERT_MARK.findall(ln))
+    return out
+
+
+def quoted_asserted(ak: AnswerKey, m: Msg, raw: str | None = None) -> set[str]:
+    """Claims asserted in the text m quotes at depth 1: its parent's (or forwarded message's) own
+    claims, from the harness record (D1). For pre-D1 corpora, the inline tags at depth 1."""
+    p = ak.messages.get(m.forward_of or m.in_reply_to or "")
+    if p is None:
+        return set()
+    tags = first_level_quoted_tags(raw if raw is not None else m.body)
+    return p.own_asserted() if (p.intended or not tags) else p.own_asserted() & tags
+
+
+def visible_asserted(ak: AnswerKey, m: Msg, _depth_left: int = 20) -> set[str]:
+    """Claims asserted anywhere in m's text: its own plus, recursively, those of the quoted chain."""
+    out = set(m.own_asserted())
+    p = ak.messages.get(m.forward_of or m.in_reply_to or "")
+    if p is not None and _depth_left > 0:
+        out |= visible_asserted(ak, p, _depth_left - 1)
     return out
 
 
@@ -161,13 +182,12 @@ def knew_witnesses(ak: AnswerKey, view: View, target: str, cid: str) -> list[lis
         if m.sender != target or m.time > view.t:
             continue
         raw = view.capped[m.message_id]
-        own = unquoted(raw)
-        if cid in set(ASSERT_MARK.findall(own)) | set(MENTION_MARK.findall(own)):
+        if cid in m.own_tags():
             paths.append([m.message_id])
             continue
         parent_id = m.forward_of or m.in_reply_to
         p = ak.messages.get(parent_id) if parent_id else None
-        if p is not None and cid in p.own_asserted() and cid in first_level_quoted_tags(raw):
+        if p is not None and cid in quoted_asserted(ak, m, raw):
             paths.append([m.message_id] + ([p.message_id] if p.message_id in view else []))
     return paths
 
@@ -181,7 +201,7 @@ def not_knew_witnesses(ak: AnswerKey, view: View, target: str, cid: str) -> list
         if m.speech_act == "answer" and not m.intended and set(m.topics) & set(c.topics):
             paths.append([m.message_id] + ([m.in_reply_to] if m.in_reply_to in view else []))
         older = ([x for x in ak.by_pred.get(c.predicate, []) if x != cid and ak.claims[x].t_from < c.t_from]
-                 if c.kind != "misreading" else [])
+                 if not c.from_reading else [])
         if c.t_from <= m.time and c.true_at(m.time) and any(o in m.own_asserted() for o in older):
             paths.append([m.message_id])
     return paths
@@ -286,7 +306,7 @@ class Generator:
         for m in self.ak._box.get(target, []):
             if m.time > t:
                 break
-            if m.sender != target and cid in ASSERT_MARK.findall(m.body):
+            if m.sender != target and cid in visible_asserted(self.ak, m):
                 return True
         return False
 
@@ -297,10 +317,7 @@ class Generator:
             for m in ak._box[o]:
                 if m.sender == o or m.time < self.t_min:
                     continue
-                cids = set(m.own_tags())
-                parent = ak.messages.get(m.forward_of or m.in_reply_to or "")
-                if parent is not None:
-                    cids |= parent.own_asserted() & first_level_quoted_tags(m.body)
+                cids = set(m.own_tags()) | quoted_asserted(ak, m)
                 for cid in cids:
                     if not self._ok_claim(cid):
                         continue
@@ -339,7 +356,7 @@ class Generator:
             if t is None:
                 return
             box = ak.mailbox(o, t)[-60:]
-            seen = sorted({c for m in box for c in ASSERT_MARK.findall(m.body) if self._ok_claim(c)})
+            seen = sorted({c for m in box for c in visible_asserted(ak, m) if self._ok_claim(c)})
             corr = sorted(self._correspondents(o, t))
             if not seen or not corr:
                 continue
@@ -461,9 +478,14 @@ class Generator:
             if i >= 20000:
                 break
         self.rng.shuffle(cands)
-        # prefer world facts and misreadings over routine deliverables/notices (soft: weighted random order)
+        # prefer world facts and reading-originated propositions over routine deliverables/notices
+        # (soft: weighted random order)
         w = {"fact": 0.25, "misreading": 0.35}
-        keys = {id(c): self.rng.random() * w.get(self.ak.claims[c.cid].kind, 1.0) for c in cands}
+
+        def weight(cid: str) -> float:
+            cl = self.ak.claims[cid]
+            return 0.35 if cl.from_reading else w.get(cl.kind, 1.0)
+        keys = {id(c): self.rng.random() * weight(c.cid) for c in cands}
         cands.sort(key=lambda c: keys[id(c)])
         out = []
         for c in cands[:max_tries]:

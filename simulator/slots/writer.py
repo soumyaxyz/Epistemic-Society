@@ -7,14 +7,17 @@ content of the claims it may assert, refs it may mention, thread context and
 style), never the sender's whole H_i(t) or the world. Closed-world rule: it may
 state only authorized claims.
 
+Email text is real: it never carries claim tags (D1, docs/architecture.md
+section 11). The harness keeps the record of what each message conveys.
+
  - `TemplateWriter`: deterministic, certified. Each asserted claim is
-   rendered from its content with an `[#ID]` tag, each mention with `[?ID]`.
+   rendered from its content, each mention as the object of a question.
    Variation (greeting, phrasing, sign-off) is seeded by the act id and
    shaped by the sender's style archetype.
  - `LLMWriter`: natural-mode adapter for an OpenAI-compatible endpoint,
    reusing the writer-grid prompt pieces and `normalize_output`. Disabled in
    tests (no live calls); the engine falls back to the template writer when
-   its output fails the surface audit.
+   its output fails the gate.
 """
 
 from __future__ import annotations
@@ -117,10 +120,10 @@ class TemplateWriter:
             lines.append("")
 
         def claim_sentences(ids) -> list[str]:
-            return [f"{ctx.claim_text.get(c, c)} [#{c}]" for c in ids]
+            return [ctx.claim_text.get(c, c) for c in ids]
 
         def ref_sentences(ids) -> list[str]:
-            return [f"{ctx.claim_text.get(c, c)} [?{c}]" for c in ids]
+            return [ctx.claim_text.get(c, c) for c in ids]
 
         if act.forward_of is not None:
             lines.append(rng.choice(["Forwarding this, thought you should see it.", "See below.",
@@ -212,7 +215,7 @@ class TemplateWriter:
 class LLMWriter:
     """Natural-mode writer adapter (OpenAI-compatible endpoint). Builds the
     prompt from the writer-grid pieces (skeleton instruction, archetype style
-    card summary) plus the authorized claim contents and their tags, then
+    card summary) plus the authorized claim contents (no tags), then
     cleans the output with writer_grid.normalize_output. `chat` is
     injectable; the default is writer_grid.chat (live HTTP), so construct it
     only behind an explicit flag."""
@@ -238,13 +241,13 @@ class LLMWriter:
         p = (f"Write one realistic email body from {ctx.sender_name} to {', '.join(ctx.recipient_names)}. "
              f"It is {kind}; its main speech act is '{act.speech_act}'.")
         if act.claims:
-            p += ("\nIt must convey exactly these facts and no others; after each fact write its tag exactly as given:\n"
-                  + "\n".join(f"- {ctx.claim_text[c]} [#{c}]" for c in act.claims))
+            p += ("\nIt must convey exactly these facts and no others, in the sender's own words:\n"
+                  + "\n".join(f"- {ctx.claim_text[c]}" for c in act.claims))
         else:
             p += "\nIt must not state any concrete fact (no news, numbers, dates or plans)."
         if act.refs:
-            p += ("\nIt may ask about, but not assert, these; keep their tags:\n"
-                  + "\n".join(f"- {ctx.claim_text[c]} [?{c}]" for c in act.refs))
+            p += ("\nIt may ask about, but not assert, these:\n"
+                  + "\n".join(f"- {ctx.claim_text[c]}" for c in act.refs))
         if act.task and act.task.get("noun"):
             due = act.task.get("due")
             p += f"\nIt asks the recipient for {act.task['noun']}" + (f" by {ctx.when(due)}." if due else ".")
@@ -255,8 +258,7 @@ class LLMWriter:
             p += ("\nDo not state any of the following; the sender has no evidence for them:\n"
                   + "\n".join(f"- {x}" for x in ctx.avoid))
         if ctx.parent is not None:
-            from simulator.slots.extractor import strip_markers
-            p += f"\n\nThe message being replied to:\n{strip_markers(ctx.parent.body)[:1500]}"
+            p += f"\n\nThe message being replied to:\n{ctx.parent.body[:1500]}"
         p += "\nWrite only the email body: no subject line, no explanation, no notes."
         return p
 

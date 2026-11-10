@@ -43,7 +43,6 @@ class Reception:
     understood: tuple[str, ...] = ()
     mentioned: tuple[str, ...] = ()
     inferred: tuple[str, ...] = ()
-    misread: tuple[str, ...] = ()  # new false claims registered by this reading
     perceived_act: str | None = None
     read_event: str | None = None
 
