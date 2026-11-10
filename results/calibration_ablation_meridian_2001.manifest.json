@@ -1,0 +1,102 @@
+{
+ "run_id": "calibration_ablation-20261109T234735-530",
+ "kind": "calibration_ablation",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T23:47:35-0500",
+ "wall_seconds": 1445.0,
+ "command": "simulator/evaluation/calibration_ablation.py --scenario simulator/scenario/scenarios/meridian_2001.yaml --seeds 20 --text --workers 6 --arms uncalibrated structural archetypes full",
+ "config": {
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "seeds": "20",
+  "arms": "['uncalibrated', 'structural', 'archetypes', 'full']",
+  "raw": "results/calibration_ablation/raw",
+  "out": "results/calibration_ablation_meridian_2001.json",
+  "llm_url": "None",
+  "llm_model": "pkg-sim",
+  "llm_cache": "None",
+  "full_seeds": "None",
+  "workers": "6",
+  "no_control": "False",
+  "text": "True"
+ },
+ "code": {
+  "commit": "4c33567cb056f6718e5c963887c06a0797421db5",
+  "dirty": false,
+  "branch": "lofi"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "simulator/scenario/scenarios/meridian_2001.yaml": "efdb9ae9d31fd5c4c877cc2cf5139c156b2e6dc683c2cf4256737ef911935a85",
+  "calibration/profiles/enron_v1.json": "a9b7ad49afc1df417133b0186ad4e589b1e089bfe9675f7d7ad819a3f4e39cf1",
+  "calibration/profiles/enron_v1_lofi.json": "5093320cd820d873f800a36dd367cb409bad8e779d0317f2e86709a94054f8a8"
+ },
+ "outputs": {
+  "results/calibration_ablation_meridian_2001.json": {
+   "sha256": "fcb3fa2558a1c6839cd44a90c7c85ec86660406619eaa39b73a0ed7528b554b6",
+   "bytes": 167118
+  }
+ },
+ "metrics": {
+  "uncalibrated": {
+   "reply_rate": 0.30032851309447056,
+   "path_length": 3.7979210083649377,
+   "reciprocity": 0.8154839819863314,
+   "structure_mailbox_auroc": 0.9973564593301435,
+   "structure_group_auroc": 0.9907125,
+   "text_mailbox_auroc": 1.0,
+   "text_group_auroc": 1.0,
+   "text_masked_mailbox_auroc": 0.9952153110047847,
+   "text_masked_group_auroc": 0.9983000000000001
+  },
+  "structural": {
+   "reply_rate": 0.07140232994908172,
+   "path_length": 3.330528393067562,
+   "reciprocity": 0.3168712754044282,
+   "structure_mailbox_auroc": 0.9976674641148325,
+   "structure_group_auroc": 0.972825,
+   "text_mailbox_auroc": 1.0,
+   "text_group_auroc": 1.0,
+   "text_masked_mailbox_auroc": 0.9952153110047847,
+   "text_masked_group_auroc": 0.99931875
+  },
+  "archetypes": {
+   "reply_rate": 0.07449037532417077,
+   "path_length": 3.196351357616094,
+   "reciprocity": 0.3306591083884475,
+   "structure_mailbox_auroc": 0.99561004784689,
+   "structure_group_auroc": 0.97245,
+   "text_mailbox_auroc": 1.0,
+   "text_group_auroc": 1.0,
+   "text_masked_mailbox_auroc": 0.9952153110047847,
+   "text_masked_group_auroc": 0.9994187499999999
+  },
+  "drift: real Feb-Apr 2001 vs D_G-dev": {
+   "reply_rate": 0.05444565524478347,
+   "path_length": 3.6162459196146295,
+   "reciprocity": 0.4494105171018446,
+   "structure_mailbox_auroc": 0.9278558612440191,
+   "structure_group_auroc": 0.8706624999999999,
+   "text_mailbox_auroc": 0.9626840044870767,
+   "text_group_auroc": 0.8700437499999999,
+   "text_masked_mailbox_auroc": 0.9100524255397084,
+   "text_masked_group_auroc": 0.8691625000000001
+  }
+ },
+ "notes": {
+  "pending": {
+   "full": "needs a live LLM writer endpoint (--llm-url); hook ready"
+  }
+ }
+}

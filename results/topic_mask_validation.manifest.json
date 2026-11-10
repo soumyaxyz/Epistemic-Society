@@ -1,0 +1,68 @@
+{
+ "run_id": "topic_mask_validation-20261110T111352-512",
+ "kind": "topic_mask_validation",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-10T11:13:52-0500",
+ "wall_seconds": 199.4,
+ "command": "simulator/evaluation/topic_mask_validation.py --writer-grid results/writer_grid --skeletons calibration/skeletons/dev_skeletons.jsonl --grid-cells qwen2.5-14b:base qwen2.5-14b:combined mistral-small-24b:base --oil-runs results/topic_mask_validation_raw/oil_s0 results/topic_mask_validation_raw/oil_s1 --meridian-runs results/calibration_ablation/raw/meridian_2001/uncalibrated_s0 results/calibration_ablation/raw/meridian_2001/uncalibrated_s1",
+ "config": {
+  "writer_grid": "results/writer_grid",
+  "skeletons": "calibration/skeletons/dev_skeletons.jsonl",
+  "grid_cells": "['qwen2.5-14b:base', 'qwen2.5-14b:combined', 'mistral-small-24b:base']",
+  "oil_runs": "[PosixPath('results/topic_mask_validation_raw/oil_s0'), PosixPath('results/topic_mask_validation_raw/oil_s1')]",
+  "meridian_runs": "[PosixPath('results/calibration_ablation/raw/meridian_2001/uncalibrated_s0'), PosixPath('results/calibration_ablation/raw/meridian_2001/uncalibrated_s1')]",
+  "out": "results/topic_mask_validation.json"
+ },
+ "code": {
+  "commit": "4c33567cb056f6718e5c963887c06a0797421db5",
+  "dirty": true,
+  "branch": "lofi"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {},
+ "outputs": {
+  "results/topic_mask_validation.json": {
+   "sha256": "d2efceed199b386cffd8b514d6e6ca8328544371700a9b8d69ae9b10c33fdcdc",
+   "bytes": 7792
+  }
+ },
+ "metrics": {
+  "T1_enron_gas_vs_power_within_sender": {
+   "text": 0.9686283520761245,
+   "text_masked": 0.5285602292387543
+  },
+  "T2_generated_oil_vs_meridian_same_writer": {
+   "text": 0.9993729853271708,
+   "text_masked": 0.899612778905786
+  },
+  "S1_writer_grid_qwen2.5-14b_base": {
+   "text": 1.0,
+   "text_masked": 0.9999415230326156
+  },
+  "S1_writer_grid_qwen2.5-14b_combined": {
+   "text": 0.894131963223364,
+   "text_masked": 0.9194159004867496
+  },
+  "S1_writer_grid_mistral-small-24b_base": {
+   "text": 1.0,
+   "text_masked": 0.9998538075815389
+  },
+  "S2_enron_commas_and_line_breaks_removed": {
+   "text": 0.7336751111111112,
+   "text_masked": 0.9806791111111112
+  }
+ },
+ "notes": {}
+}
