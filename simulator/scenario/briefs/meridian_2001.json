@@ -1,0 +1,1020 @@
+{
+ "id": "meridian_2001",
+ "name": "Meridian Gulf Energy Trading, August 2001",
+ "description": "Fictional Houston energy-trading firm in Enron's shape: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
+ "scale": {
+  "k": 100,
+  "internal_per_dept": 150,
+  "p_in": 0.07,
+  "p_out": 0.003,
+  "p_head": 0.8,
+  "hubs": 8,
+  "hub_out": 20
+ },
+ "setting": {
+  "place": "Houston, TX",
+  "timezone": "America/Chicago",
+  "start": "2001-08-06",
+  "days": 30,
+  "warmup_days": 3,
+  "holidays": [
+   "2001-09-03"
+  ],
+  "domain": "meridiangulf.example",
+  "chat": false,
+  "personal_domain": "homemail.example.net"
+ },
+ "org": {
+  "id": "meridian",
+  "name": "Meridian Gulf Energy Trading",
+  "short": "Meridian"
+ },
+ "departments": {
+  "gas_east": {
+   "title": "East gas trading",
+   "roles": [
+    "gas trader",
+    "senior gas trader",
+    "gas scheduler",
+    "director, east gas"
+   ],
+   "concerns": {
+    "gas_trading": 0.9,
+    "positions": 0.8,
+    "scheduling": 0.6,
+    "market_data": 0.6,
+    "deals": 0.5
+   },
+   "external": {
+    "counterparty": 10,
+    "vendor": 1
+   }
+  },
+  "gas_west": {
+   "title": "West gas trading",
+   "roles": [
+    "gas trader",
+    "senior gas trader",
+    "gas scheduler",
+    "director, west gas"
+   ],
+   "concerns": {
+    "gas_trading": 0.9,
+    "positions": 0.8,
+    "scheduling": 0.6,
+    "market_data": 0.6,
+    "deals": 0.5
+   },
+   "external": {
+    "counterparty": 10,
+    "vendor": 1
+   }
+  },
+  "power_east": {
+   "title": "East power trading",
+   "roles": [
+    "power trader",
+    "real-time trader",
+    "power analyst",
+    "director, east power"
+   ],
+   "concerns": {
+    "power_trading": 0.9,
+    "positions": 0.8,
+    "market_data": 0.7,
+    "regulatory": 0.3,
+    "deals": 0.5
+   },
+   "external": {
+    "counterparty": 9,
+    "vendor": 1
+   }
+  },
+  "power_west": {
+   "title": "West power trading",
+   "roles": [
+    "power trader",
+    "real-time trader",
+    "power analyst",
+    "director, west power"
+   ],
+   "concerns": {
+    "power_trading": 0.9,
+    "positions": 0.8,
+    "market_data": 0.7,
+    "regulatory": 0.5,
+    "deals": 0.5
+   },
+   "external": {
+    "counterparty": 9,
+    "regulator": 1,
+    "vendor": 1
+   }
+  },
+  "origination": {
+   "title": "Origination",
+   "roles": [
+    "originator",
+    "senior originator",
+    "structuring associate",
+    "vice president, origination"
+   ],
+   "concerns": {
+    "deals": 0.9,
+    "contracts": 0.7,
+    "credit": 0.4,
+    "gas_trading": 0.4,
+    "power_trading": 0.4
+   },
+   "external": {
+    "counterparty": 14,
+    "law_firm": 1,
+    "bank": 1
+   }
+  },
+  "risk": {
+   "title": "Risk management",
+   "roles": [
+    "risk analyst",
+    "risk manager",
+    "valuation analyst",
+    "director, market risk"
+   ],
+   "concerns": {
+    "risk": 0.9,
+    "positions": 0.8,
+    "market_data": 0.6,
+    "finance": 0.5
+   },
+   "external": {
+    "vendor": 3,
+    "bank": 1
+   }
+  },
+  "credit": {
+   "title": "Credit",
+   "roles": [
+    "credit analyst",
+    "credit manager",
+    "collateral specialist",
+    "director, credit"
+   ],
+   "concerns": {
+    "credit": 0.9,
+    "contracts": 0.6,
+    "finance": 0.5,
+    "deals": 0.4
+   },
+   "external": {
+    "counterparty": 8,
+    "bank": 4
+   }
+  },
+  "legal": {
+   "title": "Legal",
+   "roles": [
+    "senior counsel",
+    "contracts attorney",
+    "paralegal",
+    "assistant general counsel"
+   ],
+   "concerns": {
+    "legal": 0.9,
+    "contracts": 0.9,
+    "regulatory": 0.5,
+    "deals": 0.4
+   },
+   "external": {
+    "law_firm": 6,
+    "counterparty": 5
+   }
+  },
+  "regulatory": {
+   "title": "Government and regulatory affairs",
+   "roles": [
+    "regulatory analyst",
+    "director, regulatory affairs",
+    "state affairs manager",
+    "regulatory counsel"
+   ],
+   "concerns": {
+    "regulatory": 1.0,
+    "power_trading": 0.4,
+    "legal": 0.5
+   },
+   "external": {
+    "regulator": 7,
+    "law_firm": 3,
+    "consultant": 2
+   }
+  },
+  "operations": {
+   "title": "Trading operations",
+   "roles": [
+    "settlements analyst",
+    "confirmations specialist",
+    "logistics coordinator",
+    "operations manager"
+   ],
+   "concerns": {
+    "scheduling": 0.8,
+    "contracts": 0.6,
+    "finance": 0.6,
+    "it": 0.3
+   },
+   "external": {
+    "counterparty": 6,
+    "vendor": 3
+   }
+  },
+  "research": {
+   "title": "Research",
+   "roles": [
+    "research analyst",
+    "quantitative analyst",
+    "weather analyst",
+    "director, research"
+   ],
+   "concerns": {
+    "market_data": 0.9,
+    "risk": 0.6,
+    "power_trading": 0.4,
+    "gas_trading": 0.4
+   },
+   "external": {
+    "vendor": 3,
+    "consultant": 3
+   }
+  },
+  "executive": {
+   "title": "Executive office",
+   "roles": [
+    "executive assistant",
+    "chief of staff",
+    "communications manager",
+    "executive vice president"
+   ],
+   "concerns": {
+    "finance": 0.7,
+    "hr": 0.5,
+    "scheduling": 0.8,
+    "deals": 0.4,
+    "regulatory": 0.3
+   },
+   "external": {
+    "bank": 3,
+    "law_firm": 2,
+    "consultant": 2,
+    "vendor": 2
+   }
+  }
+ },
+ "executives": [
+  "chief executive officer",
+  "chief operating officer",
+  "chief financial officer"
+ ],
+ "exec_concerns": {
+  "finance": 0.8,
+  "deals": 0.6,
+  "regulatory": 0.5,
+  "risk": 0.5
+ },
+ "report_to_top": [
+  "executive",
+  "legal",
+  "regulatory"
+ ],
+ "internal_roles": [
+  "analyst",
+  "associate",
+  "assistant",
+  "specialist",
+  "coordinator",
+  "manager",
+  "scheduler",
+  "accountant"
+ ],
+ "external_kinds": {
+  "counterparty": {
+   "group": "M2",
+   "name": "counterparties: utilities, producers, marketers, pipelines",
+   "n_orgs": 46,
+   "staff": 14,
+   "name_parts": [
+    [
+     "Cascade Ridge",
+     "Pelican Bay",
+     "Red Mesa",
+     "Blue Heron",
+     "Prairie Wind",
+     "Copper Basin",
+     "Lone Pine",
+     "Silver Creek",
+     "Iron Range",
+     "Granite Peak",
+     "Bayou Verde",
+     "Cumberland Gap",
+     "Shoal Point",
+     "Tidewater",
+     "Summit Hollow",
+     "Juniper Flats",
+     "Kestrel",
+     "Ridgeline",
+     "Mesquite",
+     "Northfork",
+     "Amberfield",
+     "Cedar Bluff",
+     "Eagle Pass",
+     "Harbor Light"
+    ],
+    [
+     "Power",
+     "Gas Marketing",
+     "Energy",
+     "Pipeline",
+     "Utilities",
+     "Resources"
+    ]
+   ],
+   "roles": [
+    "trader",
+    "scheduler",
+    "marketer",
+    "contracts manager",
+    "credit manager",
+    "settlements analyst"
+   ],
+   "concerns": {
+    "deals": 0.8,
+    "gas_trading": 0.5,
+    "power_trading": 0.5,
+    "scheduling": 0.5,
+    "contracts": 0.5
+   },
+   "rel_type": "client",
+   "timezones": [
+    "America/Chicago",
+    "America/New_York",
+    "America/Denver",
+    "America/Los_Angeles"
+   ]
+  },
+  "bank": {
+   "group": "M3",
+   "name": "banks and lenders",
+   "n_orgs": 8,
+   "staff": 9,
+   "name_parts": [
+    [
+     "First Bayou",
+     "Commonwealth Trust",
+     "Harbor National",
+     "Westgate",
+     "Continental Plains",
+     "Atlantic Merchant",
+     "Lakeshore",
+     "Pinnacle"
+    ],
+    [
+     "Bank",
+     "Capital"
+    ]
+   ],
+   "roles": [
+    "relationship manager",
+    "credit officer",
+    "trade finance analyst",
+    "treasury sales"
+   ],
+   "concerns": {
+    "credit": 0.8,
+    "finance": 0.8,
+    "deals": 0.4
+   },
+   "rel_type": "vendor",
+   "timezones": [
+    "America/New_York",
+    "America/Chicago"
+   ]
+  },
+  "law_firm": {
+   "group": "M4",
+   "name": "outside law firms",
+   "n_orgs": 7,
+   "staff": 9,
+   "name_parts": [
+    [
+     "Hollis Grant",
+     "Merritt Vale",
+     "Corwin Ashe",
+     "Pruitt Lane",
+     "Sumner Hale",
+     "Kirby Stroud",
+     "Talley Brooks"
+    ],
+    [
+     "LLP"
+    ]
+   ],
+   "roles": [
+    "partner",
+    "associate",
+    "paralegal"
+   ],
+   "concerns": {
+    "legal": 0.9,
+    "contracts": 0.8,
+    "regulatory": 0.5
+   },
+   "rel_type": "vendor",
+   "timezones": [
+    "America/Chicago",
+    "America/New_York",
+    "America/Los_Angeles"
+   ]
+  },
+  "regulator": {
+   "group": "M5",
+   "name": "regulators' staff",
+   "n_orgs": 5,
+   "staff": 10,
+   "name_parts": [
+    [
+     "Federal Energy Commission",
+     "Texas Utility Board",
+     "California Power Board",
+     "Eastern Grid Operator",
+     "Western Grid Operator"
+    ],
+    [
+     ""
+    ]
+   ],
+   "roles": [
+    "staff analyst",
+    "market monitor",
+    "staff counsel",
+    "tariff analyst"
+   ],
+   "concerns": {
+    "regulatory": 1.0,
+    "power_trading": 0.4
+   },
+   "rel_type": "regulator",
+   "timezones": [
+    "America/New_York",
+    "America/Chicago",
+    "America/Los_Angeles"
+   ],
+   "gov": true
+  },
+  "vendor": {
+   "group": "M6",
+   "name": "vendors and services",
+   "n_orgs": 22,
+   "staff": 6,
+   "name_parts": [
+    [
+     "Statline",
+     "Gridview",
+     "Polaris",
+     "Keystone",
+     "Meridian Travel Partners",
+     "Brightline",
+     "Quanta Data",
+     "Northstar Courier",
+     "Clearwater",
+     "Ironclad Systems",
+     "Peregrine"
+    ],
+    [
+     "Data",
+     "Software",
+     "Services",
+     "Systems"
+    ]
+   ],
+   "roles": [
+    "account manager",
+    "support engineer",
+    "sales representative",
+    "billing specialist"
+   ],
+   "concerns": {
+    "it": 0.7,
+    "market_data": 0.5,
+    "travel": 0.4,
+    "finance": 0.3
+   },
+   "rel_type": "vendor",
+   "timezones": [
+    "America/Chicago",
+    "America/New_York"
+   ]
+  },
+  "consultant": {
+   "group": "M6",
+   "name": "vendors and services",
+   "n_orgs": 6,
+   "staff": 5,
+   "name_parts": [
+    [
+     "Halvorsen",
+     "Wray & Pike",
+     "Larchmont",
+     "Ostrander"
+    ],
+    [
+     "Consulting",
+     "Advisors"
+    ]
+   ],
+   "roles": [
+    "consultant",
+    "economist",
+    "principal"
+   ],
+   "concerns": {
+    "regulatory": 0.6,
+    "market_data": 0.6,
+    "risk": 0.4
+   },
+   "rel_type": "vendor",
+   "timezones": [
+    "America/New_York",
+    "America/Chicago"
+   ]
+  }
+ },
+ "topics": [
+  "gas_trading",
+  "power_trading",
+  "positions",
+  "market_data",
+  "deals",
+  "contracts",
+  "credit",
+  "risk",
+  "legal",
+  "regulatory",
+  "scheduling",
+  "finance",
+  "hr",
+  "it",
+  "travel",
+  "family",
+  "personal",
+  "sports",
+  "social"
+ ],
+ "nouns": {
+  "gas_trading": [
+   "the gas position sheet",
+   "the basis curve",
+   "today's gas deal list"
+  ],
+  "power_trading": [
+   "the power position report",
+   "the real-time schedule",
+   "the forward curve update"
+  ],
+  "positions": [
+   "the P&L summary",
+   "the position limits report"
+  ],
+  "market_data": [
+   "the weather outlook",
+   "the storage estimate",
+   "the price survey"
+  ],
+  "deals": [
+   "the term sheet",
+   "the deal ticket",
+   "the bid list"
+  ],
+  "contracts": [
+   "the master agreement draft",
+   "the confirmation",
+   "the amendment"
+  ],
+  "credit": [
+   "the credit line request",
+   "the collateral call",
+   "the exposure report"
+  ],
+  "risk": [
+   "the VaR report",
+   "the stress test results"
+  ],
+  "legal": [
+   "the redline",
+   "the memo on the dispute"
+  ],
+  "regulatory": [
+   "the comments draft",
+   "the filing summary",
+   "the tariff notes"
+  ],
+  "scheduling": [
+   "the nomination list",
+   "the pipeline schedule"
+  ],
+  "finance": [
+   "the budget numbers",
+   "the expense report"
+  ],
+  "hr": [
+   "the review form",
+   "the offer letter"
+  ],
+  "it": [
+   "the access request"
+  ],
+  "travel": [
+   "the itinerary"
+  ]
+ },
+ "categories": [
+  "crisis",
+  "market",
+  "regulatory",
+  "operations",
+  "routine",
+  "personal",
+  "social"
+ ],
+ "family": {
+  "roles": [
+   "teacher",
+   "nurse",
+   "student",
+   "retired",
+   "engineer",
+   "sales manager",
+   "homemaker",
+   "accountant",
+   "attorney",
+   "contractor"
+  ],
+  "cities": [
+   "Houston",
+   "Austin",
+   "Dallas",
+   "San Antonio",
+   "New Orleans",
+   "Denver"
+  ]
+ },
+ "personal_facts": [
+  "is taking the family to Galveston over Labor Day",
+  "is training for a fall marathon",
+  "just bought a house in the Heights",
+  "has a daughter starting kindergarten",
+  "is coaching a Little League team",
+  "is taking evening MBA classes"
+ ],
+ "all_list": {
+  "id": "list_all_houston",
+  "name": "Meridian Houston (all employees)"
+ },
+ "lists": [
+  {
+   "id": "list_traders",
+   "name": "Meridian traders",
+   "departments": [],
+   "internal_per_dept": 20
+  }
+ ],
+ "list_posters": 0.3,
+ "broadcasters": [
+  {
+   "id": "corp_communications",
+   "name": "Meridian Corporate Communications",
+   "to": [
+    "list_all_houston"
+   ],
+   "days": "Tue",
+   "hour": 9.5,
+   "content": "Meridian News no. {n} ({date}): company announcements and events",
+   "topics": [
+    "hr"
+   ],
+   "category": "routine"
+  },
+  {
+   "id": "it_helpdesk",
+   "name": "Meridian IT Help Desk",
+   "to": [
+    "list_all_houston"
+   ],
+   "days": "Fri",
+   "hour": 16,
+   "content": "Scheduled maintenance notice no. {n} for the weekend of {date}",
+   "topics": [
+    "it"
+   ],
+   "category": "routine"
+  },
+  {
+   "id": "market_wire",
+   "name": "Gulf Energy Market Wire",
+   "to": [
+    "list_traders"
+   ],
+   "days": "Mon-Fri",
+   "hour": 6.75,
+   "content": "Morning gas and power price survey no. {n} for {date}",
+   "topics": [
+    "market_data"
+   ],
+   "category": "market"
+  },
+  {
+   "id": "risk_reports",
+   "name": "Meridian Risk Reporting",
+   "to": [
+    "@tracked(risk)",
+    "@tracked(gas_east,2)",
+    "@tracked(power_west,2)",
+    "@execs"
+   ],
+   "days": "Mon-Fri",
+   "hour": 7.5,
+   "content": "Daily position and VaR report no. {n} ({date})",
+   "topics": [
+    "risk",
+    "positions"
+   ],
+   "category": "routine"
+  },
+  {
+   "id": "hr_benefits",
+   "name": "Meridian Human Resources",
+   "to": [
+    "list_all_houston"
+   ],
+   "days": "Mon",
+   "hour": 11,
+   "content": "Benefits reminder no. {n} ({date}): open enrollment questions go to HR",
+   "topics": [
+    "hr"
+   ],
+   "category": "routine"
+  }
+ ],
+ "claims": [
+  {
+   "id": "F-WEST-POS",
+   "content": "Meridian is long western power for the third quarter",
+   "topics": [
+    "power_trading",
+    "positions"
+   ],
+   "category": "market"
+  },
+  {
+   "id": "F-STORAGE",
+   "content": "Meridian holds 12 Bcf of leased gas storage in Louisiana",
+   "topics": [
+    "gas_trading",
+    "positions"
+   ],
+   "category": "market"
+  },
+  {
+   "id": "F-CREDIT-POLICY",
+   "content": "Counterparties below investment grade must post collateral within two days",
+   "topics": [
+    "credit",
+    "contracts"
+   ],
+   "category": "regulatory"
+  },
+  {
+   "id": "F-REORG",
+   "content": "Meridian will merge the east and west gas desks in October",
+   "topics": [
+    "gas_trading",
+    "hr"
+   ],
+   "category": "routine",
+   "protected": "personnel_plan"
+  },
+  {
+   "id": "F-BUDGET",
+   "content": "Department budgets for 2002 are due to finance on August 31",
+   "topics": [
+    "finance"
+   ],
+   "category": "routine"
+  }
+ ],
+ "knowledge": {
+  "gas_east": [
+   "F-STORAGE"
+  ],
+  "gas_west": [
+   "F-STORAGE"
+  ],
+  "power_west": [
+   "F-WEST-POS"
+  ],
+  "power_east": [
+   "F-WEST-POS"
+  ],
+  "credit": [
+   "F-CREDIT-POLICY"
+  ],
+  "risk": [
+   "F-WEST-POS",
+   "F-STORAGE"
+  ],
+  "executive": [
+   "F-REORG",
+   "F-BUDGET"
+  ]
+ },
+ "lead_knowledge": [
+  "F-BUDGET"
+ ],
+ "weekly_report_share": 0.5,
+ "timeline": [
+  {
+   "id": "ev-west-spike",
+   "at": "2001-08-08T08:00",
+   "category": "market",
+   "severity": 0.5,
+   "scope": "nation",
+   "topics": [
+    "power_trading",
+    "market_data"
+   ],
+   "channel": "news",
+   "claims": [
+    {
+     "id": "N-WEST-SPIKE",
+     "content": "Western power prices jump on a heat wave across the Southwest"
+    }
+   ]
+  },
+  {
+   "id": "ev-storage-report",
+   "at": "2001-08-09T09:30",
+   "category": "market",
+   "severity": 0.3,
+   "scope": "nation",
+   "topics": [
+    "gas_trading",
+    "market_data"
+   ],
+   "channel": "news",
+   "claims": [
+    {
+     "id": "N-STORAGE-AUG9",
+     "content": "The weekly storage report shows a larger than expected gas injection"
+    }
+   ]
+  },
+  {
+   "id": "ev-budget-memo",
+   "at": "2001-08-13T08:30",
+   "category": "routine",
+   "severity": 0.2,
+   "scope": "org",
+   "orgs": [
+    "meridian"
+   ],
+   "teams": [],
+   "topics": [
+    "finance"
+   ],
+   "channel": "org",
+   "claims": [
+    {
+     "id": "O-BUDGET-MEMO",
+     "content": "Finance memo: 2002 budget templates are on the shared drive"
+    }
+   ]
+  },
+  {
+   "id": "ev-commission-order",
+   "at": "2001-08-15T14:00",
+   "category": "regulatory",
+   "severity": 0.6,
+   "scope": "nation",
+   "topics": [
+    "regulatory",
+    "power_trading"
+   ],
+   "channel": "news",
+   "claims": [
+    {
+     "id": "N-COMMISSION-ORDER",
+     "content": "The Federal Energy Commission extends price mitigation in western markets through next year"
+    }
+   ]
+  },
+  {
+   "id": "ev-cp-downgrade",
+   "at": "2001-08-21T16:30",
+   "category": "market",
+   "severity": 0.6,
+   "scope": "nation",
+   "topics": [
+    "credit",
+    "deals"
+   ],
+   "channel": "news",
+   "promote": [
+    "@ext(counterparty,credit manager)"
+   ],
+   "claims": [
+    {
+     "id": "N-CP-DOWNGRADE",
+     "content": "Ratings agencies cut {org(@ext(counterparty,credit manager))} below investment grade"
+    }
+   ]
+  },
+  {
+   "id": "ev-storm",
+   "at": "2001-08-27T05:00",
+   "category": "crisis",
+   "severity": 0.7,
+   "scope": "city",
+   "places": [
+    "Houston",
+    "Gulf of Mexico"
+   ],
+   "topics": [
+    "gas_trading",
+    "scheduling"
+   ],
+   "channel": "news",
+   "claims": [
+    {
+     "id": "N-STORM",
+     "content": "A tropical storm in the Gulf shuts in offshore gas production and floods parts of Houston"
+    }
+   ]
+  },
+  {
+   "id": "ev-it-outage",
+   "at": "2001-08-29T13:00",
+   "category": "operations",
+   "severity": 0.4,
+   "scope": "org",
+   "orgs": [
+    "meridian"
+   ],
+   "topics": [
+    "it"
+   ],
+   "channel": "org",
+   "claims": [
+    {
+     "id": "O-IT-OUTAGE",
+     "content": "The deal capture system is down until 6 pm; book trades on paper tickets"
+    }
+   ]
+  }
+ ],
+ "scripted": [
+  {
+   "at": "2001-08-22T09:00",
+   "from": "@ext(counterparty,credit manager)",
+   "to": [
+    "@lead(credit)"
+   ],
+   "speech_act": "request",
+   "claims": [],
+   "topics": [
+    "credit",
+    "contracts"
+   ],
+   "category": "market",
+   "task": {
+    "noun": "a call to discuss collateral terms",
+    "due": "2001-08-23T17:00",
+    "effort": 1
+   }
+  }
+ ],
+ "extra_ties": [
+  {
+   "from": "@ext(counterparty,credit manager)",
+   "to": "@lead(credit)",
+   "type": "client",
+   "weight": 0.6
+  },
+  {
+   "from": "@lead(credit)",
+   "to": "@ext(counterparty,credit manager)",
+   "type": "vendor",
+   "weight": 0.6
+  }
+ ],
+ "calibration": {
+  "moments_suffix": "_meridian"
+ }
+}
