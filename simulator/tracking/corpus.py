@@ -156,6 +156,8 @@ def write_answer_key(sim, res, out: Path) -> dict:
     (ak / "protected.json").write_text(json.dumps({cid: c.protected for cid, c in w.claims.items() if c.protected},
                                                   indent=1))
     _jsonl(ak / "audit.jsonl", sim.audit_log)
+    if getattr(sim, "sendtime_audit", None):
+        _jsonl(ak / "sendtime_audit.jsonl", sim.sendtime_audit)
     _jsonl(ak / "rejected.jsonl", sim.rejected)
     _jsonl(ak / "reads.jsonl", sim.read_log)
     if "meeting" in sim.channels:
@@ -247,6 +249,7 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
         "uar": {k: v for k, v in sim.uar_report().items() if k != "details"},
         "rejected_acts": len(sim.rejected),
         "audit_outcomes": dict(Counter(x["outcome"] for x in sim.audit_log)),
+        "sendtime_audit": sendtime_summary(sim),
         "misreadings": misread, "missed_deadlines": len(sim.missed),
         "missed_causes": dict(Counter(m["cause"] for m in sim.missed)),
         "missed_calls": sum(1 for c in sim.channels.get("call").log if not c["answered"]) if "call" in sim.channels
@@ -263,6 +266,27 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
             sim.mailboxes[a].entry(m.message_id, "inbox") or sim.mailboxes[a].entry(m.message_id, "sent")
             for a in res.tracked if a in sim.mailboxes)),
     }
+
+
+def sendtime_summary(sim) -> dict | None:
+    """Send-time leak audit: checks, failures, labels of flagged points, and leaks in committed emails."""
+    log = getattr(sim, "sendtime_audit", None)
+    if getattr(sim, "leak_judge", None) is None and not log:
+        return None
+    committed = {x["act_id"]: x for x in sim.audit_log if x["outcome"] in ("committed", "fallback")}
+    final = {}  # act -> the check of the attempt that was committed
+    for e in log:
+        a = committed.get(e["act_id"])
+        if a is not None and a["outcome"] == "committed" and e["attempt"] == a["attempts"][-1]["attempt"]:
+            final[e["act_id"]] = e
+    return {"checks": len(log), "failed": sum(1 for e in log if not e["ok"]),
+            "judge_errors": sum(1 for e in log if e.get("error")),
+            "acts_checked": len({e["act_id"] for e in log}),
+            "acts_regenerated": len({e["act_id"] for e in log if not e["ok"]}),
+            "flagged_labels": dict(Counter(c for e in log for c in e["labels"])),
+            "committed_with_failed_check": sum(1 for e in final.values() if not e["ok"]),
+            "outcomes_of_checked_acts": dict(Counter(committed[a]["outcome"] for a in {e["act_id"] for e in log}
+                                                     if a in committed))}
 
 
 def write_corpus(res, out: str | Path, *, include_warmup: bool = False, strip: bool = True) -> dict:

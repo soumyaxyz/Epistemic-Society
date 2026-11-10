@@ -21,6 +21,10 @@ here that attempt is regenerated (`attempts` tries, default the run's
 max_regenerations + 1; concurrency makes more tries cheap), and the template
 is the fallback.
 
+With a LeakJudge set (sim.leak_judge, --sendtime-audit), every LLM attempt
+also passes Simulation.closed_world_check against the sender's evidence
+snapshot taken at the simulated send, the same check the sequential gate runs.
+
 Not for the LLM reader or the noisy reader: those read the text during the
 simulation.
 """
@@ -82,12 +86,15 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
         act, parent, fwd = contexts(msg)
         allowed_assert, allowed_mention = set(act.claims), set(act.refs)
         want = _read_tags(msg.body)  # what the reader took from the simulated (template) text
-        attempts = []
+        attempts, avoid = [], []
         for attempt in range(n_attempts):
-            r = writer.render(sim._render_context(act, attempt, parent, fwd))
+            r = writer.render(sim._render_context(act, attempt, parent, fwd, tuple(avoid)))
             verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)
             complete = _read_tags(r.body) == want
+            if complete:  # the stricter tag rule first; the send-time check then runs as in _send_email
+                verdict = sim.gate_attempt(act, r, verdict, msg.date, attempt=attempt, mode="deferred")
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict, "complete": complete})
+            avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
             if verdict["ok"] and complete:
                 return mid, r, attempts, "committed"
         r = sim.certified_writer.render(sim._render_context(act, 0, parent, fwd))

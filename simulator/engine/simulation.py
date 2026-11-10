@@ -46,10 +46,11 @@ from simulator.engine.world import WORLD_GENESIS, WorldState
 from simulator.epistemics.belief import Belief, BeliefLedger
 from simulator.epistemics.commitments import Commitment, CommitmentLedger
 from simulator.epistemics.knowledge import KnowledgeLedger
+from simulator.epistemics.leak_labels import CODE, FAILING, SUPPORTED, label_point
 from simulator.epistemics.provenance import KnowledgeRecord
 from simulator.epistemics.provenance_graph import ProvenanceGraph
 from simulator.epistemics.validator import EpistemicValidator
-from simulator.slots.extractor import ClaimExtractor, MarkerExtractor, audit
+from simulator.slots.extractor import ClaimExtractor, MarkerExtractor, audit, strip_markers
 from simulator.slots.reader import IdentityReader, Reader, ReaderView
 from simulator.slots.writer import RenderContext, TemplateWriter, Writer
 
@@ -120,6 +121,11 @@ class Simulation(DiscreteEventScheduler):
         self._ctr: dict[str, int] = defaultdict(int)
         self._pred_index: dict[str, list[str]] = defaultdict(list)
         self.validator.channel_policy = self._channel_policy
+        # Send-time leak audit (closed_world_check): off unless a LeakJudge slot is set.
+        self.leak_judge = None
+        self.audit_allow_supported = False  # True: a supported-but-unauthorized point (iii) passes
+        self.sendtime_audit: list[dict] = []
+        self._evidence_at_send: dict[str, frozenset[str]] = {}
 
     # ------------------------------------------------------------------ ids
     def nid(self, prefix: str, owner: str = "sim") -> str:
@@ -554,7 +560,7 @@ class Simulation(DiscreteEventScheduler):
 
     # ----------------------------------------------------------------- email
     def _render_context(self, act: SemanticAct, attempt: int, parent: Message | None,
-                        forwarded: Message | None) -> RenderContext:
+                        forwarded: Message | None, avoid: tuple[str, ...] = ()) -> RenderContext:
         cal = self.calendar
         claim_text = {c: self.claim_text(c) for c in (*act.claims, *act.refs)}
         quoted = forwarded or parent
@@ -563,7 +569,67 @@ class Simulation(DiscreteEventScheduler):
             recipient_names=[self.names.get(r, r) for r in act.to], claim_text=claim_text,
             style=self.styles.get(act.sender, "neutral"), parent=parent, forwarded=forwarded,
             when=(cal.describe if cal is not None else (lambda t: f"t={t:.0f}")), attempt=attempt,
-            quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "")
+            quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "", avoid=tuple(avoid))
+
+    # ------------------------------------------------------ send-time audit
+    def evidence_at(self, agent_id: str, t: float, act_id: str | None = None) -> frozenset[str]:
+        """The sender's evidence at send time: H_i(t) | B_i(t) from the ledgers as of t (knowledge
+        records learned at or before t, beliefs active at t; originated plans and personal facts are
+        acquired by their author at creation, so they are in H). If the act was sent while the audit was
+        on, the snapshot taken at the send event is used, so a render after the run (deferred_render)
+        sees exactly what the sequential gate saw, records learned later at the same t excluded."""
+        if act_id is not None and act_id in self._evidence_at_send:
+            return self._evidence_at_send[act_id]
+        return frozenset(self.ledger.H(agent_id, t)) | frozenset(self.beliefs.B(agent_id, t))
+
+    def closed_world_check(self, act: SemanticAct, body: str, t: float, *, attempt=None,
+                           mode: str = "sequential") -> dict:
+        """Check a rendered email against its sender's evidence at send time t. Every substantive
+        factual point must be covered by an authorized claim; any other point is labeled by the
+        validator from W and H_i(t) | B_i(t): (i) leak, (ii) fabrication, (iii) supported but not
+        authorized. (i) and (ii) fail the check, (iii) fails unless `audit_allow_supported`; a judge
+        error fails it too. Every call is logged (answer_key/sendtime_audit.jsonl). Called by
+        _send_email and by deferred_render, so both modes give the same verdict."""
+        own = strip_markers(unquoted(body)).strip()
+        auth_ids = list(dict.fromkeys((*act.claims, *act.refs)))
+        authorized = [(c, self.claim_text(c)) for c in auth_ids]
+        ev_ids = self.evidence_at(act.sender, t, act.act_id)
+        evidence = [(c, self.claim_text(c)) for c in sorted(ev_ids - set(auth_ids)) if c in self.world.claims]
+        catalog = {c: cl.content for c, cl in self.world.claims.items()}
+        res = self.leak_judge.check(own, authorized, evidence,
+                                    {"act_id": act.act_id, "attempt": attempt, "sender": act.sender, "t": t,
+                                     "catalog": catalog})
+        points, flagged = [], []
+        for p in res.get("points", []):
+            row = dict(p)
+            if p.get("status") != "authorized":
+                row.update(label_point(p.get("text", ""), evidence_ids=ev_ids, world_text=catalog,
+                                       holds=lambda c: self.world.holds(c, t),
+                                       supported_by=p.get("source") if p.get("status") == "supported" else None))
+                if row["label"] in FAILING or (row["label"] == SUPPORTED and not self.audit_allow_supported):
+                    flagged.append(p.get("text", ""))
+            points.append(row)
+        ok = not flagged and not res.get("error")
+        entry = {"act_id": act.act_id, "sender": act.sender, "t": t, "mode": mode, "attempt": attempt,
+                 "judge": getattr(self.leak_judge, "name", "?"), "speech_act": act.speech_act,
+                 "authorized": auth_ids, "n_evidence": len(evidence), "ok": ok, "flagged": flagged,
+                 "points": points, "labels": [CODE[p["label"]] for p in points if "label" in p],
+                 "error": res.get("error"), "prompt": res.get("prompt"), "raw": res.get("raw")}
+        self.sendtime_audit.append(entry)
+        return {"ok": ok, "flagged": flagged, "labels": entry["labels"], "error": res.get("error")}
+
+    def gate_attempt(self, act: SemanticAct, rendered, verdict: dict, t: float, *, attempt,
+                     mode: str = "sequential") -> dict:
+        """Add the send-time check to a surface-audit verdict for a non-certified render. Returns the
+        verdict with `sendtime_ok`/`sendtime_flagged`/`sendtime_labels`; a failed check fails it."""
+        if self.leak_judge is None or rendered.writer == self.certified_writer.name or not verdict.get("ok"):
+            return verdict
+        cw = self.closed_world_check(act, rendered.body, t, attempt=attempt, mode=mode)
+        out = {**verdict, "sendtime_ok": cw["ok"], "sendtime_flagged": cw["flagged"],
+               "sendtime_labels": cw["labels"]}
+        if not cw["ok"]:
+            out["ok"] = False
+        return out
 
     def _send_email(self, act: SemanticAct) -> bool:
         t = act.t
@@ -571,11 +637,15 @@ class Simulation(DiscreteEventScheduler):
         forwarded = self._message_of(act.forward_of)
         allowed_assert, allowed_mention = set(act.claims), set(act.refs)
         writer = self.writers.get(act.sender, self.default_writer)
-        attempts, rendered = [], None
+        if self.leak_judge is not None:
+            self._evidence_at_send[act.act_id] = self.evidence_at(act.sender, t)
+        attempts, rendered, avoid = [], None, []
         for attempt in range(self.max_regenerations + 1):
-            r = writer.render(self._render_context(act, attempt, parent, forwarded))
+            r = writer.render(self._render_context(act, attempt, parent, forwarded, tuple(avoid)))
             verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
+            verdict = self.gate_attempt(act, r, verdict, t, attempt=attempt)
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
+            avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
             if verdict["ok"]:
                 rendered = r
                 break

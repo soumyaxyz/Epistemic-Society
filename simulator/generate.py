@@ -61,6 +61,31 @@ def make_slots(a) -> dict:
     return kw
 
 
+def _family(model: str | None) -> str:
+    import re
+    m = re.match(r"[a-z]+", (model or "").lower().split("/")[-1])
+    return m.group(0) if m else ""
+
+
+def make_leak_judge(a, sim):
+    """Attach the send-time leak judge to the simulation (before it runs, so evidence is snapshotted
+    at each send)."""
+    from simulator.slots.leak_judge import LLMLeakJudge, RuleLeakJudge
+    if a.audit_url:
+        if not a.audit_model:
+            raise SystemExit("--audit-url needs --audit-model")
+        if a.writer == "llm" and _family(a.audit_model) == _family(a.llm_model):
+            print(f"[sendtime-audit] warning: judge {a.audit_model!r} and writer {a.llm_model!r} look like the same "
+                  "model family; use an independent judge", flush=True)
+        judge = LLMLeakJudge(a.audit_url, a.audit_model, seed=a.seed)
+    else:
+        judge = RuleLeakJudge()
+    sim.leak_judge = judge
+    sim.max_regenerations = a.audit_max_regen
+    sim.audit_allow_supported = a.audit_allow_supported
+    return judge
+
+
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser(prog="python -m simulator.generate")
     ap.add_argument("scenario", type=Path)
@@ -83,6 +108,16 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--llm-concurrency", type=int, default=32, help="parallel LLM calls for --defer-render")
     ap.add_argument("--defer-attempts", type=int, default=6,
                     help="LLM tries per email for --defer-render before the template fallback")
+    ap.add_argument("--sendtime-audit", action="store_true",
+                    help="check every LLM-written email against its sender's evidence at send time "
+                         "(Simulation.closed_world_check); flagged points regenerate, then the certified template")
+    ap.add_argument("--audit-url", default=None, help="OpenAI-compatible endpoint of the leak judge "
+                                                       "(without it the deterministic rule judge runs)")
+    ap.add_argument("--audit-model", default=None, help="leak-judge model; use a different family than the writer's")
+    ap.add_argument("--audit-max-regen", type=int, default=2,
+                    help="regenerations after a failed gate or send-time check before the template fallback")
+    ap.add_argument("--audit-allow-supported", action="store_true",
+                    help="let a point the sender has evidence for, but the act did not authorize, pass (label iii)")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
@@ -114,6 +149,7 @@ def main(argv: list[str] | None = None) -> dict:
             deferred = slots.pop("writer")  # simulate with the template writer; the LLM writes afterwards
             slots.pop("lofi_writer", None)
         res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
+        judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
         from simulator.agents.profile import AUTHOR_PRIORS
         from simulator.engine.priority import PRIORS
         from simulator.scenario.schema import AUTHOR_PRIORS as SCEN_PRIORS
@@ -132,7 +168,8 @@ def main(argv: list[str] | None = None) -> dict:
         stats = write_corpus(res, a.out, include_warmup=a.include_warmup, strip=not a.keep_tags)
         llm_logs = []
         seen_slots = set()
-        for slot in (*res.sim.writers.values(), *res.sim.readers.values(), *([deferred] if deferred else [])):
+        for slot in (*res.sim.writers.values(), *res.sim.readers.values(), *([deferred] if deferred else []),
+                     *([judge] if judge is not None else [])):
             if id(slot) not in seen_slots:  # one slot instance is shared by every agent
                 seen_slots.add(id(slot))
                 llm_logs.extend(getattr(slot, "calls", []))
@@ -148,7 +185,8 @@ def main(argv: list[str] | None = None) -> dict:
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))
         run.metrics = {k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s",
-                                             "missed_deadlines", "misreadings", "fidelity", "lofi")}
+                                             "missed_deadlines", "misreadings", "fidelity", "lofi",
+                                             "sendtime_audit")}
         run.notes["seed"] = a.seed
         if res.spec.get("calibration"):
             c = res.spec["calibration"]
