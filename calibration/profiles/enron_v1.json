@@ -1819,5 +1819,107 @@
     "sim_vol_p50": 43.5
    }
   ]
+ },
+ "moments_meridian": {
+  "volume_scale": 0.10301,
+  "responsiveness": 0.47285,
+  "intercept_shift": -0.04218,
+  "targets": {
+   "rate": 0.07144572696062503,
+   "lat": 2.433333333333333,
+   "vol": 42.0
+  },
+  "achieved": {
+   "reply_rate": 0.07065341458695056,
+   "latency_p50_h": 2.6544107075035575,
+   "volume_p50_per_window": 40.0
+  },
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "trace": [
+   {
+    "iter": 0,
+    "volume_scale": 0.09149,
+    "responsiveness": 0.5098,
+    "intercept_shift": 0.14322,
+    "sim_rate": 0.08457630098292246,
+    "sim_lat_p50": 2.340821161667506,
+    "sim_vol_p50": 39.0
+   },
+   {
+    "iter": 1,
+    "volume_scale": 0.09708,
+    "responsiveness": 0.49615,
+    "intercept_shift": -0.00315,
+    "sim_rate": 0.07475082789528364,
+    "sim_lat_p50": 2.2716842780510587,
+    "sim_vol_p50": 39.0
+   },
+   {
+    "iter": 2,
+    "volume_scale": 0.10301,
+    "responsiveness": 0.47285,
+    "intercept_shift": -0.04218,
+    "sim_rate": 0.07065341458695056,
+    "sim_lat_p50": 2.6544107075035575,
+    "sim_vol_p50": 40.0
+   }
+  ]
+ },
+ "moments_arch_meridian": {
+  "volume_scale": 0.10978,
+  "responsiveness": 0.49123,
+  "intercept_shift": -0.112,
+  "targets": {
+   "rate": 0.07144572696062503,
+   "lat": 2.433333333333333,
+   "vol": 42.0
+  },
+  "achieved": {
+   "reply_rate": 0.07481791807935452,
+   "latency_p50_h": 2.383616044869026,
+   "volume_p50_per_window": 40.0
+  },
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "trace": [
+   {
+    "iter": 0,
+    "volume_scale": 0.09156,
+    "responsiveness": 0.50106,
+    "intercept_shift": 0.05894,
+    "sim_rate": 0.08288239670972633,
+    "sim_lat_p50": 2.2536636619435417,
+    "sim_vol_p50": 38.0
+   },
+   {
+    "iter": 1,
+    "volume_scale": 0.09919,
+    "responsiveness": 0.47487,
+    "intercept_shift": -0.06976,
+    "sim_rate": 0.07502868466234452,
+    "sim_lat_p50": 2.5539671241740383,
+    "sim_vol_p50": 37.0
+   },
+   {
+    "iter": 2,
+    "volume_scale": 0.10978,
+    "responsiveness": 0.49123,
+    "intercept_shift": -0.112,
+    "sim_rate": 0.07481791807935452,
+    "sim_lat_p50": 2.383616044869026,
+    "sim_vol_p50": 40.0
+   }
+  ]
  }
 }

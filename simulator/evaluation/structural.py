@@ -118,25 +118,37 @@ def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] 
     return Table(rows, obs, source=f"{corpus}:{split}:{window[0]}..{window[1]}")
 
 
-def load_sim(run_dir: str | Path, *, include_warmup: bool = False) -> Table:
-    """Every email of a generated run (answer key), as a normalized table.
+def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None) -> Table:
+    """Emails of a generated run (answer key), as a normalized table.
     Agent ids stand in for addresses; organization membership comes from
-    the frozen scenario (agents without an org are their own outside party)."""
+    the frozen scenario (agents without an org are their own outside party).
+
+    `observe` (default: the scenario's `setting.observe`, else "humans"):
+      humans   every human agent is observable and every email is a row;
+      tracked  the Enron design: only tracked agents are observable
+               (custodians) and the rows are the messages in their
+               mailboxes, list deliveries included."""
     import yaml
     run_dir = Path(run_dir)
     spec = yaml.safe_load((run_dir / "scenario.frozen.yaml").read_text())
     from simulator.scenario.schema import all_agent_entries
     from simulator.slots.extractor import strip_markers
-    org_of, humans = {}, set()
+    observe = observe or (spec.get("setting") or {}).get("observe", "humans")
+    org_of, humans, tracked = {}, set(), set()
     for a, g in all_agent_entries(spec):
         org_of[a["id"]] = a.get("org") or (g or {}).get("org")
-        if (g or {}).get("kind") != "automated" and a.get("kind") != "automated":
+        if (g or {}).get("kind") not in ("automated", "list") and a.get("kind") not in ("automated", "list"):
             humans.add(a["id"])
+            if a.get("tracked"):
+                tracked.add(a["id"])
+    obs = tracked if observe == "tracked" else humans
     rows = []
     with (run_dir / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
         for line in f:
             m = json.loads(line)
             if m.get("warmup") and not include_warmup:
+                continue
+            if observe == "tracked" and not m.get("tracked_mailbox"):
                 continue
             dt = datetime.fromisoformat(m["time"])
             meta = m.get("meta") or {}
@@ -144,10 +156,10 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False) -> Table:
             rows.append({"id": f"{run_dir.name}:{m['message_id']}", "sender": m["sender"], "to": list(m["to"]),
                          "cc": list(m["cc"]), "t": dt.timestamp(), "hour": dt.hour, "weekday": dt.weekday(),
                          "thread": f"{run_dir.name}:{m['thread_id']}", "status": status,
-                         "n_words": len((m.get("body") or "").split()), "custodian": m["sender"] in humans,
+                         "n_words": len((m.get("body") or "").split()), "custodian": m["sender"] in obs,
                          "body": strip_markers(m.get("body") or ""), "run": run_dir.name})
     rows.sort(key=lambda r: r["t"])
-    return Table(rows, humans, {k: (v or f"self:{k}") for k, v in org_of.items()}, source=f"sim:{run_dir}")
+    return Table(rows, obs, {k: (v or f"self:{k}") for k, v in org_of.items()}, source=f"sim:{run_dir}")
 
 
 def concat(tables: list[Table]) -> Table:
@@ -246,6 +258,23 @@ def volume(t: Table) -> list[int]:
     return out
 
 
+def correspondents(t: Table) -> dict:
+    """Distinct recipients per observable sender per 30-day window: all
+    addresses, and observable addresses only (the custodian-to-custodian
+    part the graph statistics see)."""
+    allc, obsc = [], []
+    for rows in windows(t).values():
+        by = defaultdict(set)
+        for r in rows:
+            if r["custodian"]:
+                by[r["sender"]].update(r["to"] + r["cc"])
+        for s, v in by.items():
+            v.discard(s)
+            allc.append(len(v))
+            obsc.append(sum(1 for a in v if a in t.observable))
+    return {"all": allc, "observable": obsc}
+
+
 def graph_stats(t: Table, min_nodes: int = 5) -> dict:
     import networkx as nx
     per = defaultdict(list)
@@ -278,7 +307,8 @@ def summarize(t: Table) -> dict:
     rc = recipients(t)
     return {"source": t.source, "messages": len(t.rows), "observable_sent": sum(r["custodian"] for r in t.rows),
             "rhythm": rhythm(t), "reply": rp, "recipients": rc, "thread_lengths": thread_lengths(t),
-            "external_share": external_share(t), "volume": volume(t), "graph": graph_stats(t)}
+            "external_share": external_share(t), "volume": volume(t), "graph": graph_stats(t),
+            "correspondents": correspondents(t)}
 
 
 # ---------------------------------------------------------------- distances
@@ -333,6 +363,10 @@ def distances(real: dict, sim: dict) -> dict:
         "clustering": {"real": mean(rg.get("clustering", [])), "sim": mean(sg.get("clustering", []))},
         "path_length": {"real": mean(rg.get("path_length", [])), "sim": mean(sg.get("path_length", []))},
         "graph_nodes": {"real": mean(rg.get("nodes", [])), "sim": mean(sg.get("nodes", []))},
+        "correspondents_ks": _ks(real["correspondents"]["all"], sim["correspondents"]["all"]),
+        "correspondents_w1_log": _w1(real["correspondents"]["all"], sim["correspondents"]["all"], log=True),
+        "correspondents_observable_ks": _ks(real["correspondents"]["observable"],
+                                            sim["correspondents"]["observable"]),
     }
 
 
@@ -348,7 +382,12 @@ def scalars(s: dict) -> dict:
             "volume_median": float(np.median(s["volume"])) if s["volume"] else None,
             "weekend_share": float(s["rhythm"][120:].sum() / max(s["rhythm"].sum(), 1)),
             "reciprocity": mean(g.get("reciprocity", [])), "clustering": mean(g.get("clustering", [])),
-            "path_length": mean(g.get("path_length", [])), "graph_nodes": mean(g.get("nodes", []))}
+            "path_length": mean(g.get("path_length", [])), "graph_nodes": mean(g.get("nodes", [])),
+            "density": mean(g.get("density", [])),
+            "degree_norm_p50": float(np.median(g["degree_norm"])) if g.get("degree_norm") else None,
+            "correspondents_p50": float(np.median(s["correspondents"]["all"])) if s["correspondents"]["all"] else None,
+            "correspondents_mean": mean(s["correspondents"]["all"]),
+            "correspondents_observable_mean": mean(s["correspondents"]["observable"])}
 
 
 # ------------------------------------------------------------ discriminator
@@ -439,43 +478,49 @@ def thread_features(p: list[dict], t: Table) -> list[float]:
             float(np.mean([r["status"] == "reply" for r in p])), float(np.mean([_offhours(r) for r in p]))]
 
 
-def two_sample(X_real: np.ndarray, X_sim: np.ndarray, *, seed: int = 0, n_boot: int = 1000) -> dict:
-    """Out-of-fold AUROC of two auditors (logistic regression, as in
-    source_oracle._evaluate; gradient-boosted trees) with a bootstrap CI
-    over packets. `delta_upper` is the one-sided 95% upper bound of the
-    primary (max) auditor's Delta, the quantity the equivalence test uses."""
+def two_sample(X_real: np.ndarray, X_sim: np.ndarray, *, seed: int = 0, n_boot: int = 1000,
+               clusters: list | None = None) -> dict:
+    """Out-of-fold scores of two auditors (logistic regression, as in
+    source_oracle._evaluate; gradient-boosted trees), each reported softly
+    (simulator/evaluation/soft_report.py: AUROC, Delta, 95% bootstrap
+    intervals over `clusters` (else packets), ROC, TPR at 1/5/10% FPR).
+    Folds are grouped by cluster when clusters are given."""
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import roc_auc_score
-    from sklearn.model_selection import StratifiedKFold, cross_val_predict
+    from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, cross_val_predict
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
+
+    from simulator.evaluation.soft_report import soft_metrics
     X = np.vstack([X_real, X_sim])
     y = np.array([0] * len(X_real) + [1] * len(X_sim))
-    k = int(min(5, np.bincount(y).min()))
+    k = int(min(5, np.bincount(y, minlength=2).min()))
     if k < 2:
         return {"n_real": len(X_real), "n_sim": len(X_sim), "auroc": None}
-    cv = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
-    out = {"n_real": int(len(X_real)), "n_sim": int(len(X_sim))}
-    rng = np.random.default_rng(seed)
+    groups = None
+    if clusters is not None and min(len(set(np.asarray(clusters, dtype=object)[y == c].tolist())) for c in (0, 1)) >= k:
+        cv, groups = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed), list(clusters)
+    else:
+        cv = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
+    out = {"n_real": int(len(X_real)), "n_sim": int(len(X_sim)), "folds": "grouped" if groups else "stratified"}
     for name, model in (("logreg", make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))),
                         ("gbt", HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05,
                                                                random_state=seed))):
-        p = cross_val_predict(model, X, y, cv=cv, method="predict_proba")[:, 1]
-        auc = float(roc_auc_score(y, p))
-        boots = []
-        i0, i1 = np.where(y == 0)[0], np.where(y == 1)[0]
-        for _ in range(n_boot):
-            idx = np.concatenate([rng.choice(i0, len(i0)), rng.choice(i1, len(i1))])
-            boots.append(roc_auc_score(y[idx], p[idx]))
-        lo, hi = np.percentile(boots, [2.5, 97.5])
-        out[name] = {"auroc": auc, "delta": 2 * (auc - 0.5), "ci95": [float(lo), float(hi)],
-                     "delta_upper95": float(2 * (np.percentile(boots, 95) - 0.5))}
+        p = cross_val_predict(model, X, y, cv=cv, groups=groups, method="predict_proba")[:, 1]
+        m = soft_metrics(y, p, clusters, n_boot=n_boot, seed=seed)
+        m["ci95"] = m["auroc_ci95"]
+        out[name] = m
     out["univariate_auroc"] = [float(roc_auc_score(y, X[:, j])) for j in range(X.shape[1])]
     best = max(("logreg", "gbt"), key=lambda m: out[m]["auroc"])
     out["primary"] = best
     out["auroc"], out["delta"] = out[best]["auroc"], out[best]["delta"]
     return out
+
+
+def cluster_of(p: list[dict]) -> str:
+    """Bootstrap / fold cluster of a packet: a generated packet's run, a real packet's (first) sender."""
+    return p[0].get("run") or p[0]["sender"]
 
 
 def _cap(packets: list, n: int | None, seed: int) -> list:
@@ -496,11 +541,11 @@ def discriminate(real: Table, sim: Table, *, cap: int | None = 400, seed: int = 
     res = {"features": {"mailbox": MAILBOX_FEATURES, "group": THREAD_FEATURES}}
     res["mailbox"] = two_sample(np.array([mailbox_features(p, real, rr) for p in mr]).reshape(-1, len(MAILBOX_FEATURES)),
                                 np.array([mailbox_features(p, sim, sr) for p in ms]).reshape(-1, len(MAILBOX_FEATURES)),
-                                seed=seed)
+                                seed=seed, clusters=[cluster_of(p) for p in mr + ms])
     res["mailbox"]["univariate_auroc"] = dict(zip(MAILBOX_FEATURES, res["mailbox"].get("univariate_auroc", [])))
     res["group"] = two_sample(np.array([thread_features(p, real) for p in tr]).reshape(-1, len(THREAD_FEATURES)),
                               np.array([thread_features(p, sim) for p in ts]).reshape(-1, len(THREAD_FEATURES)),
-                              seed=seed)
+                              seed=seed, clusters=[cluster_of(p) for p in tr + ts])
     res["group"]["univariate_auroc"] = dict(zip(THREAD_FEATURES, res["group"].get("univariate_auroc", [])))
     return res
 

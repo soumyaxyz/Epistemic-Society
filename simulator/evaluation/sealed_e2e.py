@@ -1,57 +1,60 @@
 """Sealed end-to-end behavioral evaluation (P0), run once with the final generator.
 
-Question: is the remaining detectability of generated mailboxes and groups a
-language problem, a structural-dynamics problem, or both?
+Question: how detectable are generated mailboxes and groups, by which kind of
+auditor, and how does that compare with the detectability of real mail from
+another period? Realism is reported as a soft, continuous measure, the way
+membership-inference attacks are reported; there is no pass/fail margin.
 
-Protocol (fixed before D_final opens; docs/calibration.md, "Sealed protocol"):
+Protocol (fixed before D_final opens; docs/evaluation_design.md section 5,
+docs/calibration.md "Sealed protocol"):
 
 1. Freeze. The generator is a commit with a clean tree plus one arm spec
-   (calibration profile, archetype mode, writer/reader settings, scenario).
+   (scenario, calibration profile, archetype mode, writer/reader settings).
    The script refuses a dirty tree and writes results/sealed_e2e/LOCK; a
    second sealed run refuses while LOCK exists.
 2. Generate. Two disjoint seed ranges of the frozen generator: auditor
-   training runs (seeds 2000..) and test runs (seeds 1000..), N each
-   (N = 155, the locked run count; docs/evaluation_design.md).
+   training runs (seeds 2000..) and test runs (seeds 1000..), N each. N is
+   chosen for interval width (`soft_report.expected_halfwidth`, the
+   rehearsal's realized widths; docs/evaluation_design.md), not for a margin.
 3. Real data. Auditors train on D_A-train's core (Oct-Nov 2001) and are
-   tested once on D_final's core (Dec 2001-Mar 2002), Enron custodians
-   (simulator/evaluation/structural.py CORE_WINDOWS). Apache is not used:
-   the scenario is corporate mail.
-4. Packets and matching. Mailbox: one observable sender (Enron custodian /
-   generated human agent), one 30-day window from that sender's first
-   message, >= 3 sent messages, all messages of the window. Group: a thread
-   of 3-30 messages (real: normalized-subject thread; generated: native
-   thread). Matching uses design variables only (window length, minimum
-   size, observable sender); classes are balanced by seeded subsampling to
-   the smaller side, capped at 400 per side. No matching on outcome
-   features, so volume and timing differences stay visible to the auditors.
-5. Auditors, trained on (A-train real, auditor-training runs) and scored
-   once on (D_final real, test runs):
-     text       TF-IDF word 1-2 + char 2-5 logistic regression on the
-                packet's joint text (the writer-grid text auditor), plus the
-                source oracle's stylometric features
-     structure  mailbox/thread header-and-timing features only (no text),
-                logistic regression and gradient-boosted trees
-     combined   gradient-boosted trees on structure features, stylometric
-                features and the text model's score
-   Each reports AUROC, Delta = 2(AUROC - 0.5) and a 2,000-resample
-   bootstrap 90% interval over test packets.
-6. Equivalence. delta = 0.13: a unit (mailbox, group) passes for an auditor
-   when the 90% interval of Delta lies inside [-delta, delta] (TOST at
-   alpha = 0.05). The primary auditor per unit is the combined one.
-7. Diagnosis. Two grafted hybrids, scored by the locked text and structure
-   auditors: real headers and timing carrying generated bodies, and
-   generated headers and timing carrying real bodies (bodies drawn without
-   replacement from the other source's test packets). Language-limited:
-   Delta_text high, Delta_structure inside the margin, the generated-body
-   hybrid detected and the real-body hybrid not. Structure-limited: the
-   reverse. Both: both auditors outside the margin.
+   scored once on D_final's core (Dec 2001-Mar 2002), Enron custodians
+   (simulator/evaluation/structural.py CORE_WINDOWS).
+4. Packets. Mailbox: one observable sender (Enron custodian / tracked agent
+   under `setting.observe: tracked`), one 30-day window from that sender's
+   first message, >= 3 sent messages. Group: a thread of 3-30 messages.
+   Matching uses design variables only; classes are balanced by seeded
+   subsampling, at most 400 per side.
+5. Auditors, trained on (A-train real, auditor-training runs) and scored once
+   on (D_final real, test runs):
+     text          TF-IDF word 1-2 + char 2-5 logistic regression
+     text_masked   the topic-neutral auditor: the same family on text with
+                   content words, entities, numbers and dates masked
+                   (simulator/evaluation/topic_mask.py), plus layout features
+     style         the source oracle's stylometric features
+     structure     header-and-timing features only: logistic regression
+                   (structure_logreg) and gradient-boosted trees (structure_gbt)
+     combined      gradient-boosted trees on structure and stylometric
+                   features plus the out-of-fold text and masked-text scores
+6. Report (simulator/evaluation/soft_report.py), per auditor and scale:
+   AUROC and Delta = 2(AUROC - 0.5) with 95% bootstrap intervals (clusters:
+   generated packets by run, real packets by sender), the ROC curve, and TPR
+   at 1%, 5% and 10% FPR.
+7. Drift reference. The same auditor family separates the earlier real
+   period (the auditor-training real split) from the held-out real period
+   (the test real split), by 5-fold cross-fitting grouped by sender. Each
+   generated-vs-real Delta is read against this real-vs-real Delta.
+8. Diagnosis. Two grafted hybrids, scored by the locked auditors: real
+   headers and timing carrying generated bodies, and generated headers and
+   timing carrying real bodies. A generated-body hybrid caught by the text
+   auditors and missed by structure locates the tell in language; the
+   reverse locates it in structure. The diagnosis ranks auditors by their
+   Delta in excess of the drift reference; it never applies a threshold.
 
 `--rehearse` runs the identical pipeline with D_G-train's last dense months
-(Feb-Apr 2001) in place of D_A-train and D_G-dev's core in place of D_final,
-with small N, to check the plumbing without opening a sealed split.
+(Feb-Apr 2001) in place of D_A-train and D_G-dev's core in place of D_final.
 
 Run:
-  python -m simulator.evaluation.sealed_e2e --rehearse --n 10 --calibration enron_v1 --archetypes sampled
+  python -m simulator.evaluation.sealed_e2e --rehearse --n 20 --calibration enron_v1 --archetypes sampled
   python -m simulator.evaluation.sealed_e2e --sealed --i-understand-this-opens-d-final \
       --calibration enron_v1 --archetypes sampled --writer llm --llm-url URL --llm-model NAME
 """
@@ -68,15 +71,17 @@ from pathlib import Path
 import numpy as np
 
 from simulator.evaluation import structural as S
+from simulator.evaluation.soft_report import expected_halfwidth, soft_metrics, summary_row
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results/sealed_e2e"
-SCENARIO = "simulator/scenario/scenarios/houston_oil_2025.yaml"
-DELTA = 0.13
+SCENARIO = "simulator/scenario/scenarios/meridian_2001.yaml"
+N_RUNS = 40
 CAP = 400
 SEED_TEST, SEED_AUDIT = 1000, 2000
 REHEARSAL = {"audit_real": ("G-train", ("2001-02-01", "2001-05-01")), "test_real": ("G-dev", None)}
 SEALED = {"audit_real": ("A-train", None), "test_real": ("final", None)}
+AUDITORS = ("text", "text_masked", "style", "structure_logreg", "structure_gbt", "combined")
 
 
 # ------------------------------------------------------------------ data
@@ -120,10 +125,7 @@ def generate(scenario: str, extra: list[str], seeds: list[int], raw: Path, worke
 
 # --------------------------------------------------------------- packets
 def packets(t: S.Table, unit: str, seed: int) -> list[list[dict]]:
-    if unit == "mailbox":
-        ps = S.mailbox_packets(t, set())
-    else:
-        ps = S.thread_packets(t)
+    ps = S.mailbox_packets(t, set()) if unit == "mailbox" else S.thread_packets(t)
     random.Random(seed).shuffle(ps)
     return ps
 
@@ -133,14 +135,22 @@ def balance(a: list, b: list) -> tuple[list, list]:
     return a[:n], b[:n]
 
 
+def cluster_of(p: list[dict]) -> str:
+    """Bootstrap cluster: a generated packet's run, a real packet's (first) sender."""
+    return p[0].get("run") or p[0]["sender"]
+
+
 def struct_X(ps, t: S.Table, unit: str, replied: set) -> np.ndarray:
     if unit == "mailbox":
         return np.array([S.mailbox_features(p, t, replied) for p in ps]).reshape(-1, len(S.MAILBOX_FEATURES))
     return np.array([S.thread_features(p, t) for p in ps]).reshape(-1, len(S.THREAD_FEATURES))
 
 
+TEXT_CAP = 20_000  # characters of a packet's joint text the text auditors read (the packet's first messages)
+
+
 def text_of(p: list[dict]) -> str:
-    return "\n\n".join(r.get("body", "") for r in p)
+    return "\n\n".join(r.get("body", "") for r in p)[:TEXT_CAP]
 
 
 def stylo_X(ps) -> np.ndarray:
@@ -149,51 +159,67 @@ def stylo_X(ps) -> np.ndarray:
 
 
 # --------------------------------------------------------------- auditors
+def _gbt(seed: int = 0):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, random_state=seed)
+
+
+def _lr():
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    return make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+
+
 class Auditors:
     """Locked auditors: fitted once on the auditor-training packets."""
 
-    def fit(self, Xs, Xt, texts, y):
-        from sklearn.ensemble import HistGradientBoostingClassifier
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.linear_model import LogisticRegression
+    def fit(self, Xs, Xt, texts, y, seed: int = 0):
         from sklearn.model_selection import StratifiedKFold, cross_val_predict
-        from sklearn.pipeline import make_pipeline, make_union
-        from sklearn.preprocessing import StandardScaler
-        self.text = make_pipeline(make_union(TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_features=50000),
-                                             TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2,
-                                                             max_features=50000)),
-                                  LogisticRegression(max_iter=2000, C=1.0))
-        self.text.fit(texts, y)
-        self.stylo = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(Xt, y)
-        self.struct_lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(Xs, y)
-        self.struct_gbt = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, random_state=0).fit(Xs, y)
-        # the combined model sees the text score out of fold, so it does not trust an overfitted score
-        oof = cross_val_predict(self.text, texts, y, cv=StratifiedKFold(5, shuffle=True, random_state=0),
-                                method="predict_proba")[:, 1]
-        self.combined = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, random_state=0).fit(
-            np.column_stack([Xs, Xt, oof]), y)
+        from simulator.evaluation.topic_mask import masked_text_model, text_model
+        self.text = text_model(seed).fit(texts, y)
+        self.masked = masked_text_model(seed).fit(texts, y)
+        self.stylo = _lr().fit(Xt, y)
+        self.struct_lr = _lr().fit(Xs, y)
+        self.struct_gbt = _gbt(seed).fit(Xs, y)
+        # the combined model sees the text scores out of fold, so it does not trust an overfitted score
+        cv = StratifiedKFold(5, shuffle=True, random_state=seed)
+        oof_t = cross_val_predict(text_model(seed), texts, y, cv=cv, method="predict_proba")[:, 1]
+        oof_m = cross_val_predict(masked_text_model(seed), texts, y, cv=cv, method="predict_proba")[:, 1]
+        self.combined = _gbt(seed).fit(np.column_stack([Xs, Xt, oof_t, oof_m]), y)
         return self
 
     def score(self, Xs, Xt, texts) -> dict[str, np.ndarray]:
         pt = self.text.predict_proba(texts)[:, 1]
-        return {"text": pt,
-                "stylometric": self.stylo.predict_proba(Xt)[:, 1],
+        pm = self.masked.predict_proba(texts)[:, 1]
+        return {"text": pt, "text_masked": pm, "style": self.stylo.predict_proba(Xt)[:, 1],
                 "structure_logreg": self.struct_lr.predict_proba(Xs)[:, 1],
                 "structure_gbt": self.struct_gbt.predict_proba(Xs)[:, 1],
-                "combined": self.combined.predict_proba(np.column_stack([Xs, Xt, pt]))[:, 1]}
+                "combined": self.combined.predict_proba(np.column_stack([Xs, Xt, pt, pm]))[:, 1]}
 
 
-def auc_ci(y: np.ndarray, p: np.ndarray, n_boot: int = 2000, seed: int = 0) -> dict:
-    from sklearn.metrics import roc_auc_score
-    auc = float(roc_auc_score(y, p))
-    rng = np.random.default_rng(seed)
-    i0, i1 = np.where(y == 0)[0], np.where(y == 1)[0]
-    b = [roc_auc_score(y[idx], p[idx]) for idx in
-         (np.concatenate([rng.choice(i0, len(i0)), rng.choice(i1, len(i1))]) for _ in range(n_boot))]
-    lo, hi = np.percentile(b, [5, 95])
-    d_lo, d_hi = 2 * (lo - 0.5), 2 * (hi - 0.5)
-    return {"auroc": auc, "delta": 2 * (auc - 0.5), "delta_ci90": [float(d_lo), float(d_hi)],
-            "equivalent": bool(-DELTA <= d_lo and d_hi <= DELTA)}
+def crossfit_scores(Xs, Xt, texts, y, groups, seed: int = 0, k: int = 5) -> dict[str, np.ndarray]:
+    """Out-of-fold scores of the whole auditor family, folds grouped (by sender).
+    The combined auditor is stacked on the same folds: its text inputs are
+    the out-of-fold text and masked-text scores."""
+    from sklearn.model_selection import GroupKFold
+    from simulator.evaluation.topic_mask import masked_text_model, text_model
+    n = len(y)
+    out = {a: np.zeros(n) for a in AUDITORS}
+    texts = np.asarray(texts, dtype=object)
+    k = min(k, len(set(groups)))
+    folds = [(tr, te) for tr, te in GroupKFold(n_splits=k).split(Xs, y, groups) if len(set(y[tr].tolist())) == 2]
+    for tr, te in folds:
+        tt, tv = list(texts[tr]), list(texts[te])
+        out["text"][te] = text_model(seed).fit(tt, y[tr]).predict_proba(tv)[:, 1]
+        out["text_masked"][te] = masked_text_model(seed).fit(tt, y[tr]).predict_proba(tv)[:, 1]
+        out["style"][te] = _lr().fit(Xt[tr], y[tr]).predict_proba(Xt[te])[:, 1]
+        out["structure_logreg"][te] = _lr().fit(Xs[tr], y[tr]).predict_proba(Xs[te])[:, 1]
+        out["structure_gbt"][te] = _gbt(seed).fit(Xs[tr], y[tr]).predict_proba(Xs[te])[:, 1]
+    Z = np.column_stack([Xs, Xt, out["text"], out["text_masked"]])
+    for tr, te in folds:
+        out["combined"][te] = _gbt(seed).fit(Z[tr], y[tr]).predict_proba(Z[te])[:, 1]
+    return out
 
 
 def graft(struct_ps: list[list[dict]], body_ps: list[list[dict]], seed: int) -> list[list[dict]]:
@@ -210,30 +236,51 @@ def graft(struct_ps: list[list[dict]], body_ps: list[list[dict]], seed: int) -> 
     return out
 
 
-def evaluate(audit_real: S.Table, audit_sim: S.Table, test_real: S.Table, test_sim: S.Table, seed: int = 0) -> dict:
+def _unit_data(real: S.Table, sim: S.Table, unit: str, seed: int):
+    pr, ps = balance(packets(real, unit, seed), packets(sim, unit, seed))
+    rr, rs = S.reply_pairs(real)["replied_ids"], S.reply_pairs(sim)["replied_ids"]
+    Xs = np.vstack([struct_X(pr, real, unit, rr), struct_X(ps, sim, unit, rs)])
+    Xt = np.vstack([stylo_X(pr), stylo_X(ps)])
+    texts = [text_of(p) for p in pr + ps]
+    y = np.array([0] * len(pr) + [1] * len(ps))
+    return pr, ps, Xs, Xt, texts, y, (rr, rs)
+
+
+def drift_control(early: S.Table, late: S.Table, seed: int = 0, n_boot: int = 2000) -> dict:
+    """Real-vs-real reference on the same auditor family: early period (label 0)
+    against the held-out period (label 1), 5-fold cross-fitting grouped by sender."""
+    for r in late.rows:
+        r["run"] = ""
+    out = {}
+    for unit in ("mailbox", "group"):
+        pe, pl, Xs, Xt, texts, y, _ = _unit_data(early, late, unit, seed)
+        if min(len(pe), len(pl)) < 10:
+            out[unit] = {"error": f"too few packets ({len(pe)}, {len(pl)})"}
+            continue
+        groups = [cluster_of(p) for p in pe + pl]
+        sc = crossfit_scores(Xs, Xt, texts, y, groups, seed)
+        out[unit] = {"n": [len(pe), len(pl)],
+                     "auditors": {a: soft_metrics(y, sc[a], groups, n_boot=n_boot, seed=seed) for a in AUDITORS}}
+    return out
+
+
+def evaluate(audit_real: S.Table, audit_sim: S.Table, test_real: S.Table, test_sim: S.Table, seed: int = 0,
+             n_boot: int = 2000) -> dict:
     res = {}
     for unit in ("mailbox", "group"):
-        ar, asim = balance(packets(audit_real, unit, seed), packets(audit_sim, unit, seed))
-        tr, tsim = balance(packets(test_real, unit, seed + 1), packets(test_sim, unit, seed + 1))
+        ar, asim, Xs, Xt, texts, y, _ = _unit_data(audit_real, audit_sim, unit, seed)
+        tr, tsim, Xs_t, Xt_t, texts_t, y_t, (rr_t, rs_t) = _unit_data(test_real, test_sim, unit, seed + 1)
         if min(len(ar), len(tr)) < 10:
             res[unit] = {"error": f"too few packets (audit {len(ar)}, test {len(tr)})"}
             continue
-        rr_a, rs_a = S.reply_pairs(audit_real)["replied_ids"], S.reply_pairs(audit_sim)["replied_ids"]
-        rr_t, rs_t = S.reply_pairs(test_real)["replied_ids"], S.reply_pairs(test_sim)["replied_ids"]
-        Xs = np.vstack([struct_X(ar, audit_real, unit, rr_a), struct_X(asim, audit_sim, unit, rs_a)])
-        Xt = np.vstack([stylo_X(ar), stylo_X(asim)])
-        texts = [text_of(p) for p in ar + asim]
-        y = np.array([0] * len(ar) + [1] * len(asim))
-        aud = Auditors().fit(Xs, Xt, texts, y)
-        Xs_t = np.vstack([struct_X(tr, test_real, unit, rr_t), struct_X(tsim, test_sim, unit, rs_t)])
-        Xt_t = np.vstack([stylo_X(tr), stylo_X(tsim)])
-        texts_t = [text_of(p) for p in tr + tsim]
-        y_t = np.array([0] * len(tr) + [1] * len(tsim))
+        aud = Auditors().fit(Xs, Xt, texts, y, seed)
         scores = aud.score(Xs_t, Xt_t, texts_t)
+        cl = [cluster_of(p) for p in tr + tsim]
         out = {"n_audit": [len(ar), len(asim)], "n_test": [len(tr), len(tsim)],
-               "auditors": {k: auc_ci(y_t, v, seed=seed) for k, v in scores.items()}}
+               "auditors": {k: soft_metrics(y_t, v, cl, n_boot=n_boot, seed=seed) for k, v in scores.items()}}
         # diagnosis: grafted hybrids, scored as "generated" (1) against the real test packets (0)
-        hyb = {"real_structure_generated_text": graft(tr, tsim, seed), "generated_structure_real_text": graft(tsim, tr, seed)}
+        hyb = {"real_structure_generated_text": graft(tr, tsim, seed),
+               "generated_structure_real_text": graft(tsim, tr, seed)}
         out["hybrids"] = {}
         for name, hp in hyb.items():
             src_t, src_r = (test_real, rr_t) if name.startswith("real_structure") else (test_sim, rs_t)
@@ -242,14 +289,35 @@ def evaluate(audit_real: S.Table, audit_sim: S.Table, test_real: S.Table, test_s
             th = [text_of(p) for p in tr + hp]
             yh = np.array([0] * len(tr) + [1] * len(hp))
             sc = aud.score(Xs_h, Xt_h, th)
-            out["hybrids"][name] = {k: auc_ci(yh, sc[k], seed=seed) for k in ("text", "structure_gbt", "combined")}
-        a = out["auditors"]
-        t_eq, s_eq = a["text"]["equivalent"], a["structure_gbt"]["equivalent"] and a["structure_logreg"]["equivalent"]
-        out["diagnosis"] = ("equivalent on both" if t_eq and s_eq else "language-limited" if s_eq else
-                            "structure-limited" if t_eq else "both language and structure")
-        out["primary"] = a["combined"]
+            clh = [cluster_of(p) for p in tr + hp]
+            out["hybrids"][name] = {k: soft_metrics(yh, sc[k], clh, n_boot=n_boot, seed=seed)
+                                    for k in ("text", "text_masked", "structure_gbt", "combined")}
         res[unit] = out
     return res
+
+
+def diagnose(units: dict, drift: dict) -> dict:
+    """Rank auditors by Delta in excess of the real-vs-real drift Delta, and
+    summarize the hybrids; descriptive only."""
+    out = {}
+    for unit, u in units.items():
+        if "auditors" not in u:
+            continue
+        d = (drift.get(unit) or {}).get("auditors") or {}
+        excess = {a: {"delta": m["delta"], "delta_ci95": m["delta_ci95"],
+                      "drift_delta": d.get(a, {}).get("delta"),
+                      "excess_over_drift": m["delta"] - d[a]["delta"] if a in d and "delta" in d[a] else None}
+                  for a, m in u["auditors"].items()}
+        ranked = sorted((a for a in excess if excess[a]["excess_over_drift"] is not None),
+                        key=lambda a: -excess[a]["excess_over_drift"])
+        h = u.get("hybrids", {})
+        g = h.get("real_structure_generated_text", {})
+        s = h.get("generated_structure_real_text", {})
+        out[unit] = {"by_auditor": excess, "ranked_by_excess": ranked,
+                     "language_tell": {k: g.get(k, {}).get("delta") for k in ("text", "text_masked", "structure_gbt")},
+                     "structure_tell": {k: s.get(k, {}).get("delta") for k in ("text", "text_masked",
+                                                                                 "structure_gbt")}}
+    return out
 
 
 def git_state() -> dict:
@@ -259,6 +327,20 @@ def git_state() -> dict:
     return {"commit": commit, "dirty": dirty}
 
 
+def report_text(res: dict) -> str:
+    lines = []
+    for unit in ("mailbox", "group"):
+        u = res["units"].get(unit, {})
+        d = (res["drift_control"].get(unit) or {}).get("auditors", {})
+        lines.append(f"[{unit}] n_test={u.get('n_test')}")
+        for a in AUDITORS:
+            if a in u.get("auditors", {}):
+                lines.append(f"  {a:17s} gen  {summary_row(u['auditors'][a])}")
+            if a in d:
+                lines.append(f"  {'':17s} drift {summary_row(d[a])}")
+    return "\n".join(lines)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m simulator.evaluation.sealed_e2e")
     mode = ap.add_mutually_exclusive_group(required=True)
@@ -266,7 +348,7 @@ def main() -> None:
     mode.add_argument("--sealed", action="store_true")
     ap.add_argument("--i-understand-this-opens-d-final", dest="confirm", action="store_true")
     ap.add_argument("--scenario", default=SCENARIO)
-    ap.add_argument("--n", type=int, default=155)
+    ap.add_argument("--n", type=int, default=N_RUNS)
     ap.add_argument("--calibration", default=None)
     ap.add_argument("--archetypes", default="off")
     ap.add_argument("--writer", default="template")
@@ -274,7 +356,9 @@ def main() -> None:
     ap.add_argument("--llm-url", default=None)
     ap.add_argument("--llm-model", default="pkg-sim")
     ap.add_argument("--llm-cache", default=None)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument("--tag", default=None, help="output name (default: rehearsal / sealed)")
     a = ap.parse_args()
     if a.sealed:
         g = git_state()
@@ -285,7 +369,7 @@ def main() -> None:
         if (OUT / "LOCK").exists():
             raise SystemExit(f"sealed evaluation already ran: {(OUT / 'LOCK').read_text()}")
     plan = SEALED if a.sealed else REHEARSAL
-    tag = "sealed" if a.sealed else "rehearsal"
+    tag = a.tag or ("sealed" if a.sealed else "rehearsal")
     extra = ["--writer", a.writer, "--reader", a.reader]
     if a.calibration:
         extra += ["--calibration", a.calibration, "--archetypes", a.archetypes]
@@ -307,18 +391,23 @@ def main() -> None:
                              serial)
         audit_real = load_real_split(*plan["audit_real"], allow_locked=a.sealed)
         test_real = load_real_split(*plan["test_real"], allow_locked=a.sealed)
-        res = {"mode": tag, "generator": git_state(), "arm": extra, "n_runs": a.n, "delta_margin": DELTA,
+        units = evaluate(audit_real, audit_sim, test_real, test_sim, n_boot=a.n_boot)
+        drift = drift_control(audit_real, test_real, n_boot=a.n_boot)
+        res = {"mode": tag, "generator": git_state(), "arm": extra, "scenario": a.scenario, "n_runs": a.n,
+               "reporting": "soft: AUROC, Delta = 2(AUROC - 0.5), 95% cluster-bootstrap intervals, ROC, "
+                            "TPR at 1/5/10% FPR; no pass/fail margin",
                "audit_real": audit_real.source, "test_real": test_real.source,
+               "planned_halfwidth_at_cap": {f"auroc={x}": expected_halfwidth(CAP, CAP, x) for x in (0.5, 0.75, 0.9)},
                "structure_stats": {"test_real": S.scalars(S.summarize(test_real)),
                                    "test_sim": S.scalars(S.summarize(test_sim))},
-               "units": evaluate(audit_real, audit_sim, test_real, test_sim),
-               "drift_control_structure": {u: {k: v[u][k] for k in ("auroc", "delta", "n_real", "n_sim")}
-                                           for v in [S.discriminate(audit_real, test_real)] for u in ("mailbox", "group")}}
+               "units": units, "drift_control": drift, "diagnosis": diagnose(units, drift)}
         out.write_text(json.dumps(res, indent=1, default=float))
         run.outputs = [out]
-        run.metrics = {u: {k: v["auroc"] for k, v in r.get("auditors", {}).items()} for u, r in res["units"].items()}
-    print(json.dumps({u: {"auditors": {k: round(v["auroc"], 3) for k, v in r.get("auditors", {}).items()},
-                          "diagnosis": r.get("diagnosis")} for u, r in res["units"].items()}, indent=1))
+        run.metrics = {u: {k: [round(v["auroc"], 4), [round(x, 4) for x in v["auroc_ci95"]]]
+                           for k, v in r.get("auditors", {}).items()} for u, r in units.items()}
+        run.metrics["drift"] = {u: {k: round(v["auroc"], 4) for k, v in r.get("auditors", {}).items()}
+                                for u, r in drift.items()}
+    print(report_text(res))
 
 
 if __name__ == "__main__":

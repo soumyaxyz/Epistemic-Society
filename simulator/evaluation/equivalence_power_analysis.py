@@ -1,4 +1,11 @@
-"""Locks the four Experimental Setup placeholders manuscript §5 still
+"""RETIRED for δ (2026-11-09): realism is no longer an equivalence test. The
+sealed protocol reports auditor AUROC, Δ, ROC and TPR at low FPR with
+intervals, beside a real-vs-real drift reference, with no margin
+(simulator/evaluation/soft_report.py, sealed_e2e.py). The δ = 0.13
+derivation below is kept as the record of where that number came from; no
+protocol code imports it. ε and u_min (epistemic axis) are unaffected.
+
+Locks the four Experimental Setup placeholders manuscript §5 still
 carries as `[number]`/`[δ]`/`[ϵ]`/`[u_min]` (PLAN.md's "the locked run-
 count/δ/ε/u_min in Experimental Setup" -- one of the two placeholders
 flagged as a pure decision, not an experiment, closeable independent of
