@@ -38,6 +38,7 @@ class BuildResult:
     groups: dict[str, list[str]] = field(default_factory=dict)
     priors_used: dict[str, list[str]] = field(default_factory=dict)
     automated: dict[str, AutomatedIdentity] = field(default_factory=dict)
+    fidelity: dict[str, str] = field(default_factory=dict)  # agent -> high | low | list | automated
 
 
 def load_spec(path: str | Path) -> dict:
@@ -63,13 +64,29 @@ def _merge(base: dict, over: dict | None) -> dict:
     return out
 
 
+def _is_llm(slot) -> bool:
+    return slot is not None and type(slot).__name__.startswith("LLM")
+
+
+def fidelity_of(a: dict, g: dict | None) -> str:
+    """high (full life loop) | low (reactive, simulator/engine/lofi.py); lists and automated are separate."""
+    if (g or {}).get("kind") == "list" or a.get("kind") == "list":
+        return "list"
+    if (g or {}).get("kind") == "automated" or a.get("kind") == "automated":
+        return "automated"
+    return a.get("fidelity") or (g or {}).get("fidelity") or "high"
+
+
 def build(spec: dict, *, seed: int | None = None, days: float | None = None, decision=None, writer=None,
-          reader=None, hawkes: bool | None = None) -> BuildResult:
+          reader=None, hawkes: bool | None = None, lofi_writer=None, lofi_reader="auto") -> BuildResult:
+    """Build the Simulation. Low-fidelity agents get `lofi_writer` (default:
+    the template writer) and `lofi_reader` ("auto": the run's reader unless it
+    is an LLM slot, then the identity reader): the cheap writer path."""
     errors = validate(spec)
     if errors:
         raise ScenarioError(errors)
     spec = copy.deepcopy(spec)
-    if spec.get("calibration") and not (spec["calibration"] or {}).get("applied"):
+    if (spec.get("calibration") or {}).get("profile") and not spec["calibration"].get("applied"):
         from simulator.scenario.calibration import apply_calibration
         spec = apply_calibration(spec)
     st = _merge(AUTHOR_PRIORS["setting"], spec.get("setting"))
@@ -114,6 +131,13 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
         gid = (g or {}).get("id")
         if gid:
             res.groups.setdefault(gid, []).append(a["id"])
+        fid = fidelity_of(a, g)
+        res.fidelity[a["id"]] = fid
+        if fid == "list":
+            org = orgs.get(a.get("org") or (g or {}).get("org") or "")
+            sim.add_list(a["id"], a.get("name"), subscribers=a.get("subscribers", []),
+                         domain=(org or {}).get("domain"), org=(org or {}).get("id"))
+            continue
         if (g or {}).get("kind") == "automated" or a.get("kind") == "automated":
             org = orgs.get(a.get("org") or (g or {}).get("org") or "")
             res.automated[a["id"]] = AutomatedIdentity(sim, a["id"], a.get("name"),
@@ -152,15 +176,29 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
         if p.tracked:
             res.tracked.append(p.agent_id)
 
-    _auto_relationships(profiles)
+    _auto_relationships(profiles, st.get("auto_relationships"))
     gen_decision = decision or gen.get("decision", "rule")
     hawkes = bool(gen.get("hawkes", False) if hawkes is None else hawkes)
+    sim.promote_decision = make_decision_model(gen_decision, sim.agents)
+    if lofi_reader == "auto":
+        lofi_reader = None if _is_llm(reader) else reader
+    lofi_defaults = defaults.get("lofi") or {}
+    lofi_cal = (spec.get("calibration") or {}).get("lofi") or {}
+    from simulator.engine.lofi import LofiDecision, LofiParams
     for a, g in entries:
         p = profiles.get(a["id"])
         if p is None:
             continue
-        model = make_decision_model(a.get("decision") or gen_decision, sim.agents)
         dom = (orgs.get(p.org) or {}).get("domain") if p.org else st.get("personal_domain", "mail.example.net")
+        if res.fidelity.get(p.agent_id) == "low":
+            reactive = dict(a.get("reactive") or {})
+            reactive["schedule"] = [dict(r, weekdays=parse_days(r.get("weekdays", r.get("weekday", "Mon"))))
+                                    for r in reactive.get("schedule", []) or []]
+            params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal)
+            sim.add_lofi_agent(p, params, decision=LofiDecision(params.reply), writer=lofi_writer,
+                               reader=lofi_reader, domain=dom)
+            continue
+        model = make_decision_model(a.get("decision") or gen_decision, sim.agents)
         rt = sim.add_agent(p, decision=model, writer=writer, reader=reader, hawkes=hawkes, domain=dom)
         for r in a.get("recurring", []) or []:
             rt.recurring.append({"id": f"{p.agent_id}.{r['id']}", "description": r["description"],
@@ -168,11 +206,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                                  "counterpart": r.get("counterpart"), "topics": r.get("topics", []),
                                  "weight": r.get("weight", 0.6), "effort": r.get("effort", 1),
                                  "lead_days": r.get("lead_days", 1)})
-    for pa in profiles.values():
-        # colleagues can find each other in the company directory
-        for pb in profiles.values():
-            if pa.org and pa.org == pb.org and pa.agent_id != pb.agent_id:
-                sim.address_book[pa.agent_id].add(pb.agent_id)
+    # colleagues find each other in the company directory: Simulation._channel_policy checks sim.org_of
     sim.open_addressing = False
 
     # ---- personal facts, initial knowledge, commitments
@@ -267,30 +301,45 @@ def _effect(c: dict, cal: Calendar, tz: str) -> dict | None:
     return eff
 
 
-def _auto_relationships(profiles: dict[str, AgentProfile]) -> None:
+AUTO_REL_DEFAULTS = {"manager": True, "same_department": True, "same_org": True, "reciprocal": True}
+
+
+def _auto_relationships(profiles: dict[str, AgentProfile], opts: dict | None = None) -> None:
     """Org-structure defaults (author prior): manager/report ties, same
     department colleagues, same org acquaintances; explicit ties win.
-    Explicit ties are made reciprocal when the other side has none."""
+    Explicit ties are made reciprocal when the other side has none.
+    `setting.auto_relationships` switches each rule off (a sparse, partly
+    one-way network authors every tie explicitly)."""
     from simulator.agents.profile import REL_TYPES
+    o = {**AUTO_REL_DEFAULTS, **(opts or {})}
     ps = list(profiles.values())
-    for p in ps:
-        if p.manager and p.manager in profiles:
-            p.relationships.setdefault(p.manager, Relationship(p.manager, "manager"))
-            profiles[p.manager].relationships.setdefault(p.agent_id, Relationship(p.agent_id, "report"))
-    for p in ps:
-        for q in ps:
-            if p is q or q.agent_id in p.relationships or not p.org or p.org != q.org:
-                continue
-            if p.department and p.department == q.department:
-                p.relationships[q.agent_id] = Relationship(q.agent_id, "colleague", 0.6)
-            else:
-                p.relationships[q.agent_id] = Relationship(q.agent_id, "colleague", 0.3)
-    for p in ps:
-        for other, r in list(p.relationships.items()):
-            q = profiles.get(other)
-            if q is not None and p.agent_id not in q.relationships:
-                recip = REL_TYPES.get(r.type, {}).get("reciprocal", r.type)
-                q.relationships[p.agent_id] = Relationship(p.agent_id, recip, r.weight, dict(r.relevance))
+    if o["manager"]:
+        for p in ps:
+            if p.manager and p.manager in profiles:
+                p.relationships.setdefault(p.manager, Relationship(p.manager, "manager"))
+                profiles[p.manager].relationships.setdefault(p.agent_id, Relationship(p.agent_id, "report"))
+    if o["same_department"] or o["same_org"]:
+        by_org: dict[str, list[AgentProfile]] = {}
+        for p in ps:
+            if p.org:
+                by_org.setdefault(p.org, []).append(p)
+        for members in by_org.values():
+            for p in members:
+                for q in members:
+                    if p is q or q.agent_id in p.relationships:
+                        continue
+                    if p.department and p.department == q.department:
+                        if o["same_department"]:
+                            p.relationships[q.agent_id] = Relationship(q.agent_id, "colleague", 0.6)
+                    elif o["same_org"]:
+                        p.relationships[q.agent_id] = Relationship(q.agent_id, "colleague", 0.3)
+    if o["reciprocal"]:
+        for p in ps:
+            for other, r in list(p.relationships.items()):
+                q = profiles.get(other)
+                if q is not None and p.agent_id not in q.relationships:
+                    recip = REL_TYPES.get(r.type, {}).get("reciprocal", r.type)
+                    q.relationships[p.agent_id] = Relationship(p.agent_id, recip, r.weight, dict(r.relevance))
 
 
 def _schedule_event(sim, gms, ev: dict, cal: Calendar, tz: str, profiles, orgs, res: BuildResult) -> None:
@@ -311,12 +360,15 @@ def _schedule_event(sim, gms, ev: dict, cal: Calendar, tz: str, profiles, orgs, 
     gm = gms.get(scope_org) if channel == "org" and scope_org else gms["global"]
     witnesses = list(ev.get("visibility", []))
     if channel == "org":
+        # the memo reaches the organization's full agents; low-fidelity members learn only by reading mail
         for o in ev.get("orgs", []):
-            witnesses += [a for a, p in profiles.items() if p.org == o and
+            witnesses += [a for a, p in profiles.items() if p.org == o and res.fidelity.get(a, "high") == "high" and
                           (not ev.get("teams") or p.department in ev["teams"])]
     ids = gm.originate_event(ev["id"], t, claims, visibility=tuple(dict.fromkeys(witnesses)),
                              affected_entities=tuple(ev.get("affected", [])))
     changes = ev.get("changes", []) or []
+    for aid in ev.get("promote", []) or []:  # the event makes these low-fidelity agents central
+        sim.at(t, lambda aid=aid: sim.promote(aid, reason=ev["id"]))
 
     def at_time():
         new_ids = []

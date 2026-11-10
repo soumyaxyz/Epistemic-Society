@@ -52,6 +52,8 @@ def make_slots(a) -> dict:
             raise SystemExit("--reader llm needs --llm-url")
         from simulator.slots.reader import LLMReader
         kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat, no_think=a.llm_no_think, seed=a.seed)
+    if getattr(a, "lofi_writer", "template") == "same" and "writer" in kw:
+        kw["lofi_writer"] = kw["writer"]  # low-fidelity agents use the run's writer too (default: template)
     return kw
 
 
@@ -78,6 +80,8 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--calibration", default=None,
                     help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
     ap.add_argument("--archetypes", default="off", choices=["off", "sampled", "by_role"])
+    ap.add_argument("--lofi-writer", default="template", choices=["template", "same"],
+                    help="writer of low-fidelity agents: the cheap template path, or the run's writer")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
@@ -95,7 +99,7 @@ def main(argv: list[str] | None = None) -> dict:
         run.notes["author_priors"] = {"profile": AUTHOR_PRIORS, "priority": PRIORS, "scenario": SCEN_PRIORS,
                                       "used_by_agent": res.priors_used}
         t_build = time.time() - t0
-        res.sim.run(until=res.end)
+        res.sim.run(until=res.end, plan_from=0.0)
         t_sim = time.time() - t0 - t_build
         stats = write_corpus(res, a.out, include_warmup=a.include_warmup, strip=not a.keep_tags)
         llm_logs = []
@@ -114,7 +118,7 @@ def main(argv: list[str] | None = None) -> dict:
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))
         run.metrics = {k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s",
-                                             "missed_deadlines", "misreadings")}
+                                             "missed_deadlines", "misreadings", "fidelity", "lofi")}
         run.notes["seed"] = a.seed
         if res.spec.get("calibration"):
             c = res.spec["calibration"]

@@ -103,6 +103,11 @@ class Simulation(DiscreteEventScheduler):
         self.phone_book: dict[str, set[str]] = defaultdict(set)
         self.record_access: dict[str, set[str]] = defaultdict(set)  # record store -> agents with write access
         self.runtimes: dict = {}
+        self.lofi: dict = {}  # low-fidelity (reactive) agents, simulator/engine/lofi.py
+        self.lists: dict[str, list[str]] = {}  # mailing list id -> subscribers (delivery expands the list)
+        self.org_of: dict[str, str | None] = {}  # agent -> organization (company directory for ChannelOK)
+        self.promote_decision = None  # decision model given to a promoted low-fidelity agent
+        self.promotions: list[dict] = []
         self.channels: dict = {}
         self.acquisition_listeners: list[Callable[[KnowledgeRecord, bool], None]] = []
         self.act_listeners: list[Callable[[SemanticAct], None]] = []
@@ -182,7 +187,10 @@ class Simulation(DiscreteEventScheduler):
     # ---------------------------------------------------------------- agents
     def add_person(self, agent_id: str, name: str | None = None, *, actor_type: str = "human",
                    style: str = "neutral", writer: Writer | None = None, reader: Reader | None = None,
-                   domain: str | None = None) -> SimPerson | None:
+                   domain: str | None = None, instantiate: bool = True) -> SimPerson | None:
+        """Register an identity. `instantiate=False` (low-fidelity agents,
+        mailing lists) skips the TinyPerson persona object; the agent still
+        has a mailbox, ledgers and the same gate."""
         self.world.register_agent(agent_id)
         self.actor_types[agent_id] = actor_type
         self.names[agent_id] = name or agent_id
@@ -193,7 +201,7 @@ class Simulation(DiscreteEventScheduler):
             self.writers[agent_id] = writer
         if reader is not None:
             self.readers[agent_id] = reader
-        if actor_type == "automated":
+        if actor_type == "automated" or not instantiate:
             return None
         display = name or agent_id
         if TinyPerson.has_agent(display):
@@ -217,7 +225,63 @@ class Simulation(DiscreteEventScheduler):
             return None
         rt = AgentRuntime(self, profile, decision, hawkes=hawkes)
         self.runtimes[profile.agent_id] = rt
+        self.org_of[profile.agent_id] = profile.org
         return rt
+
+    def add_lofi_agent(self, profile, params=None, *, decision=None, writer: Writer | None = None,
+                       reader: Reader | None = None, domain: str | None = None):
+        """Register a low-fidelity agent: the same identity, profile, mailbox
+        and ledgers as a full agent, but no life loop and no persona object;
+        it wakes when mail reaches it (simulator/engine/lofi.py)."""
+        from simulator.engine.lofi import LofiParams, ReactiveAgent
+        self.add_person(profile.agent_id, profile.name, actor_type=profile.actor_type, style=profile.style,
+                        writer=writer, reader=reader, domain=domain, instantiate=False)
+        self.profiles[profile.agent_id] = profile
+        self.org_of[profile.agent_id] = profile.org
+        for other in profile.relationships:
+            self.address_book[profile.agent_id].add(other)
+            self.phone_book[profile.agent_id].add(other)
+        agent = ReactiveAgent(self, profile, params or LofiParams.from_layers(), decision)
+        self.lofi[profile.agent_id] = agent
+        return agent
+
+    def add_list(self, list_id: str, name: str | None = None, *, subscribers=(), domain: str | None = None,
+                 org: str | None = None) -> None:
+        """A mailing list: an automated identity whose address expands to its
+        subscribers at delivery. The list never reads or asserts; each
+        subscriber acquires content only by reading its own copy."""
+        self.add_person(list_id, name or list_id, actor_type="automated", style="list", domain=domain)
+        self.org_of[list_id] = org
+        self.lists[list_id] = list(dict.fromkeys(subscribers))
+        for s in self.lists[list_id]:
+            self.address_book[s].add(list_id)
+
+    def fidelity(self, agent_id: str) -> str:
+        if agent_id in self.lists:
+            return "list"
+        if self.actor_types.get(agent_id) == "automated":
+            return "automated"
+        if agent_id in self.runtimes:
+            return "high"
+        return "low" if agent_id in self.lofi else "none"
+
+    def promote(self, agent_id: str, *, decision=None, reason: str = "") -> None:
+        """Instantiate a low-fidelity agent as a full agent from now on: an
+        AgentRuntime on the same profile, ledgers and mailbox. Its unread mail
+        is picked up by the life loop; pending reactive wake-ups are void."""
+        from simulator.engine.life import AgentRuntime
+        lo = self.lofi.get(agent_id)
+        if lo is None or lo.promoted_at is not None:
+            return
+        t = self.env.now
+        lo.promoted_at = t
+        rt = AgentRuntime(self, lo.p, decision or self.promote_decision)
+        rt.sent_to.update(lo.sent_to)
+        rt.told = {k: set(v) for k, v in lo.told.items()}
+        self.runtimes[agent_id] = rt
+        self.promotions.append({"agent": agent_id, "t": t, "reason": reason})
+        self.world.record(Event(f"promote.{agent_id}", t, "PROMOTED", (agent_id,), (), (), (agent_id,)))
+        rt.start()
 
     def add_commitment(self, agent_id: str, kind: str, *, deadline: float | None = None, description: str = "",
                        counterpart: str | None = None, topics: tuple[str, ...] = (), weight: float = 0.6,
@@ -287,9 +351,12 @@ class Simulation(DiscreteEventScheduler):
                 if due is not None and due < t:
                     self._record_miss(c, due, None)
 
-    def run(self, until: float) -> None:
+    def run(self, until: float, *, plan_from: float | None = None) -> None:
         for rt in self.runtimes.values():
             rt.start()
+        start = self.env.now if plan_from is None else plan_from
+        for lo in self.lofi.values():
+            lo.plan(start, until)
         self.env.run(until=until)
 
     def address(self, agent_id: str) -> str:
@@ -306,7 +373,10 @@ class Simulation(DiscreteEventScheduler):
         if self.open_addressing:
             return True
         book = self.phone_book[agent_id] if channel == "call" else self.address_book[agent_id]
-        return all(r in book for r in recipients)
+        org = self.org_of.get(agent_id) if channel != "call" else None
+        # colleagues in the same organization find each other's address in the company directory
+        return all(r in book or (org is not None and self.org_of.get(r) == org and r not in self.lists)
+                   for r in recipients)
 
     # ----------------------------------------------------------- acquisition
     def acquire(self, agent_id: str, claim_id: str, t: float, *, source_event: str, mode: str,
@@ -552,17 +622,28 @@ class Simulation(DiscreteEventScheduler):
     def _deliver_email(self, msg: Message) -> None:
         t = self.env.now
         act = self.acts[msg.act_id]
+        targets: list[tuple[str, str | None]] = []
         for r in act.recipients:
+            targets.append((r, None))
+            for s in self.lists.get(r, ()):  # a list address expands to its subscribers
+                targets.append((s, r))
+        done = set()
+        for r, via in targets:
             box = self.mailboxes.get(r)
-            if box is None:
+            if box is None or r in done or (via is not None and (r == msg.sender or r in act.recipients)):
                 continue
+            done.add(r)
             box.add(msg.message_id, "inbox", t)
+            if via is not None:
+                act.receptions[r] = Reception(r, role="list")
             act.receptions[r].t_received = t
             self.world.record(Event(f"deliver.{msg.message_id}.{r}", t, "EMAIL_DELIVERED", (msg.sender,), (r,), (),
                                     (r,), causal_parent=f"act.{act.act_id}", channel="email", act_id=act.act_id))
             rt = self.runtimes.get(r)
             if rt is not None:
                 rt.on_mail(msg)
+            elif r in self.lofi:
+                self.lofi[r].on_mail(msg, via)
 
     def reader_view(self, agent_id: str, t: float) -> ReaderView:
         return ReaderView(agent_id=agent_id, known=self.ledger.H(agent_id, t), believed=self.beliefs.B(agent_id, t),

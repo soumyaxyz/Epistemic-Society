@@ -6,8 +6,10 @@ behavioral priors of every human agent. Without a `calibration` section a
 scenario runs on the hand-set priors (the "uncalibrated" arm).
 
   calibration:
-    profile: enron_v1          # name under calibration/profiles, or a path
+    profile: enron_v1          # name under calibration/profiles, or a path (no profile: no overlay)
     archetypes: off            # off | sampled | by_role
+    moments_suffix: _meridian  # scenario-specific simulated moments (profile["moments_meridian"])
+    lofi_profile: enron_v1_lofi  # low-fidelity overlay (default: <profile>_lofi)
     role_map: {trader: enron_high-log_per_window_high-reply_share}   # by_role only
     seed: 0                    # archetype sampling seed (a scenario property)
 
@@ -96,6 +98,59 @@ def assign_archetypes(humans: list[dict], profile: dict, mode: str, role_map: di
     return out
 
 
+LOFI_MAX_PER_MONTH = 60.0  # heavier senders are broadcast identities (lists, automated), not people
+LOFI_MAX_TO, LOFI_MAX_CC = 5, 3  # likewise for recipient counts of a low-fidelity person's own mail
+
+
+def apply_lofi(lofi: list[dict], P: dict, ref: str | None, tracked_ids) -> tuple[dict, str]:
+    """Low-fidelity overlay (calibration/fit_lofi.py, D_G-train core): shared
+    reply model, read latency, recipient counts and 7x24 shape go into
+    calibration.lofi (one copy); each agent's initiation_per_month is the
+    rank-preserving quantile map of its authored `activity` (or authored
+    rate) onto the non-custodian per-window volume distribution, scaled so
+    that all low-fidelity agents together originate the measured ratio of
+    non-custodian new mail to custodian-sent mail."""
+    name = ref or f"{P.get('name', 'enron_v1')}_lofi"
+    L = load_profile(name)
+    ib = L["inbound"]
+    # A person's own mail: the broadcast tail of the To/Cc counts (Enron's announcements and list traffic)
+    # belongs to list and automated identities, so person-to-person counts are truncated and renormalized.
+    def trunc(d, k):
+        s = sum(d[:k])
+        return [round(x / s, 4) for x in d[:k]]
+    shared = {"reply": L["reply"], "latency_h_quantiles": L["latency_h_quantiles"],
+              "n_to_dist": trunc(ib["n_to_dist"], LOFI_MAX_TO), "cc_share": ib["cc_share"],
+              "n_cc_dist": trunc(ib["n_cc_dist"], LOFI_MAX_CC), "weekly_shape": ib["weekly_shape"]}
+    if P["pooled"].get("reply_all") is not None:
+        shared["reply_all"] = P["pooled"]["reply_all"]
+    def act(a):
+        r = a.get("reactive") or {}
+        return float(r.get("activity", r.get("initiation_per_month", 1.0)))
+    order = sorted(lofi, key=lambda a: (act(a), a["id"]))
+    u = {a["id"]: (i + 0.5) / len(order) for i, a in enumerate(order)}
+    qs = L["inbound"]["volume_per_window_quantiles"]
+    levels = L.get("quantile_levels") or list(np.linspace(0, 1, len(qs)))
+    raw = {a["id"]: min(float(np.interp(u[a["id"]], levels, qs)), LOFI_MAX_PER_MONTH) for a in lofi}
+    vol = P["pooled"]["volume_per_window"]["sorted"]
+    # Enron sees non-custodian mail only where it reaches a custodian: aim the visible part at the
+    # measured ratio, using the share of each agent's tie weight that points at a tracked agent.
+    tracked = set(tracked_ids)
+    vis = []
+    for a in lofi:
+        ties = [(r.get("to"), float(r.get("weight") or 0.4)) for r in a.get("relationships", []) or []]
+        tot = sum(w for _, w in ties)
+        vis.append(sum(w for x, w in ties if x in tracked) / tot if tot else 0.0)
+    f_visible = max(float(np.mean(vis)), 0.05)
+    target = ib["new_per_custodian_sent"] * len(tracked) * float(np.mean(vol)) / f_visible
+    scale = target / max(sum(raw.values()), 1e-9)
+    for a in lofi:
+        r = dict(a.get("reactive") or {})
+        r["initiation_per_month"] = round(raw[a["id"]] * scale, 4)
+        a["reactive"] = r
+    shared["_scale"], shared["_f_visible"] = round(scale, 5), round(f_visible, 4)
+    return shared, name
+
+
 def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     spec = copy.deepcopy(spec)
     cal = dict(spec.get("calibration") or {})
@@ -104,10 +159,14 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     seed = int(cal.get("seed", 0))
     defaults = (spec.get("defaults") or {}).get("traits") or {}
     entries = all_agent_entries(spec)
-    humans = [a for a, g in entries if (g or {}).get("kind") != "automated" and a.get("kind") != "automated"]
+    from simulator.scenario.loader import fidelity_of
+    humans = [a for a, g in entries if fidelity_of(a, g) == "high"]
+    lofi = [a for a, g in entries if fidelity_of(a, g) == "low"]
     arch_of = assign_archetypes(humans, P, mode, cal.get("role_map"), seed)
     use_arch = mode != "off" or any(a.get("archetype") for a in humans)
-    mom = P.get("moments_arch" if use_arch else "moments", {})
+    # simulated moments are scenario-specific: `moments_suffix` selects e.g. moments_meridian
+    mkey = "moments_arch" if use_arch else "moments"
+    mom = P.get(mkey + str(cal.get("moments_suffix", ""))) or P.get(mkey, {})
 
     hand = {a["id"]: float((a.get("traits") or {}).get("initiation_rate", defaults.get("initiation_rate",
                                                                                     Traits().initiation_rate)))
@@ -149,6 +208,9 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     gen = dict(spec.get("generation") or {})
     gen["decision"] = {"type": "statistical", "weights": dec}
     spec["generation"] = gen
+    if lofi:
+        cal["lofi"], cal["lofi_profile"] = apply_lofi(lofi, P, cal.get("lofi_profile"),
+                                                      [a["id"] for a, _ in entries if a.get("tracked")])
     cal.update({"applied": applied, "profile_name": P.get("name"), "profile_version": P.get("version"),
                 "moments": mom, "archetypes": mode})
     cal.pop("profile_data", None)

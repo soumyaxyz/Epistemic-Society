@@ -13,8 +13,10 @@ A scenario is one YAML file. Sections:
   defaults     overrides of the author priors below (traits, schedule)
   agents       tracked agents (K) and any other individually listed people
   groups       outside groups M1..Mj: kind people | institution_staff |
-               automated, an optional org, and members (agent entries;
-               automated members carry `rules`)
+               automated | list, an optional org, an optional fidelity
+               (high | low, inherited by members), and members (agent
+               entries; automated members carry `rules`, list members
+               `subscribers`)
   claims       world content: id, content, topics, category, kind, true,
                protected, codename, implies
   timeline     exogenous events (GameMaster): id, at, category, severity,
@@ -37,7 +39,19 @@ relevance}], commitments [{id, kind, description, deadline, counterpart,
 topics, weight, effort, not_before, task}], recurring [{id, description,
 weekday, hour, counterpart, topics, weight, lead_days}], knowledge [claim
 ids], personal_facts [{id, content, topics, protected}], traits, style,
-ties_places, decision, intent_mix, archetype, weekly_rates (7x24).
+ties_places, decision, intent_mix, archetype, weekly_rates (7x24),
+fidelity (high: full life loop; low: reactive, simulator/engine/lofi.py),
+reactive (low fidelity: reply {intercept, weights}, latency_h_quantiles,
+p_read, p_read_list, reply_all, initiation_per_month, activity (volume
+rank in (0,1) for the calibration overlay), n_to_dist, cc_share,
+n_cc_dist, weekly_shape, intent_mix, schedule [{every: weekly|monthly,
+weekdays, day, hour, to, speech_act, content, topics, category}]),
+subscribers (list members).
+
+setting may also carry auto_relationships {manager, same_department,
+same_org, reciprocal} (each default true) and observe (humans | tracked:
+which senders the structural evaluation treats as observable).
+Timeline events may carry promote: [low-fidelity agent ids].
 
 Every field has a default; `AUTHOR_PRIORS` below plus
 simulator.agents.profile.AUTHOR_PRIORS and simulator.engine.priority.PRIORS
@@ -62,8 +76,12 @@ TOP_LEVEL = {"scenario", "setting", "taxonomy", "organizations", "defaults", "ag
              "timeline", "scripted", "generation", "calibration"}
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
-                "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates"}
-GROUP_KINDS = {"people", "institution_staff", "automated"}
+                "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates",
+                "fidelity", "reactive", "subscribers"}
+GROUP_KINDS = {"people", "institution_staff", "automated", "list"}
+FIDELITY = {"high", "low"}
+REACTIVE_FIELDS = {"reply", "latency_h_quantiles", "p_read", "p_read_list", "reply_all", "initiation_per_month",
+                   "activity", "n_to_dist", "cc_share", "n_cc_dist", "weekly_shape", "intent_mix", "schedule"}
 CHANNELS = {"news", "records", "direct", "org"}
 SCOPES = {"world", "nation", "city", "org", "team", "personal"}
 COMMITMENT_KINDS = {"task", "appointment", "request", "question"}

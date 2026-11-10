@@ -8,8 +8,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from simulator.agents.profile import REL_TYPES
 from simulator.scenario.schema import (
-    AGENT_FIELDS, CHANNELS, COMMITMENT_KINDS, GROUP_KINDS, SCOPES, TOP_LEVEL, all_agent_entries, categories_of,
-    topics_of,
+    AGENT_FIELDS, CHANNELS, COMMITMENT_KINDS, FIDELITY, GROUP_KINDS, REACTIVE_FIELDS, SCOPES, TOP_LEVEL,
+    all_agent_entries, categories_of, topics_of,
 )
 
 
@@ -165,6 +165,22 @@ def validate(spec: dict) -> list[str]:
                 for to in rule.get("to", []) or []:
                     if to not in agent_ids:
                         errs.append(f"automated {aid}: rule recipient {to!r} unknown")
+        fid = a.get("fidelity") or (g or {}).get("fidelity")
+        if fid is not None and fid not in FIDELITY:
+            errs.append(f"agent {aid}: fidelity must be one of {sorted(FIDELITY)}")
+        for k in (a.get("reactive") or {}):
+            if k not in REACTIVE_FIELDS:
+                errs.append(f"agent {aid}: unknown reactive field {k!r}")
+        for rule in (a.get("reactive") or {}).get("schedule", []) or []:
+            if rule.get("every", "weekly") not in ("weekly", "monthly"):
+                errs.append(f"agent {aid}: reactive schedule 'every' must be weekly or monthly")
+            for to in rule.get("to", []) or []:
+                if to not in agent_ids:
+                    errs.append(f"agent {aid}: reactive schedule recipient {to!r} unknown")
+        if (g or {}).get("kind") == "list" or a.get("kind") == "list":
+            for s in a.get("subscribers", []) or []:
+                if s not in agent_ids:
+                    errs.append(f"list {aid}: unknown subscriber {s!r}")
         sched = a.get("schedule") or {}
         for u in sched.get("unavailable", []) or []:
             if _dt(u.get("from")) is None or _dt(u.get("to")) is None:
@@ -181,6 +197,9 @@ def validate(spec: dict) -> list[str]:
                 if x not in agent_ids:
                     errs.append(f"org {o['id']} meeting {m.get('id')}: unknown attendee {x!r}")
 
+    low_ids = {a.get("id") for a, g in entries
+               if (a.get("fidelity") or (g or {}).get("fidelity")) == "low"
+               and (g or {}).get("kind") not in ("automated", "list")}
     ev_ids = set()
     for ev in spec.get("timeline", []) or []:
         eid = ev.get("id")
@@ -205,6 +224,9 @@ def validate(spec: dict) -> list[str]:
         for x in [*(ev.get("visibility") or []), *(ev.get("affected") or [])]:
             if x not in agent_ids:
                 errs.append(f"timeline {eid}: unknown agent {x!r}")
+        for x in ev.get("promote") or []:
+            if x not in low_ids:
+                errs.append(f"timeline {eid}: promote needs a low-fidelity agent, got {x!r}")
         for o in ev.get("orgs") or []:
             if o not in orgs:
                 errs.append(f"timeline {eid}: unknown org {o!r}")
