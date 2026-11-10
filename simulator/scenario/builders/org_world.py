@@ -163,9 +163,9 @@ def check_brief(b: dict) -> list[str]:
         if e.get("category", "routine") not in cats:
             errs.append(f"timeline event {e.get('id')}: category {e.get('category')!r} not in categories")
         if e.get("scope", "world") not in SCOPES:
-            errs.append(f"timeline event {e.get('id')}: scope must be one of {sorted(SCOPES)}")
+            errs.append(f"timeline event {e.get('id')}: scope {e.get('scope')!r} must be one of {sorted(SCOPES)}")
         if e.get("channel", "news") not in CHANNELS:
-            errs.append(f"timeline event {e.get('id')}: channel must be one of {sorted(CHANNELS)}")
+            errs.append(f"timeline event {e.get('id')}: channel {e.get('channel')!r} must be one of {sorted(CHANNELS)}")
         for t in e.get("topics") or []:
             if t not in topics:
                 errs.append(f"timeline event {e.get('id')}: topic {t!r} is not in topics")
