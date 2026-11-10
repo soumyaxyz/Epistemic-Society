@@ -47,6 +47,48 @@ DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", 
 CC_INTENTS = {"routine_request", "fyi", "status_update", "coordinate", "question", "inform", "deliver"}
 # new-mail intents whose handler fixes the recipients; a calibrated To distribution tops them up
 TOPUP_INTENTS = {"social", "status_update", "task_done", "inform", "coordinate"}
+
+
+class Activity:
+    """A person's smooth activity level in [0, 1] (calibration.sample_activity).
+
+    The level at local time t is the person's own 7x24 send shape, read at t
+    minus their personal shift and that day's sampled shift (linear between
+    hourly cells, wrapping around the week), times their weekend multiplier
+    on Saturday and Sunday, divided by their weekday peak. No window and no
+    edge: at each check-in the agent is in working mode with probability
+    equal to the level, so acting is priority times activity in expectation."""
+
+    def __init__(self, spec: dict, key: str) -> None:
+        shape = [float(x) for x in spec["shape"]]
+        peak = max(shape[:120]) or 1.0
+        self.lvl = [x / peak for x in shape]
+        self.shift = float(spec.get("shift_h", 0.0))
+        self.day_sd = float(spec.get("day_sd", 0.0))
+        self.wm = float(spec.get("weekend_mult", 1.0))
+        self.busy_sigma = float(spec.get("busy_sigma", 0.0))
+        self.key = key
+        self._days: dict = {}
+
+    def _day(self, d) -> tuple[float, float]:
+        """That day's time shift ~ Normal(0, day_sd) and busyness ~ LogNormal with mean 1."""
+        hit = self._days.get(d)
+        if hit is None:
+            r = random.Random(f"{self.key}:{d.isoformat()}")
+            s = r.gauss(0.0, self.day_sd) if self.day_sd > 0 else 0.0
+            b = math.exp(r.gauss(-self.busy_sigma ** 2 / 2.0, self.busy_sigma)) if self.busy_sigma > 0 else 1.0
+            hit = self._days[d] = (s, b)
+        return hit
+
+    def level(self, local) -> float:
+        s, busy = self._day(local.date())
+        h = local.weekday() * 24 + local.hour + local.minute / 60.0 - self.shift - s - 0.5
+        i = math.floor(h)
+        f = h - i
+        v = (1.0 - f) * self.lvl[i % 168] + f * self.lvl[(i + 1) % 168]
+        if local.weekday() >= 5:
+            v *= self.wm
+        return min(1.0, max(0.0, v * busy))
 PERSONAL_PLANS = ["I'm taking Friday afternoon off", "I'll be out at a dentist appointment Tuesday morning",
                   "we're heading out of town this weekend", "I'm working from home tomorrow",
                   "I'm coaching my kid's soccer game Saturday", "I'm finally repainting the kitchen this weekend"]
@@ -88,6 +130,7 @@ class AgentRuntime:
                                             for row in profile.weekly_rates])
         else:
             self.baseline = WeeklyBaseline.from_schedule(profile.schedule, profile.traits.responsiveness)
+        self.activity = Activity(profile.activity, f"{sim.run_seed}:activity:{self.id}") if profile.activity else None
         self.hawkes, self.h_alpha, self.h_beta = hawkes, hawkes_alpha, hawkes_beta_min
         self.intents: list[Intent] = []
         self.deferred: dict[str, float] = {}
@@ -108,6 +151,16 @@ class AgentRuntime:
     # ------------------------------------------------------------- timing
     def mode(self, t: float) -> str:
         return self.p.schedule.mode(self.sim.calendar, t)
+
+    def act_mode(self, t: float) -> str:
+        """The mode this agent acts in now. With a sampled activity: working
+        with probability equal to the activity level, otherwise off hours;
+        unavailable periods (vacation, travel) are scenario facts and stay.
+        Without one: the schedule's mode."""
+        if self.activity is None or self.p.schedule.unavailable_reason(t) is not None:
+            return self.mode(t)
+        lvl = self.activity.level(self.sim.calendar.local(t, self.p.schedule.tz))
+        return "working" if self.rng.random() < lvl else "off_hours"
 
     def rate(self, t: float) -> float:
         """Check-ins per hour at t: weekly baseline in local time, holidays
@@ -188,7 +241,7 @@ class AgentRuntime:
                 if c.kind == "appointment" and c.deadline is not None and 0 <= c.deadline - t <= 3 * 1440:
                     self.intents.append(Intent("cancel", t, clip(imp + 0.1), c.topics, "personal",
                                                data={"commitment": c.commitment_id}))
-        mode = self.mode(t)
+        mode = self.act_mode(t)
         if imp >= PRIORS["interrupt"][mode] and mode != "working":
             self.interrupt(f"impact {imp:.2f} from {rec.fact_id}")
 
@@ -299,7 +352,7 @@ class AgentRuntime:
 
     def check_in(self) -> None:
         sim, t = self.sim, self.sim.env.now
-        mode = self.mode(t)
+        mode = self.act_mode(t)
         since = 0.0 if self.last_checkin is None else t - self.last_checkin
         for name in ("news", "records"):
             ch = sim.channels.get(name)

@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import copy
 import json
+import hashlib
 import random
 from pathlib import Path
 
@@ -67,6 +68,36 @@ def load_profile(ref: str | Path) -> dict:
 def handset_weekly_mean() -> float:
     b = WeeklyBaseline.from_schedule(Schedule())
     return float(np.mean(b.rates))
+
+
+def _rng(key: str) -> np.random.Generator:
+    return np.random.default_rng(int(hashlib.sha1(key.encode()).hexdigest()[:15], 16))
+
+
+def sample_activity(pop: dict, shape: np.ndarray, key: str) -> dict:
+    """One person's activity, drawn from the population (D_G-train fit):
+    their own 7x24 send shape (the archetype shape with Dirichlet noise), a
+    personal time shift ~ Normal(0, shift_sd) hours, a day-to-day shift sd
+    ~ LogNormal, and a weekend multiplier ~ LogNormal with mean 1. The engine
+    (life.py Activity) turns these into a smooth activity level in [0, 1]."""
+    r = _rng(key)
+    own = jitter_rhythm(shape, float(pop.get("rhythm_kappa") or 0.0), key + ":shape")
+    ws = float(pop.get("weekend_sigma", 0.0))
+    return {"shape": [round(float(x), 5) for x in own.ravel()],
+            "shift_h": round(float(r.normal(0.0, pop.get("shift_sd", 0.0))), 3),
+            "day_sd": round(float(r.lognormal(np.log(pop.get("day_sd_median", 1e-9)), pop.get("day_sd_sigma", 0.0))), 3),
+            "weekend_mult": round(float(r.lognormal(-ws * ws / 2.0, ws)) if ws > 0 else 1.0, 4),
+            "busy_sigma": float(pop.get("busy_sigma", 0.0))}
+
+
+def jitter_rhythm(rates: np.ndarray, kappa: float, key: str) -> np.ndarray:
+    """A person's own 7x24 check-in shape: Dirichlet(kappa * archetype shape),
+    rescaled to the archetype's total. kappa <= 0 keeps the archetype shape."""
+    if kappa <= 0:
+        return rates
+    p = rates.ravel() / rates.sum()
+    x = _rng(key).dirichlet(np.maximum(kappa * p, 1e-3))
+    return (x * rates.sum()).reshape(rates.shape)
 
 
 def _quantile(sorted_vals: list[float], u: float) -> float:
@@ -178,6 +209,8 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     wmean = handset_weekly_mean()
     vscale = float(mom.get("volume_scale", 0.5))
     resp = float(mom.get("responsiveness", 1.0))
+    # per-person schedules: scenario override, else the profile's fitted population (None: authored schedules)
+    spop = cal.get("schedule_population", P.get("schedule_population"))
     applied = {}
     for a in humans:
         arch = arch_of[a["id"]]
@@ -192,7 +225,14 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
             "reply_all": pooled.get("reply_all") if pooled.get("reply_all") is not None else Traits().reply_all,
         })
         a["traits"] = traits
-        a["weekly_rates"] = [[round(x * wmean, 5) for x in row] for row in b["weekly_rates"]]
+        rates = np.asarray(b["weekly_rates"], dtype=float)
+        if spop:
+            # acting follows the person's sampled activity level (life.py Activity); looking at mail
+            # (check-ins) spreads wider than acting, so check-ins use the flattened shape
+            a["activity"] = sample_activity(spop, rates, f"{seed}:activity:{a['id']}")
+            lam = float(spop.get("rhythm_flatten") or 0.0)
+            rates = (1.0 - lam) * rates + lam * rates.mean()
+        a["weekly_rates"] = [[round(float(x) * wmean, 5) for x in row] for row in rates]
         q = b.get("question_share_new") or pooled["question_share_new"]
         mix = dict(a.get("intent_mix") or DEFAULT_INTENT_MIX)
         ob = sum(v for k, v in mix.items() if k in OBLIGATING_INTENTS)

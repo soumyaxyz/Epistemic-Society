@@ -164,7 +164,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                          traits=traits, style=a.get("style", "neutral"), ties_places=tuple(a.get("ties_places", ())),
                          tracked=bool(a.get("tracked")), intent_mix=a.get("intent_mix") or dict(DEFAULT_INTENT_MIX),
                          nouns={**nouns, **(a.get("nouns") or {})}, group=gid,
-                         weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"))
+                         weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"),
+                         activity=a.get("activity"))
         if not a.get("concerns"):
             used.append("concerns")
         if not a.get("intent_mix"):
