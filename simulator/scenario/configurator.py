@@ -123,6 +123,17 @@ def autofix(b: dict) -> list[str]:
         if isinstance(c, str) and c not in cats:
             cats.append(c)
             done.append(f"added category {c!r}")
+    from simulator.agents.profile import REL_TYPES
+    for kd, v in (b.get("external_kinds") or {}).items():
+        rt = v.get("rel_type")
+        if rt is not None and rt not in REL_TYPES:
+            new = "collaborator" if "collab" in str(rt) or "partner" in str(rt) or "peer" in str(rt) else "vendor"
+            done.append(f"external kind {kd}: rel_type {rt!r} -> {new}")
+            v["rel_type"] = new
+    for t in b.get("extra_ties") or []:
+        if t.get("type", "colleague") not in REL_TYPES:
+            done.append(f"extra tie: type {t.get('type')!r} -> colleague")
+            t["type"] = "colleague"
     from simulator.scenario.schema import parse_days
     for bc in b.get("broadcasters") or []:
         try:
@@ -172,8 +183,12 @@ def try_build(b: dict) -> tuple[dict | None, list[str]]:
     errs = validate(spec)
     if errs:
         return None, errs[:30]
-    try:  # a trial build of the simulation catches what the static checks miss
+    try:
         from simulator.scenario.loader import build
+    except ImportError as e:  # an environment without the engine's dependencies: the static checks stand
+        print(f"[configurator] trial build skipped ({e})", file=sys.stderr)
+        return spec, []
+    try:  # a trial build of the simulation catches what the static checks miss
         build(spec, seed=0)
     except Exception as e:  # noqa: BLE001 - any build failure goes back to the refine loop
         return None, [f"simulation build error: {type(e).__name__}: {e}"]
@@ -214,10 +229,13 @@ class Configurator:
                                      f"This brief has problems:\n{json.dumps(brief, indent=1)}\n\nProblems:\n- "
                                      + "\n- ".join(errs) + "\n\nReturn the complete corrected brief."}])
 
-    def settle(self, brief: dict, overrides: dict) -> tuple[dict, dict]:
-        """Refine until the brief builds into a valid spec (or the round limit)."""
+    def settle(self, brief: dict, overrides: dict, fix=None) -> tuple[dict, dict]:
+        """Refine until the brief builds into a valid spec (or the round limit). `fix` (brief -> brief) is
+        re-applied every round, so deterministic edits survive the LLM's repairs."""
         for rnd in range(self.max_rounds + 1):
             brief = apply_overrides(brief, **overrides)
+            if fix is not None:
+                brief = fix(brief)
             for msg in autofix(brief):
                 print(f"[configurator] autofix: {msg}", file=sys.stderr)
             spec, errs = try_build(brief)

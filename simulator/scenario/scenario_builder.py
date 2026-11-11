@@ -109,13 +109,16 @@ SETTINGS_SCHEMA = {
 
 PLAN_RULES = """TASK: plan. You read an author's request for an email simulation and report ONLY what it states, as JSON.
 - organizations: every organization the request names or counts ("three universities" -> three entries). id snake_case;
-  name: the name given, or an invented fictional name that fits; kind: university, company, hospital, agency, ...
-  n_tracked: tracked people (mailboxes) in it if stated or implied ("five at each" -> 5), else null.
+  name: the name the author gives; otherwise an invented FICTIONAL name that fits (never a real institution's name);
+  kind: university, company, hospital, agency, ...
+  n_tracked: tracked people (mailboxes) in THIS organization if stated or implied ("five at each" -> 5), else null.
+  A total over all organizations ("fifty people across three universities") goes in total_tracked, not n_tracked.
 - people: individuals the author singles out (by letter, name or description), each with its organization id; key: the
   author's label (A, B, ...) or a short one (P1, P2, ...). Do not invent people the author did not single out.
 - total_tracked, place, timezone (IANA), start (YYYY-MM-DD), days: only if stated, else null.
-- extra_questions: up to three short questions you need answered to build this world that a standard interview about
-  setting, events, organizations, people and ties would miss. May be empty.
+- extra_questions: up to three short questions about the simulated world itself (its people, work, relationships or
+  events) that a standard interview about setting, events, organizations, people and ties would miss. Never ask why the
+  author wants the simulation or how the people are tracked. Usually empty.
 Return only the JSON object."""
 
 SETTINGS_RULES = """TASK: settings. Turn an interview about an email simulation into settings, as JSON.
@@ -218,6 +221,11 @@ class ScenarioBuilder:
         p = self._call("plan", PLAN_RULES, f"Request:\n{request}", PLAN_SCHEMA)
         for o in p.get("organizations") or []:
             o["id"] = slug(o.get("id") or o["name"], 20)
+        orgs = p.get("organizations") or []
+        tot = p.get("total_tracked")
+        if tot and orgs and all(o.get("n_tracked") for o in orgs) and sum(o["n_tracked"] for o in orgs) != tot:
+            for o in orgs:  # the counts contradict the stated total: the total wins, split as evenly as possible
+                o["n_tracked"] = None
         if p.get("total_tracked") and any(o.get("n_tracked") is None for o in p["organizations"]):
             free = p["total_tracked"] - sum(o.get("n_tracked") or 0 for o in p["organizations"])
             open_ = [o for o in p["organizations"] if o.get("n_tracked") is None]
@@ -247,8 +255,7 @@ class ScenarioBuilder:
         cfg = CF.Configurator(self.url, self.model, log=self.log, seed=self.seed * 100 + len(self._drafts),
                               max_rounds=self.max_rounds, chat_fn=self.chat_fn)
         b = cfg.draft(desc)
-        b = fix_member(b, o, s, [])
-        b, _ = cfg.settle(b, {})
+        b, _ = cfg.settle(b, {}, fix=lambda x: fix_member(x, o, s, [], final=False))
         self._drafts[key] = copy.deepcopy(b)
         return b
 
@@ -274,9 +281,10 @@ def _rename_dept(b: dict, old: str, new: str) -> dict:
     return b
 
 
-def fix_member(b: dict, o: dict, s: dict, people: list[dict]) -> dict:
+def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True) -> dict:
     """Deterministic fix-ups of an LLM-drafted organization brief: ids unique in the world, the interview's scale
-    and levels, pinned people; world content (facts, events) lives in the composite."""
+    and levels, pinned people; world content (facts, events) lives in the composite. Idempotent except the
+    outward scaling of outside-contact counts, which only the final pass (final=True) applies."""
     b = copy.deepcopy(b)
     oid = o["id"]
     pre = oid[:6] + "_"
@@ -298,8 +306,9 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict]) -> dict:
             L["id"] = slug(f"list_{pre}{L['id'].removeprefix('list_')}", 40)
     ins = LEVELS["insularity"][o.get("insularity") or "medium"]
     outward = LEVELS["outward"][o.get("outward") or "medium"]
-    for v in (b.get("departments") or {}).values():
-        v["external"] = {k: round(float(x) * outward, 2) for k, x in (v.get("external") or {}).items()}
+    if final:
+        for v in (b.get("departments") or {}).values():
+            v["external"] = {k: round(float(x) * outward, 2) for k, x in (v.get("external") or {}).items()}
     n_untracked = int(o.get("untracked_per_department") or DEFAULT_UNTRACKED)
     b["scale"] = {**(b.get("scale") or {}), "k": int(o["n_tracked"]), "internal_per_dept": n_untracked,
                   "p_in": ins["p_in"], "p_out": ins["p_out"], "own_dept_share": ins["own_dept_share"],
