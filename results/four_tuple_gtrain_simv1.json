@@ -1,0 +1,97 @@
+{
+ "real_G-train": {
+  "messages": 354414,
+  "reply_rate": 0.07144572696062503,
+  "reply_n": 212343,
+  "latency_p50_h": 2.433333333333333,
+  "to_new_mean": 2.017931800365822,
+  "cc_share": 0.17634432519601848,
+  "thread_len_mean": 3.950883451312636,
+  "external_share": 0.22201577112283902,
+  "volume_median": 42.0,
+  "weekend_share": 0.026680754045487406,
+  "reciprocity": 0.35439303339441613,
+  "clustering": 0.293363731578589,
+  "path_length": 3.099298900041002,
+  "graph_nodes": 64.76666666666667,
+  "density": 0.06146762382779817,
+  "degree_norm_p50": 0.03508771929824561,
+  "correspondents_p50": 18.0,
+  "correspondents_mean": 32.1502624671916,
+  "correspondents_observable_mean": 3.3293963254593177
+ },
+ "meridian_2001": {
+  "per_seed": [
+   {
+    "reply_rate": 0.06341512672927396,
+    "ks_latency": 0.07636195775799202,
+    "reciprocity": 0.4094488188976378,
+    "path_length": 2.933061224489796,
+    "clustering": 0.1603758463758464,
+    "external_share": 0.2625603179108714
+   },
+   {
+    "reply_rate": 0.06688433758781043,
+    "ks_latency": 0.049854732967250265,
+    "reciprocity": 0.31746031746031744,
+    "path_length": 2.8620408163265307,
+    "clustering": 0.28241269841269845,
+    "external_share": 0.2461706783369803
+   },
+   {
+    "reply_rate": 0.06110562685093781,
+    "ks_latency": 0.06264673194085008,
+    "reciprocity": 0.37168141592920356,
+    "path_length": 3.1539115646258504,
+    "clustering": 0.19532644226521778,
+    "external_share": 0.26459483009003776
+   },
+   {
+    "reply_rate": 0.06822402502199199,
+    "ks_latency": 0.07405368672963931,
+    "reciprocity": 0.38596491228070173,
+    "path_length": 3.298469387755102,
+    "clustering": 0.18707924728332895,
+    "external_share": 0.24390919158361019
+   }
+  ],
+  "pooled_ks_latency": 0.06358546526107524
+ },
+ "gulfstar_2025": {
+  "per_seed": [
+   {
+    "reply_rate": 0.07736335018601545,
+    "ks_latency": 0.06083894730365652,
+    "reciprocity": 0.35384615384615387,
+    "path_length": 2.7412244897959184,
+    "clustering": 0.17772538572538568,
+    "external_share": 0.25392213829169086
+   },
+   {
+    "reply_rate": 0.08128342245989305,
+    "ks_latency": 0.06260520023880867,
+    "reciprocity": 0.302158273381295,
+    "path_length": 2.750204081632653,
+    "clustering": 0.32710559375265263,
+    "external_share": 0.275568743818002
+   },
+   {
+    "reply_rate": 0.07391844140960749,
+    "ks_latency": 0.052530097457460415,
+    "reciprocity": 0.3235294117647059,
+    "path_length": 2.5170068027210886,
+    "clustering": 0.28485471444655114,
+    "external_share": 0.27552834287971556
+   },
+   {
+    "reply_rate": 0.07730721213867281,
+    "ks_latency": 0.07119958764085288,
+    "reciprocity": 0.2926829268292683,
+    "path_length": 2.829081632653061,
+    "clustering": 0.304666195482522,
+    "external_share": 0.27032359905288084
+   }
+  ],
+  "pooled_ks_latency": 0.0532357657116804
+ }
+}
