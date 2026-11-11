@@ -497,6 +497,7 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--answers", type=Path, default=None, help="JSON {question id: answer}; absent ids take the default")
     ap.add_argument("--defaults", action="store_true", help="take every default (no questions)")
+    ap.add_argument("--ask", action="store_true", help="ask the questions even when stdin is not a terminal (containers)")
     ap.add_argument("--questions-only", action="store_true", help="print the questions (JSON) and stop")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--llm-url", default="http://localhost:8000/v1/chat/completions")
@@ -510,7 +511,7 @@ def main(argv=None) -> None:
     if a.questions_only:
         print(json.dumps({"plan": plan, "questions": qs}, indent=1))
         return
-    answers = json.loads(a.answers.read_text()) if a.answers else ({} if a.defaults or not sys.stdin.isatty() else None)
+    answers = json.loads(a.answers.read_text()) if a.answers else ({} if a.defaults or not (a.ask or sys.stdin.isatty()) else None)
     transcript = interview(qs, answers, input)
     changes: list[str] = []
     while True:
