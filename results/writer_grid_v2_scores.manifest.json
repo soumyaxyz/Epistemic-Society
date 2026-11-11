@@ -1,9 +1,9 @@
 {
- "run_id": "score_writer_grid_v2-20261108T220625-16081",
+ "run_id": "score_writer_grid_v2-20261109T001024-19345",
  "kind": "score_writer_grid_v2",
  "status": "ok",
  "error": null,
- "started": "2026-11-08T22:06:25-0500",
+ "started": "2026-11-09T00:10:24-0500",
  "wall_seconds": 0.0,
  "command": "simulator/evaluation/score_writer_grid.py --v2",
  "config": {
@@ -17,8 +17,8 @@
   ]
  },
  "code": {
-  "commit": "5f5af2e4e5439c780042f848d73d50ecc904eb01",
-  "dirty": false,
+  "commit": "266e10b4793ce3226269e3d0456aad57be8c185f",
+  "dirty": true,
   "branch": "writer-grid-v2"
  },
  "models": {},
@@ -61,8 +61,8 @@
  },
  "outputs": {
   "results/writer_grid_v2_scores.json": {
-   "sha256": "c3eedbf1088db526b2d8fd3c4517c06205cab328c52351add4f6f52ffe46d536",
-   "bytes": 31023
+   "sha256": "37965d14758449d567eeca9ace675ee7a2a104d4f83ae10835fceb1badbe48b2",
+   "bytes": 31057
   }
  },
  "metrics": {

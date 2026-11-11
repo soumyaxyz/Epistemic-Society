@@ -51,6 +51,11 @@ REL_TYPES: dict[str, dict] = {
                  "relevance": {"crisis": 0.05, "personal": 0.3, "social": 0.3, "routine": 0.5}},
     "institution": {"weight": 0.3, "reciprocal": "institution",
                     "relevance": {"crisis": 0.2, "routine": 0.6, "regulatory": 0.5, "market": 0.3}},
+    # posting to a mailing list the agent subscribes to (the list itself never acts)
+    "list": {"weight": 0.3, "reciprocal": "subscriber",
+             "relevance": {"crisis": 0.6, "personal": 0.0, "social": 0.1, "market": 0.6, "routine": 0.4,
+                           "regulatory": 0.5, "operations": 0.5}},
+    "subscriber": {"weight": 0.1, "reciprocal": "list", "relevance": {}},
 }
 DEFAULT_CATEGORY_RELEVANCE = 0.3
 

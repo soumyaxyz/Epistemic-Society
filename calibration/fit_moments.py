@@ -65,6 +65,11 @@ def fit(scenario: str, profile_path: Path, key: str, archetypes: str, seeds: lis
     tgt = {"rate": P["targets"]["reply_rate"], "lat": P["targets"]["latency_h"]["p50"],
            "vol": P["pooled"]["volume_per_window"]["actor_windows"]["p50"]}
     start = {"volume_scale": 0.5, "responsiveness": 1.0, "intercept_shift": 0.0}
+    base = P.get("moments_arch" if key.startswith("moments_arch") else "moments") or {}
+    if key not in ("moments", "moments_arch") and (P.get(key) or base):
+        # a scenario-specific fit continues from its own previous fit, else starts from the default fit
+        src = P.get(key) or base
+        start = {k: float(src.get(k, v)) for k, v in start.items()}
     prev = P.get(key) or {}
     mom = {k: float(prev.get(k, v)) for k, v in start.items()} if not restart else start
     trace = []
@@ -100,16 +105,19 @@ def main() -> None:
     ap.add_argument("--iters", type=int, default=6)
     ap.add_argument("--seeds", type=int, nargs="+", default=[100, 101, 102, 103])
     ap.add_argument("--only", choices=["moments", "moments_arch"], default=None)
+    ap.add_argument("--suffix", default="",
+                    help="store as moments<suffix> / moments_arch<suffix> (scenario-specific; the scenario selects "
+                         "them with calibration.moments_suffix)")
     a = ap.parse_args()
     from simulator.runlog import Run
     path = PROFILES / f"{a.name}.json"
     with Run("fit_moments", vars(a), inputs=[path, Path(a.scenario)],
-             manifest_path=PROFILES / f"{a.name}.moments.manifest.json", index=False) as run:
+             manifest_path=PROFILES / f"{a.name}.moments{a.suffix}.manifest.json", index=False) as run:
         for key, arch in (("moments", "off"), ("moments_arch", "sampled")):
             if a.only and key != a.only:
                 continue
-            run.metrics[key] = {k: v for k, v in fit(a.scenario, path, key, arch, a.seeds, a.iters).items()
-                                if k != "trace"}
+            run.metrics[key + a.suffix] = {k: v for k, v in fit(a.scenario, path, key + a.suffix, arch, a.seeds,
+                                                                 a.iters).items() if k != "trace"}
         run.outputs = [path]
     print(json.dumps(run.metrics, indent=1))
 

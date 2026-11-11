@@ -1,0 +1,378 @@
+"""Low-fidelity agents: defined in full, instantiated only when mail reaches them.
+
+docs/architecture.md section 2. Every person in a scenario is an agent with a
+complete `AgentProfile` (role, organization, relationships, concerns,
+archetype) and its own H_i/B_i/C_i. Tracked agents and other key actors run
+the full life loop (simulator/engine/life.py). Most outside agents are low
+fidelity: no life loop, no check-ins, no priority queue. They are reactive:
+
+  wake-up     mail delivered to the agent schedules one wake-up at
+              delivery + a sampled read delay (the calibrated reply-latency
+              distribution); a message may also never be read (`p_read`,
+              lower for list mail);
+  read        at the wake-up the agent reads the message through the same
+              `Simulation.read_message` as everyone (reader slot, testimony,
+              misreadings, commitments): acquisition only by reading;
+  decide      a cheap calibrated logistic P(reply) on header features
+              (`LofiDecision`); most messages get no reply, and an unanswered
+              question or request is resolved `unanswered`;
+  reply       answer (claims selected from its own B_i), deliver (an
+              originated deliverable), accept / decline, acknowledge or
+              social, submitted through `Simulation.submit`: the same
+              Auth_Lambda gate, surface audit and answer key as a full agent;
+  initiate    a sparse calendar drawn at start: Poisson times at the agent's
+              `initiation_per_month` under a 7x24 shape (thinning), plus
+              authored `schedule` rules (a vendor's monthly invoice, a weekly
+              newsletter). Each send picks recipients from the agent's own
+              relationships.
+
+The writer and reader are per-agent slots like everyone's; the scenario
+loader gives low-fidelity agents the cheap path (template writer, identity
+reader) unless told otherwise. `Simulation.promote` turns a low-fidelity
+agent into a full one (an `AgentRuntime` on the same profile and ledgers)
+when an event makes it central.
+
+All randomness comes from the agent's own seeded stream; nothing here reads
+whether an agent is tracked.
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+import random
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import timedelta
+
+from simulator.engine.acts import SemanticAct
+
+QUANTILE_LEVELS = [round(x / 40, 3) for x in range(41)]
+
+# Author priors for the uncalibrated arm. Calibrated values come from
+# calibration/profiles/enron_v1_lofi.json (calibration/fit_lofi.py).
+LOFI_PRIORS: dict = {
+    "reply": {"intercept": -1.2, "weights": {"is_to": 0.8, "q": 1.0, "log_n_rec": -0.3}},
+    # read delay / reply latency in hours at QUANTILE_LEVELS: hand-set, median about 0.6 h, max 55 h
+    "latency_h_quantiles": [round(0.05 * math.exp(7.0 * (q ** 1.4)), 4) for q in QUANTILE_LEVELS],
+    "p_read": 1.0,
+    "p_read_list": 0.5,
+    "reply_all": 0.2,
+    "initiation_per_month": 1.0,
+    "n_to_dist": [1.0],
+    "cc_share": 0.1,
+    "n_cc_dist": [1.0],
+    "weekly_shape": None,  # None: Mon-Fri 08:00-18:00, else a 7x24 shape (mean 1)
+    "intent_mix": {"inform": 0.45, "request": 0.2, "question": 0.15, "social": 0.2},
+}
+UPDATE_LINES = ["the {t} numbers for this week", "a quick {t} update", "the {t} paperwork you asked about",
+                "the revised {t} schedule", "our {t} summary", "the {t} confirmation"]
+SOCIAL_LINES = ["is back from vacation next week", "is moving to a new apartment this month",
+                "has tickets for the game on Saturday", "is visiting family over the weekend"]
+
+
+def _sigmoid(z: float) -> float:
+    return 1.0 / (1.0 + math.exp(-max(min(z, 30.0), -30.0)))
+
+
+class LofiDecision:
+    """Calibrated logistic P(reply) on header-level features of a read message:
+    is_to, q (the message asks something), log(1 + recipients), internal
+    (same organization as the sender), status (reply / forward)."""
+
+    name = "lofi_logistic"
+
+    def __init__(self, reply: dict) -> None:
+        self.intercept = float(reply.get("intercept", 0.0))
+        self.weights = {k: float(v) for k, v in (reply.get("weights") or {}).items()}
+
+    def p_reply(self, f: dict[str, float]) -> float:
+        return _sigmoid(self.intercept + sum(self.weights.get(k, 0.0) * v for k, v in f.items()))
+
+
+@dataclass
+class LofiParams:
+    reply: dict
+    latency_h_quantiles: list[float]
+    p_read: float = 1.0
+    p_read_list: float = 0.5
+    reply_all: float = 0.2
+    initiation_per_month: float = 1.0
+    n_to_dist: list[float] = field(default_factory=lambda: [1.0])
+    cc_share: float = 0.1
+    n_cc_dist: list[float] = field(default_factory=lambda: [1.0])
+    weekly_shape: list[list[float]] | None = None
+    intent_mix: dict[str, float] = field(default_factory=lambda: dict(LOFI_PRIORS["intent_mix"]))
+    schedule: list[dict] = field(default_factory=list)
+
+    @classmethod
+    def from_layers(cls, *layers: dict | None) -> "LofiParams":
+        """Author priors, then each layer in order (later layers win)."""
+        d: dict = {}
+        for layer in (LOFI_PRIORS, *layers):
+            for k, v in (layer or {}).items():
+                if v is not None or k == "weekly_shape":
+                    d[k] = v
+        keys = set(cls.__dataclass_fields__)
+        return cls(**{k: v for k, v in d.items() if k in keys})
+
+
+class ReactiveAgent:
+    """A low-fidelity agent's whole behavior (no SimPy process of its own)."""
+
+    fidelity = "low"
+
+    def __init__(self, sim, profile, params: LofiParams, decision: LofiDecision | None = None) -> None:
+        self.sim, self.p, self.params = sim, profile, params
+        self.id = profile.agent_id
+        self.decision = decision or LofiDecision(params.reply)
+        self.rng = random.Random(f"{sim.run_seed}:lofi:{self.id}")
+        self.promoted_at: float | None = None
+        self.sent_to: Counter = Counter()
+        self.told: dict[str, set[str]] = {}
+        self.counters: Counter = Counter()  # wakeups, reads, replies, never_read, initiations, scheduled, sent
+        self._planned = False
+
+    # ------------------------------------------------------------ wake-up
+    def on_mail(self, msg, via: str | None = None) -> None:
+        if self.promoted_at is not None:
+            return
+        p_read = self.params.p_read_list if via else self.params.p_read
+        if self.rng.random() >= p_read:
+            self.counters["never_read"] += 1
+            return
+        delay = self.sample_latency_h() * 60.0
+        mid = msg.message_id
+        self.sim.at(self.sim.env.now + delay, lambda: self.wake(mid))
+
+    def sample_latency_h(self) -> float:
+        qs = self.params.latency_h_quantiles
+        lv = QUANTILE_LEVELS if len(qs) == len(QUANTILE_LEVELS) else [i / (len(qs) - 1) for i in range(len(qs))]
+        u = self.rng.random()
+        i = min(max(bisect.bisect_right(lv, u) - 1, 0), len(qs) - 2)
+        a, b = qs[i], qs[i + 1]
+        w = (u - lv[i]) / max(lv[i + 1] - lv[i], 1e-12)
+        if a > 0 and b > 0:  # log-linear between quantiles
+            return math.exp(math.log(a) + w * (math.log(b) - math.log(a)))
+        return a + w * (b - a)
+
+    def features(self, act, role: str) -> dict[str, float]:
+        sp = self.sim.profiles.get(act.sender)
+        internal = bool(self.p.org) and sp is not None and sp.org == self.p.org
+        rec = act.receptions.get(self.id)
+        perceived = (rec.perceived_act if rec is not None else None) or act.speech_act
+        return {"is_to": float(role == "to"), "q": float(perceived in ("question", "request", "propose")),
+                "log_n_rec": math.log1p(len(act.to) + len(act.cc)), "internal": float(internal),
+                "status_reply": float(act.in_reply_to is not None and act.forward_of is None),
+                "status_forward": float(act.forward_of is not None)}
+
+    def wake(self, message_id: str) -> None:
+        if self.promoted_at is not None:
+            return  # the life loop reads it now
+        sim, t = self.sim, self.sim.env.now
+        self.counters["wakeups"] += 1
+        res = sim.read_message(self.id, message_id)
+        if res is None:
+            return
+        self.counters["reads"] += 1
+        act = sim.acts[sim.messages[message_id].act_id]
+        rec = act.receptions.get(self.id)
+        role = rec.role if rec is not None else "to"
+        new = [c for c in sim.commitments.C(self.id, t) if c.data.get("message_id") == message_id]
+        p = self.decision.p_reply(self.features(act, role)) if role != "list" else 0.0
+        if self.rng.random() >= p:
+            for c in new:
+                sim.complete_commitment(c, f"unanswered.{self.id}",
+                                        outcome="decline" if c.kind == "rsvp" else "unanswered")
+            return
+        self.counters["replies"] += 1
+        self.reply(act, res.perceived_act or act.speech_act, new, t)
+
+    # ------------------------------------------------------------ replies
+    def reply(self, act, perceived: str, new, t: float) -> None:
+        sim = self.sim
+        cc: list[str] = []
+        if self.rng.random() < self.params.reply_all:
+            cc = [r for r in (*act.to, *act.cc) if r not in (self.id, act.sender)
+                  and r in sim.mailboxes and r not in sim.lists]
+        kw = dict(topics=act.topics, category=act.category, in_reply_to=act.act_id, intent="reply", cc=cc)
+        if perceived == "question":
+            self.send([act.sender], "answer", claims=self.select_claims(act.topics, t, exclude_source=act.sender),
+                      **kw)
+        elif perceived == "request":
+            noun = (act.task or {}).get("noun") or "what you asked for"
+            cid = sim.originate(self.id, f"{noun[:1].upper() + noun[1:]} from {self.p.name} is attached",
+                                kind="deliverable", topics=act.topics)
+            self.send([act.sender], "answer", claims=(cid,), **kw)
+        elif perceived == "propose":
+            self.send([act.sender], "accept" if self.rng.random() < 0.6 else "decline", **kw)
+        elif act.category in ("social", "personal"):
+            self.send([act.sender], "social", **kw)
+        else:
+            self.send([act.sender], "acknowledge", **kw)
+        for c in new:
+            if c.resolved_at is None:
+                sim.complete_commitment(c, f"handled.{self.id}")
+
+    def select_claims(self, topics, t: float, *, exclude_source: str | None = None, k: int = 2) -> tuple[str, ...]:
+        """Claims this agent believes (its own B_i) on the topics, freshest first."""
+        sim, ts, cands = self.sim, set(topics), []
+        for cid in sim.beliefs.B(self.id, t):
+            c = sim.world.claims.get(cid)
+            if c is None or (ts and not ts & set(c.topics)) or c.kind == "meeting":
+                continue
+            if c.protected is not None and c.origin_agent != self.id:
+                continue
+            rec = sim.ledger.provenance(self.id, cid)
+            if rec is None or (exclude_source and rec.source_agent == exclude_source):
+                continue
+            cands.append((rec.learned_at, cid))
+        cands.sort(reverse=True)
+        return tuple(cid for _, cid in cands[:k])
+
+    # ------------------------------------------------------------ initiation
+    def contacts(self) -> list[tuple[str, float]]:
+        return [(o, r.tie()) for o, r in sorted(self.p.relationships.items())
+                if o in self.sim.mailboxes and o != self.id]
+
+    def shape(self, local) -> float:
+        ws = self.params.weekly_shape
+        if ws is None:
+            return 1.0 if local.weekday() < 5 and 8 <= local.hour < 18 else 0.0
+        return float(ws[local.weekday()][local.hour])
+
+    def plan(self, start: float, end: float) -> None:
+        """Draw the sparse initiation calendar for [start, end): a Poisson
+        process at `initiation_per_month` modulated by the 7x24 shape (exact
+        thinning), plus the authored schedule rules."""
+        if self._planned:
+            return
+        self._planned = True
+        sim, cal = self.sim, self.sim.calendar
+        rate = self.params.initiation_per_month / (30 * 1440.0)  # per minute, at shape 1
+        ws = self.params.weekly_shape
+        smax = max(max(r) for r in ws) if ws else 1.0
+        if ws is None:
+            rate *= 168.0 / 50.0  # the 50 working hours carry the weekly mass
+        if rate > 0 and self.contacts():
+            t = start
+            while True:
+                t += self.rng.expovariate(rate * smax)
+                if t >= end:
+                    break
+                if self.rng.random() * smax < self.shape(cal.local(t, self.p.schedule.tz)):
+                    sim.at(t, self.initiate)
+        for rule in self.params.schedule:
+            for k, t in enumerate(self._rule_times(rule, start, end)):
+                sim.at(t, lambda rule=rule, k=k: self.scheduled(rule, k + 1))
+
+    def _rule_times(self, rule: dict, start: float, end: float) -> list[float]:
+        cal, tz = self.sim.calendar, self.p.schedule.tz
+        out, day = [], cal.local(start, tz).replace(hour=0, minute=0, second=0, microsecond=0)
+        h = float(rule.get("hour", 9))
+        every = rule.get("every", "weekly")
+        while cal.minutes(day) < end:
+            hit = (every == "monthly" and day.day == int(rule.get("day", 1))) or \
+                  (every == "weekly" and day.weekday() in tuple(rule.get("weekdays", (0,))))
+            if hit:
+                t = cal.minutes(day.replace(hour=int(h), minute=int(round(h % 1 * 60))))
+                if start <= t < end:
+                    out.append(t)
+            day += timedelta(days=1)
+        return out
+
+    def scheduled(self, rule: dict, n: int) -> None:
+        if self.promoted_at is not None:
+            return
+        sim = self.sim
+        to = [a for a in rule.get("to", []) if a in sim.mailboxes]
+        if not to:
+            return
+        when = sim.calendar.local(sim.env.now, self.p.schedule.tz).strftime("%b %d")
+        topics = tuple(rule.get("topics", ()))
+        cid = sim.originate(self.id, rule.get("content", "Notice no. {n} ({date})").format(n=n, date=when),
+                            kind="notice", topics=topics, category=rule.get("category", "routine"))
+        self.counters["scheduled"] += 1
+        self.send(to, rule.get("speech_act", "inform"), claims=(cid,), topics=topics,
+                  category=rule.get("category", "routine"), intent="scheduled")
+
+    def _k(self, dist: list[float]) -> int:
+        return self.rng.choices(range(1, len(dist) + 1), dist)[0] if dist else 1
+
+    def initiate(self) -> None:
+        if self.promoted_at is not None:
+            return
+        sim, t = self.sim, self.sim.env.now
+        cs = self.contacts()
+        if not cs:
+            return
+        self.counters["initiations"] += 1
+        names, w = zip(*cs)
+        first = self.rng.choices(names, [max(x, 1e-3) for x in w])[0]
+        pool = [(a, x) for a, x in cs if a != first]
+        to = [first] + self._sample(pool, self._k(self.params.n_to_dist) - 1)
+        rest = [(a, x) for a, x in pool if a not in to]
+        cc = self._sample(rest, self._k(self.params.n_cc_dist)) if self.rng.random() < self.params.cc_share else []
+        rel = self.p.relationships.get(first)
+        personal = rel is not None and rel.type in ("family", "friend")
+        mix = {"social": 1.0} if personal else self.params.intent_mix
+        kind = self.rng.choices(list(mix), list(mix.values()))[0]
+        topic = self._topic()
+        topics = (topic,) if topic else ()
+        label = (topic or "account").replace("_", " ")
+        if kind == "social":
+            claims = ()
+            if self.rng.random() < 0.3:
+                claims = (sim.originate(self.id, f"{self.p.name.split()[0]} {self.rng.choice(SOCIAL_LINES)}",
+                                        kind="personal", topics=topics, category="personal"),)
+            self.send(to, "social", cc=cc, claims=claims, topics=topics, category="social", intent="lofi_social")
+        elif kind == "request":
+            due = t + self.rng.choice([1, 2, 3]) * 1440.0
+            self.send(to, "request", cc=cc, topics=topics, intent="lofi_request",
+                      task={"noun": self.rng.choice(UPDATE_LINES).format(t=label), "due": due, "effort": 1})
+        elif kind == "question":
+            self.send(to, "question", cc=cc, topics=topics, intent="lofi_question")
+        else:
+            known = tuple(c for c in self.select_claims(topics, t, k=1)
+                          if not all(a in self.told.get(c, set()) for a in to))
+            if known and self.rng.random() < 0.4:
+                claims = known
+            else:
+                claims = (sim.originate(self.id, f"{self.p.name} sent {self.rng.choice(UPDATE_LINES).format(t=label)}",
+                                        kind="notice", topics=topics),)
+            self.send(to, "inform", cc=cc, claims=claims, topics=topics, intent="lofi_inform")
+
+    def _sample(self, pool: list[tuple[str, float]], k: int) -> list[str]:
+        out, pool = [], list(pool)
+        while pool and len(out) < k:
+            a = self.rng.choices([x for x, _ in pool], [max(w, 1e-3) for _, w in pool])[0]
+            out.append(a)
+            pool = [x for x in pool if x[0] != a]
+        return out
+
+    def _topic(self) -> str | None:
+        if not self.p.concerns:
+            return None
+        ts, w = zip(*sorted(self.p.concerns.items()))
+        return self.rng.choices(ts, w)[0]
+
+    # ------------------------------------------------------------ sending
+    def send(self, to, speech_act: str, *, cc=(), claims=(), refs=(), topics=(), category: str = "routine",
+             in_reply_to: str | None = None, task: dict | None = None, intent: str = "lofi"):
+        to = tuple(dict.fromkeys(a for a in to if a != self.id))
+        if not to:
+            return None
+        act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
+                          cc=tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to),
+                          speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
+                          category=category, in_reply_to=in_reply_to, task=task, intent=intent)
+        out = self.sim.submit(act)
+        if out is not None:
+            self.counters["sent"] += 1
+            for r in act.recipients:
+                self.sent_to[r] += 1
+                for c in act.claims:
+                    self.told.setdefault(c, set()).add(r)
+        else:
+            self.counters["rejected_or_dropped"] += 1
+        return out

@@ -1,0 +1,95 @@
+{
+ "run_id": "fit_moments-20261109T233713-518",
+ "kind": "fit_moments",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T23:37:13-0500",
+ "wall_seconds": 504.6,
+ "command": "calibration/fit_moments.py --scenario simulator/scenario/scenarios/meridian_2001.yaml --suffix _meridian --iters 3",
+ "config": {
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "name": "enron_v1",
+  "iters": 3,
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "only": null,
+  "suffix": "_meridian"
+ },
+ "code": {
+  "commit": "bf017b58c980492ce4253c9cbdb6243ee6eea693",
+  "dirty": true,
+  "branch": "lofi"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/profiles/enron_v1.json": "a9b7ad49afc1df417133b0186ad4e589b1e089bfe9675f7d7ad819a3f4e39cf1",
+  "simulator/scenario/scenarios/meridian_2001.yaml": "efdb9ae9d31fd5c4c877cc2cf5139c156b2e6dc683c2cf4256737ef911935a85"
+ },
+ "outputs": {
+  "calibration/profiles/enron_v1.json": {
+   "sha256": "a9b7ad49afc1df417133b0186ad4e589b1e089bfe9675f7d7ad819a3f4e39cf1",
+   "bytes": 33079
+  }
+ },
+ "metrics": {
+  "moments_meridian": {
+   "volume_scale": 0.10301,
+   "responsiveness": 0.47285,
+   "intercept_shift": -0.04218,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.07065341458695056,
+    "latency_p50_h": 2.6544107075035575,
+    "volume_p50_per_window": 40.0
+   },
+   "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  },
+  "moments_arch_meridian": {
+   "volume_scale": 0.10978,
+   "responsiveness": 0.49123,
+   "intercept_shift": -0.112,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.07481791807935452,
+    "latency_p50_h": 2.383616044869026,
+    "volume_p50_per_window": 40.0
+   },
+   "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  }
+ },
+ "notes": {}
+}

@@ -1,17 +1,17 @@
 {
- "run_id": "sealed_e2e_rehearsal-20261109T014822-43751",
+ "run_id": "sealed_e2e_rehearsal-20261110T001141-2196",
  "kind": "sealed_e2e_rehearsal",
  "status": "ok",
  "error": null,
- "started": "2026-11-09T01:48:22-0500",
- "wall_seconds": 387.6,
- "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 20 --calibration enron_v1 --archetypes sampled",
+ "started": "2026-11-10T00:11:41-0500",
+ "wall_seconds": 1848.5,
+ "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v1 --archetypes sampled --workers 6",
  "config": {
   "rehearse": "True",
   "sealed": "False",
   "confirm": "False",
-  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
-  "n": "20",
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "n": "40",
   "calibration": "enron_v1",
   "archetypes": "sampled",
   "writer": "template",
@@ -19,12 +19,14 @@
   "llm_url": "None",
   "llm_model": "pkg-sim",
   "llm_cache": "None",
-  "workers": "8"
+  "workers": "6",
+  "n_boot": "2000",
+  "tag": "None"
  },
  "code": {
-  "commit": "71911c31d913d183c479a046f53f3769c2071917",
-  "dirty": false,
-  "branch": "calib"
+  "commit": "4c33567cb056f6718e5c963887c06a0797421db5",
+  "dirty": true,
+  "branch": "lofi"
  },
  "models": {},
  "environment": {
@@ -39,28 +41,120 @@
   "env_settings": {}
  },
  "inputs": {
-  "simulator/scenario/scenarios/houston_oil_2025.yaml": "638cdbe01853fe9dfa126dbb5fc31dd304e237619c9dca8d0c54efdb4b7c7c19"
+  "simulator/scenario/scenarios/meridian_2001.yaml": "efdb9ae9d31fd5c4c877cc2cf5139c156b2e6dc683c2cf4256737ef911935a85"
  },
  "outputs": {
   "results/sealed_e2e/rehearsal.json": {
-   "sha256": "49f2afcdffc85c9c7b76dbdd96e1341cdb6dadb148f8e1a95da8bcf87db84906",
-   "bytes": 6567
+   "sha256": "a4477493b7ae4cbf654d10adcee1f6b31c6eac7fc3e182fa89d7e0cb4cf6b88f",
+   "bytes": 219071
   }
  },
  "metrics": {
   "mailbox": {
-   "text": 1.0,
-   "stylometric": 0.9763283807605136,
-   "structure_logreg": 0.9570751585357478,
-   "structure_gbt": 0.9990842700487627,
-   "combined": 1.0
+   "text": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "text_masked": [
+    0.9952,
+    [
+     0.9848,
+     1.0
+    ]
+   ],
+   "style": [
+    0.9772,
+    [
+     0.9609,
+     0.9899
+    ]
+   ],
+   "structure_logreg": [
+    0.9432,
+    [
+     0.908,
+     0.9724
+    ]
+   ],
+   "structure_gbt": [
+    0.9897,
+    [
+     0.9816,
+     0.9959
+    ]
+   ],
+   "combined": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ]
   },
   "group": {
-   "text": 1.0,
-   "stylometric": 0.9620124999999999,
-   "structure_logreg": 0.8885500000000001,
-   "structure_gbt": 0.9760906250000001,
-   "combined": 1.0
+   "text": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "text_masked": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "style": [
+    0.9666,
+    [
+     0.9544,
+     0.977
+    ]
+   ],
+   "structure_logreg": [
+    0.8693,
+    [
+     0.8384,
+     0.8971
+    ]
+   ],
+   "structure_gbt": [
+    0.9693,
+    [
+     0.9551,
+     0.9813
+    ]
+   ],
+   "combined": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  "drift": {
+   "mailbox": {
+    "text": 0.9615,
+    "text_masked": 0.9127,
+    "style": 0.4858,
+    "structure_logreg": 0.9136,
+    "structure_gbt": 0.9261,
+    "combined": 0.9748
+   },
+   "group": {
+    "text": 0.858,
+    "text_masked": 0.8649,
+    "style": 0.5516,
+    "structure_logreg": 0.7854,
+    "structure_gbt": 0.86,
+    "combined": 0.9129
+   }
   }
  },
  "notes": {}

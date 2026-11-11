@@ -1,0 +1,47 @@
+{
+ "run_id": "fit_lofi-20261109T223210-459",
+ "kind": "fit_lofi",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T22:32:10-0500",
+ "wall_seconds": 6.5,
+ "command": "calibration/fit_lofi.py",
+ "config": {
+  "split": "G-train",
+  "window": [
+   null,
+   "2001-06-01"
+  ]
+ },
+ "code": {
+  "commit": "bf017b58c980492ce4253c9cbdb6243ee6eea693",
+  "dirty": false,
+  "branch": "lofi"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {},
+ "outputs": {
+  "calibration/profiles/enron_v1_lofi.json": {
+   "sha256": "5093320cd820d873f800a36dd367cb409bad8e779d0317f2e86709a94054f8a8",
+   "bytes": 4138
+  }
+ },
+ "metrics": {
+  "reply_rate": 0.0599,
+  "n": 285371,
+  "latency_p50_h": 2.066666666666667,
+  "new_per_custodian_sent": 0.7442
+ },
+ "notes": {}
+}

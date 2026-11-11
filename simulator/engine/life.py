@@ -45,6 +45,8 @@ INTENT_IMPORTANCE = {"routine_request": 0.45, "fyi": 0.4, "question": 0.4, "soci
 DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", "your notes on {t}",
                  "the {t} draft", "an update on {t}", "the {t} figures for this week"]
 CC_INTENTS = {"routine_request", "fyi", "status_update", "coordinate", "question", "inform", "deliver"}
+# new-mail intents whose handler fixes the recipients; a calibrated To distribution tops them up
+TOPUP_INTENTS = {"social", "status_update", "task_done", "inform", "coordinate"}
 PERSONAL_PLANS = ["I'm taking Friday afternoon off", "I'll be out at a dentist appointment Tuesday morning",
                   "we're heading out of town this weekend", "I'm working from home tomorrow",
                   "I'm coaching my kid's soccer game Saturday", "I'm finally repainting the kitchen this weekend"]
@@ -456,6 +458,9 @@ class AgentRuntime:
         rec = act.receptions.get(self.id)
         understood = tuple(rec.understood) if rec else ()
         perceived = (rec.perceived_act if rec else None) or act.speech_act
+        if rec is not None and rec.role == "list" and perceived in ("acknowledge", "answer", "accept", "decline",
+                                                                    "social"):
+            return  # an acknowledgement or answer that reached me through a mailing list asks nothing of me
         topics, cat = tuple(act.topics), act.category
         fwd = [a for a, w in self.shortlist(cat, topics) if a != msg.sender and a not in msg.to and a not in msg.cc
                and not all(a in self.told.get(c, set()) for c in understood)]
@@ -500,7 +505,7 @@ class AgentRuntime:
         reply_channel = ref.channel if ref is not None and ref.channel in ("email", "chat") else "email"
         if c.kind == "question":
             claims = self.select_claims(c.topics, t, exclude_source=c.counterpart, k=3)
-            if c.counterpart in sim.agents or sim.actor_types.get(c.counterpart) == "automated":
+            if c.counterpart in sim.mailboxes:  # any agent, full or low fidelity, or an automated identity
                 self.send([c.counterpart], "answer", claims=claims, topics=c.topics, in_reply_to=c.ref_act,
                           intent="answer", channel=reply_channel)
             if c.resolved_at is None:
@@ -537,7 +542,7 @@ class AgentRuntime:
             if c.resolved_at is None:
                 sim.complete_commitment(c, f"rsvp.{self.id}", outcome="accept" if ok else "decline")
         elif c.kind == "appointment":
-            if c.counterpart and "meeting" in sim.channels and c.counterpart in sim.agents:
+            if c.counterpart and "meeting" in sim.channels and c.counterpart in sim.runtimes:
                 sim.channels["meeting"].hold(sim, self.id, [c.counterpart], topics=c.topics, category="personal",
                                              purpose=c.description)
             sim.complete_commitment(c, f"appointment.{self.id}")
@@ -737,8 +742,23 @@ class AgentRuntime:
         to = tuple(a for a in to if a != self.id)
         if not to:
             return None
+        if (self.p.traits.n_to_dist and in_reply_to is None and forward_of is None and channel == "email"
+                and intent in TOPUP_INTENTS):
+            # calibrated To count of new mail for intents whose recipients are fixed by the handler
+            k = self._n_to(1)
+            if k > len(to):
+                pool = [(a, w) for a, w in self.shortlist(category, topics) if a not in to and w > 0]
+                extra = []
+                while pool and len(to) + len(extra) < k:
+                    a = self.rng.choices([x for x, _ in pool], [w for _, w in pool])[0]
+                    extra.append(a)
+                    pool = [x for x in pool if x[0] != a]
+                to = (*to, *extra)
+        # Calibrated Cc (n_cc_dist set) applies P(Cc | new) to every new email, as it was measured;
+        # the hand-set rule only to the work intents in CC_INTENTS.
+        cc_ok = intent in CC_INTENTS or (self.p.traits.n_cc_dist is not None and intent not in ("follow_up",))
         if (in_reply_to is None and forward_of is None and channel == "email" and not cc
-                and intent in CC_INTENTS and self.rng.random() < self.p.traits.cc_rate):
+                and cc_ok and self.rng.random() < self.p.traits.cc_rate):
             cands = [o for o, r in self.p.relationships.items() if r.type in ("manager", "colleague", "report")
                      and o not in to and o in self.sim.mailboxes and self.p.relevance(o, category) >= 0.2]
             if cands:

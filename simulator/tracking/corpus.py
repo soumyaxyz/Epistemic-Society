@@ -119,9 +119,14 @@ def write_answer_key(sim, res, out: Path) -> dict:
     _jsonl(ak / "events.jsonl", ({**asdict(e), "time": _iso(sim, e.timestamp)} for e in w.event_log))
     _jsonl(ak / "acts.jsonl", (a.to_dict() | {"time": _iso(sim, a.t)} for a in sim.acts.values()))
     audit_by_act = {x["act_id"]: x for x in sim.audit_log}
+    in_box = defaultdict(list)  # message -> tracked agents whose mailbox holds it (list deliveries included)
+    for a in res.tracked:
+        if a in sim.mailboxes:
+            for e in sim.mailboxes[a].entries:
+                if a not in in_box[e.message_id]:
+                    in_box[e.message_id].append(a)
     _jsonl(ak / "messages.jsonl", (
-        {**m.to_dict(), "time": _iso(sim, m.date), "tracked_mailbox": [x for x in (m.sender, *m.to, *m.cc)
-                                                                      if x in res.tracked],
+        {**m.to_dict(), "time": _iso(sim, m.date), "tracked_mailbox": in_box.get(m.message_id, []),
          "intended_claims": list(sim.acts[m.act_id].claims), "refs": list(sim.acts[m.act_id].refs),
          "extracted_claims": sorted(sim.extractor.extract(m.body).asserted),
          "evidence": sim.acts[m.act_id].evidence, "audit": audit_by_act.get(m.act_id, {}).get("outcome")}
@@ -131,6 +136,14 @@ def write_answer_key(sim, res, out: Path) -> dict:
     agents = sorted(w.agent_ids)
     _jsonl(ak / "snapshots.jsonl", snapshots(sim, res.start, res.end, agents))
     _jsonl(ak / "commitments.jsonl", (asdict(c) for c in sim.commitments.all()))
+    promoted = {p["agent"]: p for p in sim.promotions}
+    (ak / "agents.json").write_text(json.dumps([
+        {"id": a, "fidelity": sim.fidelity(a), "actor_type": sim.actor_types.get(a), "tracked": a in res.tracked,
+         "org": sim.org_of.get(a), "role": sim.profiles[a].role if a in sim.profiles else None,
+         "group": sim.profiles[a].group if a in sim.profiles else None,
+         "archetype": sim.profiles[a].archetype if a in sim.profiles else None,
+         "subscribers": sim.lists.get(a), "promoted": promoted.get(a),
+         "lofi_counters": dict(sim.lofi[a].counters) if a in sim.lofi else None} for a in agents], indent=0))
     (ak / "missed.json").write_text(json.dumps(sim.missed, indent=1, default=str))
     g = sim.provenance
     (ak / "provenance.json").write_text(json.dumps({
@@ -241,6 +254,14 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
         "meetings_held": sum(1 for m in sim.channels["meeting"].meetings.values() if m.held)
         if "meeting" in sim.channels else 0,
         "checkins": sum(len(rt.checkins) for rt in sim.runtimes.values()),
+        "fidelity": dict(Counter(sim.fidelity(a) for a in sim.world.agent_ids)),
+        "lofi": {k: sum(lo.counters.get(k, 0) for lo in sim.lofi.values())
+                 for k in ("wakeups", "reads", "replies", "never_read", "initiations", "scheduled", "sent",
+                           "rejected_or_dropped")},
+        "promotions": len(sim.promotions),
+        "tracked_mailbox_messages": sum(1 for m in msgs if any(
+            sim.mailboxes[a].entry(m.message_id, "inbox") or sim.mailboxes[a].entry(m.message_id, "sent")
+            for a in res.tracked if a in sim.mailboxes)),
     }
 
 
