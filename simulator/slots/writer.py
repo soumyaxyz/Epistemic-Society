@@ -236,46 +236,25 @@ class LLMWriter:
         self.calls: list[dict] = []  # LLM I/O log, for replay
 
     def prompt(self, ctx: RenderContext) -> str:
-        from simulator.evaluation.writer_grid import style_summary
+        """Built by writer_grid.sim_prompt, the function the writer grid scores (one prompt, two users)."""
+        from simulator.evaluation.writer_grid import sim_prompt, style_summary
         act = ctx.act
         status = "forward" if act.forward_of else ("reply" if ctx.parent is not None else "new")
-        kind = {"reply": "a reply in an ongoing thread", "forward": "a forwarded message"}.get(status, "a new message")
-        p = (f"Write one realistic email body from {ctx.sender_name} to {', '.join(ctx.recipient_names)}. "
-             f"It is {kind}; its main speech act is '{act.speech_act}'.")
-        if act.claims:
-            p += ("\nIt must convey exactly these facts and no others, in the sender's own words:\n"
-                  + "\n".join(f"- {ctx.claim_text[c]}" for c in act.claims))
-        else:
-            p += "\nIt must not state any concrete fact (no news, numbers, dates or plans)."
-        if act.refs:
-            p += ("\nIt may ask about, but not assert, these:\n"
-                  + "\n".join(f"- {ctx.claim_text[c]}" for c in act.refs))
+        task = None
         if act.task and act.task.get("noun"):
             due = act.task.get("due")
-            p += f"\nIt asks the recipient for {act.task['noun']}" + (f" by {ctx.when(due)}." if due else ".")
+            task = f"\nIt asks the recipient for {act.task['noun']}" + (f" by {ctx.when(due)}." if due else ".")
         card = self.cards.get(ctx.style)
-        if card:
-            p += f"\n\nMatch this writer's typical style: {style_summary(card)}"
-        if ctx.avoid:
-            p += ("\nDo not state any of the following; the sender has no evidence for them:\n"
-                  + "\n".join(f"- {x}" for x in ctx.avoid))
-        if ctx.parent is not None:
-            p += f"\n\nThe message being replied to:\n{ctx.parent.body[:1500]}"
-        if ctx.parent is None and ctx.forwarded is None:
-            p += ("\nStart with one line 'Subject: ...' giving the subject line this sender would write, then a "
-                  "blank line, then only the email body: no explanation, no notes.")
-        else:
-            p += "\nWrite only the email body: no subject line, no explanation, no notes."
-        return p
+        return sim_prompt(status, act.speech_act, ctx.sender_name, list(ctx.recipient_names),
+                          [ctx.claim_text[c] for c in act.claims], [ctx.claim_text[c] for c in act.refs], task,
+                          style_summary(card) if card else None, list(ctx.avoid or ()),
+                          ctx.parent.body if ctx.parent is not None else None,
+                          want_subject=ctx.parent is None and ctx.forwarded is None)
 
     @staticmethod
     def split_subject(text: str) -> tuple[str | None, str]:
-        """('Subject: X' first line, rest) -> (X, rest); (None, text) when there is no subject line."""
-        lines = (text or "").lstrip().splitlines()
-        if lines and lines[0].lower().startswith("subject:"):
-            subj = lines[0].split(":", 1)[1].strip().strip('"')
-            return (subj or None), "\n".join(lines[1:]).lstrip("\n")
-        return None, text
+        from simulator.evaluation.writer_grid import split_subject
+        return split_subject(text)
 
     def render(self, ctx: RenderContext) -> Rendered:
         prompt = self.prompt(ctx)
