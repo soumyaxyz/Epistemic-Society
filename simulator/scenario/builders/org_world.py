@@ -341,6 +341,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     ext: dict[str, list[str]] = {}
     gm: dict[str, list[str]] = {}
     gid_order: list[str] = []
+    used_oids = {org_id}
     for kind, v in EXT.items():
         gid, gname, n_org, staff = v["group"], v["name"], int(v["n_orgs"]), float(v["staff"])
         pa, pb = v["name_parts"]
@@ -353,6 +354,12 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                     break
             made.add(oname)
             oid = re.sub(r"[^a-z0-9]+", "_", oname.lower()).strip("_")
+            if oid in used_oids:  # a small name pool (or two kinds sharing words) repeats a name: keep ids unique
+                n = 2
+                while f"{oid}_{n}" in used_oids:
+                    n += 1
+                oid, oname = f"{oid}_{n}", f"{oname} {n}"
+            used_oids.add(oid)
             dom = oid.replace("_", "") + (".example.gov" if gov else ".example")
             orgs.append({"id": oid, "name": oname, "domain": dom})
             org_name_of[oid] = oname

@@ -125,6 +125,11 @@ def autofix(b: dict) -> list[str]:
             done.append(f"added category {c!r}")
     from simulator.agents.profile import REL_TYPES
     for kd, v in (b.get("external_kinds") or {}).items():
+        np_ = v.get("name_parts")
+        if v.get("gov") and isinstance(np_, list) and np_ and isinstance(np_[0], list) and np_[0] \
+                and int(v.get("n_orgs") or 0) > len(np_[0]):
+            done.append(f"external kind {kd}: gov n_orgs {v['n_orgs']} -> {len(np_[0])} (one full name per org)")
+            v["n_orgs"] = len(np_[0])
         rt = v.get("rel_type")
         if rt is not None and rt not in REL_TYPES:
             new = "collaborator" if "collab" in str(rt) or "partner" in str(rt) or "peer" in str(rt) else "vendor"

@@ -55,6 +55,12 @@ LEVELS = {
     "salience": {"low": 1.0, "medium": 2.0, "high": 3.0},  # claim salience
 }
 DEFAULT_UNTRACKED = 20
+# fictional organization names: an organization the author does not name gets one of these, never the LLM's pick
+# (which tends to be a real institution)
+_NAME_A = ["Brightwater", "Calder", "Dunmore", "Fenwick", "Glenhollow", "Harrowgate", "Kestrel", "Larkspur", "Marrow",
+           "Northcote", "Oakhaven", "Pellham", "Quarry", "Ravenmoor", "Stonebridge", "Thistledown", "Umberfield",
+           "Wrenfield", "Yarrow", "Ashcombe"]
+_NAME_B = ["Vale", "Ridge", "Hollow", "Crossing", "Point", "Reach", "Downs", "Fork", "Landing", "Heights"]
 
 PLAN_SCHEMA = {
     "type": "object", "required": ["theme", "organizations", "people"],
@@ -219,7 +225,17 @@ class ScenarioBuilder:
 
     def plan(self, request: str) -> dict:
         p = self._call("plan", PLAN_RULES, f"Request:\n{request}", PLAN_SCHEMA)
-        for o in p.get("organizations") or []:
+        taken = set()
+        for i, o in enumerate(p.get("organizations") or []):
+            if not o.get("name") or o["name"].lower() not in request.lower():
+                kind = (o.get("kind") or "organization").strip()
+                for j in range(len(_NAME_A) * len(_NAME_B)):
+                    h = int(hashlib.sha1(f"{request}|{i}|{j}".encode()).hexdigest(), 16)
+                    nm = f"{_NAME_A[h % len(_NAME_A)]} {_NAME_B[(h // 97) % len(_NAME_B)]} {kind.title()}"
+                    if nm not in taken:
+                        break
+                o["name"] = nm
+            taken.add(o["name"])
             o["id"] = slug(o.get("id") or o["name"], 20)
         orgs = p.get("organizations") or []
         tot = p.get("total_tracked")
