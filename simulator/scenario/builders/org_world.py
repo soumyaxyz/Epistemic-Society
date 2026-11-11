@@ -406,7 +406,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
             have[oid] += 1
             return oid
 
-        def mk(e: dict, kind: str, fid: str, d: str | None, org_rate: float) -> str:
+        def mk(e: dict, kind: str, fid: str, d: str | None, org_rate: float, reg: bool = True) -> str:
             nm, aid = names.new()
             m: dict = {"id": aid, "name": nm, "cast_role": e["role"]}
             if kind == "internal":
@@ -431,8 +431,10 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                 m["traits"] = {"initiation_rate": round(crng.uniform(0.1, 0.35), 3)}
                 high_extra.append(aid)
             else:
+                # how often they start mail follows the role's regularity: an occasional contact rarely writes first
+                lo_, hi_ = (0.5, 2.0) if reg else (0.1, 0.6)
                 m["reactive"] = {"activity": round(math.exp(crng.gauss(0, 1.2)), 4),
-                                 "initiation_per_month": round(crng.uniform(0.3, 2.0), 2)}
+                                 "initiation_per_month": round(crng.uniform(lo_, hi_), 2)}
                 if kind == "internal":
                     m1.append(aid)
                 elif kind == "family":
@@ -465,7 +467,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                     who += [heads[d] for d in ds]
                     n = lognorm_int(crng, cnt, sg, 1, max(1, int(4 * cnt))) if sg > 0 else max(1, round(cnt))
                     for _ in range(n):
-                        x = mk(e, kind, fid, ds[0] if scope == "department" and kind == "internal" else None, org_rate)
+                        x = mk(e, kind, fid, ds[0] if scope == "department" and kind == "internal" else None, org_rate, reg)
                         for a in who:
                             link(a, x)
                 continue
@@ -489,7 +491,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                         if avail and e.get("shared", kind != "family") and crng.random() < len(pool) / (len(pool) + rate):
                             x = crng.choice(avail)
                         else:
-                            x = mk(e, kind, fid, d if kind == "internal" else None, org_rate)
+                            x = mk(e, kind, fid, d if kind == "internal" else None, org_rate, reg)
                             pool.append(x)
                     got.add(x)
                     link(a, x)

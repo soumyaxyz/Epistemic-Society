@@ -3,13 +3,13 @@
  "name": "Gulfstar Refining and Marketing, January 2025",
  "description": "Fictional Houston refiner and crude trader during a Venezuela crisis, at Enron's scale: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
  "scale": {
-  "k": 57,
+  "k": 50,
   "internal_per_dept": 150,
   "p_in": 0.07,
   "p_out": 0.003,
   "p_head": 0.8,
-  "hubs": 5,
-  "hub_out": 11,
+  "hubs": 4,
+  "hub_out": 10,
   "sociability_sigma": 1.2
  },
  "setting": {

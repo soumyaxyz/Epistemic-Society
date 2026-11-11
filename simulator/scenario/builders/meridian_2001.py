@@ -30,23 +30,23 @@ BRIEF = ROOT / "simulator/scenario/briefs/meridian_2001.json"
 OUT = ROOT / "simulator/scenario/scenarios/meridian_2001.yaml"
 
 
-def build(k: int = 57, seed: int = 0, n_internal_per_dept: int = 150, p_in: float = 0.07,
-          p_out: float = 0.003, p_head: float = 0.8, n_hubs: int = 5, hub_out: int = 11) -> dict:
+def build(k: int = 50, seed: int = 0, n_internal_per_dept: int = 150, p_in: float = 0.07,
+          p_out: float = 0.003, p_head: float = 0.8, n_hubs: int = 4, hub_out: int = 10) -> dict:
     return build_world(load_brief(BRIEF), k, seed, internal_per_dept=n_internal_per_dept, p_in=p_in, p_out=p_out,
                        p_head=p_head, hubs=n_hubs, hub_out=hub_out)
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m simulator.scenario.builders.meridian_2001")
-    ap.add_argument("--k", type=int, default=57)
+    ap.add_argument("--k", type=int, default=50)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--internal-per-dept", type=int, default=150,
                     help="internal low-fidelity staff per department (Enron: about 75 internal non-custodian "
                          "correspondents per custodian)")
     ap.add_argument("--p-in", type=float, default=0.07, help="tracked tie probability per ordered pair, same department")
     ap.add_argument("--p-out", type=float, default=0.003, help="the same across departments")
-    ap.add_argument("--hubs", type=int, default=5, help="tracked hubs with one-way ties to many tracked colleagues")
-    ap.add_argument("--hub-out", type=int, default=11)
+    ap.add_argument("--hubs", type=int, default=4, help="tracked hubs with one-way ties to many tracked colleagues")
+    ap.add_argument("--hub-out", type=int, default=10)
     ap.add_argument("--p-head", type=float, default=0.8,
                     help="share of tracked staff reporting to the (untracked) department head, not a tracked director")
     ap.add_argument("--out", type=Path, default=OUT)
