@@ -1,0 +1,105 @@
+{
+ "run_id": "fit_moments-20261111T135141-675",
+ "kind": "fit_moments",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-11T13:51:41-0500",
+ "wall_seconds": 537.0,
+ "command": "calibration/fit_moments.py --name enron_v3 --scenario simulator/scenario/scenarios/meridian_2001.yaml simulator/scenario/scenarios/gulfstar_2025.yaml",
+ "config": {
+  "scenario": [
+   "simulator/scenario/scenarios/meridian_2001.yaml",
+   "simulator/scenario/scenarios/gulfstar_2025.yaml"
+  ],
+  "name": "enron_v3",
+  "iters": 6,
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "only": null,
+  "suffix": ""
+ },
+ "code": {
+  "commit": "985bf38b4eb5d3f91172e771eb57eabd46f0471a",
+  "dirty": true,
+  "branch": "sampled-schedule"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/profiles/enron_v3.json": "b12c4c36c3624d6632a61c20dcf5cb6c1b49c263ba22d71c5c35fcf783e1a7cd",
+  "simulator/scenario/scenarios/meridian_2001.yaml": "2ee7506af3838c8a0c22a591a2dece617869f6d6aaeb8a002d67b5dce9be8e9a",
+  "simulator/scenario/scenarios/gulfstar_2025.yaml": "8e1eaac61631e8bd4928eac1b76b0fbd3f047552fbebda26804ccdbbe81cccdd"
+ },
+ "outputs": {
+  "calibration/profiles/enron_v3.json": {
+   "sha256": "b12c4c36c3624d6632a61c20dcf5cb6c1b49c263ba22d71c5c35fcf783e1a7cd",
+   "bytes": 33962
+  }
+ },
+ "metrics": {
+  "moments": {
+   "volume_scale": 0.04685,
+   "responsiveness": 1.19139,
+   "intercept_shift": -0.06025,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.06908528352077746,
+    "latency_p50_h": 2.7026650446984504,
+    "volume_p50_per_window": 43.5
+   },
+   "scenarios": [
+    "simulator/scenario/scenarios/meridian_2001.yaml",
+    "simulator/scenario/scenarios/gulfstar_2025.yaml"
+   ],
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  },
+  "moments_arch": {
+   "volume_scale": 0.09749,
+   "responsiveness": 1.34001,
+   "intercept_shift": -0.17234,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.06883225787797387,
+    "latency_p50_h": 2.4463732180661624,
+    "volume_p50_per_window": 42.0
+   },
+   "scenarios": [
+    "simulator/scenario/scenarios/meridian_2001.yaml",
+    "simulator/scenario/scenarios/gulfstar_2025.yaml"
+   ],
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  }
+ },
+ "notes": {}
+}
