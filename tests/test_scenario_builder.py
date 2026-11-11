@@ -123,7 +123,7 @@ def test_builder_composes_a_valid_world(tmp_path):
     assert ent[people["A"]]["manager"] == people["B"] and ent[people["E"]]["manager"] == people["A"]
     assert ent[people["B"]]["traits"]["disclosure"] == SB.LEVELS["disclosure"]["high"]
     depts = [d for m in cb["members"] for d in m["departments"]]
-    assert len(depts) == len(set(depts)) and all(d.startswith(m["org"]["id"][:6]) for m in cb["members"] for d in m["departments"])
+    assert len(depts) == len(set(depts)) and all(d.startswith(m["org"]["id"] + "_") for m in cb["members"] for d in m["departments"])
     tw = next(m for m in cb["members"] if m["org"]["id"] == "tidewater")
     assert tw["scale"]["internal_per_dept"] == 12 and tw["scale"]["own_dept_share"] == 0.5
     assert {t["id"] for t in cb["ties"]} == {"a_b", "a_c", "c_d"}  # D-C folded into C-D
@@ -136,6 +136,13 @@ def test_builder_composes_a_valid_world(tmp_path):
     sb.compose("again", s)  # unchanged organizations reuse their drafts
     assert len(calls) == n_calls
     assert sum(1 for _ in open(tmp_path / "log.jsonl")) == n_calls
+
+
+def test_department_ids_stay_unique_when_organization_ids_share_a_prefix():
+    s = copy.deepcopy(SETTINGS)
+    b = member_draft("Tidewater State University")
+    out = [SB.fix_member(b, {**o, "id": f"university_{n}"}, s, []) for n, o in zip(("one", "two"), s["organizations"])]
+    assert not set(out[0]["departments"]) & set(out[1]["departments"])
 
 
 def test_cli_with_answers_file(tmp_path, monkeypatch):

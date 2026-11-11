@@ -264,7 +264,7 @@ class ScenarioBuilder:
                 f"Departments: {', '.join(o.get('departments') or ['one that fits'])}. "
                 f"Outside contacts: {', '.join(o.get('outside') or ['those that fit'])}. "
                 f"Tracked mailboxes: {o['n_tracked']}. Period: {st['start']} for {st['days']} days. "
-                f"Use department ids that start with '{o['id'][:6]}_'. Use topics from: {', '.join(s['topics'])}.")
+                f"Use department ids that start with '{o['id']}_'. Use topics from: {', '.join(s['topics'])}.")
         key = hashlib.sha1(desc.encode()).hexdigest()
         if key in self._drafts:
             return copy.deepcopy(self._drafts[key])
@@ -303,7 +303,7 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True
     outward scaling of outside-contact counts, which only the final pass (final=True) applies."""
     b = copy.deepcopy(b)
     oid = o["id"]
-    pre = oid[:6] + "_"
+    pre = oid + "_"  # the full id: a shortened one collides (university_one, university_two, ...)
     for d in list(b.get("departments") or {}):
         if not d.startswith(pre):
             b = _rename_dept(b, d, slug(pre + d, 30))
