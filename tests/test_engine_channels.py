@@ -30,7 +30,7 @@ def office(seed=0, meaning=None, extractor=None):
     people = {}
     for aid, name in (("ana", "Ana Lopez"), ("ben", "Ben Ortiz"), ("cy", "Cy Park"), ("dee", "Dee Ray")):
         people[aid] = AgentProfile(aid, name, org="acme", tz=TZ, schedule=sched(), concerns={"ops": 0.7},
-                                   traits=Traits(initiation_rate=0.0))
+                                   traits=Traits(initiation_rate=0.0, claim_choice="freshest"))
     link(people["ana"], people["ben"], "colleague")
     link(people["ana"], people["cy"], "colleague")
     link(people["ben"], people["cy"], "colleague")

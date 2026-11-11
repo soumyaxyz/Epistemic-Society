@@ -265,6 +265,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     execs = []
     exec_dept = "executive" if "executive" in DEPTS else depts[0]
     cast = b.get("cast")
+    if cast is None and sc.get("pools") != "fixed":  # D12: only K is given; scale.pools "fixed" keeps the old pools
+        cast = default_cast(b)
     ex_roles = b.get("executives") or ([] if cast and "executives" in b else
                                        ["chief executive officer", "chief operating officer", "chief financial officer"])
     for role in ex_roles:
@@ -461,12 +463,12 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                             link(a, x)
                 continue
             pools: dict[str | None, list[str]] = {}
-            tf = e.get("tracked_first", kind == "internal" and typ == "colleague")
+            tf = bool(e.get("tracked_first", False))  # opt in: ties among tracked people come from p_in / p_out
             for a in tracked:
                 d = meta[a]["department"]
                 if d not in dsel:
                     continue
-                s = soc.get(a, 1.0)
+                s = soc.get(a, 1.0) if e.get("sociable", kind != "family") else 1.0
                 n = lognorm_int(crng, cnt * s, sg, 0, max(1, int(6 * cnt * max(s, 1.0)))) if sg > 0 else round(cnt * s)
                 mates = [x for x in per[d] if x != a] if tf else []
                 crng.shuffle(mates)
