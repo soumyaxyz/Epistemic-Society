@@ -26,10 +26,11 @@ results/writer_grid/*.jsonl
 results/writer_grid_v2/*.jsonl*
 results/writer_grid_v2_cw/*.jsonl*
 
-# calibration ablation / sealed evaluation raw corpora (generated email text)
-results/calibration_ablation/raw/
-results/sealed_e2e/raw/
-# local symlinks to the main checkout's data
-calibration/processed
-calibration/decisions
-data/
+# benchmark items and predictions carry generated email text and raw model output
+results/benchmark/*.jsonl
+results/benchmark/preds/
+results/benchmark/preds_live/
+# live-LLM corpora, LLM caches and judge outputs
+results/live_llm/
+# cross-judge raw outputs
+results/writer_grid_v2_crossjudge/

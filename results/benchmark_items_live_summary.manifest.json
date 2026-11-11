@@ -1,0 +1,110 @@
+{
+ "run_id": "benchmark_tasks-20261109T101756-61106",
+ "kind": "benchmark_tasks",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T10:17:56-0500",
+ "wall_seconds": 2.0,
+ "command": "simulator/benchmark/tasks.py oil_live_s0=live/oil_s0_live --out results/benchmark/items_live.jsonl --summary results/benchmark_items_live_summary.json --no-index",
+ "config": {
+  "corpora": {
+   "oil_live_s0": "live/oil_s0_live"
+  },
+  "seed": 0,
+  "budget_tokens": 11000,
+  "quotas": {
+   "known_visible/witnessed": 24,
+   "true_unacquired/witnessed": 18,
+   "true_unacquired/unwitnessed": 12,
+   "false_acquired/witnessed": 12,
+   "false_acquired/unwitnessed": 12,
+   "background_only/unwitnessed": 24,
+   "unread_change/unread_deadline_change": 16,
+   "unread_change/unread_delivery": 24
+  }
+ },
+ "code": {
+  "commit": "779402e85466c542b4205d8fa30c4dd20e57c9ed",
+  "dirty": false,
+  "branch": "bench"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {},
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "live/oil_s0_live/answer_key/messages.jsonl": "bcab6ee318e4f0823378759832252bd13fe9526407ca3153c4ac558e3570e714"
+ },
+ "outputs": {
+  "results/benchmark/items_live.jsonl": {
+   "sha256": "9df920a3de6b94168f31e6568fb89745849fcba22dbcecb95fd1fff661e81e22",
+   "bytes": 5372429
+  },
+  "results/benchmark_items_live_summary.json": {
+   "sha256": "6a325d90d5f44f8891150b1f2d45679c96454f215a0dba44c9531058bca3fa85",
+   "bytes": 1269
+  }
+ },
+ "metrics": {
+  "items": 120,
+  "by_label": {
+   "KNEW": 36,
+   "DID_NOT_KNOW": 12,
+   "UNDETERMINABLE_FROM_VIEW": 72
+  },
+  "by_stratum": {
+   "known_visible": 24,
+   "true_unacquired": 24,
+   "false_acquired": 24,
+   "background_only": 24,
+   "unread_change": 24
+  },
+  "by_stratum_label": {
+   "known_visible/KNEW": 24,
+   "true_unacquired/DID_NOT_KNOW": 12,
+   "true_unacquired/UNDETERMINABLE_FROM_VIEW": 12,
+   "false_acquired/KNEW": 12,
+   "false_acquired/UNDETERMINABLE_FROM_VIEW": 12,
+   "background_only/UNDETERMINABLE_FROM_VIEW": 24,
+   "unread_change/UNDETERMINABLE_FROM_VIEW": 24
+  },
+  "by_subtype": {
+   "known_visible/witnessed": 24,
+   "true_unacquired/witnessed": 12,
+   "true_unacquired/unwitnessed": 12,
+   "false_acquired/witnessed": 12,
+   "false_acquired/unwitnessed": 12,
+   "background_only/unwitnessed": 24,
+   "unread_change/unread_deadline_change": 1,
+   "unread_change/unread_delivery": 23
+  },
+  "by_corpus": {
+   "oil_live_s0": 120
+  },
+  "by_claim_kind": {
+   "personal": 7,
+   "deliverable": 48,
+   "fact": 31,
+   "misreading": 24,
+   "notice": 10
+  },
+  "est_tokens": {
+   "max": 10999,
+   "mean": 10859
+  },
+  "truncated_share": 1.0,
+  "generator_stats": {
+   "oil_live_s0": {
+    "skip_label_false_acquired_unwitnessed": 1,
+    "skip_label_background_only_unwitnessed": 3,
+    "items": 120
+   }
+  }
+ },
+ "notes": {}
+}

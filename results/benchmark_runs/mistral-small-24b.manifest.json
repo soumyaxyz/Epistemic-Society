@@ -1,0 +1,82 @@
+{
+ "run_id": "benchmark_llm-20261109T011352-64343",
+ "kind": "benchmark_llm",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:13:52-0500",
+ "wall_seconds": 770.6,
+ "command": "code-bench/simulator/benchmark/llm.py --items results/benchmark/items.jsonl --out results/benchmark/preds/mistral-small-24b.jsonl --model-label mistral-small-24b --hf-model mistralai/Mistral-Small-24B-Instruct-2501 --max-tokens 600",
+ "config": {
+  "items": "results/benchmark/items.jsonl",
+  "out": "results/benchmark/preds/mistral-small-24b.jsonl",
+  "model_label": "mistral-small-24b",
+  "hf_model": "mistralai/Mistral-Small-24B-Instruct-2501",
+  "url": "http://127.0.0.1:8000/v1/chat/completions",
+  "served_name": "pkg-sim",
+  "max_tokens": 600,
+  "no_think": false,
+  "reasoning_effort": null,
+  "workers": 32,
+  "limit": 0
+ },
+ "code": {
+  "commit": "c2534cf460f256b190d523459dfbcca76f27d11f",
+  "branch": "bench",
+  "dirty": false,
+  "synced": "2026-11-09T01:09:24-0500"
+ },
+ "models": {
+  "mistralai/Mistral-Small-24B-Instruct-2501": "9527884be6e5616bdd54de542f9ae13384489724"
+ },
+ "environment": {
+  "host": "g4-standard-48-10",
+  "python": "3.12.8",
+  "packages": {},
+  "slurm": {
+   "SLURM_JOB_ID": "64343",
+   "SLURM_JOB_NAME": "bench-mistral-small-24b",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-1",
+   "SLURM_JOB_NODELIST": "g4-standard-48-10",
+   "SLURM_GPUS_ON_NODE": "1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:",
+   "PKG_TP": "1",
+   "PKG_MODEL": "mistralai/Mistral-Small-24B-Instruct-2501",
+   "PKG_LORA_PATH": "",
+   "PKG_NOTHINK": "0",
+   "PKG_ENFORCE_EAGER": "1",
+   "PKG_MAXLEN": "16384",
+   "PKG_VLLM_MODULE": "vllm/0.22.1"
+  }
+ },
+ "inputs": {
+  "results/benchmark/items.jsonl": "1cfd003adebff061aa7b9f11172e1eb09e1e92a285e475eed58e12c84c5f1221"
+ },
+ "outputs": {
+  "results/benchmark/preds/mistral-small-24b.jsonl": {
+   "sha256": "daeb566e03a394777ca8ba5727b8b77bf642a0ea5c95e312eadf936cd8b4fe07",
+   "bytes": 451139
+  }
+ },
+ "metrics": {
+  "n": 452,
+  "labels": {
+   "KNEW": 344,
+   "UNDETERMINABLE_FROM_VIEW": 90,
+   "DID_NOT_KNOW": 18
+  },
+  "errors": 0,
+  "parsed": {
+   "json": 451,
+   "token": 1
+  },
+  "finish": {
+   "stop": 451,
+   "length": 1
+  },
+  "prompt_tokens_max": 13556
+ },
+ "notes": {}
+}

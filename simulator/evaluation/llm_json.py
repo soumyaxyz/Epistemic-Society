@@ -8,6 +8,7 @@ scorer; stdlib only so it runs inside the vLLM container on a compute node.
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.request
 
@@ -22,6 +23,11 @@ def chat_json(prompt: str, schema: dict, *, url: str = DEFAULT_URL, model: str =
             "response_format": {"type": "json_schema", "json_schema": {"name": "out", "schema": schema}}}
     if no_think:
         body["chat_template_kwargs"] = {"enable_thinking": False}
+    # judge-model overrides for reasoning models (gpt-oss): bound the trace and leave room for the answer
+    if os.environ.get("PKG_JUDGE_REASONING_EFFORT"):
+        body["reasoning_effort"] = os.environ["PKG_JUDGE_REASONING_EFFORT"]
+    if os.environ.get("PKG_JUDGE_MAX_TOKENS"):
+        body["max_tokens"] = int(os.environ["PKG_JUDGE_MAX_TOKENS"])
     payload, err, raw = json.dumps(body).encode(), None, ""
     for attempt in range(5):
         try:

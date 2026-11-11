@@ -219,8 +219,10 @@ class LLMWriter:
     name = "llm"
 
     def __init__(self, url: str, model: str = "pkg-sim", cards: dict | None = None,
-                 chat: Callable[..., dict] | None = None, max_tokens: int = 400, seed: int = 0) -> None:
+                 chat: Callable[..., dict] | None = None, max_tokens: int = 400, seed: int = 0,
+                 no_think: bool = False) -> None:
         self.url, self.model, self.cards, self.max_tokens, self.seed = url, model, cards or {}, max_tokens, seed
+        self.no_think = no_think
         if chat is None:
             from simulator.evaluation.writer_grid import chat as _chat
             chat = _chat
@@ -249,13 +251,15 @@ class LLMWriter:
         if card:
             p += f"\n\nMatch this writer's typical style: {style_summary(card)}"
         if ctx.parent is not None:
-            p += f"\n\nThe message being replied to:\n{ctx.parent.body[:1500]}"
+            from simulator.slots.extractor import strip_markers
+            p += f"\n\nThe message being replied to:\n{strip_markers(ctx.parent.body)[:1500]}"
         p += "\nWrite only the email body: no subject line, no explanation, no notes."
         return p
 
     def render(self, ctx: RenderContext) -> Rendered:
         prompt = self.prompt(ctx)
-        res = self.chat(self.url, self.model, prompt, self.max_tokens, self.seed + ctx.attempt)
+        res = (self.chat(self.url, self.model, prompt, self.max_tokens, self.seed + ctx.attempt, no_think=True)
+               if self.no_think else self.chat(self.url, self.model, prompt, self.max_tokens, self.seed + ctx.attempt))
         self.calls.append({"act_id": ctx.act.act_id, "attempt": ctx.attempt, "prompt": prompt, "response": res})
         body = (res.get("text") or "").strip() + "\n"
         quoted_src = ctx.forwarded or ctx.parent

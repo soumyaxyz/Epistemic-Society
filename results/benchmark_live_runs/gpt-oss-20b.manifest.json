@@ -1,0 +1,80 @@
+{
+ "run_id": "benchmark_llm-20261109T102212-64399",
+ "kind": "benchmark_llm",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T10:22:12-0500",
+ "wall_seconds": 56.0,
+ "command": "code-bench/simulator/benchmark/llm.py --items results/benchmark/items_live.jsonl --out results/benchmark/preds_live/gpt-oss-20b.jsonl --model-label gpt-oss-20b --hf-model openai/gpt-oss-20b --reasoning-effort low --max-tokens 4000",
+ "config": {
+  "items": "results/benchmark/items_live.jsonl",
+  "out": "results/benchmark/preds_live/gpt-oss-20b.jsonl",
+  "model_label": "gpt-oss-20b",
+  "hf_model": "openai/gpt-oss-20b",
+  "url": "http://127.0.0.1:8000/v1/chat/completions",
+  "served_name": "pkg-sim",
+  "max_tokens": 4000,
+  "no_think": false,
+  "reasoning_effort": "low",
+  "workers": 32,
+  "limit": 0
+ },
+ "code": {
+  "commit": "779402e85466c542b4205d8fa30c4dd20e57c9ed",
+  "branch": "bench",
+  "dirty": false,
+  "synced": "2026-11-09T10:17:02-0500"
+ },
+ "models": {
+  "openai/gpt-oss-20b": "6cee5e81ee83917806bbde320786a8fb61efebee"
+ },
+ "environment": {
+  "host": "g4-standard-48-7",
+  "python": "3.12.8",
+  "packages": {},
+  "slurm": {
+   "SLURM_JOB_ID": "64399",
+   "SLURM_JOB_NAME": "benchlive-gpt-oss-20b",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-1",
+   "SLURM_JOB_NODELIST": "g4-standard-48-7",
+   "SLURM_GPUS_ON_NODE": "1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:",
+   "PKG_TP": "1",
+   "PKG_MODEL": "openai/gpt-oss-20b",
+   "PKG_LORA_PATH": "",
+   "PKG_NOTHINK": "0",
+   "PKG_ENFORCE_EAGER": "1",
+   "PKG_MAXLEN": "20480",
+   "PKG_VLLM_MODULE": "vllm/0.22.1"
+  }
+ },
+ "inputs": {
+  "results/benchmark/items_live.jsonl": "9df920a3de6b94168f31e6568fb89745849fcba22dbcecb95fd1fff661e81e22"
+ },
+ "outputs": {
+  "results/benchmark/preds_live/gpt-oss-20b.jsonl": {
+   "sha256": "bdf8f2cc11df58f4a5f425a8728e47030c9d42bd290fae1597b04acfd81673b3",
+   "bytes": 80262
+  }
+ },
+ "metrics": {
+  "n": 120,
+  "labels": {
+   "KNEW": 55,
+   "UNDETERMINABLE_FROM_VIEW": 47,
+   "DID_NOT_KNOW": 18
+  },
+  "errors": 0,
+  "parsed": {
+   "json": 120
+  },
+  "finish": {
+   "stop": 120
+  },
+  "prompt_tokens_max": 11064
+ },
+ "notes": {}
+}
