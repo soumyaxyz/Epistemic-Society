@@ -31,6 +31,7 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -500,8 +501,10 @@ def main(argv=None) -> None:
     ap.add_argument("--ask", action="store_true", help="ask the questions even when stdin is not a terminal (containers)")
     ap.add_argument("--questions-only", action="store_true", help="print the questions (JSON) and stop")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--llm-url", default="http://localhost:8000/v1/chat/completions")
-    ap.add_argument("--llm-model", default="pkg-sim")
+    ap.add_argument("--llm-url", default=os.environ.get("PKG_LLM_URL", "http://localhost:8000/v1/chat/completions"),
+                    help="any OpenAI-compatible chat endpoint (local vLLM, Ollama, a hosted API); env PKG_LLM_URL; "
+                         "a key is read from PKG_LLM_API_KEY or OPENAI_API_KEY")
+    ap.add_argument("--llm-model", default=os.environ.get("PKG_LLM_MODEL", "pkg-sim"))
     a = ap.parse_args(argv)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     log = a.out.with_suffix(".builder.jsonl")

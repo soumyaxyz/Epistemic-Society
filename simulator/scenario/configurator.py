@@ -65,7 +65,11 @@ def chat(url: str, model: str, messages: list[dict], *, max_tokens: int = 12000,
         body["chat_template_kwargs"] = {"enable_thinking": False}
     if schema is not None:
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "brief", "schema": schema}}
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    key = os.environ.get("PKG_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    if key:  # hosted OpenAI-compatible endpoints; local vLLM / Ollama need none
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())["choices"][0]["message"]["content"]
 
