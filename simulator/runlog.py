@@ -84,7 +84,8 @@ class Run:
     """with Run("writer_grid", config, inputs=[...]) as run: ...; run.outputs/metrics filled in the body."""
 
     def __init__(self, kind: str, config: dict, inputs: list | None = None, models: list[str] | None = None,
-                 manifest_path: Path | None = None):
+                 manifest_path: Path | None = None, index: bool = True):
+        self.index = index  # False: don't append to results/runs/index.jsonl (tests, scratch runs)
         self.kind, self.config = kind, config
         self.inputs = [Path(p) for p in (inputs or [])]
         self.models = models or []
@@ -115,6 +116,8 @@ class Run:
         path = self.manifest_path or (ROOT / "results/runs" / f"{self.run_id}.json")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(m, indent=1, default=str))
+        if not self.index:
+            return path
         idx = ROOT / "results/runs/index.jsonl"
         idx.parent.mkdir(parents=True, exist_ok=True)
         with idx.open("a", encoding="utf-8") as f:

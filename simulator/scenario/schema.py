@@ -1,0 +1,96 @@
+"""Scenario spec schema: sections, fields, and defaults (author priors).
+
+A scenario is one YAML file. Sections:
+
+  scenario     id, name, description
+  setting      place, timezone, start (date), days, warmup_days, holidays,
+               domain, chat (bool)
+  taxonomy     topics ({topic: {nouns: [...]}} or a list) and categories:
+               ONE shared vocabulary for concerns, claims, events and
+               relationship relevance
+  organizations  containers: id, name, domain, departments, records
+               (stores with readers/writers/watchers), standing_meetings
+  defaults     overrides of the author priors below (traits, schedule)
+  agents       tracked agents (K) and any other individually listed people
+  groups       outside groups M1..Mj: kind people | institution_staff |
+               automated, an optional org, and members (agent entries;
+               automated members carry `rules`)
+  claims       world content: id, content, topics, category, kind, true,
+               protected, codename, implies
+  timeline     exogenous events (GameMaster): id, at, category, severity,
+               scope, topics, places, orgs, teams, affected, channel
+               (news | records | direct | org), store, visibility, reach,
+               claims (new claims), changes (version changes:
+               {old, id, content, effect})
+  scripted     author-scripted acts: at, from, to, cc, channel, speech_act,
+               claims, refs, topics, category, task
+  generation   seed, decision, writer, reader, hawkes
+
+Agent entry fields: id, name, tracked, org, department, role, manager,
+timezone, city, schedule {work, sleep, days, unavailable: [{from, to,
+reason}]}, concerns {topic: weight}, relationships [{to, type, weight,
+relevance}], commitments [{id, kind, description, deadline, counterpart,
+topics, weight, effort, not_before, task}], recurring [{id, description,
+weekday, hour, counterpart, topics, weight, lead_days}], knowledge [claim
+ids], personal_facts [{id, content, topics, protected}], traits, style,
+ties_places, decision, intent_mix.
+
+Every field has a default; `AUTHOR_PRIORS` below plus
+simulator.agents.profile.AUTHOR_PRIORS and simulator.engine.priority.PRIORS
+are the hand-set values, recorded in the run manifest.
+"""
+
+from __future__ import annotations
+
+DAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+
+AUTHOR_PRIORS = {
+    "setting": {"days": 30, "warmup_days": 3, "timezone": "UTC", "chat": True, "domain": "example.com"},
+    "auto_relationships": {"same_department": {"type": "colleague", "weight": 0.6},
+                           "same_org": {"type": "colleague", "weight": 0.3},
+                           "manager": {"type": "manager"}},
+    "categories": ["crisis", "market", "regulatory", "operations", "routine", "personal", "social", "academic"],
+    "event": {"severity": 0.3, "scope": "world", "channel": "news", "reach": 1.0},
+    "commitment": {"weight": 0.6, "effort": 1},
+}
+
+TOP_LEVEL = {"scenario", "setting", "taxonomy", "organizations", "defaults", "agents", "groups", "claims",
+             "timeline", "scripted", "generation"}
+AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
+                "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
+                "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind"}
+GROUP_KINDS = {"people", "institution_staff", "automated"}
+CHANNELS = {"news", "records", "direct", "org"}
+SCOPES = {"world", "nation", "city", "org", "team", "personal"}
+COMMITMENT_KINDS = {"task", "appointment", "request", "question"}
+
+
+def parse_days(spec) -> tuple[int, ...]:
+    """'Mon-Fri', 'Mon,Wed,Fri', or a list of names/ints."""
+    if spec is None:
+        return (0, 1, 2, 3, 4)
+    if isinstance(spec, (list, tuple)):
+        return tuple(DAYS[s.lower()[:3]] if isinstance(s, str) else int(s) for s in spec)
+    s = str(spec).lower()
+    if "-" in s:
+        a, b = (DAYS[x.strip()[:3]] for x in s.split("-"))
+        return tuple(range(a, b + 1))
+    return tuple(DAYS[x.strip()[:3]] for x in s.split(","))
+
+
+def all_agent_entries(spec: dict) -> list[tuple[dict, dict | None]]:
+    """(agent entry, its group or None), tracked/listed agents first."""
+    out = [(a, None) for a in spec.get("agents", []) or []]
+    for g in spec.get("groups", []) or []:
+        for m in g.get("members", []) or []:
+            out.append((m, g))
+    return out
+
+
+def topics_of(spec: dict) -> set[str]:
+    t = (spec.get("taxonomy") or {}).get("topics", {})
+    return set(t) if isinstance(t, (dict, list)) else set()
+
+
+def categories_of(spec: dict) -> set[str]:
+    return set((spec.get("taxonomy") or {}).get("categories") or AUTHOR_PRIORS["categories"])

@@ -20,3 +20,7 @@ class Event:
     # every agent-caused event -- this field only ever distinguishes
     # exogenous-event *origin*, never who can see or act on the event.
     scope: str | None = None
+    # Engine fields (simulator/engine/simulation.py): the channel an act or
+    # transfer used, and the SemanticAct this event belongs to.
+    channel: str | None = None
+    act_id: str | None = None

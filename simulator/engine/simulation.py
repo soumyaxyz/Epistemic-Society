@@ -1,0 +1,692 @@
+"""Simulation: the engine. Semantic acts on every channel, email written and read.
+
+Builds on DiscreteEventScheduler (SimPy environment, WorldState, the H_i(t)
+ledger, Auth_Lambda, the actor-type registry, Triggers) rather than around
+it. What changes relative to the legacy scheduler:
+
+ - Acquisition is explicit (`acquire`), never a side effect of event
+   visibility, except for legacy GameMaster.originate events (direct
+   perception by the listed witnesses), so delivering an email no longer
+   means knowing its content. Every acquisition carries channel, mode,
+   source, artifact and provenance parents, forms or reinforces a belief in
+   B_i(t), and is mirrored into the live ProvenanceGraph.
+ - Every communication is a SemanticAct (simulator/engine/acts.py) submitted
+   through `submit`: Auth_Lambda with the real speech act (asserted claims
+   vs. mentioned refs, ChannelOK from the address book), then the channel.
+ - Email: render (sender's writer slot) -> surface audit (ClaimExtractor;
+   regenerate, fall back to the certified template, or drop, all logged) ->
+   delivery to the recipients' inboxes. A recipient acquires content only
+   when it READS the message (`read_message`, the reader slot sees text plus
+   its own H/B/C), so misreadings and implicatures happen at reading time.
+   This applies to all email, tracked or not.
+ - Requests and questions create a commitment in C_i for each To: recipient
+   when read; the reply that answers them closes it; the asker carries an
+   awaiting-reply commitment that the answer closes when read.
+ - Agents can originate claims (plans, decisions, deliverables), known to
+   their author at creation.
+
+The agent life loop (simulator/engine/life.py) and background channels
+(simulator/channels/background.py) plug in through `runtimes` and
+`channels`; this module never consults whether an agent is tracked.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from typing import Callable
+
+from tinytroupe.agent import TinyPerson
+
+from simulator.agents.sim_person import SimPerson
+from simulator.channels.email import Mailbox, Message, unquoted
+from simulator.engine.acts import CLOSING_ACTS, OBLIGATING_ACTS, Reception, SemanticAct
+from simulator.engine.events import Event
+from simulator.engine.scheduler import DiscreteEventScheduler
+from simulator.engine.world import WORLD_GENESIS, WorldState
+from simulator.epistemics.belief import Belief, BeliefLedger
+from simulator.epistemics.commitments import Commitment, CommitmentLedger
+from simulator.epistemics.knowledge import KnowledgeLedger
+from simulator.epistemics.provenance import KnowledgeRecord
+from simulator.epistemics.provenance_graph import ProvenanceGraph
+from simulator.epistemics.validator import EpistemicValidator
+from simulator.slots.extractor import ClaimExtractor, MarkerExtractor, audit
+from simulator.slots.reader import IdentityReader, Reader, ReaderView
+from simulator.slots.writer import RenderContext, TemplateWriter, Writer
+
+MODE_CONFIDENCE = {"perception": 1.0, "record_access": 0.95, "testimony": 0.8, "derivation": 0.6}
+FOLLOW_UP_AFTER = 2 * 24 * 60.0  # minutes until an unanswered request/question is followed up (author prior)
+
+
+class Simulation(DiscreteEventScheduler):
+    def __init__(
+        self,
+        *,
+        seed: int = 0,
+        calendar=None,
+        extractor: ClaimExtractor | None = None,
+        max_regenerations: int = 2,
+        transport_delay: float = 1.0,
+        domain: str = "sim.example",
+    ) -> None:
+        TinyPerson.clear_agents()  # TinyTroupe's global name registry: one live simulation at a time
+        world, ledger, beliefs = WorldState(), KnowledgeLedger(), BeliefLedger()
+        super().__init__(world, ledger, EpistemicValidator(ledger, beliefs), {})
+        self.run_seed = seed  # (not `seed`: DiscreteEventScheduler.seed is a method)
+        self.calendar = calendar
+        self.beliefs = beliefs
+        self.commitments = CommitmentLedger()
+        self.provenance = ProvenanceGraph()
+        self.extractor: ClaimExtractor = extractor or MarkerExtractor()
+        self.max_regenerations = max_regenerations
+        self.transport_delay = transport_delay
+        self.domain = domain
+        self.default_writer: Writer = TemplateWriter()
+        self.certified_writer: Writer = TemplateWriter()
+        self.default_reader: Reader = IdentityReader()
+        self.writers: dict[str, Writer] = {}
+        self.readers: dict[str, Reader] = {}
+        self.names: dict[str, str] = {}
+        self.styles: dict[str, str] = {}
+        self.domains: dict[str, str] = {}
+        self.mailboxes: dict[str, Mailbox] = {}
+        self.messages: dict[str, Message] = {}
+        self.acts: dict[str, SemanticAct] = {}
+        self.rejected: list[dict] = []
+        self.audit_log: list[dict] = []
+        self.read_log: list[dict] = []
+        self.implicatures: dict[str, list[str]] = {}
+        # ChannelOK: who can address whom. `open_addressing` (the default for
+        # hand-built test worlds) lets anyone reach anyone; scenarios turn it
+        # off and fill the address/phone books from typed relationships.
+        self.open_addressing = True
+        self.address_book: dict[str, set[str]] = defaultdict(set)
+        self.phone_book: dict[str, set[str]] = defaultdict(set)
+        self.record_access: dict[str, set[str]] = defaultdict(set)  # record store -> agents with write access
+        self.runtimes: dict = {}
+        self.channels: dict = {}
+        self.acquisition_listeners: list[Callable[[KnowledgeRecord, bool], None]] = []
+        self.act_listeners: list[Callable[[SemanticAct], None]] = []
+        self.warmup_end = 0.0
+        self.profiles: dict = {}
+        self.deadline_claims: dict[str, list[str]] = defaultdict(list)  # task -> deadline-version claims
+        self.missed: list[dict] = []
+        self.chat_unread: dict[str, dict[str, float]] = defaultdict(dict)  # agent -> {act_id: delivered}
+        self.finalized = False
+        self._ctr: dict[str, int] = defaultdict(int)
+        self._pred_index: dict[str, list[str]] = defaultdict(list)
+        self.validator.channel_policy = self._channel_policy
+
+    # ------------------------------------------------------------------ ids
+    def nid(self, prefix: str, owner: str = "sim") -> str:
+        """Per-owner counters, so one agent's ids never shift because some
+        other agent acted (noninterference of identifiers)."""
+        key = f"{prefix}.{owner}"
+        self._ctr[key] += 1
+        return f"{key}.{self._ctr[key]}"
+
+    def now(self) -> float:
+        return self.env.now
+
+    def at(self, t: float, fn: Callable[[], object]) -> None:
+        """Run fn at simulated time t (or now, if t is in the past)."""
+        def proc():
+            if t > self.env.now:
+                yield self.env.timeout(t - self.env.now)
+            fn()
+        self.env.process(proc())
+
+    # ------------------------------------------------------------ provenance
+    def _pnode(self, node_id: str, node_type: str) -> str:
+        if node_id not in self.provenance._nodes:
+            self.provenance.add_node(node_id, node_type)
+        return node_id
+
+    def _wnode(self, claim_id: str) -> str:
+        k = len(self.world.fluents.get(claim_id, [])) - 1
+        return self._pnode(f"W:{claim_id}:{max(k, 0)}", "world_version")
+
+    def _pedge(self, edge_type: str, src: str, dst: str) -> None:
+        if src in self.provenance._nodes and dst in self.provenance._nodes:
+            self.provenance.add_edge(edge_type, src, dst)
+
+    # ----------------------------------------------------------------- world
+    def add_claim(self, claim_id: str, content: str, *, t: float = 0.0, e_origin: str = WORLD_GENESIS,
+                  polarity: bool = True, predicate: str | None = None, **meta) -> str:
+        self.world.add_claim(claim_id, content, t_from=t, e_origin=e_origin, polarity=polarity,
+                             predicate=predicate, **meta)
+        self._pred_index[predicate or claim_id].append(claim_id)
+        effect = meta.get("effect") or {}
+        if "deadline" in effect:
+            self.deadline_claims[effect["deadline"]["task"]].append(claim_id)
+        self._wnode(claim_id)
+        return claim_id
+
+    def change_claim(self, old_id: str, new_id: str, new_content: str, *, t: float, e_origin: str, **meta) -> str:
+        """A world change that replaces one version of a predicate with
+        another: the new claim becomes true at t and the old one stops
+        holding (closed, never erased). Agents learn of it only through
+        their own events; until then their H_i/B_i/C_i still reflect the old
+        version (epistemic coupling)."""
+        old = self.world.claims[old_id]
+        old_w = self._wnode(old_id)
+        self.world.supersede(old_id, old.content, args=old.args, polarity=False, t_from=t, e_origin=e_origin)
+        self._pedge("superseded", old_w, self._wnode(old_id))
+        self.add_claim(new_id, new_content, t=t, e_origin=e_origin, predicate=old.predicate, **meta)
+        self._pedge("superseded", old_w, self._wnode(new_id))
+        return new_id
+
+    def claim_text(self, claim_id: str) -> str:
+        c = self.world.claims.get(claim_id)
+        return c.content if c else claim_id
+
+    # ---------------------------------------------------------------- agents
+    def add_person(self, agent_id: str, name: str | None = None, *, actor_type: str = "human",
+                   style: str = "neutral", writer: Writer | None = None, reader: Reader | None = None,
+                   domain: str | None = None) -> SimPerson | None:
+        self.world.register_agent(agent_id)
+        self.actor_types[agent_id] = actor_type
+        self.names[agent_id] = name or agent_id
+        self.styles[agent_id] = style
+        self.domains[agent_id] = domain or self.domain
+        self.mailboxes[agent_id] = Mailbox(agent_id)
+        if writer is not None:
+            self.writers[agent_id] = writer
+        if reader is not None:
+            self.readers[agent_id] = reader
+        if actor_type == "automated":
+            return None
+        display = name or agent_id
+        if TinyPerson.has_agent(display):
+            display = f"{display} ({agent_id})"
+        person = SimPerson(agent_id, display, shares_with=[])
+        self.agents[agent_id] = person
+        return person
+
+    def add_agent(self, profile, *, decision=None, writer: Writer | None = None, reader: Reader | None = None,
+                  hawkes: bool = False, domain: str | None = None):
+        """Register a full agent: identity, profile, and its life loop.
+        Automated identities get no life loop (see simulator/engine/automated.py)."""
+        from simulator.engine.life import AgentRuntime
+        self.add_person(profile.agent_id, profile.name, actor_type=profile.actor_type, style=profile.style,
+                        writer=writer, reader=reader, domain=domain)
+        self.profiles[profile.agent_id] = profile
+        for other in profile.relationships:
+            self.address_book[profile.agent_id].add(other)
+            self.phone_book[profile.agent_id].add(other)
+        if profile.actor_type == "automated":
+            return None
+        rt = AgentRuntime(self, profile, decision, hawkes=hawkes)
+        self.runtimes[profile.agent_id] = rt
+        return rt
+
+    def add_commitment(self, agent_id: str, kind: str, *, deadline: float | None = None, description: str = "",
+                       counterpart: str | None = None, topics: tuple[str, ...] = (), weight: float = 0.6,
+                       effort: int = 1, task: str | None = None, not_before: float | None = None,
+                       source_event: str = "genesis", at: float | None = None) -> Commitment:
+        c = Commitment(agent_id, kind, self.env.now if at is None else at, source_event,
+                       commitment_id=self.nid("C", agent_id), deadline=deadline, task=task, counterpart=counterpart,
+                       topics=tuple(topics), weight=weight, description=description, effort=effort,
+                       data={"not_before": not_before} if not_before is not None else {})
+        self.commitments.establish(c)
+        return c
+
+    # ------------------------------------------------------------- deadlines
+    @staticmethod
+    def _due(claim) -> float:
+        return float(claim.effect["deadline"]["due"])
+
+    def known_deadline(self, agent_id: str, c: Commitment, t: float) -> float | None:
+        """The deadline agent_id KNOWS for c at t: the newest deadline-change
+        claim for c's task in its own H_i(t), else the deadline it was given.
+        Never the world's (epistemic coupling)."""
+        if c.task and c.task in self.deadline_claims:
+            known = [self.world.claims[x] for x in self.deadline_claims[c.task] if self.ledger.knows(agent_id, x, t)]
+            if known:
+                return self._due(max(known, key=lambda cl: cl.seq))
+        return c.deadline
+
+    def true_deadline(self, c: Commitment, t: float) -> float | None:
+        if c.task and c.task in self.deadline_claims:
+            holding = [self.world.claims[x] for x in self.deadline_claims[c.task] if self.world.holds(x, t)]
+            if holding:
+                return self._due(max(holding, key=lambda cl: cl.seq))
+        return c.deadline
+
+    def complete_commitment(self, c: Commitment, source_event: str, outcome: str = "done") -> None:
+        t = self.env.now
+        self.commitments.resolve_id(c.commitment_id, t, source_event, outcome=outcome)
+        if outcome == "done":
+            due = self.true_deadline(c, t)
+            if due is not None and t > due and c.kind in ("task", "request"):
+                self._record_miss(c, due, t)
+
+    def _record_miss(self, c: Commitment, due: float, completed: float | None) -> None:
+        unread = []
+        for x in self.deadline_claims.get(c.task or "", []):
+            for msg in self.messages.values():
+                if x in self.acts[msg.act_id].claims and c.agent_id in self.acts[msg.act_id].recipients:
+                    e = self.mailboxes[c.agent_id].entry(msg.message_id, "inbox")
+                    if e is not None and e.delivered_at <= due and (e.read_at is None or e.read_at > due):
+                        unread.append({"message_id": msg.message_id, "claim": x, "delivered_at": e.delivered_at,
+                                       "read_at": e.read_at})
+        known = self.known_deadline(c.agent_id, c, due)
+        cause = "unread_deadline_change" if unread else ("known_deadline_differed" if known != due else "late")
+        self.missed.append({"agent": c.agent_id, "commitment_id": c.commitment_id, "task": c.task,
+                            "description": c.description, "true_due": due, "known_due_at_true_due": known,
+                            "completed_at": completed, "cause": cause, "unread_updates": unread})
+
+    def finalize(self) -> None:
+        """End of run: every open task/request whose true deadline passed is missed."""
+        if self.finalized:
+            return
+        self.finalized = True
+        t = self.env.now
+        for c in self.commitments.all():
+            if c.resolved_at is None and c.kind in ("task", "request"):
+                due = self.true_deadline(c, t)
+                if due is not None and due < t:
+                    self._record_miss(c, due, None)
+
+    def run(self, until: float) -> None:
+        for rt in self.runtimes.values():
+            rt.start()
+        self.env.run(until=until)
+
+    def address(self, agent_id: str) -> str:
+        local = agent_id.replace("_", ".")
+        return f"{local}@{self.domains.get(agent_id, self.domain)}"
+
+    def _channel_policy(self, agent_id: str, channel: str | None, recipients: tuple, at_time: float) -> bool:
+        if channel is None:
+            return True
+        if channel == "news":
+            return False  # only exogenous sources broadcast news; agents forward it on other channels
+        if channel == "records":
+            return all(agent_id in self.record_access.get(r, set()) for r in recipients)
+        if self.open_addressing:
+            return True
+        book = self.phone_book[agent_id] if channel == "call" else self.address_book[agent_id]
+        return all(r in book for r in recipients)
+
+    # ----------------------------------------------------------- acquisition
+    def acquire(self, agent_id: str, claim_id: str, t: float, *, source_event: str, mode: str,
+                channel: str, source_agent: str | None = None, artifact: str | None = None,
+                parents: tuple[str, ...] = (), confidence: float = 1.0) -> KnowledgeRecord:
+        """Append one record to H_i(t), form or update the belief it
+        supports, and mirror it into the provenance DAG."""
+        first = not self.ledger.knows(agent_id, claim_id, t)
+        rid = self.nid("r", agent_id)
+        rec = KnowledgeRecord(agent_id=agent_id, fact_id=claim_id, learned_at=t, source_event=source_event,
+                              source_agent=source_agent, source_artifact=artifact, confidence=confidence,
+                              mode=mode, channel=channel, record_id=rid, parents=tuple(parents))
+        self.ledger.observe(rec)
+        self._pnode(rid, "acquisition")
+        edge = {"testimony": "delivered", "derivation": "derived"}.get(mode, "observed")
+        for p in parents:
+            self._pedge(edge, p, rid)
+        self._update_beliefs(rec)
+        for listener in self.acquisition_listeners:
+            listener(rec, first)
+        rt = self.runtimes.get(agent_id)
+        if rt is not None:
+            rt.on_acquire(rec, first)
+        if first and self.triggers:
+            for trigger in self.triggers:
+                trigger.maybe_fire(self, self.world, self.ledger, t)
+        return rec
+
+    def _update_beliefs(self, rec: KnowledgeRecord) -> None:
+        agent, cid, t = rec.agent_id, rec.fact_id, rec.learned_at
+        claim = self.world.claims.get(cid)
+        conf = MODE_CONFIDENCE.get(rec.mode, 0.8) * rec.confidence
+        bid = f"b.{rec.record_id}"
+        if self.beliefs.current_belief(agent, cid, t) is None:
+            self.beliefs.form(Belief(bid, agent, cid, conf, (rec.record_id,), t))
+            self._pnode(bid, "belief")
+            self._pedge("supported", rec.record_id, bid)
+        if claim is None:
+            return
+        # Newer versions of the same predicate supersede older ones in B_i,
+        # in world order, whichever arrives first.
+        for other in self._pred_index.get(claim.predicate, []):
+            if other == cid:
+                continue
+            ob = self.beliefs.current_belief(agent, other, t)
+            if ob is None:
+                continue
+            if self.world.claims[other].seq < claim.seq:
+                self.beliefs.revise(agent, ob.belief_id, "superseded", t, rec.source_event)
+            else:
+                mine = self.beliefs.current_belief(agent, cid, t)
+                if mine is not None:
+                    self.beliefs.revise(agent, mine.belief_id, "superseded", t, rec.source_event)
+        effect = claim.effect or {}
+        retracted = effect.get("retracts")
+        if retracted:
+            ob = self.beliefs.current_belief(agent, retracted, t)
+            if ob is not None:
+                self.beliefs.revise(agent, ob.belief_id, "retracted", t, rec.source_event)
+
+    def give(self, agent_id: str, claim_id: str, t: float = 0.0, *, mode: str = "perception",
+             channel: str = "direct") -> KnowledgeRecord:
+        """Initial knowledge H_i(0) (or any scenario-authored direct grant)."""
+        return self.acquire(agent_id, claim_id, t, source_event="genesis", mode=mode, channel=channel,
+                            parents=(self._wnode(claim_id),))
+
+    def originate(self, agent_id: str, content: str, *, kind: str = "plan", topics: tuple[str, ...] = (),
+                  category: str = "routine", effect: dict | None = None, protected: str | None = None,
+                  predicate: str | None = None) -> str:
+        """An agent creates a claim (plan, decision, opinion, deliverable,
+        personal fact): true in W from now, known to its author at creation."""
+        t = self.env.now
+        cid = self.nid(kind, agent_id)
+        eid = f"orig.{cid}"
+        self.add_claim(cid, content, t=t, e_origin=eid, kind=kind, topics=tuple(topics), category=category,
+                       origin_agent=agent_id, effect=effect, protected=protected, predicate=predicate)
+        self.world.record(Event(eid, t, "ORIGINATE", (agent_id,), (), (cid,), (agent_id,)))
+        self._pnode(eid, "observation")
+        self._pedge("caused", self._wnode(cid), eid)
+        self.acquire(agent_id, cid, t, source_event=eid, mode="perception", channel="self", parents=(eid,))
+        return cid
+
+    # ------------------------------------------------------- legacy bridges
+    def _process(self, event: Event) -> None:
+        """Legacy events (GameMaster.originate, scheduler.seed): record, and
+        let the listed witnesses perceive an exogenous event directly. No
+        agent decide() activation: agents act from their life loop."""
+        self.world.record(event)
+        if event.event_type == "EXOGENOUS_EVENT":
+            self._pnode(event.event_id, "observation")
+            for f in event.facts:
+                self._pedge("caused", self._wnode(f), event.event_id)
+            for agent_id in event.visibility:
+                for f in event.facts:
+                    self.acquire(agent_id, f, event.timestamp, source_event=event.event_id, mode="perception",
+                                 channel="direct", parents=(event.event_id,))
+        for trigger in self.triggers:
+            trigger.maybe_fire(self, self.world, self.ledger, event.timestamp)
+
+    def dispatch_action(self, agent_id: str, action: dict, at_time: float, causal_parent: str) -> None:
+        """Legacy SEND_MESSAGE proposals (Trigger effects written for the old
+        scheduler) become email inform acts through the full pipeline."""
+        if action["type"] != "SEND_MESSAGE":
+            return super().dispatch_action(agent_id, action, at_time, causal_parent)
+        self.submit(SemanticAct(act_id=self.nid("act", agent_id), sender=agent_id, to=(action["recipient"],),
+                                speech_act="inform", claims=tuple(action["claimed_facts"]), intent="trigger",
+                                note=causal_parent))
+
+    # ------------------------------------------------------------------ acts
+    def submit(self, act: SemanticAct) -> SemanticAct | None:
+        """proposal -> Auth_Lambda -> channel. Returns the act if it went
+        out, None if the gate rejected it or the email was dropped."""
+        t = self.env.now
+        act.t = t
+        actor_type = self.actor_types.get(act.sender, "human")
+        verdict = self.validator.check_act(act.sender, act.speech_act, act.claims, t, refs=act.refs,
+                                           actor_type=actor_type, channel=act.channel, recipients=act.recipients)
+        if not verdict.ok:
+            act.status = "rejected"
+            self.rejected.append({"act_id": act.act_id, "sender": act.sender, "t": t, "channel": act.channel,
+                                  "speech_act": act.speech_act, "invalid": sorted(verdict.invalid),
+                                  "unmentionable": sorted(verdict.unmentionable), "channel_ok": verdict.channel_ok})
+            self.world.record(Event(f"reject.{act.act_id}", t, "ACT_REJECTED", (act.sender,), act.recipients,
+                                    act.claims, (act.sender,), channel=act.channel, act_id=act.act_id))
+            return None
+        act.evidence = verdict.evidence
+        if act.thread_id is None and act.in_reply_to in self.acts:
+            act.thread_id = self.acts[act.in_reply_to].thread_id
+        if act.channel == "email":
+            if not self._send_email(act):
+                return None
+        else:
+            channel = self.channels.get(act.channel)
+            if channel is None:
+                raise NotImplementedError(f"channel {act.channel!r} is not installed")
+            self._commit_act(act)
+            channel.transmit(self, act)
+        return act
+
+    def _commit_act(self, act: SemanticAct) -> None:
+        t = act.t
+        act.status = "sent" if act.status == "proposed" else act.status
+        self.acts[act.act_id] = act
+        self._pnode(act.act_id, "assertion")
+        for ids in act.evidence.values():
+            for rid in ids:
+                self._pedge("supported", rid, act.act_id)
+        self.world.record(Event(f"act.{act.act_id}", t, f"ACT_{act.channel.upper()}", (act.sender,), act.recipients,
+                                act.claims, (act.sender,), causal_parent=act.in_reply_to, channel=act.channel,
+                                act_id=act.act_id))
+        self._close_on_send(act)
+        if act.speech_act in OBLIGATING_ACTS and act.channel in ("email", "chat") and act.to \
+                and act.intent != "follow_up":
+            due = (act.task or {}).get("due")
+            self.commitments.establish(Commitment(
+                act.sender, "awaiting_reply", t, f"act.{act.act_id}", commitment_id=self.nid("C", act.sender),
+                deadline=due if due is not None else t + FOLLOW_UP_AFTER, counterpart=act.to[0],
+                topics=act.topics, weight=0.3, description=f"awaiting reply to {act.speech_act}", ref_act=act.act_id))
+        for listener in self.act_listeners:
+            listener(act)
+
+    def _close_on_send(self, act: SemanticAct) -> None:
+        if act.in_reply_to is None:
+            return
+        for c in self.commitments.C(act.sender, act.t):
+            if c.ref_act != act.in_reply_to:
+                continue
+            if c.kind in ("question", "request") and act.speech_act in CLOSING_ACTS:
+                self.commitments.resolve_id(c.commitment_id, act.t, f"act.{act.act_id}",
+                                            outcome="declined" if act.speech_act == "decline" else "done")
+            elif c.kind == "request" and act.speech_act == "accept":
+                c.data["accepted"] = act.t
+            elif c.kind == "rsvp" and act.speech_act in ("accept", "decline"):
+                self.commitments.resolve_id(c.commitment_id, act.t, f"act.{act.act_id}", outcome=act.speech_act)
+
+    # ----------------------------------------------------------------- email
+    def _render_context(self, act: SemanticAct, attempt: int, parent: Message | None,
+                        forwarded: Message | None) -> RenderContext:
+        cal = self.calendar
+        claim_text = {c: self.claim_text(c) for c in (*act.claims, *act.refs)}
+        quoted = forwarded or parent
+        return RenderContext(
+            act=act, sender_name=self.names.get(act.sender, act.sender),
+            recipient_names=[self.names.get(r, r) for r in act.to], claim_text=claim_text,
+            style=self.styles.get(act.sender, "neutral"), parent=parent, forwarded=forwarded,
+            when=(cal.describe if cal is not None else (lambda t: f"t={t:.0f}")), attempt=attempt,
+            quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "")
+
+    def _send_email(self, act: SemanticAct) -> bool:
+        t = act.t
+        parent = self._message_of(act.in_reply_to)
+        forwarded = self._message_of(act.forward_of)
+        allowed_assert, allowed_mention = set(act.claims), set(act.refs)
+        writer = self.writers.get(act.sender, self.default_writer)
+        attempts, rendered = [], None
+        for attempt in range(self.max_regenerations + 1):
+            r = writer.render(self._render_context(act, attempt, parent, forwarded))
+            verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
+            attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
+            if verdict["ok"]:
+                rendered = r
+                break
+        outcome = "committed" if rendered is not None else "dropped"
+        if rendered is None and writer is not self.certified_writer:
+            r = self.certified_writer.render(self._render_context(act, 0, parent, forwarded))
+            verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
+            attempts.append({"writer": r.writer, "attempt": "fallback", **verdict})
+            if verdict["ok"]:
+                rendered, outcome = r, "fallback"
+        self.audit_log.append({"act_id": act.act_id, "sender": act.sender, "t": t, "outcome": outcome,
+                               "attempts": attempts})
+        if rendered is None:
+            act.status = "dropped"
+            self.world.record(Event(f"drop.{act.act_id}", t, "ACT_DROPPED", (act.sender,), act.recipients,
+                                    act.claims, (act.sender,), channel="email", act_id=act.act_id))
+            return False
+        mid = f"<{self.nid('m', act.sender).split('.', 1)[1]}@{self.domains.get(act.sender, self.domain)}>"
+        thread_id = parent.thread_id if parent is not None else mid
+        msg = Message(
+            message_id=mid, act_id=act.act_id, sender=act.sender, to=act.to, cc=act.cc, subject=rendered.subject,
+            body=rendered.body, date=t, thread_id=thread_id,
+            in_reply_to=parent.message_id if parent is not None else None,
+            references=(*parent.references, parent.message_id) if parent is not None else (),
+            writer=rendered.writer,
+            meta={"speech_act": act.speech_act, "task": act.task, "meeting": act.meeting, "topics": list(act.topics),
+                  "category": act.category, "forward": act.forward_of is not None},
+            warmup=t < self.warmup_end)
+        self.messages[mid] = msg
+        act.message_id, act.thread_id = mid, thread_id
+        self.mailboxes[act.sender].add(mid, "sent", t)
+        for r in act.recipients:
+            act.receptions[r] = Reception(r, role="to" if r in act.to else "cc")
+        self._commit_act(act)
+        self.at(t + self.transport_delay, lambda: self._deliver_email(msg))
+        return True
+
+    def _message_of(self, act_id: str | None) -> Message | None:
+        if act_id is None or act_id not in self.acts:
+            return None
+        mid = self.acts[act_id].message_id
+        return self.messages.get(mid) if mid else None
+
+    def _deliver_email(self, msg: Message) -> None:
+        t = self.env.now
+        act = self.acts[msg.act_id]
+        for r in act.recipients:
+            box = self.mailboxes.get(r)
+            if box is None:
+                continue
+            box.add(msg.message_id, "inbox", t)
+            act.receptions[r].t_received = t
+            self.world.record(Event(f"deliver.{msg.message_id}.{r}", t, "EMAIL_DELIVERED", (msg.sender,), (r,), (),
+                                    (r,), causal_parent=f"act.{act.act_id}", channel="email", act_id=act.act_id))
+            rt = self.runtimes.get(r)
+            if rt is not None:
+                rt.on_mail(msg)
+
+    def reader_view(self, agent_id: str, t: float) -> ReaderView:
+        return ReaderView(agent_id=agent_id, known=self.ledger.H(agent_id, t), believed=self.beliefs.B(agent_id, t),
+                          commitments=self.commitments.C(agent_id, t),
+                          claim_text=lambda c: self.claim_text(c) if self.ledger.knows(agent_id, c, t) else None,
+                          implicatures=self.implicatures)
+
+    def read_message(self, agent_id: str, message_id: str):
+        """The recipient reads one delivered message: its reader slot turns
+        the text into understood / inferred / misread claims, which enter
+        H_i(t) now (not at delivery). Returns the ReadResult, or None if the
+        message is not an unread inbox entry of this agent."""
+        box = self.mailboxes.get(agent_id)
+        entry = box.entry(message_id, "inbox") if box else None
+        if entry is None or entry.read_at is not None:
+            return None
+        t = self.env.now
+        msg = self.messages[message_id]
+        act = self.acts[msg.act_id]
+        reader = self.readers.get(agent_id, self.default_reader)
+        res = reader.read(msg, self.reader_view(agent_id, t))
+        entry.read_at = t
+        rev = self.nid("read", agent_id)
+        self.world.record(Event(rev, t, "EMAIL_READ", (agent_id,), (msg.sender,), tuple(res.understood), (agent_id,),
+                                causal_parent=f"act.{act.act_id}", channel="email", act_id=act.act_id))
+        self._pnode(rev, "observation")
+        self._pedge("delivered", act.act_id, rev)
+        understood_recs, misread_ids = [], []
+        for c in res.understood:
+            if c not in self.world.claims:
+                res.misread.append((c, f"(unrecognized reference) {c}"))
+                continue
+            rec = self.acquire(agent_id, c, t, source_event=rev, mode="testimony", channel="email",
+                               source_agent=msg.sender, artifact=message_id, parents=(act.act_id,))
+            understood_recs.append(rec.record_id)
+        for about, content in res.misread:
+            cid = self.register_misreading(agent_id, about, content, t, rev, act)
+            misread_ids.append(cid)
+            self.acquire(agent_id, cid, t, source_event=rev, mode="testimony", channel="email",
+                         source_agent=msg.sender, artifact=message_id, parents=(act.act_id,))
+        inferred = []
+        for c in res.inferred:
+            if c in self.world.claims:
+                self.acquire(agent_id, c, t, source_event=rev, mode="derivation", channel="email",
+                             artifact=message_id, parents=tuple(understood_recs) or (act.act_id,))
+                inferred.append(c)
+        rec = act.receptions.setdefault(agent_id, Reception(agent_id))
+        rec.t_read, rec.read_event = t, rev
+        rec.understood = tuple(c for c in res.understood if c in self.world.claims)
+        rec.mentioned, rec.inferred, rec.misread = tuple(res.mentioned), tuple(inferred), tuple(misread_ids)
+        rec.perceived_act = res.perceived_act
+        self.address_book[agent_id].update({msg.sender, *msg.to, *msg.cc} - {agent_id})
+        self._obligations_on_read(agent_id, act, res, rev, rec.role, message_id)
+        self.read_log.append({"agent": agent_id, "message_id": message_id, "t": t, "reader": res.reader,
+                              "understood": list(rec.understood), "inferred": inferred, "misread": misread_ids,
+                              "intended": list(act.claims)})
+        return res
+
+    def register_misreading(self, agent_id: str, about: str | None, content: str, t: float, read_event: str,
+                            act: SemanticAct) -> str:
+        """A reading that matches no existing claim becomes a new FALSE
+        claim whose origin is the reading event. It enters the reader's H
+        (it believes it was told this), never K*."""
+        cid = self.nid("misread", agent_id)
+        base = self.world.claims.get(about) if about else None
+        self.add_claim(cid, content, t=t, e_origin=read_event, polarity=False, kind="misreading",
+                       topics=base.topics if base else act.topics, category=base.category if base else act.category,
+                       predicate=base.predicate if base else None)
+        return cid
+
+    def _obligations_on_read(self, agent_id: str, act: SemanticAct, res, read_event: str, role: str,
+                             message_id: str) -> None:
+        t = self.env.now
+        perceived = res.perceived_act
+        if perceived in OBLIGATING_ACTS and role == "to":
+            task = res.task or {}
+            self.commitments.establish(Commitment(
+                agent_id, perceived, t, read_event, commitment_id=self.nid("C", agent_id), deadline=task.get("due"),
+                task=task.get("task_id"), counterpart=act.sender, topics=act.topics,
+                weight=0.6 if perceived == "request" else 0.5, description=task.get("noun") or perceived,
+                ref_act=act.act_id, effort=int(task.get("effort", 1)), data={"message_id": message_id,
+                                                                              "noun": task.get("noun")}))
+        if perceived == "propose" and role == "to" and res.meeting:
+            self.commitments.establish(Commitment(
+                agent_id, "rsvp", t, read_event, commitment_id=self.nid("C", agent_id),
+                deadline=res.meeting.get("start"), counterpart=act.sender, topics=act.topics, weight=0.4,
+                description="reply to meeting invitation", ref_act=act.act_id,
+                data={"meeting": res.meeting, "message_id": message_id}))
+        if act.in_reply_to is not None and perceived in (*CLOSING_ACTS, "accept"):
+            for c in self.commitments.C(agent_id, t):
+                if c.kind == "awaiting_reply" and c.ref_act == act.in_reply_to:
+                    if perceived == "accept" and (self.acts[act.in_reply_to].speech_act == "request"):
+                        c.data["accepted"] = t
+                        continue
+                    self.commitments.resolve_id(c.commitment_id, t, read_event, outcome="answered")
+
+    # ---------------------------------------------------------------- audits
+    def uar_report(self) -> dict:
+        """Unsupported-assertion check over everything that went out: every
+        claim each sent email's text asserts (by the extractor) must be
+        authorized for its sender at send time, and every mention must be
+        mentionable; every background act's claims likewise."""
+        n_msgs = n_claims = 0
+        unsupported: list[dict] = []
+        for msg in self.messages.values():
+            act = self.acts[msg.act_id]
+            ext = self.extractor.extract(msg.body)
+            n_msgs += 1
+            n_claims += len(ext.asserted)
+            v = self.validator.check_act(msg.sender, act.speech_act, ext.asserted, msg.date, refs=ext.mentioned,
+                                         actor_type=self.actor_types.get(msg.sender, "human"))
+            if not v.ok:
+                unsupported.append({"message_id": msg.message_id, "invalid": sorted(v.invalid),
+                                    "unmentionable": sorted(v.unmentionable)})
+        for act in self.acts.values():
+            if act.channel == "email":
+                continue
+            n_claims += len(act.claims)
+            v = self.validator.check_act(act.sender, act.speech_act, act.claims, act.t, refs=act.refs,
+                                         actor_type=self.actor_types.get(act.sender, "human"))
+            if not v.ok:
+                unsupported.append({"act_id": act.act_id, "invalid": sorted(v.invalid)})
+        return {"messages": n_msgs, "asserted_claims": n_claims, "unsupported": len(unsupported),
+                "uar": len(unsupported) / max(n_claims, 1), "details": unsupported[:50]}
+
+    def unquoted_text(self, message_id: str) -> str:
+        return unquoted(self.messages[message_id].body)

@@ -35,6 +35,7 @@ Layer 2) mechanically zero rather than aspirational.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import Callable
 
 from simulator.epistemics.belief import Belief, BeliefLedger
@@ -83,11 +84,31 @@ class EpistemicLeakage(Exception):
         )
 
 
+@dataclass
+class ActVerdict:
+    """Auth_Lambda's verdict on one structured act u. `evidence` maps each
+    asserted claim to the ids of the H_i(t) records (or B_i(t) beliefs) that
+    justify it -- the J_k the answer key cites for every message."""
+
+    ok: bool
+    invalid: set[str] = field(default_factory=set)
+    unmentionable: set[str] = field(default_factory=set)
+    channel_ok: bool = True
+    evidence: dict[str, list[str]] = field(default_factory=dict)
+
+
+# (agent_id, channel, recipients, at_time) -> bool
+ChannelPolicy = Callable[[str, "str | None", tuple, float], bool]
+
+
 class EpistemicValidator:
     def __init__(self, ledger: KnowledgeLedger, belief_ledger: BeliefLedger | None = None) -> None:
         self.ledger = ledger
         self.belief_ledger = belief_ledger
         self._policies: dict[tuple[str, str], SupportPolicy] = {}
+        # Installed by the engine once typed relationships exist (address
+        # book, phone ties, record access); None keeps the old always-True stub.
+        self.channel_policy: ChannelPolicy | None = None
 
     def register_policy(self, actor_type: str, speech_act: str, policy: SupportPolicy) -> None:
         """Install a support relation |-_{Lambda_{actor_type, speech_act}}
@@ -96,14 +117,70 @@ class EpistemicValidator:
         self._policies[(actor_type, speech_act)] = policy
 
     def _policy_for(self, actor_type: str, speech_act: str) -> SupportPolicy:
-        return self._policies.get((actor_type, speech_act), _default_support_policy)
+        """Exact (actor_type, speech_act) policy, else the actor type's
+        generic "assertion" policy (so a policy registered for automated
+        assertions also covers an automated inform/answer), else the default."""
+        return self._policies.get(
+            (actor_type, speech_act), self._policies.get((actor_type, "assertion"), _default_support_policy)
+        )
 
-    @staticmethod
-    def channel_ok(agent_id: str, channel: str | None, at_time: float) -> bool:
-        """ChannelOK(i, channel, R(t)) -- always True today. R_ij(t) typed
-        relationships (docs/architecture.md's actor taxonomy) aren't built
-        yet, so there's nothing to check a channel against."""
-        return True
+    def channel_ok(self, agent_id: str, channel: str | None, at_time: float, recipients: tuple = ()) -> bool:
+        """ChannelOK(i, channel, R(t)). Without an installed channel_policy
+        (the legacy scheduler) this is the old always-True stub; the engine
+        installs one built from the scenario's typed relationships."""
+        if self.channel_policy is None:
+            return True
+        return self.channel_policy(agent_id, channel, tuple(recipients), at_time)
+
+    def _mentionable(self, agent_id: str, claim_id: str, at_time: float) -> bool:
+        """A non-asserted mention (the object of a question or request)
+        needs acquaintance, not support: some evidence, or any belief at all,
+        however weak. Asking "is it true that X?" about an X one has never
+        encountered would itself leak X, so the gate still applies."""
+        if self.ledger.knows(agent_id, claim_id, at_time):
+            return True
+        if self.belief_ledger is None:
+            return False
+        return self.belief_ledger.current_belief(agent_id, claim_id, at_time) is not None
+
+    def check_act(
+        self,
+        agent_id: str,
+        speech_act: str,
+        claims,
+        at_time: float,
+        *,
+        refs=(),
+        actor_type: str = "human",
+        channel: str | None = None,
+        recipients: tuple = (),
+    ) -> ActVerdict:
+        """Auth_Lambda over a structured act with a real speech act.
+        `claims` are asserted (checked with the (actor_type, speech_act)
+        support policy); `refs` are mentioned but not asserted (checked for
+        acquaintance only, item 4 of the module docstring)."""
+        if not self.channel_ok(agent_id, channel, at_time, recipients):
+            return ActVerdict(ok=False, invalid=set(claims), channel_ok=False)
+        policy = self._policy_for(actor_type, speech_act)
+        invalid: set[str] = set()
+        evidence: dict[str, list[str]] = {}
+        for claim_id in claims:
+            records = self.ledger.evidence(agent_id, claim_id, at_time)
+            belief = (
+                self.belief_ledger.current_belief(agent_id, claim_id, at_time)
+                if self.belief_ledger is not None
+                else None
+            )
+            if not policy(bool(records), belief):
+                invalid.add(claim_id)
+                continue
+            just = [r.record_id or r.source_event for r in records]
+            if not just and belief is not None:
+                just = [belief.belief_id]
+            evidence[claim_id] = just
+        unmentionable = {c for c in refs if not self._mentionable(agent_id, c, at_time)}
+        return ActVerdict(ok=not invalid and not unmentionable, invalid=invalid,
+                          unmentionable=unmentionable, evidence=evidence)
 
     def check(
         self,

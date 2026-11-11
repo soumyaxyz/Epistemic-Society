@@ -80,3 +80,35 @@ class GameMaster:
                 scope=self.scope,
             )
         )
+
+    def originate_event(
+        self,
+        event_id: str,
+        timestamp: float,
+        claims: list[dict],
+        visibility: tuple[str, ...] = (),
+        affected_entities: tuple[str, ...] = (),
+    ) -> list[str]:
+        """Multi-claim exogenous event for the engine (simulator/engine/
+        simulation.py): each claim dict is {id, content, **metadata}
+        (topics, category, effect, protected, ...), registered true from
+        `timestamp` with this event as origin. Direct witnesses in
+        `visibility` perceive it at `timestamp`; everyone else learns of it
+        only through channels (news, records, mail), which the caller
+        schedules. Still no authority over perception or authorization."""
+        add = getattr(self.scheduler, "add_claim", None)
+        ids = []
+        for spec in claims:
+            spec = dict(spec)
+            cid, content = spec.pop("id"), spec.pop("content")
+            if add is not None:
+                add(cid, content, t=timestamp, e_origin=event_id, **spec)
+            else:
+                self.world.add_claim(cid, content, t_from=timestamp, e_origin=event_id)
+            ids.append(cid)
+        self.scheduler.seed(
+            Event(event_id=event_id, timestamp=timestamp, event_type="EXOGENOUS_EVENT", actors=(),
+                  affected_entities=affected_entities, facts=tuple(ids), visibility=tuple(visibility),
+                  causal_parent=None, scope=self.scope)
+        )
+        return ids
