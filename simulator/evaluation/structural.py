@@ -119,7 +119,7 @@ def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] 
 
 
 def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None,
-             threads: str = "subject") -> Table:
+             threads: str = "auto") -> Table:
     """Emails of a generated run (answer key), as a normalized table.
     Agent ids stand in for addresses; organization membership comes from
     the frozen scenario (agents without an org are their own outside party).
@@ -129,11 +129,21 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
       tracked  the Enron design: only tracked agents are observable
                (custodians) and the rows are the messages in their
                mailboxes, list deliveries included.
-    `threads`: "subject" (default) groups messages by normalized subject,
-    exactly as the Enron table does (calibration.parse_enron.derive_thread_id),
-    so thread and reply statistics are measured the same way on both sides;
-    "chain" uses the simulator's own reply chains."""
+    `threads`: "subject" groups messages by normalized subject, exactly as the
+    Enron table does (calibration.parse_enron.derive_thread_id), so thread and
+    reply statistics are measured the same way on both sides; it needs real
+    subject lines, which the writer model writes. "chain" uses the simulator's
+    own reply chains. "auto" (default): "subject" when most of the run's
+    emails are written by a writer model, "chain" for template text (whose
+    subjects are the certified fallback's, not real)."""
     from calibration.parse_enron import derive_thread_id
+    if threads == "auto":
+        n = llm = 0
+        with (Path(run_dir) / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
+            for line in f:
+                n += 1
+                llm += json.loads(line).get("writer") not in (None, "template")
+        threads = "subject" if n and llm / n > 0.5 else "chain"
     import yaml
     run_dir = Path(run_dir)
     spec = yaml.safe_load((run_dir / "scenario.frozen.yaml").read_text())

@@ -192,73 +192,26 @@ class TemplateWriter:
             body += f"\n----- {label} -----\n" + quote(quoted_src.body) + "\n"
         return Rendered(subject=self.subject(act, ctx, topic, rng), body=body, writer=self.name)
 
-    # Subject lines are drawn from the email's own content (D6: distributions, not a fixed list): the fact it
-    # carries, the item requested and when, the meeting day, a social plan. Casing and prefix vary per email.
-    SOCIAL_PLANS = ["lunch", "coffee", "drinks", "dinner", "golf", "the game", "happy hour", "the party", "the trip",
-                    "the kids' thing", "the weekend", "the barbecue", "the concert", "tickets", "the wedding",
-                    "the move", "softball", "the fundraiser", "carpool", "the reunion"]
-    SOCIAL_WHEN = ["today", "tomorrow", "friday", "this weekend", "next week", "saturday", "tonight", "sunday",
-                   "on thursday", "after work", ""]
-    SOCIAL_SHAPES = ["{plan} {when}?", "{plan} {when}", "re {plan}", "{plan}", "about {plan}", "{plan} - {when}",
-                     "{when} {plan}?", "hey", "hi {name}", "checking in", "long time", "pics", "you around?",
-                     "question for you", "did you see this", "thanks again", "congrats!", "quick favor"]
-
-    @staticmethod
-    def _gist(text: str, rng: random.Random) -> str:
-        """A subject-length gist of a sentence: its first clause, cut to 3 to 8 words."""
-        clause = text.replace(";", ",").split(",")[0].strip().rstrip(".")
-        words = clause.split()
-        if words and words[0].lower() in ("the", "a", "an") and rng.random() < 0.6:
-            words = words[1:]
-        n = min(len(words), rng.randint(3, 8))
-        return " ".join(words[:n])
-
-    @staticmethod
-    def _case(s: str, rng: random.Random) -> str:
-        r = rng.random()
-        if r < 0.35:
-            return s.lower()
-        if r < 0.85:
-            return s[:1].upper() + s[1:]
-        return s.title()
-
     @staticmethod
     def subject(act, ctx: RenderContext, topic: str, rng: random.Random) -> str:
+        """The certified template's subject (fallback only). Real subject lines are the writer model's job:
+        the LLM writer writes its own, learned from real mail (calibration/build_lora_data.py)."""
         if ctx.forwarded is not None:
             return "Fw: " + _strip_prefix(ctx.forwarded.subject)
         if ctx.parent is not None:
             return "Re: " + _strip_prefix(ctx.parent.subject)
-        T = TemplateWriter
         sa = act.speech_act
-        gist = T._gist(ctx.claim_text.get(act.claims[0], ""), rng) if act.claims else ""
-        task = act.task or {}
-        noun = task.get("noun") or ""
-        when = ""
-        if task.get("due") is not None:
-            when = ctx.when(task["due"]).split(" at ")[0]
-        if sa == "request" and noun:
-            n = noun[4:] if noun.startswith("the ") and rng.random() < 0.5 else noun
-            s = rng.choice([n, f"need {n}", f"{n} by {when}" if when else n, f"request - {n}", f"{n}?",
-                            f"{n} for {when}" if when else f"{n} please"])
-        elif sa == "propose":
-            m = act.meeting or {}
-            day = ctx.when(m["start"]).split(" at ")[0] if m.get("start") is not None else rng.choice(
-                ["this week", "tomorrow", "next week"])
-            s = rng.choice([f"meeting {day}", f"{topic} - {day}", f"{topic} mtg {day}", f"get together {day}?",
-                            f"{topic} discussion", f"call re {topic}", f"{day} {topic} review"])
-        elif sa == "social":
-            plan, w = rng.choice(T.SOCIAL_PLANS), rng.choice(T.SOCIAL_WHEN)
-            name = _first(ctx.recipient_names[0]) if ctx.recipient_names else ""
-            s = " ".join(rng.choice(T.SOCIAL_SHAPES).format(plan=plan, when=w, name=name).split()).strip(" -")
-            s = s if s not in ("?", "") else plan
-        elif sa == "question":
-            s = rng.choice([f"{gist}?" if gist else f"{topic}?", f"question on {topic}", f"{noun}?" if noun else
-                            f"any word on {topic}?", f"{topic} question", f"quick q - {topic}"])
-        elif gist:
-            s = rng.choice([gist, gist, f"{topic}: {gist}", f"FYI - {gist}", f"{gist} (fyi)", f"update: {gist}"])
-        else:
-            s = rng.choice([f"{topic} update", f"{topic}", f"FYI {topic}", f"{topic} - latest", f"{topic} notes"])
-        return T._case(s.strip(), rng)
+        title = topic[:1].upper() + topic[1:]
+        if sa == "request":
+            noun = (act.task or {}).get("noun") or title
+            return rng.choice([f"Request: {noun}", f"{noun[:1].upper() + noun[1:]}", f"Need {noun}"])
+        if sa == "question":
+            return rng.choice([f"Question re {topic}", f"{title}?", f"Quick question - {topic}"])
+        if sa == "propose":
+            return rng.choice([f"Meeting: {topic}", f"Sync on {topic}", f"{title} discussion"])
+        if sa == "social":
+            return rng.choice(["Hi", "Catching up", "Hello!", "Quick hello", title])
+        return rng.choice([f"FYI: {topic}", title, f"Update - {topic}", f"{title} update"])
 
 
 class LLMWriter:

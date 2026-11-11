@@ -54,13 +54,20 @@ def sample_pairs(messages_path: Path, roles_path: Path, ids: set[str], rng: rand
             if len(body.split()) < 5:
                 continue
             realization, slots = deidentify(body)
+            status = infer_status(d["subject"])
+            if status == "new" and (d.get("subject") or "").strip():
+                # the writer writes the subject of a new email itself (D1: real email; LLMWriter asks for a
+                # 'Subject:' line), so new-mail targets carry the real, de-identified subject line
+                subj, sslots = deidentify(d["subject"].strip())
+                realization = f"Subject: {subj}\n\n{realization}"
+                slots = sorted(set(slots) | set(sslots))
             pair = {
                 "archetype": arch,
                 "channel": "email",
                 "relationship": "unspecified",
                 "act": infer_speech_act(body),
                 "urgency": infer_urgency(body),
-                "status": infer_status(d["subject"]),
+                "status": status,
                 "allowed_fact_slots": slots,
                 "normalized_realization": realization[:2000],
             }

@@ -59,6 +59,18 @@ def test_llm_writer_prompt_carries_only_authorized_claims_and_output_is_audited(
     assert sim.writers["alice"].calls  # LLM I/O log for replay
 
 
+def test_llm_writer_writes_its_own_subject_line():
+    sim = world()
+    chat = fake_chat(["Subject: inspection moved to fri\n\nBob - the inspection is now Friday. Alice"])
+    sim.writers["alice"] = LLMWriter("http://stub", chat=chat)
+    out = send(sim, speech_act="inform", claims=("F1",))
+    sim.run(until=20)
+    msg = sim.messages[out["act"].message_id]
+    assert msg.subject == "inspection moved to fri"
+    assert not msg.body.lower().startswith("subject") and "now Friday" in msg.body
+    assert "Subject:" in chat.calls[0]  # the prompt asks the model for the subject line
+
+
 def test_llm_writer_that_leaks_is_regenerated_then_replaced_by_the_template():
     sim = world()
     chat = fake_chat(["Friday inspection [#F1], and the budget was cut [#F2]."])
