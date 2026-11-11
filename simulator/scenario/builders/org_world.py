@@ -285,6 +285,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
 
     # ---- tracked K
     soc_sigma = float(sc.get("sociability_sigma", 0.0))
+    soc_max = float(sc.get("sociability_max", 15.0))
     soc: dict[str, float] = {}
     per = {d: [] for d in depts}
     for i in range(k):
@@ -301,7 +302,9 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
         if soc_sigma > 0:
             # one sociability draw per person (D6): it scales every contact count below and sets the
             # activity rank, which calibration maps onto the empirical volume distribution
-            soc[aid] = math.exp(rng.gauss(0.0, soc_sigma))
+            # capped (scale.sociability_max, default 15x typical): one extreme draw in a small world would
+            # otherwise dominate its contact counts; the cap keeps the rank, so the volume mapping is unchanged
+            soc[aid] = min(math.exp(rng.gauss(0.0, soc_sigma)), soc_max)
             init = round(0.35 * soc[aid], 4)
         else:
             init = round(rng.uniform(0.15, 0.6), 3)
