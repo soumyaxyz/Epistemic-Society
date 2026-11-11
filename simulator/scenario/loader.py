@@ -78,7 +78,8 @@ def fidelity_of(a: dict, g: dict | None) -> str:
 
 
 def build(spec: dict, *, seed: int | None = None, days: float | None = None, decision=None, writer=None,
-          reader=None, hawkes: bool | None = None, lofi_writer=None, lofi_reader="auto") -> BuildResult:
+          reader=None, hawkes: bool | None = None, lofi_writer=None, lofi_reader="auto",
+          lofi_params: dict | None = None) -> BuildResult:
     """Build the Simulation. Low-fidelity agents get `lofi_writer` (default:
     the template writer) and `lofi_reader` ("auto": the run's reader unless it
     is an LLM slot, then the identity reader): the cheap writer path."""
@@ -194,7 +195,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
             reactive = dict(a.get("reactive") or {})
             reactive["schedule"] = [dict(r, weekdays=parse_days(r.get("weekdays", r.get("weekday", "Mon"))))
                                     for r in reactive.get("schedule", []) or []]
-            params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal)
+            params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal, lofi_params)
             sim.add_lofi_agent(p, params, decision=LofiDecision(params.reply), writer=lofi_writer,
                                reader=lofi_reader, domain=dom)
             continue

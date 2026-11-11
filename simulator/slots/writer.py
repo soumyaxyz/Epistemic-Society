@@ -59,6 +59,7 @@ class RenderContext:
     attempt: int = 0
     org_signature: str = ""
     quoted_sender_name: str = ""
+    avoid: tuple[str, ...] = ()  # points a failed send-time check flagged: the writer must not state them
 
 
 @dataclass
@@ -250,6 +251,9 @@ class LLMWriter:
         card = self.cards.get(ctx.style)
         if card:
             p += f"\n\nMatch this writer's typical style: {style_summary(card)}"
+        if ctx.avoid:
+            p += ("\nDo not state any of the following; the sender has no evidence for them:\n"
+                  + "\n".join(f"- {x}" for x in ctx.avoid))
         if ctx.parent is not None:
             from simulator.slots.extractor import strip_markers
             p += f"\n\nThe message being replied to:\n{strip_markers(ctx.parent.body)[:1500]}"

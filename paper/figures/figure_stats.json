@@ -1,0 +1,25 @@
+{
+ "structure": {
+  "ks_latency": 0.09072733065220741,
+  "rhythm_js": 0.09954831836890843,
+  "n_real_replies": 983,
+  "n_sim_replies": 4563,
+  "latency_p50_h": {
+   "real": 2.316666666666667,
+   "sim": 2.3371707550022336
+  }
+ },
+ "provenance": {
+  "fact": "F-WEST-POS",
+  "acquired_in_run": 39,
+  "learned_by_communication": 13,
+  "sources_shown": 4,
+  "delivered_agents": 15
+ },
+ "sim_dirs": [
+  "/tmp/figruns/s0",
+  "/tmp/figruns/s1",
+  "/tmp/figruns/s2",
+  "/tmp/figruns/s3"
+ ]
+}

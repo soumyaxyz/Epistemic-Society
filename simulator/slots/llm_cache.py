@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from pathlib import Path
 from typing import Callable
 
@@ -43,6 +44,7 @@ class CachedChat:
         self.chat, self.replay_only, self.raise_on_error = chat, replay_only, raise_on_error
         self.cache: dict[str, dict] = {}
         self.hits = self.misses = 0
+        self._lock = threading.Lock()  # deferred rendering calls from many threads
         if self.path.exists():
             for line in self.path.open(encoding="utf-8"):
                 row = json.loads(line)
@@ -65,8 +67,9 @@ class CachedChat:
             if self.raise_on_error:
                 raise LLMUnavailable(res["error"])
             return res
-        self.cache[k] = res
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"key": k, "model": model, "prompt": prompt, "response": res}) + "\n")
+        with self._lock:
+            self.cache[k] = res
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"key": k, "model": model, "prompt": prompt, "response": res}) + "\n")
         return res

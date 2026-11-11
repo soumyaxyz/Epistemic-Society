@@ -1,0 +1,538 @@
+"""Generic organization-world builder: a compact brief in, a full scenario spec out.
+
+A brief (JSON or YAML, schema in `BRIEF_SCHEMA`, checked by `check_brief`)
+names the organization, its departments (roles, concerns, external contact
+mix), the kinds of outside organizations, topics, world facts, a timeline,
+broadcast senders and lists. `build_world` expands it to Enron scale with the
+procedure of the meridian_2001 builder: K tracked mailboxes over the
+departments, untracked heads and executives at high fidelity, thousands of
+low-fidelity contacts (internal staff, outside organizations' staff, family
+and friends), mailing lists and broadcasters, and a sparse, partly one-way
+tracked network. `builders/meridian_2001.py` is this builder on
+`briefs/meridian_2001.json` and reproduces that scenario byte for byte.
+
+References inside a brief (resolved after the population is drawn):
+  @lead(dept)               the first (senior) tracked agent of a department
+  @tracked(dept[,n])        the first n tracked agents of a department (a list)
+  @head(dept)               the department's untracked head
+  @execs                    the executives (a list)
+  @ext(kind,role)           the first outside person of that kind with that role
+  {org(@ext(kind,role))}    inside a string: that person's organization name
+
+Run: python -m simulator.scenario.builders.org_world BRIEF.json --out SPEC.yaml [--k 100] [--seed 0]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import re
+from pathlib import Path
+
+import yaml
+
+from simulator.scenario.builders.names import Names, lognorm_int
+
+DEFAULT_SCALE = {"k": 100, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
+                 "hub_out": 20}
+
+BRIEF_SCHEMA: dict = {
+    "type": "object",
+    "required": ["id", "name", "setting", "org", "departments", "external_kinds", "topics", "claims"],
+    "properties": {
+        "id": {"type": "string", "description": "snake_case scenario id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "scale": {"type": "object", "description": "k (tracked mailboxes), internal_per_dept (low-fidelity staff per department), p_in, p_out, p_head, hubs, hub_out"},
+        "setting": {"type": "object", "required": ["place", "timezone", "start", "days", "domain"],
+                    "properties": {"place": {"type": "string"}, "timezone": {"type": "string"},
+                                   "start": {"type": "string", "description": "YYYY-MM-DD"},
+                                   "days": {"type": "integer"}, "warmup_days": {"type": "integer"},
+                                   "holidays": {"type": "array", "items": {"type": "string"}},
+                                   "domain": {"type": "string"}, "personal_domain": {"type": "string"},
+                                   "chat": {"type": "boolean"}}},
+        "org": {"type": "object", "required": ["id", "name"],
+                "properties": {"id": {"type": "string"}, "name": {"type": "string"},
+                               "short": {"type": "string", "description": "short name used in list and sender names"}}},
+        "departments": {"type": "object", "description": "dept id -> {title, roles (last = most senior), concerns {topic: weight}, external {kind: median contacts per tracked agent}}",
+                        "additionalProperties": {"type": "object", "required": ["title", "roles", "concerns"],
+                                                 "properties": {"title": {"type": "string"},
+                                                                "roles": {"type": "array", "items": {"type": "string"}},
+                                                                "concerns": {"type": "object", "additionalProperties": {"type": "number"}},
+                                                                "external": {"type": "object", "additionalProperties": {"type": "number"}}}}},
+        "executives": {"type": "array", "items": {"type": "string"}, "description": "executive roles; the first is the top"},
+        "exec_concerns": {"type": "object", "additionalProperties": {"type": "number"}},
+        "report_to_top": {"type": "array", "items": {"type": "string"}, "description": "departments whose heads report to the first executive (others report to the second)"},
+        "internal_roles": {"type": "array", "items": {"type": "string"}},
+        "external_kinds": {"type": "object", "description": "kind -> {group, name, n_orgs, staff, name_parts [[first words], [second words]], roles, concerns, rel_type (client|vendor|regulator), timezones, gov (bool)}",
+                           "additionalProperties": {"type": "object"}},
+        "topics": {"type": "array", "items": {"type": "string"}},
+        "nouns": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "categories": {"type": "array", "items": {"type": "string"}},
+        "family": {"type": "object", "description": "roles, cities of tracked agents' family and friends"},
+        "personal_facts": {"type": "array", "items": {"type": "string"}, "description": "sentence endings after a first name"},
+        "lists": {"type": "array", "description": "extra lists {id, name, departments [ids], internal_per_dept}"},
+        "all_list": {"type": "object", "description": "{id, name} of the all-employees list"},
+        "list_posters": {"type": "number"},
+        "broadcasters": {"type": "array", "description": "{id, name, to [list ids or references], days, hour, content (may use {n}, {date}), topics, category}"},
+        "claims": {"type": "array", "description": "world facts {id, content, topics, category, protected?}"},
+        "knowledge": {"type": "object", "description": "dept id -> claim ids every tracked agent of the department knows"},
+        "lead_knowledge": {"type": "array", "items": {"type": "string"}, "description": "claim ids the senior tracked agent of every department knows"},
+        "weekly_report_share": {"type": "number"},
+        "timeline": {"type": "array", "description": "events {id, at, category, severity, scope, topics, channel, claims [{id, content}], orgs?, places?, promote?}"},
+        "scripted": {"type": "array"},
+        "extra_ties": {"type": "array", "description": "{from, to, type, weight}"},
+        "calibration": {"type": "object"},
+    },
+}
+
+SCOPES = {"world", "nation", "city", "org", "team", "personal"}
+CHANNELS = {"news", "records", "direct", "org"}
+REF = re.compile(r"@(lead|tracked|head|ext|execs)(?:\(([^)]*)\))?")
+
+
+def check_brief(b: dict) -> list[str]:
+    """Human-readable problems in a brief (the configurator feeds these back to the LLM)."""
+    errs = []
+    for k in BRIEF_SCHEMA["required"]:
+        if k not in b:
+            errs.append(f"missing top-level field {k!r}")
+    if errs:
+        return errs
+    topics = set(b["topics"])
+    depts = b["departments"]
+    kinds = b["external_kinds"]
+    if not depts:
+        errs.append("departments is empty")
+    for d, v in depts.items():
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", d):
+            errs.append(f"department id {d!r} must be snake_case")
+        if len(v.get("roles") or []) < 2:
+            errs.append(f"department {d}: give at least 2 roles (last = most senior)")
+        for t in v.get("concerns") or {}:
+            if t not in topics:
+                errs.append(f"department {d}: concern {t!r} is not in topics")
+        for kd in v.get("external") or {}:
+            if kd not in kinds:
+                errs.append(f"department {d}: external kind {kd!r} is not in external_kinds")
+    for kd, v in kinds.items():
+        for f in ("group", "name", "n_orgs", "staff", "name_parts", "roles", "concerns", "rel_type", "timezones"):
+            if f not in v:
+                errs.append(f"external kind {kd}: missing {f!r}")
+        if v.get("rel_type") not in (None, "client", "vendor", "regulator"):
+            errs.append(f"external kind {kd}: rel_type must be client, vendor or regulator")
+        np_ = v.get("name_parts")
+        if np_ is not None and (not isinstance(np_, list) or len(np_) != 2 or not all(isinstance(x, list) and x for x in np_)):
+            errs.append(f"external kind {kd}: name_parts must be two non-empty lists of words")
+        for t in v.get("concerns") or {}:
+            if t not in topics:
+                errs.append(f"external kind {kd}: concern {t!r} is not in topics")
+        if v.get("gov") and np_ and len(np_[0]) < int(v.get("n_orgs", 0)):
+            errs.append(f"external kind {kd}: gov kinds need one full name per org in name_parts[0] ({v.get('n_orgs')})")
+    for t, ns in (b.get("nouns") or {}).items():
+        if t not in topics:
+            errs.append(f"nouns: topic {t!r} is not in topics")
+    for t in ("family", "personal", "social"):
+        if t not in topics:
+            errs.append(f"topics must include {t!r} (personal mail)")
+    cids = set()
+    for c in b["claims"]:
+        if "id" not in c or "content" not in c:
+            errs.append(f"claim {c} needs id and content")
+            continue
+        cids.add(c["id"])
+        for t in c.get("topics") or []:
+            if t not in topics:
+                errs.append(f"claim {c['id']}: topic {t!r} is not in topics")
+    for d, ids in (b.get("knowledge") or {}).items():
+        if d not in depts:
+            errs.append(f"knowledge: unknown department {d!r}")
+        for c in ids:
+            if c not in cids:
+                errs.append(f"knowledge[{d}]: unknown claim {c!r}")
+    for c in b.get("lead_knowledge") or []:
+        if c not in cids:
+            errs.append(f"lead_knowledge: unknown claim {c!r}")
+    cats = set(b.get("categories") or ["crisis", "market", "regulatory", "operations", "routine", "personal", "social"])
+    for e in b.get("timeline") or []:
+        for f in ("id", "at", "topics", "claims"):
+            if f not in e:
+                errs.append(f"timeline event {e.get('id', '?')}: missing {f!r}")
+        if e.get("category", "routine") not in cats:
+            errs.append(f"timeline event {e.get('id')}: category {e.get('category')!r} not in categories")
+        if e.get("scope", "world") not in SCOPES:
+            errs.append(f"timeline event {e.get('id')}: scope {e.get('scope')!r} must be one of {sorted(SCOPES)}")
+        if e.get("channel", "news") not in CHANNELS:
+            errs.append(f"timeline event {e.get('id')}: channel {e.get('channel')!r} must be one of {sorted(CHANNELS)}")
+        for t in e.get("topics") or []:
+            if t not in topics:
+                errs.append(f"timeline event {e.get('id')}: topic {t!r} is not in topics")
+    for x in [*(b.get("broadcasters") or []), *(b.get("scripted") or []), *(b.get("timeline") or []),
+              *(b.get("extra_ties") or [])]:
+        for m in REF.finditer(json.dumps(x)):
+            kind, arg = m.group(1), [s.strip() for s in (m.group(2) or "").split(",") if s.strip()]
+            if kind in ("lead", "tracked", "head") and (not arg or arg[0] not in depts):
+                errs.append(f"reference {m.group(0)}: unknown department")
+            if kind == "ext" and (len(arg) != 2 or arg[0] not in kinds or arg[1] not in kinds[arg[0]].get("roles", [])):
+                errs.append(f"reference {m.group(0)}: needs @ext(kind,role) with a role listed for that kind")
+    return errs
+
+
+def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
+    sc = {**DEFAULT_SCALE, **(b.get("scale") or {}), **{x: v for x, v in scale.items() if v is not None}}
+    if k is not None:
+        sc["k"] = k
+    k, n_internal_per_dept = int(sc["k"]), int(sc["internal_per_dept"])
+    p_in, p_out, p_head, n_hubs, hub_out = sc["p_in"], sc["p_out"], sc["p_head"], int(sc["hubs"]), int(sc["hub_out"])
+    DEPTS = b["departments"]
+    EXT = b["external_kinds"]
+    org_id, org_name = b["org"]["id"], b["org"]["name"]
+    short = b["org"].get("short") or org_name.split()[0]
+    st = b["setting"]
+    rng = random.Random(seed)
+    names = Names(rng)
+    depts = list(DEPTS)
+    agents, groups, lists, autos = [], {}, [], []
+    rel: dict[str, list[dict]] = {}
+    meta: dict[str, dict] = {}
+
+    def tie(a: str, c: str, typ: str, w: float) -> None:
+        if a != c and not any(r["to"] == c for r in rel.setdefault(a, [])):
+            rel[a].append({"to": c, "type": typ, "weight": round(w, 2)})
+
+    # ---- high fidelity: department heads and executives (untracked key actors)
+    heads = {}
+    for d in depts:
+        nm, aid = names.new()
+        heads[d] = aid
+        meta[aid] = {"id": aid, "name": nm, "org": org_id, "department": d,
+                     "role": f"head of {DEPTS[d]['title'].lower()}", "concerns": dict(DEPTS[d]["concerns"]),
+                     "traits": {"initiation_rate": 0.25}}
+    execs = []
+    exec_dept = "executive" if "executive" in DEPTS else depts[0]
+    for role in b.get("executives") or ["chief executive officer", "chief operating officer", "chief financial officer"]:
+        nm, aid = names.new()
+        execs.append(aid)
+        meta[aid] = {"id": aid, "name": nm, "org": org_id, "department": exec_dept, "role": role,
+                     "concerns": dict(b.get("exec_concerns") or {t: 0.5 for t in list(b["topics"])[:4]}),
+                     "traits": {"initiation_rate": 0.2}}
+    top = set(b.get("report_to_top") or [])
+    second = execs[1] if len(execs) > 1 else execs[0]
+    for d in depts:
+        meta[heads[d]]["manager"] = execs[0] if d in top else second
+    for x in execs[1:]:
+        meta[x]["manager"] = execs[0]
+
+    # ---- tracked K
+    per = {d: [] for d in depts}
+    for i in range(k):
+        d = depts[i % len(depts)]
+        nm, aid = names.new()
+        roles = DEPTS[d]["roles"]
+        senior = len(per[d]) == 0
+        role = roles[-1] if senior else rng.choice(roles[:-1])
+        conc = {t: round(min(1.0, max(0.1, w + rng.uniform(-0.15, 0.1))), 2) for t, w in DEPTS[d]["concerns"].items()}
+        conc.update({"personal": round(rng.uniform(0.2, 0.6), 2), "family": round(rng.uniform(0.3, 0.9), 2),
+                     "sports": round(rng.uniform(0.0, 0.6), 2)} if "sports" in b["topics"] else
+                    {"personal": round(rng.uniform(0.2, 0.6), 2), "family": round(rng.uniform(0.3, 0.9), 2)})
+        mgr = heads[d] if senior or rng.random() < p_head else per[d][0]
+        meta[aid] = {"id": aid, "name": nm, "tracked": True, "org": org_id, "department": d, "role": role,
+                     "manager": mgr, "concerns": conc,
+                     "traits": {"initiation_rate": round(rng.uniform(0.15, 0.6), 3)}}
+        per[d].append(aid)
+    tracked = [a for d in depts for a in per[d]]
+
+    for a in tracked:
+        for c in tracked:
+            if a == c:
+                continue
+            same = meta[a]["department"] == meta[c]["department"]
+            if rng.random() < (p_in if same else p_out):
+                tie(a, c, "colleague", rng.uniform(0.3, 0.8))
+    for hb in rng.sample(tracked, min(n_hubs, len(tracked))):
+        for c in rng.sample([x for x in tracked if x != hb], min(hub_out, len(tracked) - 1)):
+            tie(hb, c, "colleague", rng.uniform(0.3, 0.6))
+    for a in tracked + execs + list(heads.values()):
+        for h in [*execs, *heads.values()]:
+            if h != a and meta[a].get("manager") != h and rng.random() < 0.05:
+                tie(a, h, "colleague", rng.uniform(0.2, 0.5))
+
+    # ---- low fidelity: internal staff
+    iroles = b.get("internal_roles") or ["analyst", "associate", "assistant", "specialist", "coordinator", "manager",
+                                         "scheduler", "accountant"]
+    internal = {d: [] for d in depts}
+    m1 = []
+    for d in depts:
+        for _ in range(n_internal_per_dept):
+            nm, aid = names.new()
+            role = rng.choice(iroles)
+            conc = {t: round(w * rng.uniform(0.5, 1.0), 2) for t, w in DEPTS[d]["concerns"].items()}
+            meta[aid] = {"id": aid, "name": nm, "department": d, "role": f"{role}, {DEPTS[d]['title'].lower()}",
+                         "concerns": conc, "reactive": {"activity": round(math.exp(rng.gauss(0, 1.2)), 4),
+                                                        "initiation_per_month": round(rng.uniform(0.5, 3.0), 2)}}
+            internal[d].append(aid)
+            m1.append(aid)
+    groups["M1"] = {"id": "M1", "name": f"{short} staff outside the tracked set", "kind": "people", "org": org_id,
+                    "fidelity": "low", "members": m1}
+
+    # ---- low fidelity: external organizations
+    orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+    org_name_of = {org_id: org_name}
+    ext: dict[str, list[str]] = {}
+    gm: dict[str, list[str]] = {}
+    gid_order: list[str] = []
+    for kind, v in EXT.items():
+        gid, gname, n_org, staff = v["group"], v["name"], int(v["n_orgs"]), float(v["staff"])
+        pa, pb = v["name_parts"]
+        gov = bool(v.get("gov"))
+        made = set()
+        for j in range(n_org):
+            for _ in range(50):
+                oname = pa[j % len(pa)] if gov else f"{rng.choice(pa)} {rng.choice(pb)}".strip()
+                if oname not in made:
+                    break
+            made.add(oname)
+            oid = re.sub(r"[^a-z0-9]+", "_", oname.lower()).strip("_")
+            dom = oid.replace("_", "") + (".example.gov" if gov else ".example")
+            orgs.append({"id": oid, "name": oname, "domain": dom})
+            org_name_of[oid] = oname
+            tz = rng.choice(v["timezones"])
+            for _ in range(lognorm_int(rng, staff, 0.4, 3, int(3 * staff))):
+                nm, aid = names.new()
+                meta[aid] = {"id": aid, "name": nm, "org": oid, "role": rng.choice(v["roles"]), "timezone": tz,
+                             "concerns": {t: round(w * rng.uniform(0.5, 1.0), 2) for t, w in v["concerns"].items()},
+                             "reactive": {"activity": round(math.exp(rng.gauss(0, 1.2)), 4),
+                                          "initiation_per_month": round(rng.uniform(0.3, 2.0), 2)}}
+                ext.setdefault(kind, []).append(aid)
+                gm.setdefault(gid, []).append(aid)
+                meta[aid]["_org_peers"] = oid
+        if gid not in groups:
+            gid_order.append(gid)
+        groups.setdefault(gid, {"id": gid, "name": gname, "kind": "institution_staff", "fidelity": "low",
+                                "members": []})
+    by_org: dict[str, list[str]] = {}
+    for aid, m in meta.items():
+        if m.get("_org_peers"):
+            by_org.setdefault(m["_org_peers"], []).append(aid)
+
+    # ---- contacts of the high-fidelity agents
+    rtype = {kd: v["rel_type"] for kd, v in EXT.items()}
+    fam = b.get("family") or {}
+    fam_roles = fam.get("roles") or ["teacher", "nurse", "student", "retired", "engineer", "sales manager", "homemaker",
+                                     "accountant", "attorney", "contractor"]
+    fam_cities = fam.get("cities") or [st.get("place", "").split(",")[0] or "Springfield"]
+    fam_members = []
+    vendors_with_invoice = []
+    for a in tracked + list(heads.values()) + execs:
+        d = meta[a]["department"]
+        n_int = lognorm_int(rng, 22 if a in tracked else 30, 0.7, 4, 120)
+        own = internal[d]
+        other = [x for dd in depts if dd != d for x in internal[dd]]
+        for x in rng.sample(own, min(len(own), int(n_int * 0.8))) + rng.sample(other, min(len(other), int(n_int * 0.2))):
+            w = rng.betavariate(2, 4) + 0.1
+            tie(a, x, "colleague", w)
+            tie(x, a, "colleague", w * rng.uniform(0.6, 1.2))
+        for kind, med in (DEPTS[d].get("external") or {}).items():
+            pool = ext.get(kind, [])
+            n = lognorm_int(rng, med, 0.6, 0, len(pool))
+            for x in rng.sample(pool, n):
+                w = rng.betavariate(2, 3) + 0.05
+                tie(a, x, rtype[kind], w)
+                tie(x, a, "vendor" if rtype[kind] == "client" else ("regulated" if rtype[kind] == "regulator" else "client"),
+                    w * rng.uniform(0.6, 1.2))
+                if kind == "vendor" and rng.random() < 0.08:
+                    vendors_with_invoice.append((x, a))
+        if a in tracked:
+            for _ in range(lognorm_int(rng, 3, 0.5, 1, 8)):
+                nm, fid = names.new()
+                is_fam = rng.random() < 0.55
+                meta[fid] = {"id": fid, "name": nm, "role": rng.choice(fam_roles), "city": rng.choice(fam_cities),
+                             "concerns": {"family": 0.9, "personal": 0.8,
+                                          **({"sports": round(rng.uniform(0, 0.8), 2)} if "sports" in b["topics"] else {}),
+                                          "social": 0.7},
+                             "schedule": {"work": "08:00-17:00", "sleep": "23:00-06:30", "days": "Mon-Fri"},
+                             "reactive": {"activity": round(math.exp(rng.gauss(0.5, 1.0)), 4),
+                                          "initiation_per_month": round(rng.uniform(1.0, 4.0), 2)}}
+                w = 0.9 if is_fam else 0.7
+                tie(a, fid, "family" if is_fam else "friend", w)
+                tie(fid, a, "family" if is_fam else "friend", w)
+                fam_members.append(fid)
+    groups["M7"] = {"id": "M7", "name": "family and friends", "kind": "people", "fidelity": "low",
+                    "members": fam_members}
+    for members in [*by_org.values(), *internal.values()]:
+        for x in members:
+            for y in rng.sample(members, min(len(members) - 1, rng.choice([0, 1, 2, 3]))):
+                tie(x, y, "colleague", rng.uniform(0.1, 0.3))
+    fin = "finance" if "finance" in b["topics"] else None
+    for x, a in vendors_with_invoice:
+        meta[x]["reactive"]["schedule"] = [{
+            "every": "monthly", "day": rng.choice([1, 10, 15, 20]), "hour": 10, "to": [a],
+            "content": f"Invoice no. {{n}} from {meta[x]['name']} ({org_name_of[meta[x]['org']]}), issued {{date}}",
+            "topics": [fin] if fin else [], "category": "routine"}]
+
+    # ---- references
+    def first_ext(kind: str, role: str) -> str:
+        return next(x for x in ext[kind] if meta[x]["role"] == role)
+
+    def resolve(v):
+        if isinstance(v, list):
+            out = []
+            for x in v:
+                r = resolve(x)
+                out.extend(r if isinstance(r, list) and isinstance(x, str) and x.startswith("@") else [r])
+            return out
+        if isinstance(v, dict):
+            return {kk: resolve(vv) for kk, vv in v.items()}
+        if not isinstance(v, str):
+            return v
+        v = re.sub(r"\{org\((@ext\([^)]*\))\)\}", lambda m: org_name_of[meta[resolve(m.group(1))]["org"]], v)
+        m = REF.fullmatch(v)
+        if not m:
+            return v
+        kind, arg = m.group(1), [s.strip() for s in (m.group(2) or "").split(",") if s.strip()]
+        if kind == "lead":
+            if not per[arg[0]]:
+                raise ValueError(f"{v}: department {arg[0]} has no tracked agent at k={k}")
+            return per[arg[0]][0]
+        if kind == "tracked":
+            return per[arg[0]][: int(arg[1])] if len(arg) > 1 else list(per[arg[0]])
+        if kind == "head":
+            return heads[arg[0]]
+        if kind == "execs":
+            return list(execs)
+        return first_ext(arg[0], arg[1])
+
+    # ---- mailing lists and broadcast senders
+    def mklist(lid: str, name: str, subs: list[str]) -> None:
+        lists.append({"id": lid, "name": name, "subscribers": sorted(set(subs))})
+    lp = float(b.get("list_posters", 0.3))
+    for d in depts:
+        mklist(f"list_{d}", f"{DEPTS[d]['title']} (all)", per[d] + [heads[d]] + internal[d])
+        posters = [a for a in per[d] if rng.random() < lp] + rng.sample(internal[d], min(8, len(internal[d])))
+        for a in posters:
+            tie(a, f"list_{d}", "list", rng.uniform(0.05, 0.2))
+    everyone = tracked + list(heads.values()) + execs + m1
+    al = b.get("all_list") or {"id": "list_all", "name": f"{short} (all employees)"}
+    mklist(al["id"], al["name"], everyone)
+    for L in b.get("lists") or []:
+        n_i = int(L.get("internal_per_dept", 20))
+        mklist(L["id"], L["name"], [a for d in depts if d in L.get("departments", []) for a in per[d] + internal[d][:n_i]])
+    for a in execs:
+        tie(a, al["id"], "list", 0.3)
+    for bc in b.get("broadcasters") or []:
+        rule = {"type": "periodic", "to": resolve(bc["to"]), "days": bc.get("days", "Mon-Fri"),
+                "hour": bc.get("hour", 9), "content": bc["content"], "topics": bc.get("topics", []),
+                "category": bc.get("category", "routine")}
+        autos.append({"id": bc["id"], "name": bc["name"], "rules": [rule]})
+
+    # ---- world content, commitments, timeline
+    claims = [dict(c) for c in b["claims"]]
+    know_by = b.get("knowledge") or {}
+    lead_know = list(b.get("lead_knowledge") or [])
+    wr = float(b.get("weekly_report_share", 0.5))
+    pfacts = b.get("personal_facts") or ["is training for a fall marathon", "just bought a house",
+                                          "has a daughter starting kindergarten", "is coaching a youth soccer team",
+                                          "is taking evening classes", "is planning a family vacation"]
+    for d, ids in per.items():
+        for a in ids:
+            know = list(know_by.get(d, []))
+            if a == per[d][0]:
+                know = know + lead_know
+            if know:
+                meta[a]["knowledge"] = know
+            if rng.random() < wr:
+                meta[a]["recurring"] = [{"id": "weekly_report", "description": f"Weekly {DEPTS[d]['title'].lower()} report",
+                                         "weekday": "Fri", "hour": 15, "counterpart": meta[a]["manager"],
+                                         "topics": [next(iter(DEPTS[d]["concerns"]))], "weight": 0.6}]
+            meta[a]["personal_facts"] = [{"id": f"P-{a.upper()}", "content": f"{meta[a]['name'].split()[0]} " + rng.choice(pfacts),
+                                          "topics": ["personal"]}]
+    timeline = resolve(b.get("timeline") or [])
+    for e in timeline:
+        if "promote" in e and isinstance(e["promote"], str):
+            e["promote"] = [e["promote"]]
+    for t in b.get("extra_ties") or []:
+        tie(resolve(t["from"]), resolve(t["to"]), t.get("type", "colleague"), float(t.get("weight", 0.5)))
+    scripted = resolve(b.get("scripted") or [])
+
+    # ---- assemble
+    for aid, m in meta.items():
+        m.pop("_org_peers", None)
+        if rel.get(aid):
+            m["relationships"] = rel[aid]
+    for gid in gid_order:
+        groups[gid]["members"] = gm.get(gid, [])
+    group_list = [{"id": "M0", "name": "department heads and executives (untracked, high fidelity)", "kind": "people",
+                   "org": org_id, "fidelity": "high", "members": [meta[a] for a in [*heads.values(), *execs]]}]
+    for gid in ["M1", *gid_order, "M7"]:
+        g = groups.get(gid)
+        if g:
+            group_list.append({**{kk: vv for kk, vv in g.items() if kk != "members"},
+                               "members": [meta[a] for a in g["members"]]})
+    group_list.append({"id": "M8", "name": "mailing lists", "kind": "list", "org": org_id, "members": lists})
+    if autos:
+        group_list.append({"id": "M9", "name": "automated broadcast senders", "kind": "automated", "org": org_id,
+                           "members": autos})
+    n_lofi = sum(len(g["members"]) for g in group_list if g.get("fidelity") == "low")
+    desc = b.get("description") or f"{org_name}: generated from a brief."
+    spec = {
+        "scenario": {"id": b["id"], "name": b["name"],
+                     "description": desc.format(k=k, n_key=len(heads) + len(execs), n_lofi=n_lofi)},
+        "setting": {"place": st["place"], "timezone": st["timezone"], "start": st["start"], "days": int(st["days"]),
+                    "warmup_days": int(st.get("warmup_days", 3)), "holidays": list(st.get("holidays") or []),
+                    "domain": st["domain"], "chat": bool(st.get("chat", False)),
+                    "personal_domain": st.get("personal_domain", "homemail.example.net"), "observe": "tracked",
+                    "auto_relationships": {"manager": True, "same_department": False, "same_org": False,
+                                           "reciprocal": False}},
+        "taxonomy": {"topics": {t: ({"nouns": b["nouns"][t]} if t in (b.get("nouns") or {}) else {}) for t in b["topics"]},
+                     "categories": list(b.get("categories") or ["crisis", "market", "regulatory", "operations", "routine",
+                                                                "personal", "social"])},
+        "organizations": orgs,
+        "defaults": {"traits": {"initiation_rate": 0.35}},
+        "agents": [meta[a] for a in tracked],
+        "groups": group_list,
+        "claims": claims,
+        "timeline": timeline,
+        "scripted": scripted,
+        "generation": {"seed": 0, "decision": "rule", "writer": "template", "reader": "identity"},
+        "calibration": dict(b.get("calibration") or {}),
+    }
+    if not spec["setting"]["holidays"]:
+        spec["setting"].pop("holidays")
+    return spec
+
+
+def load_brief(path: str | Path) -> dict:
+    t = Path(path).read_text()
+    return json.loads(t) if str(path).endswith(".json") else yaml.safe_load(t)
+
+
+def dump_spec(spec: dict, out: Path, header: str) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(header + yaml.safe_dump(spec, sort_keys=False, allow_unicode=True, width=200))
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="python -m simulator.scenario.builders.org_world")
+    ap.add_argument("brief", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--k", type=int, default=None)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args(argv)
+    b = load_brief(a.brief)
+    errs = check_brief(b)
+    if errs:
+        raise SystemExit("\n".join(errs))
+    spec = build_world(b, a.k, a.seed)
+    from simulator.scenario.validator import validate
+    errs = validate(spec)
+    if errs:
+        raise SystemExit("\n".join(errs[:20]))
+    dump_spec(spec, a.out, f"# Generated by python -m simulator.scenario.builders.org_world {a.brief} --seed {a.seed}\n")
+    print(json.dumps({"k": len(spec["agents"]), "groups": {g["id"]: len(g["members"]) for g in spec["groups"]},
+                      "orgs": len(spec["organizations"]), "bytes": a.out.stat().st_size}))
+
+
+if __name__ == "__main__":
+    main()

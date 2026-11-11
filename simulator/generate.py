@@ -52,9 +52,38 @@ def make_slots(a) -> dict:
             raise SystemExit("--reader llm needs --llm-url")
         from simulator.slots.reader import LLMReader
         kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat, no_think=a.llm_no_think, seed=a.seed)
+    lofi_params = {k: v for k, v in (("reply_rate", getattr(a, "lofi_reply_rate", None)),
+                                     ("reply_rate_spread", getattr(a, "lofi_reply_spread", None))) if v is not None}
+    if lofi_params:
+        kw["lofi_params"] = lofi_params  # the last layer: wins over scenario, agent and calibration values
     if getattr(a, "lofi_writer", "template") == "same" and "writer" in kw:
         kw["lofi_writer"] = kw["writer"]  # low-fidelity agents use the run's writer too (default: template)
     return kw
+
+
+def _family(model: str | None) -> str:
+    import re
+    m = re.match(r"[a-z]+", (model or "").lower().split("/")[-1])
+    return m.group(0) if m else ""
+
+
+def make_leak_judge(a, sim):
+    """Attach the send-time leak judge to the simulation (before it runs, so evidence is snapshotted
+    at each send)."""
+    from simulator.slots.leak_judge import LLMLeakJudge, RuleLeakJudge
+    if a.audit_url:
+        if not a.audit_model:
+            raise SystemExit("--audit-url needs --audit-model")
+        if a.writer == "llm" and _family(a.audit_model) == _family(a.llm_model):
+            print(f"[sendtime-audit] warning: judge {a.audit_model!r} and writer {a.llm_model!r} look like the same "
+                  "model family; use an independent judge", flush=True)
+        judge = LLMLeakJudge(a.audit_url, a.audit_model, seed=a.seed)
+    else:
+        judge = RuleLeakJudge()
+    sim.leak_judge = judge
+    sim.max_regenerations = a.audit_max_regen
+    sim.audit_allow_supported = a.audit_allow_supported
+    return judge
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -73,6 +102,22 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--llm-no-think", action="store_true", help="Qwen3-style models: disable the reasoning trace")
     ap.add_argument("--llm-cache", default=None, help="JSONL cache of LLM outputs keyed by input (replay, counterfactuals)")
     ap.add_argument("--replay", action="store_true", help="serve LLM calls only from --llm-cache")
+    ap.add_argument("--defer-render", action="store_true",
+                    help="simulate with the template writer, then write the LLM text concurrently "
+                         "(simulator/engine/deferred_render.py; identity reader and rule decisions only)")
+    ap.add_argument("--llm-concurrency", type=int, default=32, help="parallel LLM calls for --defer-render")
+    ap.add_argument("--defer-attempts", type=int, default=6,
+                    help="LLM tries per email for --defer-render before the template fallback")
+    ap.add_argument("--sendtime-audit", action="store_true",
+                    help="check every LLM-written email against its sender's evidence at send time "
+                         "(Simulation.closed_world_check); flagged points regenerate, then the certified template")
+    ap.add_argument("--audit-url", default=None, help="OpenAI-compatible endpoint of the leak judge "
+                                                       "(without it the deterministic rule judge runs)")
+    ap.add_argument("--audit-model", default=None, help="leak-judge model; use a different family than the writer's")
+    ap.add_argument("--audit-max-regen", type=int, default=2,
+                    help="regenerations after a failed gate or send-time check before the template fallback")
+    ap.add_argument("--audit-allow-supported", action="store_true",
+                    help="let a point the sender has evidence for, but the act did not authorize, pass (label iii)")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
@@ -80,6 +125,10 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--calibration", default=None,
                     help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
     ap.add_argument("--archetypes", default="off", choices=["off", "sampled", "by_role"])
+    ap.add_argument("--lofi-reply-rate", type=float, default=None,
+                    help="center (median over agents) of the low-fidelity baseline reply rate; default: the fitted rate")
+    ap.add_argument("--lofi-reply-spread", type=float, default=None,
+                    help="sd of the per-agent logit offset around --lofi-reply-rate (0: one shared rate)")
     ap.add_argument("--lofi-writer", default="template", choices=["template", "same"],
                     help="writer of low-fidelity agents: the cheap template path, or the run's writer")
     a = ap.parse_args(argv)
@@ -92,7 +141,15 @@ def main(argv: list[str] | None = None) -> dict:
         if a.calibration:
             spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
                                    "archetypes": a.archetypes}
-        res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **make_slots(a))
+        slots = make_slots(a)
+        deferred = None
+        if a.defer_render:
+            if a.writer != "llm" or a.reader != "identity" or a.decision not in ("rule", "statistical"):
+                raise SystemExit("--defer-render needs --writer llm, --reader identity and rule or statistical decisions")
+            deferred = slots.pop("writer")  # simulate with the template writer; the LLM writes afterwards
+            slots.pop("lofi_writer", None)
+        res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
+        judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
         from simulator.agents.profile import AUTHOR_PRIORS
         from simulator.engine.priority import PRIORS
         from simulator.scenario.schema import AUTHOR_PRIORS as SCEN_PRIORS
@@ -100,11 +157,19 @@ def main(argv: list[str] | None = None) -> dict:
                                       "used_by_agent": res.priors_used}
         t_build = time.time() - t0
         res.sim.run(until=res.end, plan_from=0.0)
+        rstats = None
+        if deferred is not None:
+            from simulator.engine.deferred_render import rerender
+            sim, same = res.sim, getattr(a, "lofi_writer", "template") == "same"
+            # high-fidelity agents write with the LLM (low-fidelity ones too with --lofi-writer same)
+            rstats = rerender(sim, deferred, lambda m: same or (m.sender in sim.runtimes and m.sender not in sim.lofi),
+                              workers=a.llm_concurrency, attempts=a.defer_attempts)
         t_sim = time.time() - t0 - t_build
         stats = write_corpus(res, a.out, include_warmup=a.include_warmup, strip=not a.keep_tags)
         llm_logs = []
         seen_slots = set()
-        for slot in (*res.sim.writers.values(), *res.sim.readers.values()):
+        for slot in (*res.sim.writers.values(), *res.sim.readers.values(), *([deferred] if deferred else []),
+                     *([judge] if judge is not None else [])):
             if id(slot) not in seen_slots:  # one slot instance is shared by every agent
                 seen_slots.add(id(slot))
                 llm_logs.extend(getattr(slot, "calls", []))
@@ -114,11 +179,14 @@ def main(argv: list[str] | None = None) -> dict:
                     f.write(json.dumps(row, default=str) + "\n")
         stats["runtime_s"] = {"build": round(t_build, 2), "simulate": round(t_sim, 2),
                               "total": round(time.time() - t0, 2)}
+        if rstats is not None:
+            stats["deferred_render"] = rstats
         (a.out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))
         run.metrics = {k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s",
-                                             "missed_deadlines", "misreadings", "fidelity", "lofi")}
+                                             "missed_deadlines", "misreadings", "fidelity", "lofi",
+                                             "sendtime_audit")}
         run.notes["seed"] = a.seed
         if res.spec.get("calibration"):
             c = res.spec["calibration"]
