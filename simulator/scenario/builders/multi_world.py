@@ -15,7 +15,7 @@ Composite brief:
   topics, categories, nouns, calibration, defaults {traits: world-wide trait defaults},
   members: [org_world brief (its setting gives only domain, and optionally place / personal_domain) | {brief: path}]
   ties: [{id?, from: KEY, to: KEY, type, weight, both (default true)}]   cross-organization core ties
-  knowledge: {KEY: [claim ids]}
+  knowledge: {KEY | organization id | department id: [claim ids]}   (an organization or department: all its tracked)
   claims, timeline, scripted          may reference @person(KEY)
 
 The tie weights are parameters of the world: `--tie cd=0.9` (or tie_weights={"cd": 0.9}) overrides the tie
@@ -86,9 +86,10 @@ def check_multi(mb: dict) -> list[str]:
                 errs.append(f"tie {t.get('id', '?')}: unknown person {t.get(end)!r}")
         if t.get("type", "colleague") not in REL_TYPES:
             errs.append(f"tie {t.get('id', '?')}: unknown type {t.get('type')!r}")
+    holders = keys | {member_brief(mb, m)["org"]["id"] for m in mb["members"]} | set(seen)
     for key, ids in (mb.get("knowledge") or {}).items():
-        if key not in keys:
-            errs.append(f"knowledge: unknown person {key!r}")
+        if key not in holders:
+            errs.append(f"knowledge: unknown person, organization or department {key!r}")
         for c in ids:
             if c not in cids:
                 errs.append(f"knowledge[{key}]: unknown claim {c!r}")
@@ -194,8 +195,10 @@ def build_multi(mb: dict, seed: int = 0, tie_weights: dict[str, float] | None = 
         if t.get("both", True):
             tie(keys[t["to"]], keys[t["from"]], REL_TYPES[typ]["reciprocal"], w)
     for key, ids in (mb.get("knowledge") or {}).items():
-        k = entry[keys[key]].setdefault("knowledge", [])
-        k.extend(c for c in ids if c not in k)
+        who = [keys[key]] if key in keys else [a["id"] for a in spec["agents"] if key in (a.get("org"), a.get("department"))]
+        for aid in who:
+            k = entry[aid].setdefault("knowledge", [])
+            k.extend(c for c in ids if c not in k)
     spec["scenario"]["people"] = dict(keys)
     return spec
 

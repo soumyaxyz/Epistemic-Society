@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -60,6 +61,8 @@ Return only the JSON object."""
 def chat(url: str, model: str, messages: list[dict], *, max_tokens: int = 12000, temperature: float = 0.3,
          seed: int = 0, schema: dict | None = None, timeout: float = 900.0) -> str:
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature, "seed": seed}
+    if os.environ.get("PKG_NOTHINK") == "1":  # Qwen3-style templates: answer without a thinking block
+        body["chat_template_kwargs"] = {"enable_thinking": False}
     if schema is not None:
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "brief", "schema": schema}}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})

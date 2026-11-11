@@ -294,6 +294,13 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     if left:
         raise ValueError(f"people {left}: more pinned people than tracked slots in their department at k={k}")
     tracked = [a for d in depts for a in per[d]]
+    if sc.get("disclosure_mean") is not None:
+        # how readily each tracked person passes on what they know: log-normal around the mean (own stream, so the
+        # population draws above are unchanged); pinned people keep a value the brief gives them
+        drng = random.Random(f"{seed}:disclosure")
+        mu, sd = float(sc["disclosure_mean"]), float(sc.get("disclosure_sigma", 0.0))
+        for a in tracked:
+            meta[a]["traits"].setdefault("disclosure", round(mu * math.exp(drng.gauss(-sd * sd / 2, sd)), 3))
 
     for a in tracked:
         for c in tracked:
