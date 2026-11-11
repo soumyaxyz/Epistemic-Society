@@ -115914,4 +115914,4 @@ generation:
   decision: rule
   writer: template
   reader: identity
-calibration:
+calibration: {}
