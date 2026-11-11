@@ -226,6 +226,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
         meta[x]["manager"] = execs[0]
 
     # ---- tracked K
+    soc_sigma = float(sc.get("sociability_sigma", 0.0))
+    soc: dict[str, float] = {}
     per = {d: [] for d in depts}
     for i in range(k):
         d = depts[i % len(depts)]
@@ -238,9 +240,15 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
                      "sports": round(rng.uniform(0.0, 0.6), 2)} if "sports" in b["topics"] else
                     {"personal": round(rng.uniform(0.2, 0.6), 2), "family": round(rng.uniform(0.3, 0.9), 2)})
         mgr = heads[d] if senior or rng.random() < p_head else per[d][0]
+        if soc_sigma > 0:
+            # one sociability draw per person (D6): it scales every contact count below and sets the
+            # activity rank, which calibration maps onto the empirical volume distribution
+            soc[aid] = math.exp(rng.gauss(0.0, soc_sigma))
+            init = round(0.35 * soc[aid], 4)
+        else:
+            init = round(rng.uniform(0.15, 0.6), 3)
         meta[aid] = {"id": aid, "name": nm, "tracked": True, "org": org_id, "department": d, "role": role,
-                     "manager": mgr, "concerns": conc,
-                     "traits": {"initiation_rate": round(rng.uniform(0.15, 0.6), 3)}}
+                     "manager": mgr, "concerns": conc, "traits": {"initiation_rate": init}}
         per[d].append(aid)
     tracked = [a for d in depts for a in per[d]]
 
@@ -327,7 +335,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     vendors_with_invoice = []
     for a in tracked + list(heads.values()) + execs:
         d = meta[a]["department"]
-        n_int = lognorm_int(rng, 22 if a in tracked else 30, 0.7, 4, 120)
+        s = soc.get(a, 1.0)
+        n_int = lognorm_int(rng, (22 if a in tracked else 30) * s, 0.7, 4, 120 if s == 1.0 else 400)
         own = internal[d]
         other = [x for dd in depts if dd != d for x in internal[dd]]
         for x in rng.sample(own, min(len(own), int(n_int * 0.8))) + rng.sample(other, min(len(other), int(n_int * 0.2))):
@@ -336,7 +345,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
             tie(x, a, "colleague", w * rng.uniform(0.6, 1.2))
         for kind, med in (DEPTS[d].get("external") or {}).items():
             pool = ext.get(kind, [])
-            n = lognorm_int(rng, med, 0.6, 0, len(pool))
+            n = lognorm_int(rng, med * s, 0.6, 0, len(pool))
             for x in rng.sample(pool, n):
                 w = rng.betavariate(2, 3) + 0.05
                 tie(a, x, rtype[kind], w)
