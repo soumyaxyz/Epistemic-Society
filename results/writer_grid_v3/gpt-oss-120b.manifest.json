@@ -1,0 +1,97 @@
+{
+ "run_id": "writer_grid-20261110T215238-64826",
+ "kind": "writer_grid",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-10T21:52:38-0500",
+ "wall_seconds": 333.1,
+ "command": "code-v3/simulator/evaluation/writer_grid.py --model-label gpt-oss-120b --arms base arch rag --max-tokens 4000 --reasoning-effort low --hf-model openai/gpt-oss-120b --content sim --out results/writer_grid_v3/gpt-oss-120b.jsonl",
+ "config": {
+  "model_label": "gpt-oss-120b",
+  "url": "http://127.0.0.1:8000/v1/chat/completions",
+  "served_name": "pkg-sim",
+  "adapter_name": "archetype",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 4000,
+  "workers": 64,
+  "limit": 0,
+  "no_think": false,
+  "hf_model": "openai/gpt-oss-120b",
+  "reasoning_effort": "low",
+  "out": "results/writer_grid_v3/gpt-oss-120b.jsonl",
+  "content": "sim",
+  "claims_file": "code-v3/calibration/skeletons/dev_skeletons_claims.jsonl",
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  }
+ },
+ "code": {
+  "commit": "b9174168f3f2c797825109bebbbfd10c0c087f04",
+  "branch": "sampled-schedule",
+  "dirty": true,
+  "synced": "2026-11-10T21:24:46-0500"
+ },
+ "models": {
+  "openai/gpt-oss-120b": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+ },
+ "environment": {
+  "host": "g4-standard-96-3",
+  "python": "3.12.8",
+  "packages": {},
+  "slurm": {
+   "SLURM_JOB_ID": "64826",
+   "SLURM_JOB_NAME": "wg3-gpt-oss-120b",
+   "SLURM_JOB_PARTITION": "rtxp6000flex-2",
+   "SLURM_JOB_NODELIST": "g4-standard-96-3",
+   "SLURM_GPUS_ON_NODE": "2"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition; NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "env_settings": {
+   "PKG_CONFIG_PATH": "/opt/conda/lib/pkgconfig:",
+   "PKG_TP": "2",
+   "PKG_MODEL": "openai/gpt-oss-120b",
+   "PKG_LORA_PATH": "",
+   "PKG_NOTHINK": "0",
+   "PKG_MAXTOK": "4000",
+   "PKG_ENFORCE_EAGER": "1",
+   "PKG_MAXLEN": "8192",
+   "PKG_REASONING": "low",
+   "PKG_VLLM_MODULE": "vllm/0.22.1"
+  }
+ },
+ "inputs": {
+  "code-v3/calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "code-v3/calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546",
+  "code-v3/calibration/personas/apache_core-contributor.json": "b4bd3ae7915a959ccefb035c0ec8d5522cf90ea71df8762bdb2ddc4705d62fbe",
+  "code-v3/calibration/personas/apache_maintainer.json": "f01749ba4b4cd7c5acb10d4e4b063c859486e57e3145e312aea6d4de2e537d39",
+  "code-v3/calibration/personas/apache_newcomer.json": "942601cff795f47a59ed22d934a8b0d0a02f375fe112f6a69612f15c0a6871dc",
+  "code-v3/calibration/personas/apache_occasional-contributor.json": "6ceb35280278ea417e7bfe9ad31b5c357330c4c0a075a7346b3c9cbbe439e169",
+  "code-v3/calibration/personas/enron_high-avg_recipients_3.json": "2b11b6512627ddb4b789f2189f5759c61b3450b25747d7097daf3031440e5247",
+  "code-v3/calibration/personas/enron_high-greeting_rate_2.json": "83a6344aa94268a8d450041488d5579a3085bb547b73c1f1badae8f5c3a6043c",
+  "code-v3/calibration/personas/enron_high-questions_per_message_4.json": "f190c6d765827b380ddc2ab47cbe3d7f4db28c93edc319365893d19fb8b62fa2",
+  "code-v3/calibration/personas/enron_high-reply_rate_0.json": "9120c7b2bf3cd4b452672d89f37b4ef25a4d916762bbbf71b3ed3c39ad376bdc",
+  "code-v3/calibration/personas/enron_low-signoff_rate_1.json": "5c1a8732f7101bce603bece0d831514656aa6dc2e5b8e6255cf27608c30f003d",
+  "code-v3/calibration/skeletons/dev_skeletons_claims.jsonl": "47f03ff4241acba023804419f60911e08d64320334996df9942818d445252ccb"
+ },
+ "outputs": {
+  "results/writer_grid_v3/gpt-oss-120b.jsonl": {
+   "sha256": "6eb7c5faedb064a52bc2dbd8686d1dcf9998ccf756891d6661b2f26c45a0bfd8",
+   "bytes": 7595234
+  }
+ },
+ "metrics": {
+  "calls": 2202,
+  "non_empty": 2202,
+  "prompt_tokens": 1059553,
+  "completion_tokens": 863846,
+  "mean_latency_s": 9.194,
+  "generation_wall_s": 333.1,
+  "calls_per_s": 6.61
+ },
+ "notes": {}
+}

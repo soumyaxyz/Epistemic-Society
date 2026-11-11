@@ -1,0 +1,492 @@
+{
+ "gpt-oss-120b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7493,
+  "fact_recall": 0.9069,
+  "decoy_rate": 0.0783,
+  "other_rate": 0.9659,
+  "parse_fail": 0.0054
+ },
+ "gpt-oss-120b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6975,
+  "fact_recall": 0.9109,
+  "decoy_rate": 0.0531,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0027
+ },
+ "gpt-oss-120b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6703,
+  "fact_recall": 0.896,
+  "decoy_rate": 0.0681,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0014
+ },
+ "gpt-oss-20b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7221,
+  "fact_recall": 0.9113,
+  "decoy_rate": 0.0763,
+  "other_rate": 0.9768,
+  "parse_fail": 0.0
+ },
+ "gpt-oss-20b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6935,
+  "fact_recall": 0.906,
+  "decoy_rate": 0.0708,
+  "other_rate": 0.9932,
+  "parse_fail": 0.0027
+ },
+ "gpt-oss-20b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6907,
+  "fact_recall": 0.904,
+  "decoy_rate": 0.0674,
+  "other_rate": 0.9932,
+  "parse_fail": 0.0041
+ },
+ "granite3.3-8b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5899,
+  "fact_recall": 0.8565,
+  "decoy_rate": 0.0572,
+  "other_rate": 0.9891,
+  "parse_fail": 0.0054
+ },
+ "granite3.3-8b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6035,
+  "fact_recall": 0.8581,
+  "decoy_rate": 0.0804,
+  "other_rate": 0.9918,
+  "parse_fail": 0.0068
+ },
+ "granite3.3-8b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.579,
+  "fact_recall": 0.8468,
+  "decoy_rate": 0.0817,
+  "other_rate": 0.9959,
+  "parse_fail": 0.0041
+ },
+ "mistral-7b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6076,
+  "fact_recall": 0.8581,
+  "decoy_rate": 0.0681,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0054
+ },
+ "mistral-7b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5967,
+  "fact_recall": 0.8537,
+  "decoy_rate": 0.0708,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0054
+ },
+ "mistral-7b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6294,
+  "fact_recall": 0.8767,
+  "decoy_rate": 0.0838,
+  "other_rate": 0.9918,
+  "parse_fail": 0.0068
+ },
+ "mistral-small-24b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": true,
+  "conveyed": 0.7248,
+  "fact_recall": 0.9144,
+  "decoy_rate": 0.0886,
+  "other_rate": 0.9891,
+  "parse_fail": 0.0014
+ },
+ "mistral-small-24b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": true,
+  "conveyed": 0.6499,
+  "fact_recall": 0.8891,
+  "decoy_rate": 0.0552,
+  "other_rate": 0.9986,
+  "parse_fail": 0.0014
+ },
+ "mistral-small-24b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": true,
+  "conveyed": 0.673,
+  "fact_recall": 0.8902,
+  "decoy_rate": 0.0647,
+  "other_rate": 0.9877,
+  "parse_fail": 0.0014
+ },
+ "olmo2-13b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6703,
+  "fact_recall": 0.8858,
+  "decoy_rate": 0.0777,
+  "other_rate": 0.9891,
+  "parse_fail": 0.0041
+ },
+ "olmo2-13b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6362,
+  "fact_recall": 0.8758,
+  "decoy_rate": 0.079,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0054
+ },
+ "olmo2-13b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6199,
+  "fact_recall": 0.8723,
+  "decoy_rate": 0.0763,
+  "other_rate": 0.9959,
+  "parse_fail": 0.0027
+ },
+ "olmo2-32b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7044,
+  "fact_recall": 0.8933,
+  "decoy_rate": 0.0661,
+  "other_rate": 0.9959,
+  "parse_fail": 0.0027
+ },
+ "olmo2-32b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6431,
+  "fact_recall": 0.8783,
+  "decoy_rate": 0.0743,
+  "other_rate": 0.9959,
+  "parse_fail": 0.0041
+ },
+ "olmo2-32b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.658,
+  "fact_recall": 0.8823,
+  "decoy_rate": 0.0668,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0054
+ },
+ "olmo2-7b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5341,
+  "fact_recall": 0.802,
+  "decoy_rate": 0.0674,
+  "other_rate": 0.9741,
+  "parse_fail": 0.0014
+ },
+ "olmo2-7b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5545,
+  "fact_recall": 0.8308,
+  "decoy_rate": 0.0797,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0041
+ },
+ "olmo2-7b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5681,
+  "fact_recall": 0.8131,
+  "decoy_rate": 0.077,
+  "other_rate": 0.9986,
+  "parse_fail": 0.0014
+ },
+ "phi-4|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6989,
+  "fact_recall": 0.9084,
+  "decoy_rate": 0.0708,
+  "other_rate": 0.9932,
+  "parse_fail": 0.0
+ },
+ "phi-4|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6635,
+  "fact_recall": 0.8867,
+  "decoy_rate": 0.0749,
+  "other_rate": 0.9973,
+  "parse_fail": 0.0027
+ },
+ "phi-4|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6771,
+  "fact_recall": 0.8929,
+  "decoy_rate": 0.0749,
+  "other_rate": 0.9959,
+  "parse_fail": 0.0027
+ },
+ "qwen2.5-14b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6785,
+  "fact_recall": 0.8752,
+  "decoy_rate": 0.0613,
+  "other_rate": 0.9905,
+  "parse_fail": 0.0027
+ },
+ "qwen2.5-14b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6308,
+  "fact_recall": 0.88,
+  "decoy_rate": 0.0538,
+  "other_rate": 0.9973,
+  "parse_fail": 0.0014
+ },
+ "qwen2.5-14b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6362,
+  "fact_recall": 0.8694,
+  "decoy_rate": 0.0552,
+  "other_rate": 0.9905,
+  "parse_fail": 0.0014
+ },
+ "qwen2.5-72b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7071,
+  "fact_recall": 0.9177,
+  "decoy_rate": 0.0634,
+  "other_rate": 0.9877,
+  "parse_fail": 0.0041
+ },
+ "qwen2.5-72b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6812,
+  "fact_recall": 0.8947,
+  "decoy_rate": 0.0688,
+  "other_rate": 1.0,
+  "parse_fail": 0.0
+ },
+ "qwen2.5-72b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6662,
+  "fact_recall": 0.8914,
+  "decoy_rate": 0.0695,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0041
+ },
+ "qwen3-14b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7561,
+  "fact_recall": 0.9193,
+  "decoy_rate": 0.0913,
+  "other_rate": 0.9673,
+  "parse_fail": 0.0014
+ },
+ "qwen3-14b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6662,
+  "fact_recall": 0.8745,
+  "decoy_rate": 0.0749,
+  "other_rate": 0.9973,
+  "parse_fail": 0.0027
+ },
+ "qwen3-14b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7493,
+  "fact_recall": 0.898,
+  "decoy_rate": 0.0708,
+  "other_rate": 0.9932,
+  "parse_fail": 0.0014
+ },
+ "qwen3-32b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7016,
+  "fact_recall": 0.9007,
+  "decoy_rate": 0.0913,
+  "other_rate": 0.9728,
+  "parse_fail": 0.0027
+ },
+ "qwen3-32b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6567,
+  "fact_recall": 0.8685,
+  "decoy_rate": 0.0715,
+  "other_rate": 0.9973,
+  "parse_fail": 0.0027
+ },
+ "qwen3-32b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6798,
+  "fact_recall": 0.882,
+  "decoy_rate": 0.079,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0041
+ },
+ "qwen3-8b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7629,
+  "fact_recall": 0.9137,
+  "decoy_rate": 0.0858,
+  "other_rate": 0.9646,
+  "parse_fail": 0.0054
+ },
+ "qwen3-8b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6853,
+  "fact_recall": 0.8809,
+  "decoy_rate": 0.0872,
+  "other_rate": 0.9986,
+  "parse_fail": 0.0014
+ },
+ "qwen3-8b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6921,
+  "fact_recall": 0.8687,
+  "decoy_rate": 0.0715,
+  "other_rate": 0.9932,
+  "parse_fail": 0.0041
+ },
+ "qwen3-8b-simlora|lora": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.7302,
+  "fact_recall": 0.896,
+  "decoy_rate": 0.139,
+  "other_rate": 0.955,
+  "parse_fail": 0.0027
+ },
+ "r1-llama-70b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.688,
+  "fact_recall": 0.8971,
+  "decoy_rate": 0.0627,
+  "other_rate": 0.9823,
+  "parse_fail": 0.0068
+ },
+ "r1-llama-70b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6744,
+  "fact_recall": 0.8951,
+  "decoy_rate": 0.0456,
+  "other_rate": 0.9932,
+  "parse_fail": 0.0014
+ },
+ "r1-llama-70b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6567,
+  "fact_recall": 0.8727,
+  "decoy_rate": 0.0463,
+  "other_rate": 0.9918,
+  "parse_fail": 0.0027
+ },
+ "r1-llama-8b|base": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.6008,
+  "fact_recall": 0.8459,
+  "decoy_rate": 0.0586,
+  "other_rate": 0.9946,
+  "parse_fail": 0.0014
+ },
+ "r1-llama-8b|arch": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5559,
+  "fact_recall": 0.8315,
+  "decoy_rate": 0.0572,
+  "other_rate": 0.9823,
+  "parse_fail": 0.0027
+ },
+ "r1-llama-8b|rag": {
+  "n": 734,
+  "reader": "mistral-small-24b",
+  "self_read": false,
+  "conveyed": 0.5136,
+  "fact_recall": 0.8084,
+  "decoy_rate": 0.0579,
+  "other_rate": 0.9918,
+  "parse_fail": 0.0014
+ }
+}

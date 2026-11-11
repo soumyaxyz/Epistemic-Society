@@ -1,0 +1,73 @@
+{
+ "run_id": "score_writer_grid-20261111T153514-10403",
+ "kind": "score_writer_grid",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-11T15:35:14-0500",
+ "wall_seconds": 0.0,
+ "command": "-",
+ "config": {
+  "src": "results/writer_grid_v3",
+  "cv_folds": 5,
+  "auditors": [
+   "tfidf word1-2+char2-5 logreg",
+   "style5 logreg"
+  ]
+ },
+ "code": {
+  "commit": "02046a431cb6973f942ec2767e81a1caf96a77c4",
+  "dirty": true,
+  "branch": "sampled-schedule"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "results/writer_grid_v3/gpt-oss-120b.jsonl": "6eb7c5faedb064a52bc2dbd8686d1dcf9998ccf756891d6661b2f26c45a0bfd8",
+  "results/writer_grid_v3/gpt-oss-20b.jsonl": "b7ce9813146f24ba2365de87c42a940455e154c25122d97153b5808cba15cad6",
+  "results/writer_grid_v3/granite3.3-8b-simlora.jsonl": "b18d2a8a5a39ea940f36511cbbda6ca55215ed9a8b9e723c0484d8916b1d0c63",
+  "results/writer_grid_v3/granite3.3-8b.jsonl": "0459ea3bd0c16cba7418d237242da5fd83877614b2a501a98044d718595bb5bc",
+  "results/writer_grid_v3/mistral-7b-simlora.jsonl": "44edf395a2bc9c94155e6997fd97b698356b69623d1636908e575ecb0172a53a",
+  "results/writer_grid_v3/mistral-7b.jsonl": "727a0bc25bc32c58bfd7d3443e5e74db687ce280a97c24a5425c9eaa556d9c11",
+  "results/writer_grid_v3/mistral-small-24b-simlora.jsonl": "6fcf725eadc540414277a82376552997ac210e9c05551cae6a2e6cc708e5cc17",
+  "results/writer_grid_v3/mistral-small-24b.jsonl": "b684c1a780e31ce93a8ac15edafe583010b5250b724ab3d8d03059135a2dc220",
+  "results/writer_grid_v3/olmo2-13b-simlora.jsonl": "2e4c104b6d37393e0fab6a1252bcc7dd3f28ce2cbddb0c4ac03d0ae88a9a8480",
+  "results/writer_grid_v3/olmo2-13b.jsonl": "a750a2be06a9dc1f8872254d1d0802a7029b32e09c25a5be26e61d3600f21731",
+  "results/writer_grid_v3/olmo2-32b.jsonl": "43751250f84ee0ccfc5130ef43c2fcab993ee7fea039877da922bd399aa5d26a",
+  "results/writer_grid_v3/olmo2-7b-simlora.jsonl": "3d565dd35937993853ac1915418344fa91de511c5d3cf7ad347ebd78296c3424",
+  "results/writer_grid_v3/olmo2-7b.jsonl": "859c274cb4225115002d988e59025f533719e5f191ba3c2135547500a77b4ace",
+  "results/writer_grid_v3/phi-4-simlora.jsonl": "6fc29016b7d08bab279ddd962bcef9abd6b5ee8a1d55e681b18f917729acab99",
+  "results/writer_grid_v3/phi-4.jsonl": "83a0ed655da4874785495596aa1783713a9253280414d820b4646267a2dfb50a",
+  "results/writer_grid_v3/qwen2.5-14b.jsonl": "2a5fdcd948c702f4c41aef763ffb7677372aabe0abc87918afec753cbcb91e3f",
+  "results/writer_grid_v3/qwen2.5-72b.jsonl": "ecdbc670ed4372cd9c50f67879c353dc3e83a9d75cded58f4a1f0b17d4a1e081",
+  "results/writer_grid_v3/qwen3-14b-simlora.jsonl": "84f995a192d360d4847617082b60acdf6d3a234f284b2ae34c88cfaa842a508c",
+  "results/writer_grid_v3/qwen3-14b.jsonl": "1a719e7aa1462a7bdd0d61c4b54e24f42ea00e7e96f93313f3d9180d8a879138",
+  "results/writer_grid_v3/qwen3-32b-simlora.jsonl": "8dc6f2302baa71cb24db27710b987b88019449725e461900cba94ab79ac827dc",
+  "results/writer_grid_v3/qwen3-32b.jsonl": "1f5f3bcbd9901bd2f1646d4ec52ee29dea50cd300814613f79f52fcfbf484500",
+  "results/writer_grid_v3/qwen3-8b-full.jsonl": "53e094a4616229a542fe7f4687d34a3df0f2322452da225d90b18d7cbf83fa9a",
+  "results/writer_grid_v3/qwen3-8b-simlora.jsonl": "e24c4c0fd2c067d5a2bf15ed3be22ee9429f3afa41492a869fe2b97d4d581124",
+  "results/writer_grid_v3/qwen3-8b.jsonl": "ea5e8af5279fb9c73558fc3088e76e44a06a03a2281f25f8c73467777e376074",
+  "results/writer_grid_v3/r1-llama-70b.jsonl": "69a768c3184cb3e5c4a9a3ff0038b91d0eaad4be1df40d2bea2fc2bf10404880",
+  "results/writer_grid_v3/r1-llama-8b.jsonl": "ced34ea93472194249045172f395bc938f27d263be4b5f30bb5d2e319d0e1bf0"
+ },
+ "outputs": {
+  "results/writer_grid_v3_scores.json": {
+   "sha256": "ead3f7f5a080471baa6038bf67dd56f30ca395aa1eb592e4c37a19ba8e0e0c54",
+   "bytes": 16855
+  }
+ },
+ "metrics": {
+  "n_groups": 58
+ },
+ "notes": {}
+}
