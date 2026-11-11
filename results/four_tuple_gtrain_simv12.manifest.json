@@ -1,0 +1,35 @@
+{
+ "kind": "four_tuple_gtrain",
+ "status": "ok",
+ "created": "2026-11-11T18:01:25-0500",
+ "code": {
+  "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+  "tag": "sim-v1.2",
+  "worktree": ".",
+  "dirty": false
+ },
+ "commands": [
+  "python paper/four_tuple_gtrain.py results/four_tuple_gtrain_simv12.json meridian_2001=mer_cal/seed0..3 gulfstar_2025=gul_cal/seed0..3"
+ ],
+ "runs": {
+  "meridian_2001": [
+   "runs/simv12/mer_cal/seed0",
+   "runs/simv12/mer_cal/seed1",
+   "runs/simv12/mer_cal/seed2",
+   "runs/simv12/mer_cal/seed3"
+  ],
+  "gulfstar_2025": [
+   "runs/simv12/gul_cal/seed0",
+   "runs/simv12/gul_cal/seed1",
+   "runs/simv12/gul_cal/seed2",
+   "runs/simv12/gul_cal/seed3"
+  ]
+ },
+ "run_generate": "python -m simulator.generate SCENARIO --seed S --out DIR --no-index [--calibration enron_v3 --archetypes sampled] (sim-v1 configs)",
+ "outputs": {
+  "results/four_tuple_gtrain_simv12.json": {
+   "sha256": "951da8ed677d5ee25b54fae16eaa9aedff34e86a8d6e8fc04bb4bfdfc5fbce71",
+   "bytes": 3342
+  }
+ }
+}

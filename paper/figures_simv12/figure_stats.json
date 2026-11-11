@@ -1,0 +1,53 @@
+{
+ "structure": {
+  "ks_latency": 0.0715797277941973,
+  "rhythm_js_rule": 0.10498815429330748,
+  "rhythm_js_sampled": 0.04073235395921487,
+  "n_real_replies": 983,
+  "n_sim_replies": 2618,
+  "weekend_share": {
+   "enron": 0.03862272057990712,
+   "rule": 0.01696230598669623,
+   "sampled": 0.03238724181537164
+  },
+  "latency_p50_h": {
+   "real": 2.316666666666667,
+   "sim": 2.6918953744570415
+  }
+ },
+ "provenance": {
+  "fact": "F-WEST-POS",
+  "acquired_in_run": 16,
+  "learned_by_communication": 4,
+  "sources_shown": 3,
+  "delivered_agents": 7
+ },
+ "sim_dirs": [
+  "runs/simv12/mer_cal/seed0",
+  "runs/simv12/mer_cal/seed1",
+  "runs/simv12/mer_cal/seed2",
+  "runs/simv12/mer_cal/seed3"
+ ],
+ "structure_gulfstar": {
+  "ks_latency": 0.07222471847713866,
+  "rhythm_js": 0.048160362798540635,
+  "n_real_replies": 983,
+  "n_sim_replies": 3224,
+  "latency_p50_h": {
+   "real": 2.316666666666667,
+   "sim": 2.4190983880559602
+  }
+ },
+ "rule_dirs": [
+  "runs/simv12/mer_rule/seed0",
+  "runs/simv12/mer_rule/seed1",
+  "runs/simv12/mer_rule/seed2",
+  "runs/simv12/mer_rule/seed3"
+ ],
+ "gulfstar_dirs": [
+  "runs/simv12/gul_cal/seed0",
+  "runs/simv12/gul_cal/seed1",
+  "runs/simv12/gul_cal/seed2",
+  "runs/simv12/gul_cal/seed3"
+ ]
+}
