@@ -87,11 +87,79 @@ def claims_text(sk: dict, claims: list[dict]) -> str:
             f"Write only the email body: no subject line, no explanation, no notes.")
 
 
+def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str], facts: list[str],
+               asks: list[str] = (), task: str | None = None, style: str | None = None,
+               avoid: list[str] = (), parent_body: str | None = None, want_subject: bool | None = None,
+               examples: list[str] | None = None) -> str:
+    """The simulator's writer prompt (slots.writer.LLMWriter builds its prompt here), so the grid
+    measures exactly what a simulation sends. status: new | reply | forward. New mail asks the
+    model for its own 'Subject:' line (D11); no tags anywhere (D1). `examples` (sim-v1.1): the
+    sender's own recent simulated emails, shown for voice only; None leaves the prompt unchanged."""
+    kind = {"reply": "a reply in an ongoing thread", "forward": "a forwarded message"}.get(status, "a new message")
+    p = (f"Write one realistic email body from {sender} to {', '.join(recipients)}. "
+         f"It is {kind}; its main speech act is '{speech_act}'.")
+    if facts:
+        p += ("\nIt must convey exactly these facts and no others, in the sender's own words:\n"
+              + "\n".join(f"- {x}" for x in facts))
+    else:
+        p += "\nIt must not state any concrete fact (no news, numbers, dates or plans)."
+    if asks:
+        p += "\nIt may ask about, but not assert, these:\n" + "\n".join(f"- {x}" for x in asks)
+    if task:
+        p += task
+    if style:
+        p += f"\n\nMatch this writer's typical style: {style}"
+    if examples:
+        p += ("\n\nRecent emails this sender wrote, for voice only; do not repeat their content or facts:\n"
+              + "\n---\n".join(examples))
+    if avoid:
+        p += ("\nDo not state any of the following; the sender has no evidence for them:\n"
+              + "\n".join(f"- {x}" for x in avoid))
+    if parent_body is not None:
+        p += f"\n\nThe message being replied to:\n{parent_body[:1500]}"
+    if (status == "new") if want_subject is None else want_subject:
+        p += ("\nStart with one line 'Subject: ...' giving the subject line this sender would write, then a "
+              "blank line, then only the email body: no explanation, no notes.")
+    else:
+        p += "\nWrite only the email body: no subject line, no explanation, no notes."
+    return p
+
+
+def split_subject(text: str) -> tuple[str | None, str]:
+    """('Subject: X' first line, rest) -> (X, rest); (None, text) when there is no subject line."""
+    lines = (text or "").lstrip().splitlines()
+    if lines and lines[0].lower().startswith("subject:"):
+        subj = lines[0].split(":", 1)[1].strip().strip('"')
+        return (subj or None), "\n".join(lines[1:]).lstrip("\n")
+    return None, text
+
+
+# fictional names for the sim-content grid (the skeleton carries no people; the simulator always names both ends)
+_FIRST = ("Dana Whitfield", "Marcus Lee", "Priya Raman", "Tom Becker", "Elena Ortiz", "Sam Okafor", "Grace Hall",
+          "Victor Chen", "Laura Kim", "Hector Ruiz", "Nina Patel", "Owen Price")
+SIM_STATUS = {"initiation": "new", "reply": "reply", "forward": "forward"}
+SIM_ACT = {"inform": "inform", "request": "request", "question": "question", "assertion": "inform",
+           "commit": "propose", "directive": "request"}
+
+
+def sim_text(sk: dict, claims: list[dict], style: str | None, rng: random.Random) -> str:
+    """Skeleton + its real claim list rendered through the simulator's prompt. Request/question claims
+    are asks (may ask, not assert); the rest are the facts the email must convey."""
+    sender, *rec = rng.sample(_FIRST, 2 + (rng.random() < 0.3))
+    facts = [c["text"] for c in claims if c.get("act") not in ("request", "question")]
+    asks = [c["text"] for c in claims if c.get("act") in ("request", "question")]
+    return sim_prompt(SIM_STATUS.get(sk["status"], "new"), SIM_ACT.get(sk["act"], sk["act"]), sender, rec,
+                      facts, asks, style=style)
+
+
 def build_prompt(arm: str, sk: dict, cards: dict, rag: dict, rng: random.Random,
-                 claims: list[dict] | None = None) -> str:
-    p = claims_text(sk, claims) if claims is not None else skeleton_text(sk)
+                 claims: list[dict] | None = None, content: str = "skeleton") -> str:
     card = cards.get(sk["archetype"])
-    if arm in ("arch", "rag") and card:
+    if content == "sim":
+        p = sim_text(sk, claims or [], style_summary(card) if arm in ("arch", "rag") and card else None, rng)
+    else:
+        p = claims_text(sk, claims) if claims is not None else skeleton_text(sk)
+    if content != "sim" and arm in ("arch", "rag") and card:
         p += f"\n\nMatch this writer's typical style: {style_summary(card)}"
     if arm == "rag":
         pool = rag.get(sk["archetype"], [])
@@ -206,13 +274,14 @@ def main() -> None:
     ap.add_argument("--hf-model", default=None, help="HF id of the served model (manifest records its snapshot)")
     ap.add_argument("--reasoning-effort", default=None, choices=[None, "low", "medium", "high"])
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--content", choices=["skeleton", "claims"], default="skeleton")
+    ap.add_argument("--content", choices=["skeleton", "claims", "sim"], default="skeleton",
+                    help="sim: the simulator's own writer prompt (D1 no tags, D11 subject lines) over the claim list")
     ap.add_argument("--claims-file", type=Path, default=CLAIMS)
     a = ap.parse_args()
 
     sks = [json.loads(l) for l in SKELETONS.open(encoding="utf-8")]
     claim_map: dict[str, list[dict]] | None = None
-    if a.content == "claims":
+    if a.content in ("claims", "sim"):
         claim_map = {}
         for l in a.claims_file.open(encoding="utf-8"):
             c = json.loads(l)
@@ -231,13 +300,19 @@ def main() -> None:
         for sk in sks:
             rng = random.Random(f"{arm}:{sk['skeleton_id']}")
             jobs.append((arm, sk, build_prompt(PROMPT_ARMS[arm], sk, cards, rag, rng,
-                                                  claim_map[sk["skeleton_id"]] if claim_map is not None else None)))
+                                                  claim_map[sk["skeleton_id"]] if claim_map is not None else None,
+                                                  a.content)))
 
     def run(job):
         arm, sk, prompt = job
         model = a.adapter_name if arm in ADAPTER_ARMS else a.served_name
         seed = sum(map(ord, sk["skeleton_id"] + arm))
         r = chat(a.url, model, prompt, a.max_tokens, seed, a.no_think, a.reasoning_effort)
+        if a.content == "sim":
+            r["prompt"] = prompt
+            if sk["status"] == "initiation":
+                r["subject"], r["text"] = split_subject(r.get("text") or "")
+                r["text"] = (r["text"] or "").strip()
         return {"model": a.model_label, "arm": arm, "content": a.content, "skeleton_id": sk["skeleton_id"],
                 "corpus": sk["corpus"], "archetype": sk["archetype"], **r}
 
@@ -247,7 +322,7 @@ def main() -> None:
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
     cfg["decoding"] = {"temperature": 0.8, "seed": "sum(ord(skeleton_id+arm))"}
     with Run("writer_grid", cfg, inputs=[SKELETONS, RAG, *sorted(PERSONAS.glob("*.json")),
-                             *([a.claims_file] if a.content == "claims" else [])],
+                             *([a.claims_file] if a.content in ("claims", "sim") else [])],
              models=[a.hf_model] if a.hf_model else [],
              manifest_path=a.out.with_suffix(".manifest.json")) as runlog:
         t0, n_ok, ptok, ctok, lat = time.time(), 0, 0, 0, []

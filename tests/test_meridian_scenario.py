@@ -26,8 +26,8 @@ def test_validates_and_has_the_enron_shape(spec):
     entries = all_agent_entries(spec)
     fid = [fidelity_of(a, g) for a, g in entries]
     tracked = [a for a, _ in entries if a.get("tracked")]
-    assert len(tracked) == 100
-    assert fid.count("low") >= 2000 and fid.count("list") >= 10 and fid.count("automated") >= 3
+    assert len(tracked) == 50
+    assert 10 * len(tracked) <= fid.count("low") <= 100 * len(tracked) and fid.count("list") >= 10 and fid.count("automated") >= 3
     assert all(fidelity_of(a, g) == "high" for a, g in entries if a.get("tracked"))
     assert spec["setting"]["observe"] == "tracked"
     assert spec["setting"]["auto_relationships"]["reciprocal"] is False

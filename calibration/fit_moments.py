@@ -17,7 +17,12 @@ Fixed-point iteration with multiplicative / logit updates on a few seeds
 reserved for calibration (100+), separately for the pooled overlay
 (profile["moments"]) and the archetype overlay (profile["moments_arch"]).
 
-Run: python -m calibration.fit_moments --scenario simulator/scenario/scenarios/houston_oil_2025.yaml
+The scalars describe people, not a world: one fit serves every scenario.
+Pass several scenarios and the fit pools their runs (seeds are dealt
+round-robin across scenarios), so no world gets its own parameters.
+
+Run: python -m calibration.fit_moments --name enron_v2 \
+       --scenario simulator/scenario/scenarios/meridian_2001.yaml simulator/scenario/scenarios/gulfstar_2025.yaml
 """
 
 from __future__ import annotations
@@ -59,15 +64,15 @@ def logit(p: float) -> float:
     return math.log(p / (1 - p))
 
 
-def fit(scenario: str, profile_path: Path, key: str, archetypes: str, seeds: list[int], iters: int,
+def fit(scenarios: list[str], profile_path: Path, key: str, archetypes: str, seeds: list[int], iters: int,
         restart: bool = True) -> dict:
     P = json.loads(profile_path.read_text())
     tgt = {"rate": P["targets"]["reply_rate"], "lat": P["targets"]["latency_h"]["p50"],
            "vol": P["pooled"]["volume_per_window"]["actor_windows"]["p50"]}
     start = {"volume_scale": 0.5, "responsiveness": 1.0, "intercept_shift": 0.0}
     base = P.get("moments_arch" if key.startswith("moments_arch") else "moments") or {}
-    if key not in ("moments", "moments_arch") and (P.get(key) or base):
-        # a scenario-specific fit continues from its own previous fit, else starts from the default fit
+    if P.get(key) or base:
+        # warm start from the previous fit of this key, else from the base fit
         src = P.get(key) or base
         start = {k: float(src.get(k, v)) for k, v in start.items()}
     prev = P.get(key) or {}
@@ -77,7 +82,8 @@ def fit(scenario: str, profile_path: Path, key: str, archetypes: str, seeds: lis
         P[key] = mom
         profile_path.write_text(json.dumps(P, indent=1))
         with Pool(len(seeds)) as pool:
-            res = pool.map(_one, [(scenario, str(profile_path), archetypes, s, None) for s in seeds])
+            res = pool.map(_one, [(scenarios[i % len(scenarios)], str(profile_path), archetypes, s, None)
+                                  for i, s in enumerate(seeds)])
         rate = float(np.mean([r["rate"] for r in res]))
         lat = float(np.median([x for r in res for x in r["lat"]])) if any(r["lat"] for r in res) else float("nan")
         vol = float(np.median([x for r in res for x in r["per_window"]]))
@@ -92,7 +98,7 @@ def fit(scenario: str, profile_path: Path, key: str, archetypes: str, seeds: lis
     out = {k: trace[-1][k] for k in ("volume_scale", "responsiveness", "intercept_shift")}
     out.update({"targets": tgt, "achieved": {"reply_rate": final["sim_rate"], "latency_p50_h": final["sim_lat_p50"],
                                               "volume_p50_per_window": final["sim_vol_p50"]},
-                "scenario": scenario, "seeds": seeds, "trace": trace})
+                "scenarios": scenarios, "seeds": seeds, "trace": trace})
     P[key] = out
     profile_path.write_text(json.dumps(P, indent=1))
     return out
@@ -100,18 +106,17 @@ def fit(scenario: str, profile_path: Path, key: str, archetypes: str, seeds: lis
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scenario", required=True)
+    ap.add_argument("--scenario", required=True, nargs="+")
     ap.add_argument("--name", default="enron_v1")
     ap.add_argument("--iters", type=int, default=6)
     ap.add_argument("--seeds", type=int, nargs="+", default=[100, 101, 102, 103])
     ap.add_argument("--only", choices=["moments", "moments_arch"], default=None)
     ap.add_argument("--suffix", default="",
-                    help="store as moments<suffix> / moments_arch<suffix> (scenario-specific; the scenario selects "
-                         "them with calibration.moments_suffix)")
+                    help="store as moments<suffix> / moments_arch<suffix> (legacy; the default fit is world-invariant)")
     a = ap.parse_args()
     from simulator.runlog import Run
     path = PROFILES / f"{a.name}.json"
-    with Run("fit_moments", vars(a), inputs=[path, Path(a.scenario)],
+    with Run("fit_moments", vars(a), inputs=[path, *map(Path, a.scenario)],
              manifest_path=PROFILES / f"{a.name}.moments{a.suffix}.manifest.json", index=False) as run:
         for key, arch in (("moments", "off"), ("moments_arch", "sampled")):
             if a.only and key != a.only:

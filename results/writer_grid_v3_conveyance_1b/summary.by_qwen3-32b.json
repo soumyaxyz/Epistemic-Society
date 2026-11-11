@@ -1,0 +1,102 @@
+{
+ "granite3.3-8b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.2984,
+  "fact_recall": 0.4894,
+  "decoy_rate": 0.1764,
+  "other_rate": 0.1567,
+  "parse_fail": 0.0014
+ },
+ "mistral-7b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.733,
+  "fact_recall": 0.8494,
+  "decoy_rate": 0.0211,
+  "other_rate": 0.4986,
+  "parse_fail": 0.0
+ },
+ "mistral-small-24b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.7847,
+  "fact_recall": 0.8916,
+  "decoy_rate": 0.0334,
+  "other_rate": 0.4741,
+  "parse_fail": 0.0014
+ },
+ "olmo2-13b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.7507,
+  "fact_recall": 0.863,
+  "decoy_rate": 0.0272,
+  "other_rate": 0.4755,
+  "parse_fail": 0.0014
+ },
+ "olmo2-7b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.7003,
+  "fact_recall": 0.8721,
+  "decoy_rate": 0.0341,
+  "other_rate": 0.4973,
+  "parse_fail": 0.0014
+ },
+ "phi-4-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.8106,
+  "fact_recall": 0.9013,
+  "decoy_rate": 0.0177,
+  "other_rate": 0.4142,
+  "parse_fail": 0.0014
+ },
+ "qwen3-14b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.8038,
+  "fact_recall": 0.9091,
+  "decoy_rate": 0.0232,
+  "other_rate": 0.406,
+  "parse_fail": 0.0
+ },
+ "qwen3-32b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": true,
+  "conveyed": 0.8515,
+  "fact_recall": 0.9169,
+  "decoy_rate": 0.0259,
+  "other_rate": 0.4128,
+  "parse_fail": 0.0
+ },
+ "qwen3-8b-full|arch": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.8243,
+  "fact_recall": 0.9122,
+  "decoy_rate": 0.0218,
+  "other_rate": 0.4005,
+  "parse_fail": 0.0
+ },
+ "qwen3-8b-simlora|lora": {
+  "n": 734,
+  "reader": "qwen3-32b",
+  "self_read": false,
+  "conveyed": 0.8065,
+  "fact_recall": 0.894,
+  "decoy_rate": 0.0232,
+  "other_rate": 0.3951,
+  "parse_fail": 0.0
+ }
+}

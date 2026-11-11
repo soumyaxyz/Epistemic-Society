@@ -1,0 +1,80 @@
+{
+ "run_id": "fit_moments-20261110T205811-1075",
+ "kind": "fit_moments",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-10T20:58:11-0500",
+ "wall_seconds": 471.0,
+ "command": "calibration/fit_moments.py --name enron_v2 --only moments_arch --iters 6 --seeds 100 101 102 103 --scenario simulator/scenario/scenarios/meridian_2001.yaml simulator/scenario/scenarios/gulfstar_2025.yaml",
+ "config": {
+  "scenario": [
+   "simulator/scenario/scenarios/meridian_2001.yaml",
+   "simulator/scenario/scenarios/gulfstar_2025.yaml"
+  ],
+  "name": "enron_v2",
+  "iters": 6,
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "only": "moments_arch",
+  "suffix": ""
+ },
+ "code": {
+  "commit": "27d4a0ee4dfa34a1ecc01d042a8151b94d1fabf9",
+  "dirty": true,
+  "branch": "HEAD"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/profiles/enron_v2.json": "bc920f18f88ec4bf1ba03b0ec16cbf755dd38610cf2f448b79e73cb5dc46fc94",
+  "simulator/scenario/scenarios/meridian_2001.yaml": "6adfeca78d87cceee79568be375be4ee4d600ef1bc25a10a8726efc3c95d2f7e",
+  "simulator/scenario/scenarios/gulfstar_2025.yaml": "1e3dbbb82741626942089aecff7f63850dac269fa4939b8d11f12683fdd1e30a"
+ },
+ "outputs": {
+  "calibration/profiles/enron_v2.json": {
+   "sha256": "bc920f18f88ec4bf1ba03b0ec16cbf755dd38610cf2f448b79e73cb5dc46fc94",
+   "bytes": 33877
+  }
+ },
+ "metrics": {
+  "moments_arch": {
+   "volume_scale": 0.17139,
+   "responsiveness": 1.36962,
+   "intercept_shift": 0.0336,
+   "targets": {
+    "rate": 0.07144572696062503,
+    "lat": 2.433333333333333,
+    "vol": 42.0
+   },
+   "achieved": {
+    "reply_rate": 0.07241790178695237,
+    "latency_p50_h": 2.29285430929727,
+    "volume_p50_per_window": 39.0
+   },
+   "scenarios": [
+    "simulator/scenario/scenarios/meridian_2001.yaml",
+    "simulator/scenario/scenarios/gulfstar_2025.yaml"
+   ],
+   "seeds": [
+    100,
+    101,
+    102,
+    103
+   ]
+  }
+ },
+ "notes": {}
+}

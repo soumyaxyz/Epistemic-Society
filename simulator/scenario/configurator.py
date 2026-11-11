@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -60,9 +61,15 @@ Return only the JSON object."""
 def chat(url: str, model: str, messages: list[dict], *, max_tokens: int = 12000, temperature: float = 0.3,
          seed: int = 0, schema: dict | None = None, timeout: float = 900.0) -> str:
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature, "seed": seed}
+    if os.environ.get("PKG_NOTHINK") == "1":  # Qwen3-style templates: answer without a thinking block
+        body["chat_template_kwargs"] = {"enable_thinking": False}
     if schema is not None:
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "brief", "schema": schema}}
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    key = os.environ.get("PKG_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    if key:  # hosted OpenAI-compatible endpoints; local vLLM / Ollama need none
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())["choices"][0]["message"]["content"]
 
@@ -120,6 +127,22 @@ def autofix(b: dict) -> list[str]:
         if isinstance(c, str) and c not in cats:
             cats.append(c)
             done.append(f"added category {c!r}")
+    from simulator.agents.profile import REL_TYPES
+    for kd, v in (b.get("external_kinds") or {}).items():
+        np_ = v.get("name_parts")
+        if v.get("gov") and isinstance(np_, list) and np_ and isinstance(np_[0], list) and np_[0] \
+                and int(v.get("n_orgs") or 0) > len(np_[0]):
+            done.append(f"external kind {kd}: gov n_orgs {v['n_orgs']} -> {len(np_[0])} (one full name per org)")
+            v["n_orgs"] = len(np_[0])
+        rt = v.get("rel_type")
+        if rt is not None and rt not in REL_TYPES:
+            new = "collaborator" if "collab" in str(rt) or "partner" in str(rt) or "peer" in str(rt) else "vendor"
+            done.append(f"external kind {kd}: rel_type {rt!r} -> {new}")
+            v["rel_type"] = new
+    for t in b.get("extra_ties") or []:
+        if t.get("type", "colleague") not in REL_TYPES:
+            done.append(f"extra tie: type {t.get('type')!r} -> colleague")
+            t["type"] = "colleague"
     from simulator.scenario.schema import parse_days
     for bc in b.get("broadcasters") or []:
         try:
@@ -169,8 +192,12 @@ def try_build(b: dict) -> tuple[dict | None, list[str]]:
     errs = validate(spec)
     if errs:
         return None, errs[:30]
-    try:  # a trial build of the simulation catches what the static checks miss
+    try:
         from simulator.scenario.loader import build
+    except ImportError as e:  # an environment without the engine's dependencies: the static checks stand
+        print(f"[configurator] trial build skipped ({e})", file=sys.stderr)
+        return spec, []
+    try:  # a trial build of the simulation catches what the static checks miss
         build(spec, seed=0)
     except Exception as e:  # noqa: BLE001 - any build failure goes back to the refine loop
         return None, [f"simulation build error: {type(e).__name__}: {e}"]
@@ -211,10 +238,13 @@ class Configurator:
                                      f"This brief has problems:\n{json.dumps(brief, indent=1)}\n\nProblems:\n- "
                                      + "\n- ".join(errs) + "\n\nReturn the complete corrected brief."}])
 
-    def settle(self, brief: dict, overrides: dict) -> tuple[dict, dict]:
-        """Refine until the brief builds into a valid spec (or the round limit)."""
+    def settle(self, brief: dict, overrides: dict, fix=None) -> tuple[dict, dict]:
+        """Refine until the brief builds into a valid spec (or the round limit). `fix` (brief -> brief) is
+        re-applied every round, so deterministic edits survive the LLM's repairs."""
         for rnd in range(self.max_rounds + 1):
             brief = apply_overrides(brief, **overrides)
+            if fix is not None:
+                brief = fix(brief)
             for msg in autofix(brief):
                 print(f"[configurator] autofix: {msg}", file=sys.stderr)
             spec, errs = try_build(brief)

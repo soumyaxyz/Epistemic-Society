@@ -113,7 +113,7 @@ def main() -> None:
         path.write_text(json.dumps(P, indent=1))
         print(json.dumps({"outer": it, "loss": float(r.fun), "pop": P["schedule_population"]}), flush=True)
         subprocess.run([sys.executable, "-m", "calibration.fit_moments", "--scenario", SCENARIO, "--name", qname,
-                        "--only", "moments_arch", "--suffix", "_meridian", "--iters", "5"], check=True)
+                        "--only", "moments_arch", "--iters", "5"], check=True)
 
 
 if __name__ == "__main__":

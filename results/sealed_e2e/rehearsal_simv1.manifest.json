@@ -1,0 +1,161 @@
+{
+ "run_id": "sealed_e2e_rehearsal_simv1-20261111T150237-9845",
+ "kind": "sealed_e2e_rehearsal_simv1",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-11T15:02:37-0500",
+ "wall_seconds": 884.0,
+ "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 4 --tag rehearsal_simv1",
+ "config": {
+  "rehearse": "True",
+  "sealed": "False",
+  "confirm": "False",
+  "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
+  "n": "40",
+  "calibration": "enron_v3",
+  "archetypes": "sampled",
+  "writer": "template",
+  "reader": "identity",
+  "llm_url": "None",
+  "llm_model": "pkg-sim",
+  "llm_cache": "None",
+  "workers": "4",
+  "n_boot": "2000",
+  "tag": "rehearsal_simv1"
+ },
+ "code": {
+  "commit": "ebacc55c1c84c1e5fea9ac2b640d5aec10526934",
+  "dirty": false,
+  "branch": "HEAD"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "simulator/scenario/scenarios/meridian_2001.yaml": "288efd3256a8ca75f91fd97c3efe6a7317c70ec5b7f4511a28e72bd26a200c18"
+ },
+ "outputs": {
+  "results/sealed_e2e/rehearsal_simv1.json": {
+   "sha256": "44b13516aacc42a71396243fa4eaee89c4d138458c7a29f4979f0c180cff40e6",
+   "bytes": 222210
+  }
+ },
+ "metrics": {
+  "mailbox": {
+   "text": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "text_masked": [
+    0.9952,
+    [
+     0.9849,
+     1.0
+    ]
+   ],
+   "style": [
+    0.9751,
+    [
+     0.9585,
+     0.9883
+    ]
+   ],
+   "structure_logreg": [
+    0.9015,
+    [
+     0.8636,
+     0.9351
+    ]
+   ],
+   "structure_gbt": [
+    0.9673,
+    [
+     0.9519,
+     0.9807
+    ]
+   ],
+   "combined": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  "group": {
+   "text": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "text_masked": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "style": [
+    0.9691,
+    [
+     0.9572,
+     0.9794
+    ]
+   ],
+   "structure_logreg": [
+    0.856,
+    [
+     0.8249,
+     0.8858
+    ]
+   ],
+   "structure_gbt": [
+    0.9647,
+    [
+     0.9506,
+     0.9775
+    ]
+   ],
+   "combined": [
+    1.0,
+    [
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  "drift": {
+   "mailbox": {
+    "text": 0.9615,
+    "text_masked": 0.9127,
+    "style": 0.4858,
+    "structure_logreg": 0.9136,
+    "structure_gbt": 0.9261,
+    "combined": 0.9748
+   },
+   "group": {
+    "text": 0.858,
+    "text_masked": 0.8649,
+    "style": 0.5516,
+    "structure_logreg": 0.7854,
+    "structure_gbt": 0.86,
+    "combined": 0.9129
+   }
+  }
+ },
+ "notes": {}
+}

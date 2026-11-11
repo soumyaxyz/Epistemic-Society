@@ -102,6 +102,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     codenames = {c["codename"]: c["id"] for c in spec.get("claims", []) or [] if c.get("codename")}
     sim = Simulation(seed=seed, calendar=cal, extractor=MarkerExtractor(codenames), domain=st["domain"])
     sim.warmup_end = cal.minutes(datetime(start_d.year, start_d.month, start_d.day))
+    sim.voice_params.update(gen.get("writer_voice") or {})  # sim-v1.1 writer-voice spreads (slots/writer.py)
     horizon = float(days if days is not None else st["days"])
     end = sim.warmup_end + horizon * 1440.0
     install_channels(sim)
@@ -119,7 +120,10 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     d_sched = _merge(AUTHOR_PRIORS_SCHEDULE, defaults.get("schedule"))
 
     # ---- world content
+    sim.salience = {}  # claim id -> how share-worthy (Traits.claim_choice "sampled"); default 1
     for c in spec.get("claims", []) or []:
+        if c.get("salience") is not None:
+            sim.salience[c["id"]] = float(c["salience"])
         sim.add_claim(c["id"], c["content"], polarity=bool(c.get("true", True)), topics=tuple(c.get("topics", ())),
                       category=c.get("category", "routine"), kind=c.get("kind", "fact"), protected=c.get("protected"),
                       effect=_effect(c, cal, tz), predicate=c.get("predicate"))
@@ -176,6 +180,9 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
             p.relationships[r["to"]] = Relationship(r["to"], r.get("type", "colleague"), r.get("weight"),
                                                     dict(r.get("relevance") or {}))
         profiles[p.agent_id] = p
+        if a.get("active_from") is not None or a.get("active_until") is not None:  # D13
+            sim.active[p.agent_id] = (cal.parse(a["active_from"], atz) if a.get("active_from") is not None else None,
+                                      cal.parse(a["active_until"], atz) if a.get("active_until") is not None else None)
         res.priors_used[p.agent_id] = used
         if p.tracked:
             res.tracked.append(p.agent_id)

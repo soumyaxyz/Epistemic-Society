@@ -1743,20 +1743,23 @@
   ]
  },
  "moments_arch": {
-  "volume_scale": 0.13972,
-  "responsiveness": 0.44177,
-  "intercept_shift": -0.73042,
+  "volume_scale": 0.17139,
+  "responsiveness": 1.36962,
+  "intercept_shift": 0.0336,
   "targets": {
    "rate": 0.07144572696062503,
    "lat": 2.433333333333333,
    "vol": 42.0
   },
   "achieved": {
-   "reply_rate": 0.07486843969806921,
-   "latency_p50_h": 2.4956417836083307,
-   "volume_p50_per_window": 43.5
+   "reply_rate": 0.07241790178695237,
+   "latency_p50_h": 2.29285430929727,
+   "volume_p50_per_window": 39.0
   },
-  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+  "scenarios": [
+   "simulator/scenario/scenarios/meridian_2001.yaml",
+   "simulator/scenario/scenarios/gulfstar_2025.yaml"
+  ],
   "seeds": [
    100,
    101,
@@ -1766,57 +1769,57 @@
   "trace": [
    {
     "iter": 0,
-    "volume_scale": 0.5,
-    "responsiveness": 1.0,
-    "intercept_shift": 0.0,
-    "sim_rate": 0.1366305045685116,
-    "sim_lat_p50": 1.1271689255701172,
-    "sim_vol_p50": 174.0
+    "volume_scale": 0.12702,
+    "responsiveness": 1.56522,
+    "intercept_shift": -0.10935,
+    "sim_rate": 0.0601370810137726,
+    "sim_lat_p50": 2.164936115576161,
+    "sim_vol_p50": 34.5
    },
    {
     "iter": 1,
-    "volume_scale": 0.16037,
-    "responsiveness": 0.58351,
-    "intercept_shift": -0.5769,
-    "sim_rate": 0.08458138130129696,
-    "sim_lat_p50": 2.0676230908433597,
-    "sim_vol_p50": 50.5
+    "volume_scale": 0.14867,
+    "responsiveness": 1.44227,
+    "intercept_shift": 0.03818,
+    "sim_rate": 0.0699041235825077,
+    "sim_lat_p50": 2.334731744428476,
+    "sim_vol_p50": 37.0
    },
    {
     "iter": 2,
-    "volume_scale": 0.13839,
-    "responsiveness": 0.52064,
-    "intercept_shift": -0.72332,
-    "sim_rate": 0.0791874685499838,
-    "sim_lat_p50": 2.093846880263752,
-    "sim_vol_p50": 41.5
+    "volume_scale": 0.16453,
+    "responsiveness": 1.4011,
+    "intercept_shift": 0.05696,
+    "sim_rate": 0.07308642543935141,
+    "sim_lat_p50": 2.3847087825006907,
+    "sim_vol_p50": 40.0
    },
    {
     "iter": 3,
-    "volume_scale": 0.13972,
-    "responsiveness": 0.46866,
-    "intercept_shift": -0.81232,
-    "sim_rate": 0.07167679135175761,
-    "sim_lat_p50": 2.617024981909328,
-    "sim_vol_p50": 42.0
+    "volume_scale": 0.17108,
+    "responsiveness": 1.38145,
+    "intercept_shift": 0.03738,
+    "sim_rate": 0.0727408316310525,
+    "sim_lat_p50": 2.305257392525673,
+    "sim_vol_p50": 44.0
    },
    {
     "iter": 4,
-    "volume_scale": 0.13972,
-    "responsiveness": 0.49316,
-    "intercept_shift": -0.81511,
-    "sim_rate": 0.06473390067355878,
-    "sim_lat_p50": 2.079339252213637,
-    "sim_vol_p50": 42.0
+    "volume_scale": 0.16483,
+    "responsiveness": 1.33014,
+    "intercept_shift": 0.02189,
+    "sim_rate": 0.07048068834999183,
+    "sim_lat_p50": 2.5371704744299253,
+    "sim_vol_p50": 40.0
    },
    {
     "iter": 5,
-    "volume_scale": 0.13972,
-    "responsiveness": 0.44177,
-    "intercept_shift": -0.73042,
-    "sim_rate": 0.07486843969806921,
-    "sim_lat_p50": 2.4956417836083307,
-    "sim_vol_p50": 43.5
+    "volume_scale": 0.17139,
+    "responsiveness": 1.36962,
+    "intercept_shift": 0.0336,
+    "sim_rate": 0.07241790178695237,
+    "sim_lat_p50": 2.29285430929727,
+    "sim_vol_p50": 39.0
    }
   ]
  },
@@ -1872,18 +1875,18 @@
   ]
  },
  "moments_arch_meridian": {
-  "volume_scale": 0.11509,
-  "responsiveness": 1.55143,
-  "intercept_shift": -0.15712,
+  "volume_scale": 0.12702,
+  "responsiveness": 1.56522,
+  "intercept_shift": -0.10935,
   "targets": {
    "rate": 0.07144572696062503,
    "lat": 2.433333333333333,
    "vol": 42.0
   },
   "achieved": {
-   "reply_rate": 0.07072903738748684,
-   "latency_p50_h": 2.339880513896545,
-   "volume_p50_per_window": 44.0
+   "reply_rate": 0.07081224608514541,
+   "latency_p50_h": 2.1917844177948105,
+   "volume_p50_per_window": 41.5
   },
   "scenario": "simulator/scenario/scenarios/meridian_2001.yaml",
   "seeds": [
@@ -1895,57 +1898,48 @@
   "trace": [
    {
     "iter": 0,
-    "volume_scale": 0.10978,
-    "responsiveness": 0.49123,
-    "intercept_shift": -0.112,
-    "sim_rate": 0.0585152605389648,
-    "sim_lat_p50": 11.23228955331776,
-    "sim_vol_p50": 30.0
-   },
-   {
-    "iter": 1,
-    "volume_scale": 0.14369,
-    "responsiveness": 1.43308,
-    "intercept_shift": 0.05878,
-    "sim_rate": 0.09189231233335,
-    "sim_lat_p50": 2.567239937235912,
-    "sim_vol_p50": 53.5
-   },
-   {
-    "iter": 2,
-    "volume_scale": 0.1184,
-    "responsiveness": 1.48784,
-    "intercept_shift": -0.16037,
-    "sim_rate": 0.07258028487753355,
-    "sim_lat_p50": 2.565620286928283,
-    "sim_vol_p50": 42.5
-   },
-   {
-    "iter": 3,
-    "volume_scale": 0.11728,
-    "responsiveness": 1.54401,
-    "intercept_shift": -0.17395,
-    "sim_rate": 0.07202694537462526,
-    "sim_lat_p50": 2.511900708062781,
-    "sim_vol_p50": 43.0
-   },
-   {
-    "iter": 4,
-    "volume_scale": 0.11509,
-    "responsiveness": 1.57874,
-    "intercept_shift": -0.18094,
-    "sim_rate": 0.06949563073493006,
-    "sim_lat_p50": 2.3734304419491026,
-    "sim_vol_p50": 42.0
-   },
-   {
-    "iter": 5,
     "volume_scale": 0.11509,
     "responsiveness": 1.55143,
     "intercept_shift": -0.15712,
-    "sim_rate": 0.07072903738748684,
-    "sim_lat_p50": 2.339880513896545,
-    "sim_vol_p50": 44.0
+    "sim_rate": 0.06786476318895124,
+    "sim_lat_p50": 2.4597321779198116,
+    "sim_vol_p50": 39.5
+   },
+   {
+    "iter": 1,
+    "volume_scale": 0.12088,
+    "responsiveness": 1.56319,
+    "intercept_shift": -0.1129,
+    "sim_rate": 0.07264177525623902,
+    "sim_lat_p50": 2.461139057510429,
+    "sim_vol_p50": 39.5
+   },
+   {
+    "iter": 2,
+    "volume_scale": 0.12696,
+    "responsiveness": 1.57568,
+    "intercept_shift": -0.12722,
+    "sim_rate": 0.06976310895702385,
+    "sim_lat_p50": 2.3463859583271875,
+    "sim_vol_p50": 43.0
+   },
+   {
+    "iter": 3,
+    "volume_scale": 0.1246,
+    "responsiveness": 1.53605,
+    "intercept_shift": -0.1067,
+    "sim_rate": 0.07166588389865243,
+    "sim_lat_p50": 2.499621472077237,
+    "sim_vol_p50": 41.0
+   },
+   {
+    "iter": 4,
+    "volume_scale": 0.12702,
+    "responsiveness": 1.56522,
+    "intercept_shift": -0.10935,
+    "sim_rate": 0.07081224608514541,
+    "sim_lat_p50": 2.1917844177948105,
+    "sim_vol_p50": 41.5
    }
   ]
  },
@@ -1955,7 +1949,7 @@
   "day_sd_sigma": 0.4,
   "weekend_sigma": 1.0,
   "rhythm_kappa": 300,
-  "rhythm_flatten": 0.5,
+  "rhythm_flatten": 0.25,
   "note": "default: simple sampled activity (D6), not tuned against an Enron loss (D7); moments_arch_meridian refitted under it"
  }
 }

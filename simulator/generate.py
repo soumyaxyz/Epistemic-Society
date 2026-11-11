@@ -210,6 +210,8 @@ def main(argv: list[str] | None = None) -> dict:
                                              "missed_deadlines", "fidelity", "lofi",
                                              "sendtime_audit")}
         run.notes["seed"] = a.seed
+        from simulator import SIM_VERSION
+        run.notes["sim_version"] = SIM_VERSION
         if res.spec.get("calibration"):
             c = res.spec["calibration"]
             run.notes["calibration"] = {k: c.get(k) for k in ("profile", "profile_name", "profile_version",

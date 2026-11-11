@@ -118,7 +118,8 @@ def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] 
     return Table(rows, obs, source=f"{corpus}:{split}:{window[0]}..{window[1]}")
 
 
-def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None) -> Table:
+def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None,
+             threads: str = "auto") -> Table:
     """Emails of a generated run (answer key), as a normalized table.
     Agent ids stand in for addresses; organization membership comes from
     the frozen scenario (agents without an org are their own outside party).
@@ -127,7 +128,22 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
       humans   every human agent is observable and every email is a row;
       tracked  the Enron design: only tracked agents are observable
                (custodians) and the rows are the messages in their
-               mailboxes, list deliveries included."""
+               mailboxes, list deliveries included.
+    `threads`: "subject" groups messages by normalized subject, exactly as the
+    Enron table does (calibration.parse_enron.derive_thread_id), so thread and
+    reply statistics are measured the same way on both sides; it needs real
+    subject lines, which the writer model writes. "chain" uses the simulator's
+    own reply chains. "auto" (default): "subject" when most of the run's
+    emails are written by a writer model, "chain" for template text (whose
+    subjects are the certified fallback's, not real)."""
+    from calibration.parse_enron import derive_thread_id
+    if threads == "auto":
+        n = llm = 0
+        with (Path(run_dir) / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
+            for line in f:
+                n += 1
+                llm += json.loads(line).get("writer") not in (None, "template")
+        threads = "subject" if n and llm / n > 0.5 else "chain"
     import yaml
     run_dir = Path(run_dir)
     spec = yaml.safe_load((run_dir / "scenario.frozen.yaml").read_text())
@@ -155,7 +171,9 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
             status = "forward" if meta.get("forward") else ("reply" if m.get("in_reply_to") else "new")
             rows.append({"id": f"{run_dir.name}:{m['message_id']}", "sender": m["sender"], "to": list(m["to"]),
                          "cc": list(m["cc"]), "t": dt.timestamp(), "hour": dt.hour, "weekday": dt.weekday(),
-                         "thread": f"{run_dir.name}:{m['thread_id']}", "status": status,
+                         "thread": f"{run_dir.name}:" + (derive_thread_id(m.get("subject") or "", m["message_id"])
+                                                          if threads == "subject" else m["thread_id"]),
+                         "status": status,
                          "n_words": len((m.get("body") or "").split()), "custodian": m["sender"] in obs,
                          "body": strip_markers(m.get("body") or ""), "run": run_dir.name})
     rows.sort(key=lambda r: r["t"])

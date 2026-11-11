@@ -42,8 +42,8 @@ def writer_chat(extra_by_attempt: dict[int, str]):
     def chat(url, model, prompt, max_tokens, seed, *a, **kw):
         tags = re.findall(r"\[([#?][A-Za-z0-9_.:\-]+)\]", prompt.split("\n\nThe message being replied to:")[0])
         body = "Hi Bob,\n" + "\n".join(f"Noting this [{t}]." for t in tags)
-        if seed in extra_by_attempt:
-            body += "\n" + extra_by_attempt[seed]
+        if seed % 16 in extra_by_attempt:  # sim-v1.1: the attempt is the seed's low 4 bits
+            body += "\n" + extra_by_attempt[seed % 16]
         return {"text": body + "\nThanks", "usage": {}}
     return chat
 
@@ -171,7 +171,7 @@ def fake_chat(leak_on_first: bool):
         tags = re.findall(r"\[([#?][A-Za-z0-9_.:\-]+)\]", prompt.split("\n\nThe message being replied to:")[0])
         h = hashlib.sha256(prompt.encode()).hexdigest()[:8]
         body = f"Quick note ({h}).\n" + "\n".join(f"Noting this [{t}]." for t in tags) + "\nThanks"
-        if leak_on_first and seed == 0 and int(h, 16) % 3 == 0:
+        if leak_on_first and seed % 16 == 0 and int(h, 16) % 3 == 0:
             body += "\n" + LEAK_LINE
         return {"text": body, "usage": {}}
     return chat

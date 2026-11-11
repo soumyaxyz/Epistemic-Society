@@ -160,6 +160,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m simulator.evaluation.calibration_ablation")
     ap.add_argument("--scenario", default=SCENARIO)
     ap.add_argument("--seeds", type=int, default=20)
+    ap.add_argument("--profile", default="enron_v1", help="calibration profile of the calibrated arms (sim-v1: enron_v3)")
     ap.add_argument("--arms", nargs="+", default=["uncalibrated", "structural", "archetypes", "full"])
     ap.add_argument("--raw", type=Path, default=ROOT / "results/calibration_ablation/raw")
     ap.add_argument("--out", type=Path, default=None)
@@ -179,15 +180,15 @@ def main() -> None:
     raw = a.raw / scen_id if scen_id != "houston_oil_2025" else a.raw
     raw.mkdir(parents=True, exist_ok=True)
     cfg = {k: str(v) for k, v in vars(a).items()}
-    with Run("calibration_ablation", cfg, inputs=[Path(a.scenario), ROOT / "calibration/profiles/enron_v1.json",
-                                                  ROOT / "calibration/profiles/enron_v1_lofi.json"],
+    with Run("calibration_ablation", cfg, inputs=[Path(a.scenario), ROOT / f"calibration/profiles/{a.profile}.json",
+                                                  ROOT / f"calibration/profiles/{a.profile}_lofi.json"],
              manifest_path=a.out.with_suffix(".manifest.json"), index=False) as run:
         real = S.load_real("enron", "G-dev")
         if a.text:
             attach_bodies(real)
         results, rows, pending = {}, [], {}
         for arm in a.arms:
-            extra = list(ARMS[arm])
+            extra = [a.profile if x == "enron_v1" else x for x in ARMS[arm]]
             n = a.seeds
             if arm == "full":
                 done = sorted(raw.glob("full_s*/stats.json"))

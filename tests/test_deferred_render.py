@@ -20,7 +20,7 @@ def fake_chat(drop_first: bool = False):
     def chat(url, model, prompt, max_tokens, seed, *a, **kw):
         head = prompt.split("\n\nThe message being replied to:")[0]
         facts = [ln[2:] for ln in head.splitlines() if ln.startswith("- ")]
-        draft = drop_first and seed == 0 and facts
+        draft = drop_first and seed % 16 == 0 and facts  # sim-v1.1: the attempt is the seed's low 4 bits
         if draft:
             facts = facts[1:]
         h = hashlib.sha256(prompt.encode()).hexdigest()[:8]

@@ -26,7 +26,10 @@ A scenario is one YAML file. Sections:
                {old, id, content, effect})
   scripted     author-scripted acts: at, from, to, cc, channel, speech_act,
                claims, refs, topics, category, task
-  generation   seed, decision, writer, reader, hawkes
+  generation   seed, decision, writer, reader, hawkes, writer_voice (sim-v1.1:
+               base_corpus, length_sigma, rate_sd, questions_cap, temp_mean,
+               temp_sd, temp_min, temp_max, examples, example_words; defaults
+               in slots/writer.py VOICE_DEFAULTS)
   calibration  profile (name under calibration/profiles or a path), archetypes
                (off | sampled | by_role), role_map {role substring: archetype},
                seed: an empirical overlay applied at build time
@@ -79,7 +82,7 @@ TOP_LEVEL = {"scenario", "setting", "taxonomy", "organizations", "defaults", "ag
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
                 "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates",
-                "activity", "fidelity", "reactive", "subscribers"}
+                "activity", "fidelity", "reactive", "subscribers", "active_from", "active_until", "cast_role"}
 GROUP_KINDS = {"people", "institution_staff", "automated", "list"}
 FIDELITY = {"high", "low"}
 REACTIVE_FIELDS = {"reply", "latency_h_quantiles", "p_read", "p_read_list", "reply_all", "reply_rate",

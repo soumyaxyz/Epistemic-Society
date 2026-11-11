@@ -1,0 +1,578 @@
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:02:37
+Current date and time (UTC):   2026-11-11 20:02:37
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:02:37
+Current date and time (UTC):   2026-11-11 20:02:37
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:02:37
+Current date and time (UTC):   2026-11-11 20:02:37
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:02:37
+Current date and time (UTC):   2026-11-11 20:02:37
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:04:13
+Current date and time (UTC):   2026-11-11 20:04:13
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+{"emails": 12522, "acts_all_channels": 13128, "reply_rate": 0.062, "uar": {"messages": 13001, "asserted_claims": 639, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 2.54, "simulate": 14.58, "total": 37.7}}
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:04:13
+Current date and time (UTC):   2026-11-11 20:04:13
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+{"emails": 12631, "acts_all_channels": 13256, "reply_rate": 0.062, "uar": {"messages": 13157, "asserted_claims": 695, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 2.51, "simulate": 14.8, "total": 38.45}}
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:04:13
+Current date and time (UTC):   2026-11-11 20:04:13
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+{"emails": 12478, "acts_all_channels": 13102, "reply_rate": 0.065, "uar": {"messages": 12951, "asserted_claims": 668, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 2.52, "simulate": 14.65, "total": 37.71}}
+{"emails": 12524, "acts_all_channels": 13100, "reply_rate": 0.065, "uar": {"messages": 13014, "asserted_claims": 657, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 0.93, "simulate": 14.21, "total": 34.07}}
+
+!!!!
+DISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. 
+The AI models are not perfect and may produce inappropriate or inaccurate results. 
+For any serious or consequential use, please review the generated content before using it.
+!!!!
+
+Looking for default config on: vendor/tinytroupe/tinytroupe/utils/../config.ini
+Found custom config on: config.ini
+TinyTroupe version: 0.7.0
+Current date and time (local): 2026-11-11 15:04:13
+Current date and time (UTC):   2026-11-11 20:04:13
+
+=================================
+Current TinyTroupe configuration 
+=================================
+[OpenAI]
+api_type = openai
+azure_api_version = 2024-12-01-preview
+model = pkg-sim
+reasoning_model = o3-mini
+vision_detail = auto
+embedding_model = text-embedding-3-small
+azure_embedding_model_api_version = 2023-05-15
+max_completion_tokens = 4096
+timeout = 480
+max_attempts = 5
+waiting_time = 1
+exponential_backoff_factor = 5
+max_concurrent_model_calls = 4
+reasoning_effort = high
+cache_api_calls = False
+cache_file_name = openai_api_cache.json
+max_content_display_length = 4000
+
+[Simulation]
+parallel_agent_generation = True
+parallel_agent_actions = True
+rai_harmful_content_prevention = True
+rai_copyright_infringement_prevention = True
+
+[Cognition]
+enable_memory_consolidation = True
+enable_continuous_contextual_semantic_memory_retrieval = True
+min_episode_length = 10
+max_episode_length = 15
+episodic_memory_fixed_prefix_length = 10
+episodic_memory_lookback_length = 20
+
+[ActionGenerator]
+max_attempts = 2
+enable_quality_checks = False
+enable_regeneration = True
+enable_direct_correction = False
+enable_quality_check_for_persona_adherence = True
+enable_quality_check_for_selfconsistency = False
+enable_quality_check_for_fluency = False
+enable_quality_check_for_suitability = False
+enable_quality_check_for_similarity = False
+continue_on_failure = True
+quality_threshold = 5
+
+[Logging]
+loglevel = ERROR
+loglevel_console = INFO
+loglevel_file = DEBUG
+log_include_thread_id = True
+
+{"emails": 12358, "acts_all_channels": 13037, "reply_rate": 0.062, "uar": {"messages": 12814, "asserted_claims": 739, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 2.36, "simulate": 14.01, "total": 36.34}}
+{"emails": 12272, "acts_all_channels": 12908, "reply_rate": 0.064, "uar": {"messages": 12755, "asserted_claims": 703, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 1.04, "simulate": 13.66, "total": 32.84}}
+{"emails": 12398, "acts_all_channels": 13092, "reply_rate": 0.064, "uar": {"messages": 12873, "asserted_claims": 769, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 0.86, "simulate": 13.41, "total": 31.41}}
+{"emails": 12830, "acts_all_channels": 13420, "reply_rate": 0.062, "uar": {"messages": 13314, "asserted_claims": 648, "unsupported": 0, "uar": 0.0}, "runtime_s": {"build": 0.83, "simulate": 13.53, "total": 32.39}}
+[mailbox] n_test=[209, 209]
+  text              gen  AUROC 1.000 [1.000, 1.000]  Δ 1.000 [1.000, 1.000]  TPR@FPR 1/5/10%: 1.00 / 1.00 / 1.00
+                    drift AUROC 0.961 [0.943, 0.978]  Δ 0.923 [0.885, 0.955]  TPR@FPR 1/5/10%: 0.59 / 0.83 / 0.87
+  text_masked       gen  AUROC 0.995 [0.985, 1.000]  Δ 0.990 [0.970, 1.000]  TPR@FPR 1/5/10%: 1.00 / 1.00 / 1.00
+                    drift AUROC 0.913 [0.877, 0.944]  Δ 0.825 [0.755, 0.889]  TPR@FPR 1/5/10%: 0.13 / 0.48 / 0.71
+  style             gen  AUROC 0.975 [0.958, 0.988]  Δ 0.950 [0.917, 0.977]  TPR@FPR 1/5/10%: 0.60 / 0.91 / 0.97
+                    drift AUROC 0.486 [0.416, 0.553]  Δ -0.028 [-0.167, 0.105]  TPR@FPR 1/5/10%: 0.00 / 0.06 / 0.11
+  structure_logreg  gen  AUROC 0.901 [0.864, 0.935]  Δ 0.803 [0.727, 0.870]  TPR@FPR 1/5/10%: 0.03 / 0.34 / 0.65
+                    drift AUROC 0.914 [0.875, 0.948]  Δ 0.827 [0.750, 0.895]  TPR@FPR 1/5/10%: 0.13 / 0.39 / 0.82
+  structure_gbt     gen  AUROC 0.967 [0.952, 0.981]  Δ 0.935 [0.904, 0.961]  TPR@FPR 1/5/10%: 0.61 / 0.79 / 0.91
+                    drift AUROC 0.926 [0.889, 0.956]  Δ 0.852 [0.779, 0.913]  TPR@FPR 1/5/10%: 0.13 / 0.44 / 0.79
+  combined          gen  AUROC 1.000 [1.000, 1.000]  Δ 1.000 [1.000, 1.000]  TPR@FPR 1/5/10%: 1.00 / 1.00 / 1.00
+                    drift AUROC 0.975 [0.957, 0.988]  Δ 0.950 [0.914, 0.977]  TPR@FPR 1/5/10%: 0.70 / 0.90 / 0.96
+[group] n_test=[400, 400]
+  text              gen  AUROC 1.000 [1.000, 1.000]  Δ 1.000 [1.000, 1.000]  TPR@FPR 1/5/10%: 1.00 / 1.00 / 1.00
+                    drift AUROC 0.858 [0.821, 0.892]  Δ 0.716 [0.643, 0.784]  TPR@FPR 1/5/10%: 0.32 / 0.51 / 0.66
+  text_masked       gen  AUROC 1.000 [1.000, 1.000]  Δ 1.000 [1.000, 1.000]  TPR@FPR 1/5/10%: 1.00 / 1.00 / 1.00
+                    drift AUROC 0.865 [0.832, 0.897]  Δ 0.730 [0.664, 0.793]  TPR@FPR 1/5/10%: 0.47 / 0.57 / 0.67
+  style             gen  AUROC 0.969 [0.957, 0.979]  Δ 0.938 [0.914, 0.959]  TPR@FPR 1/5/10%: 0.53 / 0.85 / 0.92
+                    drift AUROC 0.552 [0.503, 0.602]  Δ 0.103 [0.006, 0.203]  TPR@FPR 1/5/10%: 0.00 / 0.05 / 0.10
+  structure_logreg  gen  AUROC 0.856 [0.825, 0.886]  Δ 0.712 [0.650, 0.772]  TPR@FPR 1/5/10%: 0.02 / 0.16 / 0.38
+                    drift AUROC 0.785 [0.730, 0.837]  Δ 0.571 [0.460, 0.673]  TPR@FPR 1/5/10%: 0.17 / 0.44 / 0.59
+  structure_gbt     gen  AUROC 0.965 [0.951, 0.977]  Δ 0.929 [0.901, 0.955]  TPR@FPR 1/5/10%: 0.32 / 0.78 / 0.92
+                    drift AUROC 0.860 [0.816, 0.898]  Δ 0.720 [0.631, 0.795]  TPR@FPR 1/5/10%: 0.28 / 0.47 / 0.69
+  combined          gen  AUROC 1.000 [1.000, 1.000]  Δ 1.000 [1.000, 1.000]  TPR@FPR 1/5/10%: 1.00 / 1.00 / 1.00
+                    drift AUROC 0.913 [0.878, 0.942]  Δ 0.826 [0.756, 0.885]  TPR@FPR 1/5/10%: 0.43 / 0.73 / 0.81

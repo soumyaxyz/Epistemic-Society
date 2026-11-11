@@ -82,13 +82,17 @@ def fig_benchmark(out: Path) -> None:
 
 
 # ------------------------------------------------------------------ 2 structure vs Enron
-def fig_structure(out: Path, sim_dirs: list[str]) -> dict:
+def fig_structure(out: Path, sim_dirs: list[str], rule_dirs: list[str] | None = None) -> dict:
+    """(a) reply latency; (b) Enron weekly rhythm; with `rule_dirs`: (c) a rule-based schedule (fixed working
+    window, the naive simulator) and (d) the sampled schedule (`sim_dirs`), both against Enron D_G-dev."""
     from simulator.evaluation import structural as S
     real = S.load_real("enron", "G-dev")
     sim = S.concat([S.load_sim(d) for d in sim_dirs])
     lr, ls = np.sort(S.reply_pairs(real)["latency_h"]), np.sort(S.reply_pairs(sim)["latency_h"])
     hr, hs = S.rhythm(real), S.rhythm(sim)
     hr, hs = hr / hr.sum(), hs / hs.sum()
+    if rule_dirs:
+        return _fig_structure4(out, S, real, sim_dirs, rule_dirs, lr, ls, hr, hs)
 
     fig = plt.figure(figsize=(COL2, 1.65))
     gs = fig.add_gridspec(1, 3, width_ratios=[1, 1.25, 1.25], wspace=0.28)
@@ -263,19 +267,63 @@ def fig_provenance(out: Path, run: str, fact: str, n_rows: int = 16) -> dict:
             "delivered_agents": len(deliv)}
 
 
+def _fig_structure4(out: Path, S, real, sim_dirs, rule_dirs, lr, ls, hr, hs) -> dict:
+    rule = S.concat([S.load_sim(d) for d in rule_dirs])
+    hu = S.rhythm(rule)
+    hu = hu / hu.sum()
+    fig = plt.figure(figsize=(COL2, 1.6))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1.05, 1, 1, 1], wspace=0.3)
+    ax = fig.add_subplot(gs[0])
+    for arr, lab, c, ls_ in ((lr, "Enron", C[0], "-"), (ls, "simulated", C[1], "--")):
+        ax.step(np.clip(arr, 1 / 60, None), np.arange(1, len(arr) + 1) / len(arr), where="post", color=c, ls=ls_,
+                label=lab)
+    ax.set_xscale("log")
+    ax.set_xticks([1 / 60, 1, 24, 168], ["1m", "1h", "1d", "1w"])
+    ax.set_xlabel("reply latency")
+    ax.set_ylabel("cumulative share")
+    ks = S._ks(list(lr), list(ls))
+    ax.set_title(f"(a) latency, KS {ks:.2f}", loc="left")
+    ax.legend(loc="upper left", handlelength=1.5)
+    vmax = max(hr.max(), hs.max(), hu.max())
+    days = ["M", "T", "W", "T", "F", "S", "S"]
+    js_rule, js_samp = S._js(hr, hu), S._js(hr, hs)
+    for j, (h, lab) in enumerate(((hr, "(b) Enron"), (hu, f"(c) rule-based, JS {js_rule:.3f}"),
+                                  (hs, f"(d) sampled, JS {js_samp:.3f}"))):
+        ax = fig.add_subplot(gs[j + 1])
+        ax.imshow(h.reshape(7, 24), aspect="auto", cmap="Blues", vmin=0, vmax=vmax, interpolation="nearest")
+        ax.set_yticks(range(7), days if j == 0 else [""] * 7)
+        ax.set_xticks([0, 12], ["0h", "12h"])
+        ax.grid(False)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_title(lab, loc="left")
+        ax.tick_params(length=0)
+    save(fig, out, "fig_structure")
+    return {"ks_latency": ks, "rhythm_js_rule": js_rule, "rhythm_js_sampled": js_samp,
+            "n_real_replies": len(lr), "n_sim_replies": len(ls),
+            "weekend_share": {"enron": float(hr[120:].sum()), "rule": float(hu[120:].sum()), "sampled": float(hs[120:].sum())},
+            "latency_p50_h": {"real": float(np.median(lr)), "sim": float(np.median(ls))}}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sim-dirs", nargs="+", required=True)
-    ap.add_argument("--prov-run", required=True)
+    ap.add_argument("--rule-dirs", nargs="*", default=None, help="runs with a rule-based schedule: Figure 3 panel c")
+    ap.add_argument("--prov-run", default=None)
     ap.add_argument("--prov-fact", default="F-WEST-POS")
+    ap.add_argument("--only", choices=["structure"], default=None)
     ap.add_argument("--out", type=Path, default=ROOT / "paper" / "figures")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.only == "structure":
+        st = fig_structure(a.out, a.sim_dirs, a.rule_dirs)
+        print(json.dumps(st, indent=1))
+        return
     fig_benchmark(a.out)
     fig_writer_grid(a.out)
     fig_live(a.out)
-    stats = {"structure": fig_structure(a.out, a.sim_dirs), "provenance": fig_provenance(a.out, a.prov_run, a.prov_fact),
-             "sim_dirs": a.sim_dirs}
+    stats = {"structure": fig_structure(a.out, a.sim_dirs, a.rule_dirs),
+             "provenance": fig_provenance(a.out, a.prov_run, a.prov_fact), "sim_dirs": a.sim_dirs}
     (a.out / "figure_stats.json").write_text(json.dumps(stats, indent=1))
     print(json.dumps(stats, indent=1))
 

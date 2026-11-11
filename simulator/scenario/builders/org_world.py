@@ -17,7 +17,14 @@ References inside a brief (resolved after the population is drawn):
   @head(dept)               the department's untracked head
   @execs                    the executives (a list)
   @ext(kind,role)           the first outside person of that kind with that role
+  @person(KEY)              a named person pinned by the brief's `people` (see below)
   {org(@ext(kind,role))}    inside a string: that person's organization name
+
+`people` pins named individuals into the tracked set: KEY -> {department, role,
+sociability, concerns, manager (a reference)}. Each takes the next tracked slot
+of its department, in order, so a pinned person listed first is that
+department's senior agent. `builders/multi_world.py` composes several briefs
+into one world and ties the pinned people across organizations.
 
 Run: python -m simulator.scenario.builders.org_world BRIEF.json --out SPEC.yaml [--k 100] [--seed 0]
 """
@@ -33,6 +40,7 @@ from pathlib import Path
 
 import yaml
 
+from simulator.agents.profile import REL_TYPES
 from simulator.scenario.builders.names import Names, lognorm_int
 
 DEFAULT_SCALE = {"k": 100, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
@@ -84,13 +92,25 @@ BRIEF_SCHEMA: dict = {
         "timeline": {"type": "array", "description": "events {id, at, category, severity, scope, topics, channel, claims [{id, content}], orgs?, places?, promote?}"},
         "scripted": {"type": "array"},
         "extra_ties": {"type": "array", "description": "{from, to, type, weight}"},
+        "people": {"type": "object", "description": "KEY -> {department, role, sociability, concerns, manager}: named tracked people"},
+        "cast": {"type": "array", "description": "the cast template (D12): roles each tracked person needs, from which the untracked "
+                 "high-fidelity (N) and low-fidelity (M) agents emerge; replaces internal_per_dept and the outside "
+                 "pools. Entry {role, kind (internal | family | an external kind), scope (person | department | "
+                 "organization), count (median), sigma, regular (bool), fidelity (high | low; default high when "
+                 "regular), tie (relationship type), departments [ids], tracked_first (bool), new_rate, new_org_rate}",
+                 "items": {"type": "object", "required": ["role"]}},
         "calibration": {"type": "object"},
     },
 }
 
 SCOPES = {"world", "nation", "city", "org", "team", "personal"}
+CAST_SCOPES = {"person", "department", "organization"}
+# rough guidance (D12): warn, never rescale
+RATIO_GUIDE = {"N/K": (1.0, 3.0), "M/K": (10.0, 100.0)}
 CHANNELS = {"news", "records", "direct", "org"}
-REF = re.compile(r"@(lead|tracked|head|ext|execs)(?:\(([^)]*)\))?")
+REF = re.compile(r"@(lead|tracked|head|ext|execs|person)(?:\(([^)]*)\))?")
+# relationship types an outside kind may have with the organization (its reciprocal comes from REL_TYPES)
+EXT_REL_TYPES = sorted(set(REL_TYPES) - {"family", "friend", "list", "subscriber", "manager", "report"})
 
 
 def check_brief(b: dict) -> list[str]:
@@ -121,8 +141,8 @@ def check_brief(b: dict) -> list[str]:
         for f in ("group", "name", "n_orgs", "staff", "name_parts", "roles", "concerns", "rel_type", "timezones"):
             if f not in v:
                 errs.append(f"external kind {kd}: missing {f!r}")
-        if v.get("rel_type") not in (None, "client", "vendor", "regulator"):
-            errs.append(f"external kind {kd}: rel_type must be client, vendor or regulator")
+        if v.get("rel_type") not in (None, *EXT_REL_TYPES):
+            errs.append(f"external kind {kd}: rel_type must be one of {EXT_REL_TYPES}")
         np_ = v.get("name_parts")
         if np_ is not None and (not isinstance(np_, list) or len(np_) != 2 or not all(isinstance(x, list) and x for x in np_)):
             errs.append(f"external kind {kd}: name_parts must be two non-empty lists of words")
@@ -169,18 +189,45 @@ def check_brief(b: dict) -> list[str]:
         for t in e.get("topics") or []:
             if t not in topics:
                 errs.append(f"timeline event {e.get('id')}: topic {t!r} is not in topics")
+    for i, e in enumerate(b.get("cast") or []):
+        kd = e.get("kind", "internal")
+        if "role" not in e:
+            errs.append(f"cast[{i}]: missing 'role'")
+        if kd not in ("internal", "family") and kd not in kinds:
+            errs.append(f"cast[{i}] ({e.get('role')}): kind {kd!r} must be internal, family or an external kind")
+        if e.get("scope", "person") not in CAST_SCOPES:
+            errs.append(f"cast[{i}] ({e.get('role')}): scope must be one of {sorted(CAST_SCOPES)}")
+        if e.get("fidelity") not in (None, "high", "low"):
+            errs.append(f"cast[{i}] ({e.get('role')}): fidelity must be high or low")
+        if e.get("tie") is not None and e["tie"] not in REL_TYPES:
+            errs.append(f"cast[{i}] ({e.get('role')}): tie {e['tie']!r} is not a relationship type")
+        for d in e.get("departments") or []:
+            if d not in depts:
+                errs.append(f"cast[{i}] ({e.get('role')}): unknown department {d!r}")
+    people = b.get("people") or {}
+    for key, pv in people.items():
+        if pv.get("department") not in depts:
+            errs.append(f"people[{key}]: unknown department {pv.get('department')!r}")
+        for t in pv.get("concerns") or {}:
+            if t not in topics:
+                errs.append(f"people[{key}]: concern {t!r} is not in topics")
     for x in [*(b.get("broadcasters") or []), *(b.get("scripted") or []), *(b.get("timeline") or []),
-              *(b.get("extra_ties") or [])]:
+              *(b.get("extra_ties") or []), *people.values()]:
         for m in REF.finditer(json.dumps(x)):
             kind, arg = m.group(1), [s.strip() for s in (m.group(2) or "").split(",") if s.strip()]
             if kind in ("lead", "tracked", "head") and (not arg or arg[0] not in depts):
                 errs.append(f"reference {m.group(0)}: unknown department")
+            if kind == "person" and (len(arg) != 1 or arg[0] not in people):
+                errs.append(f"reference {m.group(0)}: unknown person (not in people)")
             if kind == "ext" and (len(arg) != 2 or arg[0] not in kinds or arg[1] not in kinds[arg[0]].get("roles", [])):
                 errs.append(f"reference {m.group(0)}: needs @ext(kind,role) with a role listed for that kind")
     return errs
 
 
-def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
+def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | None = None,
+                keys_out: dict | None = None, **scale) -> dict:
+    """Expand a brief to a scenario spec. `names` shares one name generator across several builds (so
+    ids stay unique in a composed world); `keys_out` receives the pinned people's KEY -> agent id."""
     sc = {**DEFAULT_SCALE, **(b.get("scale") or {}), **{x: v for x, v in scale.items() if v is not None}}
     if k is not None:
         sc["k"] = k
@@ -192,8 +239,13 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     short = b["org"].get("short") or org_name.split()[0]
     st = b["setting"]
     rng = random.Random(seed)
-    names = Names(rng)
+    names = Names(rng) if names is None else names
     depts = list(DEPTS)
+    own_share = float(sc.get("own_dept_share", 0.8))
+    pins: dict[str, list] = {d: [] for d in depts}
+    for key, pv in (b.get("people") or {}).items():
+        pins[pv["department"]].append((key, pv))
+    keys: dict[str, str] = {}
     agents, groups, lists, autos = [], {}, [], []
     rel: dict[str, list[dict]] = {}
     meta: dict[str, dict] = {}
@@ -212,20 +264,29 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
                      "traits": {"initiation_rate": 0.25}}
     execs = []
     exec_dept = "executive" if "executive" in DEPTS else depts[0]
-    for role in b.get("executives") or ["chief executive officer", "chief operating officer", "chief financial officer"]:
+    cast = b.get("cast")
+    if cast is None and sc.get("pools") != "fixed":  # D12: only K is given; scale.pools "fixed" keeps the old pools
+        cast = default_cast(b)
+    ex_roles = b.get("executives") or ([] if cast and "executives" in b else
+                                       ["chief executive officer", "chief operating officer", "chief financial officer"])
+    for role in ex_roles:
         nm, aid = names.new()
         execs.append(aid)
         meta[aid] = {"id": aid, "name": nm, "org": org_id, "department": exec_dept, "role": role,
                      "concerns": dict(b.get("exec_concerns") or {t: 0.5 for t in list(b["topics"])[:4]}),
                      "traits": {"initiation_rate": 0.2}}
     top = set(b.get("report_to_top") or [])
-    second = execs[1] if len(execs) > 1 else execs[0]
+    second = execs[1] if len(execs) > 1 else (execs[0] if execs else None)
     for d in depts:
-        meta[heads[d]]["manager"] = execs[0] if d in top else second
+        if execs:
+            meta[heads[d]]["manager"] = execs[0] if d in top else second
     for x in execs[1:]:
         meta[x]["manager"] = execs[0]
 
     # ---- tracked K
+    soc_sigma = float(sc.get("sociability_sigma", 0.0))
+    soc_cut = float(sc.get("sociability_cutoff", 15.0))
+    soc: dict[str, float] = {}
     per = {d: [] for d in depts}
     for i in range(k):
         d = depts[i % len(depts)]
@@ -238,11 +299,45 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
                      "sports": round(rng.uniform(0.0, 0.6), 2)} if "sports" in b["topics"] else
                     {"personal": round(rng.uniform(0.2, 0.6), 2), "family": round(rng.uniform(0.3, 0.9), 2)})
         mgr = heads[d] if senior or rng.random() < p_head else per[d][0]
+        if soc_sigma > 0:
+            # one sociability draw per person (D6): it scales every contact count below and sets the
+            # activity rank, which calibration maps onto the empirical volume distribution
+            # log-normal with a soft exponential cutoff (scale.sociability_cutoff, default 15x typical; 0 = none):
+            # email contact counts are heavy-tailed but bend down at the top (Ebel et al. 2002; Clauset et al. 2009)
+            while True:
+                s_ = math.exp(rng.gauss(0.0, soc_sigma))
+                if soc_cut <= 0 or rng.random() < math.exp(-s_ / soc_cut):
+                    break
+            soc[aid] = s_
+            init = round(0.35 * soc[aid], 4)
+        else:
+            init = round(rng.uniform(0.15, 0.6), 3)
         meta[aid] = {"id": aid, "name": nm, "tracked": True, "org": org_id, "department": d, "role": role,
-                     "manager": mgr, "concerns": conc,
-                     "traits": {"initiation_rate": round(rng.uniform(0.15, 0.6), 3)}}
+                     "manager": mgr, "concerns": conc, "traits": {"initiation_rate": init}}
+        if pins[d]:
+            key, pv = pins[d].pop(0)
+            keys[key] = aid
+            if pv.get("role"):
+                meta[aid]["role"] = pv["role"]
+            if pv.get("concerns"):
+                meta[aid]["concerns"].update(pv["concerns"])
+            if pv.get("sociability") is not None:
+                soc[aid] = float(pv["sociability"])
+                meta[aid]["traits"]["initiation_rate"] = round(0.35 * soc[aid], 4)
+            if pv.get("traits"):
+                meta[aid]["traits"].update(pv["traits"])
         per[d].append(aid)
+    left = [key for d in depts for key, _ in pins[d]]
+    if left:
+        raise ValueError(f"people {left}: more pinned people than tracked slots in their department at k={k}")
     tracked = [a for d in depts for a in per[d]]
+    if sc.get("disclosure_mean") is not None:
+        # how readily each tracked person passes on what they know: log-normal around the mean (own stream, so the
+        # population draws above are unchanged); pinned people keep a value the brief gives them
+        drng = random.Random(f"{seed}:disclosure")
+        mu, sd = float(sc["disclosure_mean"]), float(sc.get("disclosure_sigma", 0.0))
+        for a in tracked:
+            meta[a]["traits"].setdefault("disclosure", round(mu * math.exp(drng.gauss(-sd * sd / 2, sd)), 3))
 
     for a in tracked:
         for c in tracked:
@@ -259,59 +354,219 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
             if h != a and meta[a].get("manager") != h and rng.random() < 0.05:
                 tie(a, h, "colleague", rng.uniform(0.2, 0.5))
 
-    # ---- low fidelity: internal staff
-    iroles = b.get("internal_roles") or ["analyst", "associate", "assistant", "specialist", "coordinator", "manager",
-                                         "scheduler", "accountant"]
-    internal = {d: [] for d in depts}
-    m1 = []
-    for d in depts:
-        for _ in range(n_internal_per_dept):
-            nm, aid = names.new()
-            role = rng.choice(iroles)
-            conc = {t: round(w * rng.uniform(0.5, 1.0), 2) for t, w in DEPTS[d]["concerns"].items()}
-            meta[aid] = {"id": aid, "name": nm, "department": d, "role": f"{role}, {DEPTS[d]['title'].lower()}",
-                         "concerns": conc, "reactive": {"activity": round(math.exp(rng.gauss(0, 1.2)), 4),
-                                                        "initiation_per_month": round(rng.uniform(0.5, 3.0), 2)}}
-            internal[d].append(aid)
-            m1.append(aid)
-    groups["M1"] = {"id": "M1", "name": f"{short} staff outside the tracked set", "kind": "people", "org": org_id,
-                    "fidelity": "low", "members": m1}
+    fam = b.get("family") or {}
+    fam_roles = fam.get("roles") or ["teacher", "nurse", "student", "retired", "engineer", "sales manager", "homemaker",
+                                     "accountant", "attorney", "contractor"]
+    fam_cities = fam.get("cities") or [st.get("place", "").split(",")[0] or "Springfield"]
+    fam_members: list[str] = []
+    org_tz: dict[str, str] = {}
 
-    # ---- low fidelity: external organizations
-    orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
-    org_name_of = {org_id: org_name}
-    ext: dict[str, list[str]] = {}
-    gm: dict[str, list[str]] = {}
-    gid_order: list[str] = []
-    for kind, v in EXT.items():
-        gid, gname, n_org, staff = v["group"], v["name"], int(v["n_orgs"]), float(v["staff"])
-        pa, pb = v["name_parts"]
-        gov = bool(v.get("gov"))
-        made = set()
-        for j in range(n_org):
+    # ---- the cast (D12): the untracked people each tracked person's work and life demand
+    def cast_population(entries: list[dict]) -> None:
+        crng = random.Random(f"{seed}:cast")
+        org_size: dict[str, dict[str, int]] = {}  # kind -> org id -> people placed
+        made_names: set[str] = set()
+
+        def new_org(kind: str) -> str:
+            v = EXT[kind]
+            pa, pb = v["name_parts"]
+            gov = bool(v.get("gov"))
+            have = org_size.setdefault(kind, {})
             for _ in range(50):
-                oname = pa[j % len(pa)] if gov else f"{rng.choice(pa)} {rng.choice(pb)}".strip()
-                if oname not in made:
+                oname = pa[len(have) % len(pa)] if gov else f"{crng.choice(pa)} {crng.choice(pb)}".strip()
+                if oname not in made_names:
                     break
-            made.add(oname)
+            made_names.add(oname)
             oid = re.sub(r"[^a-z0-9]+", "_", oname.lower()).strip("_")
-            dom = oid.replace("_", "") + (".example.gov" if gov else ".example")
-            orgs.append({"id": oid, "name": oname, "domain": dom})
+            if oid in used_oids:
+                n = 2
+                while f"{oid}_{n}" in used_oids:
+                    n += 1
+                oid, oname = f"{oid}_{n}", f"{oname} {n}"
+            used_oids.add(oid)
+            orgs.append({"id": oid, "name": oname, "domain": oid.replace("_", "") + (".example.gov" if gov else ".example")})
             org_name_of[oid] = oname
-            tz = rng.choice(v["timezones"])
-            for _ in range(lognorm_int(rng, staff, 0.4, 3, int(3 * staff))):
-                nm, aid = names.new()
-                meta[aid] = {"id": aid, "name": nm, "org": oid, "role": rng.choice(v["roles"]), "timezone": tz,
-                             "concerns": {t: round(w * rng.uniform(0.5, 1.0), 2) for t, w in v["concerns"].items()},
-                             "reactive": {"activity": round(math.exp(rng.gauss(0, 1.2)), 4),
-                                          "initiation_per_month": round(rng.uniform(0.3, 2.0), 2)}}
+            org_tz[oid] = crng.choice(v["timezones"])
+            have[oid] = 0
+            if v["group"] not in groups:
+                gid_order.append(v["group"])
+                groups[v["group"]] = {"id": v["group"], "name": v["name"], "kind": "institution_staff",
+                                      "fidelity": "low", "members": []}
+            return oid
+
+        def place(kind: str, rate: float) -> str:
+            """An outside person's organization: an existing one in proportion to its size, a new one at `rate`."""
+            have = org_size.setdefault(kind, {})
+            n = sum(have.values())
+            gov_full = bool(EXT[kind].get("gov")) and len(have) >= len(EXT[kind]["name_parts"][0])
+            if have and (gov_full or crng.random() >= rate / (n + rate)):
+                oid = crng.choices(list(have), list(have.values()))[0]
+            else:
+                oid = new_org(kind)
+            have[oid] += 1
+            return oid
+
+        def mk(e: dict, kind: str, fid: str, d: str | None, org_rate: float, reg: bool = True) -> str:
+            nm, aid = names.new()
+            m: dict = {"id": aid, "name": nm, "cast_role": e["role"]}
+            if kind == "internal":
+                src = DEPTS[d]["concerns"] if d else (b.get("exec_concerns") or DEPTS[depts[0]]["concerns"])
+                m.update(org=org_id, role=f"{e['role']}, {DEPTS[d]['title'].lower()}" if d else e["role"])
+                if d:
+                    m["department"] = d
+                internal.setdefault(d, []).append(aid) if d else None
+            elif kind == "family":
+                src = {"family": 0.9, "personal": 0.8, "social": 0.7}
+                m.update(role=e["role"], city=crng.choice(fam_cities))
+            else:
+                v = EXT[kind]
+                oid = place(kind, org_rate)
+                src = v["concerns"]
+                m.update(org=oid, role=e["role"] if e["role"] in v["roles"] else crng.choice(v["roles"]),
+                         timezone=org_tz[oid], _org_peers=oid)
                 ext.setdefault(kind, []).append(aid)
-                gm.setdefault(gid, []).append(aid)
-                meta[aid]["_org_peers"] = oid
-        if gid not in groups:
-            gid_order.append(gid)
-        groups.setdefault(gid, {"id": gid, "name": gname, "kind": "institution_staff", "fidelity": "low",
-                                "members": []})
+                gm.setdefault(v["group"], []).append(aid)
+            m["concerns"] = {tp: round(w * crng.uniform(0.5, 1.0), 2) for tp, w in src.items()}
+            if fid == "high":
+                m["traits"] = {"initiation_rate": round(crng.uniform(0.1, 0.35), 3)}
+                high_extra.append(aid)
+            else:
+                # how often they start mail follows the role's regularity: an occasional contact rarely writes first
+                lo_, hi_ = (0.5, 2.0) if reg else (0.1, 0.6)
+                m["reactive"] = {"activity": round(math.exp(crng.gauss(0, 1.2)), 4),
+                                 "initiation_per_month": round(crng.uniform(lo_, hi_), 2)}
+                if kind == "internal":
+                    m1.append(aid)
+                elif kind == "family":
+                    fam_members.append(aid)
+            meta[aid] = m
+            return aid
+
+        for ei, e in enumerate(entries):
+            kind = e.get("kind", "internal")
+            scope = e.get("scope", "person")
+            reg = bool(e.get("regular", True))
+            fid = e.get("fidelity") or ("high" if reg and kind != "family" else "low")
+            typ = e.get("tie") or {"internal": "colleague", "family": "family"}.get(kind) or EXT[kind]["rel_type"]
+            recip = REL_TYPES[typ]["reciprocal"]
+            cnt, sg = float(e.get("count", 1)), float(e.get("sigma", 0.5))
+            rate, org_rate = float(e.get("new_rate", 2.0)), float(e.get("new_org_rate", 1.0))
+            dsel = [d for d in depts if d in (e.get("departments") or depts)]
+
+            def link(a: str, x: str) -> None:
+                w = (crng.betavariate(4, 2) + 0.1) if reg else (crng.betavariate(2, 4) + 0.05)
+                tie(a, x, typ, w)
+                tie(x, a, recip, w * crng.uniform(0.6, 1.2))
+
+            if scope != "person":  # a shared role, filled once per department or per organization
+                units = [[d] for d in dsel] if scope == "department" else [dsel]
+                for ds in units:
+                    who = [a for d in ds for a in per[d]]
+                    if not who:
+                        continue  # nobody tracked needs it
+                    who += [heads[d] for d in ds]
+                    n = lognorm_int(crng, cnt, sg, 1, max(1, int(4 * cnt))) if sg > 0 else max(1, round(cnt))
+                    for _ in range(n):
+                        x = mk(e, kind, fid, ds[0] if scope == "department" and kind == "internal" else None, org_rate, reg)
+                        for a in who:
+                            link(a, x)
+                continue
+            pools: dict[str | None, list[str]] = {}
+            tf = bool(e.get("tracked_first", False))  # opt in: ties among tracked people come from p_in / p_out
+            for a in tracked:
+                d = meta[a]["department"]
+                if d not in dsel:
+                    continue
+                s = soc.get(a, 1.0) if e.get("sociable", kind != "family") else 1.0
+                n = lognorm_int(crng, cnt * s, sg, 0, max(1, int(6 * cnt * max(s, 1.0)))) if sg > 0 else round(cnt * s)
+                mates = [x for x in per[d] if x != a] if tf else []
+                crng.shuffle(mates)
+                got: set[str] = set()
+                pool = pools.setdefault(d if kind == "internal" else None, [])
+                for _ in range(n):
+                    if mates:  # tracked people fill the role first
+                        x = mates.pop()
+                    else:
+                        avail = [y for y in pool if y not in got]
+                        if avail and e.get("shared", kind != "family") and crng.random() < len(pool) / (len(pool) + rate):
+                            x = crng.choice(avail)
+                        else:
+                            x = mk(e, kind, fid, d if kind == "internal" else None, org_rate, reg)
+                            pool.append(x)
+                    got.add(x)
+                    link(a, x)
+
+    if not cast:
+        # ---- low fidelity: internal staff
+        iroles = b.get("internal_roles") or ["analyst", "associate", "assistant", "specialist", "coordinator", "manager",
+                                             "scheduler", "accountant"]
+        internal = {d: [] for d in depts}
+        m1 = []
+        for d in depts:
+            for _ in range(n_internal_per_dept):
+                nm, aid = names.new()
+                role = rng.choice(iroles)
+                conc = {t: round(w * rng.uniform(0.5, 1.0), 2) for t, w in DEPTS[d]["concerns"].items()}
+                meta[aid] = {"id": aid, "name": nm, "department": d, "role": f"{role}, {DEPTS[d]['title'].lower()}",
+                             "concerns": conc, "reactive": {"activity": round(math.exp(rng.gauss(0, 1.2)), 4),
+                                                            "initiation_per_month": round(rng.uniform(0.5, 3.0), 2)}}
+                internal[d].append(aid)
+                m1.append(aid)
+        groups["M1"] = {"id": "M1", "name": f"{short} staff outside the tracked set", "kind": "people", "org": org_id,
+                        "fidelity": "low", "members": m1}
+
+        # ---- low fidelity: external organizations
+        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+        org_name_of = {org_id: org_name}
+        ext: dict[str, list[str]] = {}
+        gm: dict[str, list[str]] = {}
+        gid_order: list[str] = []
+        used_oids = {org_id}
+        for kind, v in EXT.items():
+            gid, gname, n_org, staff = v["group"], v["name"], int(v["n_orgs"]), float(v["staff"])
+            pa, pb = v["name_parts"]
+            gov = bool(v.get("gov"))
+            made = set()
+            for j in range(n_org):
+                for _ in range(50):
+                    oname = pa[j % len(pa)] if gov else f"{rng.choice(pa)} {rng.choice(pb)}".strip()
+                    if oname not in made:
+                        break
+                made.add(oname)
+                oid = re.sub(r"[^a-z0-9]+", "_", oname.lower()).strip("_")
+                if oid in used_oids:  # a small name pool (or two kinds sharing words) repeats a name: keep ids unique
+                    n = 2
+                    while f"{oid}_{n}" in used_oids:
+                        n += 1
+                    oid, oname = f"{oid}_{n}", f"{oname} {n}"
+                used_oids.add(oid)
+                dom = oid.replace("_", "") + (".example.gov" if gov else ".example")
+                orgs.append({"id": oid, "name": oname, "domain": dom})
+                org_name_of[oid] = oname
+                tz = rng.choice(v["timezones"])
+                for _ in range(lognorm_int(rng, staff, 0.4, 3, int(3 * staff))):
+                    nm, aid = names.new()
+                    meta[aid] = {"id": aid, "name": nm, "org": oid, "role": rng.choice(v["roles"]), "timezone": tz,
+                                 "concerns": {t: round(w * rng.uniform(0.5, 1.0), 2) for t, w in v["concerns"].items()},
+                                 "reactive": {"activity": round(math.exp(rng.gauss(0, 1.2)), 4),
+                                              "initiation_per_month": round(rng.uniform(0.3, 2.0), 2)}}
+                    ext.setdefault(kind, []).append(aid)
+                    gm.setdefault(gid, []).append(aid)
+                    meta[aid]["_org_peers"] = oid
+            if gid not in groups:
+                gid_order.append(gid)
+            groups.setdefault(gid, {"id": gid, "name": gname, "kind": "institution_staff", "fidelity": "low",
+                                    "members": []})
+    high_extra: list[str] = []
+    if cast:
+        internal = {d: [] for d in depts}
+        m1 = []
+        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+        org_name_of = {org_id: org_name}
+        ext, gm, gid_order, used_oids = {}, {}, [], {org_id}
+        cast_population(cast)
+        groups["M1"] = {"id": "M1", "name": f"{short} staff outside the tracked set", "kind": "people", "org": org_id,
+                        "fidelity": "low", "members": m1}
     by_org: dict[str, list[str]] = {}
     for aid, m in meta.items():
         if m.get("_org_peers"):
@@ -319,32 +574,29 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
 
     # ---- contacts of the high-fidelity agents
     rtype = {kd: v["rel_type"] for kd, v in EXT.items()}
-    fam = b.get("family") or {}
-    fam_roles = fam.get("roles") or ["teacher", "nurse", "student", "retired", "engineer", "sales manager", "homemaker",
-                                     "accountant", "attorney", "contractor"]
-    fam_cities = fam.get("cities") or [st.get("place", "").split(",")[0] or "Springfield"]
-    fam_members = []
     vendors_with_invoice = []
     for a in tracked + list(heads.values()) + execs:
         d = meta[a]["department"]
-        n_int = lognorm_int(rng, 22 if a in tracked else 30, 0.7, 4, 120)
-        own = internal[d]
-        other = [x for dd in depts if dd != d for x in internal[dd]]
-        for x in rng.sample(own, min(len(own), int(n_int * 0.8))) + rng.sample(other, min(len(other), int(n_int * 0.2))):
-            w = rng.betavariate(2, 4) + 0.1
-            tie(a, x, "colleague", w)
-            tie(x, a, "colleague", w * rng.uniform(0.6, 1.2))
-        for kind, med in (DEPTS[d].get("external") or {}).items():
-            pool = ext.get(kind, [])
-            n = lognorm_int(rng, med, 0.6, 0, len(pool))
-            for x in rng.sample(pool, n):
-                w = rng.betavariate(2, 3) + 0.05
-                tie(a, x, rtype[kind], w)
-                tie(x, a, "vendor" if rtype[kind] == "client" else ("regulated" if rtype[kind] == "regulator" else "client"),
-                    w * rng.uniform(0.6, 1.2))
-                if kind == "vendor" and rng.random() < 0.08:
-                    vendors_with_invoice.append((x, a))
-        if a in tracked:
+        s = soc.get(a, 1.0)
+        if not cast:
+            n_int = lognorm_int(rng, (22 if a in tracked else 30) * s, 0.7, 4, 120 if s == 1.0 else 400)
+            own = internal[d]
+            other = [x for dd in depts if dd != d for x in internal[dd]]
+            for x in (rng.sample(own, min(len(own), int(n_int * own_share)))
+                      + rng.sample(other, min(len(other), int(n_int * round(1 - own_share, 6))))):
+                w = rng.betavariate(2, 4) + 0.1
+                tie(a, x, "colleague", w)
+                tie(x, a, "colleague", w * rng.uniform(0.6, 1.2))
+            for kind, med in (DEPTS[d].get("external") or {}).items():
+                pool = ext.get(kind, [])
+                n = lognorm_int(rng, med * s, 0.6, 0, len(pool))
+                for x in rng.sample(pool, n):
+                    w = rng.betavariate(2, 3) + 0.05
+                    tie(a, x, rtype[kind], w)
+                    tie(x, a, REL_TYPES[rtype[kind]]["reciprocal"], w * rng.uniform(0.6, 1.2))
+                    if kind == "vendor" and rng.random() < 0.08:
+                        vendors_with_invoice.append((x, a))
+        if a in tracked and not (cast and any(e.get("kind") == "family" for e in cast)):
             for _ in range(lognorm_int(rng, 3, 0.5, 1, 8)):
                 nm, fid = names.new()
                 is_fam = rng.random() < 0.55
@@ -374,7 +626,18 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
 
     # ---- references
     def first_ext(kind: str, role: str) -> str:
-        return next(x for x in ext[kind] if meta[x]["role"] == role)
+        x = next((x for x in ext.get(kind, []) if meta[x]["role"] == role), None)
+        if x is None and cast:  # the scenario names this person, so they exist
+            nm, x = names.new()
+            oid = (ext.get(kind) and meta[ext[kind][0]]["org"]) or None
+            if oid is None:
+                raise ValueError(f"@ext({kind},{role}): no organization of kind {kind} in the cast")
+            meta[x] = {"id": x, "name": nm, "org": oid, "role": role, "timezone": org_tz.get(oid, st["timezone"]),
+                       "concerns": dict(EXT[kind]["concerns"]), "cast_role": role,
+                       "reactive": {"activity": 1.0, "initiation_per_month": 1.0}}
+            ext[kind].append(x)
+            gm.setdefault(EXT[kind]["group"], []).append(x)
+        return x
 
     def resolve(v):
         if isinstance(v, list):
@@ -402,6 +665,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
             return heads[arg[0]]
         if kind == "execs":
             return list(execs)
+        if kind == "person":
+            return keys[arg[0]]
         return first_ext(arg[0], arg[1])
 
     # ---- mailing lists and broadcast senders
@@ -413,7 +678,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
         posters = [a for a in per[d] if rng.random() < lp] + rng.sample(internal[d], min(8, len(internal[d])))
         for a in posters:
             tie(a, f"list_{d}", "list", rng.uniform(0.05, 0.2))
-    everyone = tracked + list(heads.values()) + execs + m1
+    everyone = tracked + list(heads.values()) + execs + m1 + [x for x in high_extra if meta[x].get("org") == org_id]
     al = b.get("all_list") or {"id": "list_all", "name": f"{short} (all employees)"}
     mklist(al["id"], al["name"], everyone)
     for L in b.get("lists") or []:
@@ -455,6 +720,11 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     for t in b.get("extra_ties") or []:
         tie(resolve(t["from"]), resolve(t["to"]), t.get("type", "colleague"), float(t.get("weight", 0.5)))
     scripted = resolve(b.get("scripted") or [])
+    for key, pv in (b.get("people") or {}).items():
+        if pv.get("manager"):
+            meta[keys[key]]["manager"] = resolve(pv["manager"])
+    if keys_out is not None:
+        keys_out.update(keys)
 
     # ---- assemble
     for aid, m in meta.items():
@@ -464,12 +734,13 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     for gid in gid_order:
         groups[gid]["members"] = gm.get(gid, [])
     group_list = [{"id": "M0", "name": "department heads and executives (untracked, high fidelity)", "kind": "people",
-                   "org": org_id, "fidelity": "high", "members": [meta[a] for a in [*heads.values(), *execs]]}]
+                   "org": org_id, "fidelity": "high", "members": [meta[a] for a in [*heads.values(), *execs, *high_extra]]}]
     for gid in ["M1", *gid_order, "M7"]:
         g = groups.get(gid)
         if g:
             group_list.append({**{kk: vv for kk, vv in g.items() if kk != "members"},
                                "members": [meta[a] for a in g["members"]]})
+    group_list = [g for g in group_list if not cast or g["members"] or g["id"] in ("M0", "M1")]
     group_list.append({"id": "M8", "name": "mailing lists", "kind": "list", "org": org_id, "members": lists})
     if autos:
         group_list.append({"id": "M9", "name": "automated broadcast senders", "kind": "automated", "org": org_id,
@@ -503,6 +774,62 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     return spec
 
 
+def default_cast(b: dict, outward: float = 1.0) -> list[dict]:
+    """The cast template a brief gets when it names none (D12): the roles around each tracked person. Counts are
+    per tracked person (scope person) or per unit (department, organization); outside contacts split over the
+    brief's outside kinds by the departments' relative external weights, scaled by the outward level."""
+    w: dict[str, float] = {}
+    for v in (b.get("departments") or {}).values():
+        for kd, x in (v.get("external") or {}).items():
+            w[kd] = w.get(kd, 0.0) + float(x)
+    tot = sum(w.values()) or 1.0
+    kinds = b.get("external_kinds") or {}
+    cast = [
+        {"role": "close colleague", "kind": "internal", "scope": "person", "count": 2, "regular": True, "new_rate": 1.0},
+        {"role": "department administrator", "kind": "internal", "scope": "department", "count": 1, "sigma": 0,
+         "regular": True},
+        {"role": "staff member dealt with occasionally", "kind": "internal", "scope": "person", "count": 6,
+         "regular": False, "new_rate": 3.0},
+    ]
+    for kd, x in sorted(w.items()):
+        if kd in kinds and x > 0:
+            cast.append({"role": f"contact at {kinds[kd].get('name', kd)}", "kind": kd, "scope": "person",
+                         "count": round(10.0 * outward * x / tot, 2), "regular": False})
+    cast.append({"role": "family member or friend", "kind": "family", "scope": "person", "count": 3, "regular": True,
+                 "fidelity": "low", "shared": False})
+    return cast
+
+
+def population_report(spec: dict) -> dict:
+    """K (tracked), N (untracked high fidelity), M (low fidelity), their ratios, and warnings that name the cast
+    roles driving a ratio outside the rough guidance (D12). Warnings only: nothing is rescaled."""
+    from collections import Counter
+    from simulator.scenario.schema import all_agent_entries
+    k = n = m = 0
+    by_role: dict[str, Counter] = {"high": Counter(), "low": Counter()}
+    for a, g in all_agent_entries(spec):
+        if (g or {}).get("kind") in ("list", "automated") or a.get("subscribers") is not None or a.get("rules"):
+            continue
+        fid = a.get("fidelity") or (g or {}).get("fidelity") or "high"
+        if a.get("tracked"):
+            k += 1
+        elif fid == "high":
+            n += 1
+            by_role["high"][a.get("cast_role") or "head or executive"] += 1
+        else:
+            m += 1
+            by_role["low"][a.get("cast_role") or (g or {}).get("name", "other")] += 1
+    ratios = {"N/K": round(n / max(k, 1), 2), "M/K": round(m / max(k, 1), 2)}
+    warn = []
+    for r, (lo, hi) in RATIO_GUIDE.items():
+        v = ratios[r]
+        if not lo <= v <= hi:
+            top = ", ".join(f"{x} {c}" for x, c in by_role["high" if r == "N/K" else "low"].most_common(3))
+            warn.append(f"{r} = {v} (guide {lo:g}-{hi:g}); largest roles: {top}")
+    return {"K": k, "N": n, "M": m, **ratios, "warnings": warn,
+            "roles": {f: dict(c.most_common()) for f, c in by_role.items()}}
+
+
 def load_brief(path: str | Path) -> dict:
     t = Path(path).read_text()
     return json.loads(t) if str(path).endswith(".json") else yaml.safe_load(t)
@@ -532,6 +859,10 @@ def main(argv=None) -> None:
     dump_spec(spec, a.out, f"# Generated by python -m simulator.scenario.builders.org_world {a.brief} --seed {a.seed}\n")
     print(json.dumps({"k": len(spec["agents"]), "groups": {g["id"]: len(g["members"]) for g in spec["groups"]},
                       "orgs": len(spec["organizations"]), "bytes": a.out.stat().st_size}))
+    rep = population_report(spec)
+    print(json.dumps({x: rep[x] for x in ("K", "N", "M", "N/K", "M/K")}))
+    for w in rep["warnings"]:
+        print("warning:", w)
 
 
 if __name__ == "__main__":

@@ -242,7 +242,9 @@ def validate(spec: dict) -> list[str]:
             if x not in agent_ids:
                 errs.append(f"scripted[{i}]: unknown recipient {x!r}")
         for c in [*(s.get("claims") or []), *(s.get("refs") or [])]:
-            if c not in claim_ids:
+            if not isinstance(c, str):
+                errs.append(f"scripted[{i}]: claims and refs are claim ids (strings), not {type(c).__name__}s")
+            elif c not in claim_ids:
                 errs.append(f"scripted[{i}]: unknown claim {c!r}")
         t = _dt(s.get("at"))
         if t is None or (start and end and not (start - timedelta(days=setting.get("warmup_days", 3)) <= t <= end)):
