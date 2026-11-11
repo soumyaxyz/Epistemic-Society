@@ -269,6 +269,67 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
     }
 
 
+def _shingles(text: str, n: int = 5) -> frozenset:
+    toks = text.lower().split()
+    if len(toks) < n:
+        return frozenset([tuple(toks)])
+    return frozenset(tuple(toks[i:i + n]) for i in range(len(toks) - n + 1))
+
+
+def duplicate_stats(sim, msgs, *, threshold: float = 0.9, n: int = 5) -> dict:
+    """Emails whose own text (quotes cut, whitespace normalized) is identical or nearly identical
+    (word 5-gram Jaccard >= threshold) to an email from a DIFFERENT sender. Human senders only:
+    automated identities, lists and bounce notices are excluded. Near-duplicates include exact ones;
+    near_pairs counts pairs of distinct shingle sets."""
+    import math
+    from simulator.channels.email import own_text
+    rows = []
+    for m in msgs:
+        if sim.actor_types.get(m.sender) != "human" or m.sender in sim.lists:
+            continue
+        text = " ".join(own_text(strip_markers(m.body)).split())
+        if text:
+            rows.append((m.message_id, m.sender, text))
+    by_text: dict[str, list] = defaultdict(list)
+    for mid, s, text in rows:
+        by_text[text].append((mid, s))
+    exact = [g for g in by_text.values() if len({s for _, s in g}) > 1]
+    by_set: dict[frozenset, list] = defaultdict(list)
+    for mid, s, text in rows:
+        by_set[_shingles(text, n)].append((mid, s))
+    uniq = list(by_set.items())
+    df = Counter(x for S, _ in uniq for x in S)
+    index: dict = defaultdict(list)
+    flagged: set[str] = set()
+    pairs = 0
+    for i, (S, members) in enumerate(uniq):
+        senders_i = {s for _, s in members}
+        if len(senders_i) > 1:
+            flagged.update(mid for mid, _ in members)
+        toks = sorted(S, key=lambda x: (df[x], x))
+        p = len(toks) - math.ceil(threshold * len(toks)) + 1
+        cands: set[int] = set()
+        for t in toks[:p]:
+            cands.update(index[t])
+            index[t].append(i)
+        for j in cands:
+            T, other = uniq[j]
+            if min(len(S), len(T)) < threshold * max(len(S), len(T)):
+                continue
+            if len(S & T) / len(S | T) < threshold:
+                continue
+            if len(senders_i | {s for _, s in other}) == 1:
+                continue  # one sender on both sides: a person repeating themselves is not a duplicate
+            pairs += 1
+            flagged.update(mid for mid, _ in members)
+            flagged.update(mid for mid, _ in other)
+    nm = max(len(rows), 1)
+    exact_msgs = sum(len(g) for g in exact)
+    return {"messages": len(rows), "exact_groups": len(exact), "exact_messages": exact_msgs,
+            "exact_rate": round(exact_msgs / nm, 4), "near_pairs": pairs, "near_messages": len(flagged),
+            "near_rate": round(len(flagged) / nm, 4), "jaccard_threshold": threshold, "shingle_words": n}
+
+
 def sendtime_summary(sim) -> dict | None:
     """Send-time leak audit: checks, failures, labels of flagged points, and leaks in committed emails."""
     log = getattr(sim, "sendtime_audit", None)
@@ -300,6 +361,9 @@ def write_corpus(res, out: str | Path, *, include_warmup: bool = False, strip: b
     stats = compute_stats(sim, res, include_warmup=include_warmup)
     stats["mailbox_counts"] = counts
     stats["observability"] = extra["observability"]
+    stats["duplicates"] = duplicate_stats(sim, [m for m in sim.messages.values() if include_warmup or not m.warmup])
     (out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
+    if getattr(sim, "voices", None):  # sim-v1.1: the voices the LLM writer used (rule mode draws none)
+        (out / "answer_key" / "voices.json").write_text(json.dumps(sim.voices, indent=1, sort_keys=True))
     (out / "scenario.frozen.yaml").write_text(yaml.safe_dump(res.spec, sort_keys=False, allow_unicode=True))
     return stats
