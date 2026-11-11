@@ -95,7 +95,7 @@ SETTINGS_SCHEMA = {
             "group_roles": {"type": "array", "items": {"type": "string"}},
             "network_spread": _W("low", "medium", "high"), "disclosure": _W("low", "medium", "high"),
             "disclosure_spread": _W("low", "medium", "high")}}},
-        "people": {"type": "array", "items": {"type": "object", "required": ["key", "org"], "properties": {
+        "people": {"type": "array", "items": {"type": "object", "required": ["key", "org", "role", "network", "disclosure"], "properties": {
             "key": {"type": "string"}, "org": {"type": "string"}, "department": {"type": "string"},
             "role": {"type": "string"}, "network": _W("small", "medium", "wide"),
             "disclosure": _W("low", "medium", "high"), "reports_to": {"type": ["string", "null"]}}}},
@@ -135,8 +135,8 @@ SETTINGS_RULES = """TASK: settings. Turn an interview about an email simulation 
   with outsiders), spreads low|medium|high (how much the unnamed tracked people vary), tie strength weak|medium|strong.
 - organizations: keep the plan's ids; n_tracked counts every tracked person in it, named or not; departments: 1-3
   titles; outside: 2-4 kinds of outside contacts (e.g. "collaborators at other universities", "funding agencies").
-- people: every individual the author described (keys as given); department: one of its organization's department
-  titles; reports_to: another person's key or null.
+- people: every individual the author described (keys as given); role: their job title, from the answers;
+  department: one of its organization's department titles; reports_to: another person's key or null.
 - ties: between named people only, as the author described them (plus ties implied by reporting lines).
 - facts: 4-8 facts that particular people or organizations know at the start (known_by: person keys or organization
   ids); ids like F-SHORT-NAME. Fictional content; a real event appears only if the author states it.
@@ -366,7 +366,18 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True
     return b
 
 
+def valid_timezone(tz: str | None, fallback: str = "America/New_York") -> str:
+    from zoneinfo import ZoneInfo
+    try:
+        ZoneInfo(str(tz))
+        return str(tz)
+    except Exception:  # noqa: BLE001 - any unusable name
+        print(f"[scenario builder] timezone {tz!r} is not an IANA name; using {fallback}", file=sys.stderr)
+        return fallback
+
+
 def composite(request: str, s: dict, members: list[dict]) -> dict:
+    s["setting"]["timezone"] = valid_timezone(s["setting"].get("timezone"))
     keys = {p["key"] for p in s["people"]}
     org_ids = {m["org"]["id"] for m in members}
     topics = list(dict.fromkeys([*s["topics"], "family", "personal", "social"]))
@@ -376,7 +387,10 @@ def composite(request: str, s: dict, members: list[dict]) -> dict:
     for e in s.get("events") or []:
         cat = slug(e.get("category") or "routine", 20)
         cats.append(cat)
-        ev = {"id": e["id"] if e["id"].startswith("ev-") else "ev-" + slug(e["id"]).replace("_", "-"), "at": e["at"][:16],
+        at = e["at"][:16] if len(e["at"]) >= 16 else e["at"][:10] + "T09:00"
+        if at.endswith("T00:00"):  # a date without a time of day: the working morning
+            at = at[:11] + "09:00"
+        ev = {"id": e["id"] if e["id"].startswith("ev-") else "ev-" + slug(e["id"]).replace("_", "-"), "at": at,
               "category": cat, "severity": float(e.get("severity", 0.4)), "topics": [t for t in e.get("topics") or [] if t in topics]
               or topics[:1], "claims": [{"id": "E-" + slug(e["id"]).upper().replace("_", "-"), "content": e["content"]}]}
         sc = e.get("scope", "nation")
@@ -398,11 +412,15 @@ def composite(request: str, s: dict, members: list[dict]) -> dict:
             if k in keys or k in org_ids:
                 knowledge.setdefault(k, []).append(cid)
     ties, seen = [], set()
+    org_of = {p["key"]: p["org"] for p in s["people"]}
     for t in s.get("ties") or []:
         a, c = t["from"], t["to"]
         if a in keys and c in keys and a != c and frozenset((a, c)) not in seen:
             seen.add(frozenset((a, c)))
-            ties.append({"id": slug(f"{a}_{c}"), "from": a, "to": c, "type": t.get("type") or "colleague",
+            typ = t.get("type") or ("colleague" if org_of.get(a) == org_of.get(c) else "collaborator")
+            if typ == "colleague" and org_of.get(a) != org_of.get(c):
+                typ = "collaborator"  # peers at two organizations
+            ties.append({"id": slug(f"{a}_{c}"), "from": a, "to": c, "type": typ,
                          "weight": LEVELS["strength"][t.get("strength") or "medium"]})
     first = members[0]
     return {

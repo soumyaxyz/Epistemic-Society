@@ -4,6 +4,7 @@ custodian surnames, so no real Enron person appears."""
 
 from __future__ import annotations
 
+import json
 import math
 import random
 import re
@@ -52,8 +53,20 @@ DENY_SURNAMES = {"lay", "skilling", "fastow", "causey", "kopper", "glisan", "del
                  "kean", "kaminski", "kitchen", "lavorato", "belden", "dasovich", "shackleton", "haedicke",
                  "buy", "derrick", "mcmahon", "sherriff", "watkins", "pai", "rice", "hirko", "mintz", "olson"}
 
+DENYLIST = Path(__file__).with_name("enron_name_denylist.json")
+
+
 def enron_names() -> tuple[set[str], set[str]]:
-    """first.last local parts of every Enron address on file, and custodian surnames."""
+    """first.last local parts of every Enron address, and custodian surnames: from the committed snapshot, so
+    names come out the same on every machine (the calibration files exist only where the corpus was parsed)."""
+    if DENYLIST.exists():
+        d = json.loads(DENYLIST.read_text())
+        return set(d["locals"]), set(d["surnames"])
+    return enron_names_from_files()
+
+
+def enron_names_from_files() -> tuple[set[str], set[str]]:
+    """The deny list from calibration/processed (python -m simulator.scenario.builders.names --refresh)."""
     locs, surnames = set(), set()
     pat = re.compile(r"([a-z]+)\.([a-z]+)@enron\.com")
     for fn in ("enron_custodians.json", "enron_roles.json"):
@@ -86,3 +99,12 @@ class Names:
 
 def lognorm_int(rng, median: float, sigma: float, lo: int, hi: int) -> int:
     return int(min(max(round(median * math.exp(rng.gauss(0, sigma))), lo), hi))
+
+
+if __name__ == "__main__":
+    import sys
+    if "--refresh" in sys.argv:
+        loc, sur = enron_names_from_files()
+        DENYLIST.write_text(json.dumps({"note": json.loads(DENYLIST.read_text())["note"] if DENYLIST.exists() else "",
+                                        "locals": sorted(loc), "surnames": sorted(sur)}, indent=0) + "\n")
+        print(f"{len(loc)} locals, {len(sur)} surnames -> {DENYLIST}")
