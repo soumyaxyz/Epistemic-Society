@@ -146,6 +146,7 @@ def write_answer_key(sim, res, out: Path) -> dict:
          "subscribers": sim.lists.get(a), "promoted": promoted.get(a),
          "lofi_counters": dict(sim.lofi[a].counters) if a in sim.lofi else None} for a in agents], indent=0))
     (ak / "missed.json").write_text(json.dumps(sim.missed, indent=1, default=str))
+    (ak / "bounces.json").write_text(json.dumps([{**b, "time": _iso(sim, b["t"])} for b in sim.bounces], indent=1))
     g = sim.provenance
     (ak / "provenance.json").write_text(json.dumps({
         "nodes": [{"id": n.node_id, "type": n.node_type} for n in g._nodes.values()],
@@ -261,6 +262,7 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
                  for k in ("wakeups", "reads", "replies", "never_read", "initiations", "scheduled", "sent",
                            "rejected_or_dropped")},
         "promotions": len(sim.promotions),
+        "bounces": len(sim.bounces),
         "tracked_mailbox_messages": sum(1 for m in msgs if any(
             sim.mailboxes[a].entry(m.message_id, "inbox") or sim.mailboxes[a].entry(m.message_id, "sent")
             for a in res.tracked if a in sim.mailboxes)),

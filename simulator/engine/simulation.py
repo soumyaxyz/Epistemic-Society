@@ -113,6 +113,11 @@ class Simulation(DiscreteEventScheduler):
         self.org_of: dict[str, str | None] = {}  # agent -> organization (company directory for ChannelOK)
         self.promote_decision = None  # decision model given to a promoted low-fidelity agent
         self.promotions: list[dict] = []
+        # active windows (D13): agent -> (active_from, active_until) in minutes, None = open; absent = whole run
+        self.active: dict[str, tuple[float | None, float | None]] = {}
+        self.bounces: list[dict] = []  # answer key: failed deliveries
+        self.known_gone: dict[str, set[str]] = defaultdict(set)  # sender -> recipients a bounce told it about
+        self._bouncers: dict[str, object] = {}
         self.channels: dict = {}
         self.acquisition_listeners: list[Callable[[KnowledgeRecord, bool], None]] = []
         self.act_listeners: list[Callable[[SemanticAct], None]] = []
@@ -277,6 +282,51 @@ class Simulation(DiscreteEventScheduler):
         if agent_id in self.runtimes:
             return "high"
         return "low" if agent_id in self.lofi else "none"
+
+    def is_active(self, agent_id: str, t: float | None = None) -> bool:
+        """Inside the agent's active window (D13); agents without one are active for the whole run."""
+        w = self.active.get(agent_id)
+        if w is None:
+            return True
+        t = self.env.now if t is None else t
+        return (w[0] is None or t >= w[0]) and (w[1] is None or t < w[1])
+
+    def in_book(self, agent_id: str, other: str, t: float | None = None) -> bool:
+        """Whether `other` is a contact agent_id would start mail to now: people enter address books at
+        active_from and leave them when a bounce reports them gone (D13)."""
+        if other in self.known_gone.get(agent_id, ()):
+            return False
+        w = self.active.get(other)
+        t = self.env.now if t is None else t
+        return w is None or w[0] is None or t >= w[0]
+
+    def _bounce(self, msg, r: str) -> None:
+        """Mail to an inactive address: a delivery-status notice from the recipient domain's mail system to the
+        sender (D13). Nothing is acquired by the recipient; the answer key records the failed delivery."""
+        from simulator.engine.automated import AutomatedIdentity
+        t, act = self.env.now, self.acts[msg.act_id]
+        w = self.active.get(r, (None, None))
+        reason = "address not found" if w[0] is not None and t < w[0] else "mailbox disabled"
+        dom = self.domains.get(r, self.domain)
+        self.bounces.append({"message_id": msg.message_id, "act_id": act.act_id, "sender": msg.sender,
+                             "recipient": r, "t": t, "reason": reason})
+        self.world.record(Event(f"bounce.{msg.message_id}.{r}", t, "EMAIL_BOUNCED", (msg.sender,), (r,), (),
+                                (msg.sender,), causal_parent=f"act.{act.act_id}", channel="email",
+                                act_id=act.act_id))
+        if self.actor_types.get(msg.sender) == "automated" or msg.sender in self.lists:
+            return  # lists and automated senders get no notice
+        self.known_gone[msg.sender].add(r)
+        b = self._bouncers.get(dom)
+        if b is None:
+            bid = "mailer_daemon_" + "".join(ch if ch.isalnum() else "_" for ch in dom.lower())
+            b = self._bouncers[dom] = AutomatedIdentity(self, bid, "Mail Delivery System", domain=dom)
+        content = f"Undeliverable: your message to {self.address(r)} could not be delivered ({reason})."
+
+        def go(b=b, sender=msg.sender):
+            cid = self.originate(b.id, content, kind="notice", category="routine")
+            self.address_book[b.id].add(sender)
+            b._send([sender], [cid], (), "routine", "bounce")
+        self.at(t + 1.0, go)
 
     def promote(self, agent_id: str, *, decision=None, reason: str = "") -> None:
         """Instantiate a low-fidelity agent as a full agent from now on: an
@@ -736,6 +786,10 @@ class Simulation(DiscreteEventScheduler):
             if box is None or r in done or (via is not None and (r == msg.sender or r in act.recipients)):
                 continue
             done.add(r)
+            if not self.is_active(r, t):
+                if via is None:
+                    self._bounce(msg, r)
+                continue  # a list silently skips inactive members
             box.add(msg.message_id, "inbox", t)
             if via is not None:
                 act.receptions[r] = Reception(r, role="list")

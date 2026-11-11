@@ -79,7 +79,7 @@ TOP_LEVEL = {"scenario", "setting", "taxonomy", "organizations", "defaults", "ag
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
                 "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates",
-                "activity", "fidelity", "reactive", "subscribers"}
+                "activity", "fidelity", "reactive", "subscribers", "active_from", "active_until", "cast_role"}
 GROUP_KINDS = {"people", "institution_staff", "automated", "list"}
 FIDELITY = {"high", "low"}
 REACTIVE_FIELDS = {"reply", "latency_h_quantiles", "p_read", "p_read_list", "reply_all", "reply_rate",

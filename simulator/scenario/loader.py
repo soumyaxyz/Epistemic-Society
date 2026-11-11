@@ -179,6 +179,9 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
             p.relationships[r["to"]] = Relationship(r["to"], r.get("type", "colleague"), r.get("weight"),
                                                     dict(r.get("relevance") or {}))
         profiles[p.agent_id] = p
+        if a.get("active_from") is not None or a.get("active_until") is not None:  # D13
+            sim.active[p.agent_id] = (cal.parse(a["active_from"], atz) if a.get("active_from") is not None else None,
+                                      cal.parse(a["active_until"], atz) if a.get("active_until") is not None else None)
         res.priors_used[p.agent_id] = used
         if p.tracked:
             res.tracked.append(p.agent_id)

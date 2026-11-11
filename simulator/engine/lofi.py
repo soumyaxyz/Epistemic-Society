@@ -277,7 +277,7 @@ class ReactiveAgent:
     # ------------------------------------------------------------ initiation
     def contacts(self) -> list[tuple[str, float]]:
         return [(o, r.tie()) for o, r in sorted(self.p.relationships.items())
-                if o in self.sim.mailboxes and o != self.id]
+                if o in self.sim.mailboxes and o != self.id and self.sim.in_book(self.id, o)]
 
     def shape(self, local) -> float:
         ws = self.params.weekly_shape
@@ -404,7 +404,7 @@ class ReactiveAgent:
     def send(self, to, speech_act: str, *, cc=(), claims=(), refs=(), topics=(), category: str = "routine",
              in_reply_to: str | None = None, task: dict | None = None, intent: str = "lofi"):
         to = tuple(dict.fromkeys(a for a in to if a != self.id))
-        if not to:
+        if not to or not self.sim.is_active(self.id):
             return None
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
                           cc=tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to),

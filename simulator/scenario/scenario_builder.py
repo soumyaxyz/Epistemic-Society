@@ -39,7 +39,7 @@ from pathlib import Path
 
 from simulator.scenario import configurator as CF
 from simulator.scenario.builders.multi_world import build_multi
-from simulator.scenario.builders.org_world import dump_spec
+from simulator.scenario.builders.org_world import default_cast, dump_spec, population_report
 
 NAMED_MAX = 12  # individuals asked about one by one; past this, the interview asks for distributions
 
@@ -171,9 +171,9 @@ def questions(plan: dict) -> list[dict]:
         nm, n = o["name"], o.get("n_tracked")
         add(f"org.{o['id']}.shape", f"{nm}: what kind of {o.get('kind', 'organization')} is it, and which departments or groups matter?",
             f"a typical {o.get('kind', 'organization')}; 1-2 departments that fit")
-        add(f"org.{o['id']}.background", f"{nm}: besides its tracked people, how many other people (colleagues, students, "
-            "staff) should exist in the background in each department? They send and receive mail but are not tracked.",
-            f"{DEFAULT_UNTRACKED} per department")
+        add(f"org.{o['id']}.background", f"{nm}: besides its tracked people, which roles around them matter (a chair, "
+            "an administrator, students, outside collaborators)? Their numbers follow from the roles.",
+            f"the usual roles in a {o.get('kind', 'organization')}")
         add(f"org.{o['id']}.insularity", f"{nm}: do people mostly work inside their own group, or across groups "
             "(insularity low / medium / high)?", "medium")
         add(f"org.{o['id']}.outside", f"{nm}: who outside it do people deal with, and how much (outward low / medium / high)?",
@@ -363,6 +363,8 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True
         k += 1
     b["scale"]["k"] = k
     b["topics"] = list(dict.fromkeys([*(b.get("topics") or []), *s["topics"], "family", "personal", "social"]))
+    # D12: only K is given; the untracked people emerge from the cast template
+    b["cast"] = default_cast(b, outward)
     CF.autofix(b)
     return b
 
@@ -460,12 +462,20 @@ def summary(cb: dict, spec: dict) -> str:
     st = cb["setting"]
     people = spec["scenario"].get("people") or {}
     lo = sum(len(g["members"]) for g in spec["groups"] if g.get("fidelity") == "low")
+    rep = population_report(spec)
     lines = [cb["name"], f"  {st['place']}, {st['start']} for {st['days']} days, {st['timezone']}",
-             f"  {len(spec['agents'])} tracked, {lo} background (low-fidelity) people, {len(spec['organizations'])} organizations"]
+             f"  K {rep['K']} tracked, N {rep['N']} untracked high fidelity, M {rep['M']} low fidelity "
+             f"(N/K {rep['N/K']}, M/K {rep['M/K']}), {len(spec['organizations'])} organizations"]
+    lines += [f"  warning: {w}" for w in rep["warnings"]]
+    _ = lo
     for m in cb["members"]:
         sc = m["scale"]
         lines.append(f"  {m['org']['name']}: {sc['k']} tracked; departments " + ", ".join(v["title"] for v in m["departments"].values())
-                     + f"; {sc['internal_per_dept']} background per department; own-department share {sc['own_dept_share']}")
+                     + f"; own-department share {sc['own_dept_share']}")
+        if m.get("cast"):
+            lines.append("    cast: " + "; ".join(f"{e['role']} ({e.get('scope', 'person')}, {e.get('count', 1)}, "
+                                                  f"{e.get('fidelity') or ('high' if e.get('regular', True) and e.get('kind') != 'family' else 'low')})"
+                                                  for e in m["cast"]))
         for k, pv in (m.get("people") or {}).items():
             lines.append(f"    {k}: {pv.get('role', '?')}, sociability {pv.get('sociability')}, disclosure "
                          f"{pv.get('traits', {}).get('disclosure')}" + (f", reports to {pv['manager'][8:-1]}" if pv.get("manager") else ""))

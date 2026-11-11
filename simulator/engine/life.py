@@ -202,7 +202,12 @@ class AgentRuntime:
 
     def loop(self):
         env = self.sim.env
+        w = self.sim.active.get(self.id)
+        if w is not None and w[0] is not None and env.now < w[0]:
+            yield env.timeout(w[0] - env.now)  # not yet in the world (D13)
         while True:
+            if w is not None and w[1] is not None and env.now >= w[1]:
+                return  # left the world
             self.waiting = True
             try:
                 yield env.timeout(self.next_delay(env.now))
@@ -653,7 +658,7 @@ class AgentRuntime:
         for other, r in self.p.relationships.items():
             if types is not None and r.type not in types:
                 continue
-            if other not in self.sim.mailboxes:
+            if other not in self.sim.mailboxes or not self.sim.in_book(self.id, other):
                 continue
             w = self.p.relevance(other, category)
             op = self.sim.profiles.get(other)
