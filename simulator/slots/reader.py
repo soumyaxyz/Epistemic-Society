@@ -1,22 +1,27 @@
 """Reader slot: what does THIS recipient take from an email it reads?
 
-docs/architecture.md Part 0: each recipient, at its own check-in, reads the
-rendered text with a reader model and independently infers what it says. The
-reader sees only the message (and its quoted thread) and the recipient's own
-H_i(t), B_i(t), C_i(t), never the world state or the sender's intended
-claims. The result:
+docs/architecture.md section 3 and decisions D1-D4 (section 11): email text
+carries no claim tags. The harness keeps the record of what each message was
+meant to convey (`message.meta["claims"]`, `["refs"]`, copied from its act),
+and each recipient, at its own check-in, reads the real text with a reader
+model. What the reader takes away is the acquisition:
  - understood claims, acquired as testimony from the sender via the message;
  - inferred claims (implicature), acquired in derivation mode;
- - misreadings: statements matching no claim the reader can map, which the
-   engine registers as new false claims originating in this reading event.
+ - other statements: things the reader took away that match no claim in the
+   record (`ReadResult.other`). The engine registers each as an ordinary
+   proposition the recipient now holds, with provenance; nothing labels it a
+   misunderstanding (D3).
 
- - `IdentityReader` (rule/test mode): understood = the asserted tags in the
-   message's own text, mentioned = the mention tags; inferred = the author-
-   supplied implicature table applied to what was understood. Speech act and
-   task come from the message's structured meta (understood = intended).
- - `NoisyReader`: wraps a reader and misreads each understood claim with a
-   seeded probability, so the misread path is testable without an LLM.
- - `LLMReader`: adapter stub for a recipient-conditioned LLM reader.
+ - `IdentityReader` (rule/test mode): understood = the record's claims,
+   mentioned = the record's refs; inferred = the author-supplied implicature
+   table applied to what was understood. Speech act and task come from the
+   message's structured meta.
+ - `NoisyReader`: wraps a reader and replaces each understood claim with a
+   distorted version of its content with a seeded probability: a channel
+   noise model for untracked channels and tests (email carries none, D4).
+ - `LLMReader`: the recipient's LLM reader; candidates come from the record.
+   `LLMReader.conveys` is the same reading done neutrally at render time:
+   does the text state every claim in the record (D4)?
 """
 
 from __future__ import annotations
@@ -28,7 +33,15 @@ from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
 from simulator.channels.email import Message, unquoted
-from simulator.slots.extractor import ASSERT_MARK, MENTION_MARK
+
+
+def record_claims(message: Message) -> list[str]:
+    """The claims the harness recorded for a message (its act's intended claims)."""
+    return list(dict.fromkeys((message.meta or {}).get("claims") or ()))
+
+
+def record_refs(message: Message) -> list[str]:
+    return list(dict.fromkeys((message.meta or {}).get("refs") or ()))
 
 
 @dataclass
@@ -39,8 +52,8 @@ class ReaderView:
     commitments: list  # C_i(t)
     claim_text: Callable[[str], str | None]  # content of claims the reader knows (None otherwise)
     implicatures: dict[str, list[str]] = field(default_factory=dict)  # author-supplied "A implies B"
-    # content of a claim whose tag the message carries (LLM reader's matching instrument; never shown as ids)
-    tag_text: Callable[[str], str | None] = lambda c: None
+    # content of a claim in the message's record (the LLM reader's candidates; never shown as ids)
+    record_text: Callable[[str], str | None] = lambda c: None
 
 
 @dataclass
@@ -48,8 +61,9 @@ class ReadResult:
     understood: list[str] = field(default_factory=list)
     mentioned: list[str] = field(default_factory=list)
     inferred: list[str] = field(default_factory=list)
+    # statements the reader took away that match no claim in the record:
     # (claim the reader believes it is reading about, or None; the content it took away)
-    misread: list[tuple[str | None, str]] = field(default_factory=list)
+    other: list[tuple[str | None, str]] = field(default_factory=list)
     perceived_act: str | None = None
     task: dict | None = None
     meeting: dict | None = None
@@ -75,20 +89,20 @@ class IdentityReader:
     name = "identity"
 
     def read(self, message: Message, view: ReaderView) -> ReadResult:
-        own = unquoted(message.body)
-        understood = list(dict.fromkeys(ASSERT_MARK.findall(own)))
-        mentioned = [c for c in dict.fromkeys(MENTION_MARK.findall(own)) if c not in understood]
+        understood = record_claims(message)
+        mentioned = [c for c in record_refs(message) if c not in understood]
         return ReadResult(understood=understood, mentioned=mentioned, inferred=_implied(understood, view),
                           perceived_act=message.meta.get("speech_act"), task=message.meta.get("task"),
                           meeting=message.meta.get("meeting"), reader=self.name)
 
 
 class NoisyReader:
-    """Misreads each understood claim with probability `p_misread`, seeded
-    by (seed, reader, message): the reader takes away a distorted version
-    of the message's own sentence for that claim (a shifted number or a
-    negation, `distort_text`) instead, which the engine registers as a new
-    false claim with that content."""
+    """Channel noise: each understood claim is taken away distorted with
+    probability `p_misread`, seeded by (seed, reader, message): the reader
+    holds a distorted version of the claim's content (a shifted number or a
+    negation, `distort_text`) instead, which the engine registers as an
+    ordinary proposition the reader holds (D3). For untracked channels and
+    tests; email carries no misunderstanding (D4)."""
 
     def __init__(self, base: Reader | None = None, p_misread: float = 0.05, seed: int = 0) -> None:
         self.base = base or IdentityReader()
@@ -101,8 +115,8 @@ class NoisyReader:
         kept: list[str] = []
         for c in res.understood:
             if rng.random() < self.p:
-                sentence = claim_sentence(message.body, c)
-                res.misread.append((c, distort_text(sentence, rng) if sentence else "(as understood) " + _distort(c, rng)))
+                sentence = view.record_text(c)
+                res.other.append((c, distort_text(sentence, rng) if sentence else "(as understood) " + _distort(c, rng)))
             else:
                 kept.append(c)
         res.understood = kept
@@ -178,18 +192,18 @@ class LLMReader:
     """Recipient-side LLM reader (live mode).
 
     The model reads the message as its recipient sees it: subject plus the
-    message's own text with claim tags stripped (quoted history is not read,
-    as in the identity reader). It gets a shuffled list of candidate
-    statements, labelled S1..Sn: the claims whose tags the text carries
-    (their content comes from `ReaderView.tag_text`, the matching instrument;
-    the model never sees ids or tags) plus up to `n_decoys` claims the reader
-    already knows. It answers which statements the email states, which other
-    concrete facts it states, and the speech act.
-      understood = picked candidates that the text tags (only tagged claims
-                   can be acquired: the closed-world guarantee holds);
-      misread    = other facts (new false claims originating in this reading);
+    message's own text (quoted history is not read, as in the identity
+    reader). It gets a shuffled list of candidate statements, labelled
+    S1..Sn: the claims in the message's record (their content comes from
+    `ReaderView.record_text`; the model never sees ids) plus up to `n_decoys`
+    claims the reader already knows. It answers which statements the email
+    states, which other concrete facts it states, and the speech act.
+      understood = picked record claims;
+      other      = other facts the email states (ordinary propositions the
+                   reader now holds, D3);
       decoy picks are logged and acquire nothing (the reader already knew them);
-      tagged claims not picked are missed (not acquired).
+      record claims not picked are not acquired.
+    `conveys` runs the same reading neutrally at render time.
     Every call, with candidates and the parsed answer, is logged in `calls`."""
 
     name = "llm"
@@ -206,20 +220,19 @@ class LLMReader:
         self.calls: list[dict] = []
 
     def candidates(self, message: Message, view: ReaderView) -> list[tuple[str, str, bool]]:
-        own = unquoted(message.body)
-        tagged = [c for c in dict.fromkeys(ASSERT_MARK.findall(own)) if view.tag_text(c)]
+        recorded = [c for c in record_claims(message) if view.record_text(c)]
         rng = random.Random(f"{self.seed}:{view.agent_id}:{message.message_id}")
-        pool = sorted(c for c in view.known if c not in tagged and view.claim_text(c))
+        pool = sorted(c for c in view.known if c not in recorded and view.claim_text(c))
         decoys = rng.sample(pool, min(self.n_decoys, len(pool)))
-        cands = [(c, view.tag_text(c), True) for c in tagged] + [(c, view.claim_text(c), False) for c in decoys]
+        cands = [(c, view.record_text(c), True) for c in recorded] + [(c, view.claim_text(c), False) for c in decoys]
         rng.shuffle(cands)
         return cands
 
-    def prompt(self, message: Message, view: ReaderView, cands) -> str:
-        from simulator.slots.extractor import strip_markers
+    def prompt(self, subject: str, body: str, cands, *, recipient: bool = True) -> str:
         listing = "\n".join(f"S{i}. {text}" for i, (_c, text, _t) in enumerate(cands, 1)) or "(none)"
-        return ("You received the email below. Read it as its recipient would.\n\n"
-                f"Subject: {message.subject}\n\n{strip_markers(unquoted(message.body)).strip()}\n\n"
+        who = "Read it as its recipient would." if recipient else "Read it carefully."
+        return (f"You received the email below. {who}\n\n"
+                f"Subject: {subject}\n\n{unquoted(body).strip()}\n\n"
                 f"Statements:\n{listing}\n\n"
                 'Answer with JSON only: {"speech_act": one of inform|request|question|answer|propose|accept|'
                 'decline|acknowledge|social, "stated": [labels such as "S1" of the statements the email itself '
@@ -251,7 +264,7 @@ class LLMReader:
 
     def read(self, message: Message, view: ReaderView) -> ReadResult:
         cands = self.candidates(message, view)
-        prompt = self.prompt(message, view, cands)
+        prompt = self.prompt(message.subject, message.body, cands)
         res = self.chat(self.url, self.model, prompt, self.max_tokens, 0, no_think=self.no_think, temperature=0.0)
         data = self.parse(res.get("text") or "")
         picked = []
@@ -265,13 +278,37 @@ class LLMReader:
         # a model often repeats an offered statement under other_facts: that is not a new statement
         other = [x for x in other_all if not any(_restates(x, text) for _c, text, _t in cands)]
         act = data.get("speech_act") if data.get("speech_act") in self.ACTS else message.meta.get("speech_act")
-        own = unquoted(message.body)
         self.calls.append({"message_id": message.message_id, "reader": view.agent_id, "prompt": prompt,
                            "response": res, "parsed": bool(data),
-                           "candidates": [{"claim": c, "tagged": t} for c, _x, t in cands],
+                           "candidates": [{"claim": c, "recorded": t} for c, _x, t in cands],
                            "understood": understood, "decoy_picks": decoy_picks, "other_facts": other,
                            "other_facts_restating_candidates": [x for x in other_all if x not in other]})
-        return ReadResult(understood=understood, mentioned=list(dict.fromkeys(MENTION_MARK.findall(own))),
-                          inferred=_implied(understood, view), misread=[(None, x) for x in other],
+        return ReadResult(understood=understood, mentioned=record_refs(message),
+                          inferred=_implied(understood, view), other=[(None, x) for x in other],
                           perceived_act=act, task=message.meta.get("task"), meeting=message.meta.get("meeting"),
                           reader=self.name)
+
+    def conveys(self, subject: str, body: str, key: str, intended: list[tuple[str, str]],
+                decoys: list[tuple[str, str]] = ()) -> dict:
+        """Render-time reading (D4): does the text state every intended claim?
+        The same prompt, read neutrally, with the intended claims plus decoys
+        as candidates. Returns {"ok", "missing", "picked", "decoy_picks",
+        "other_facts", "parsed"}; an unparseable answer is not ok."""
+        rng = random.Random(f"{self.seed}:conveys:{key}")
+        cands = [(c, text, True) for c, text in intended] + [(c, text, False) for c, text in decoys]
+        rng.shuffle(cands)
+        prompt = self.prompt(subject, body, cands, recipient=False)
+        res = self.chat(self.url, self.model, prompt, self.max_tokens, 0, no_think=self.no_think, temperature=0.0)
+        data = self.parse(res.get("text") or "")
+        picked = []
+        for lab in data.get("stated") or []:
+            m = re.fullmatch(r"\s*S?(\d+)\s*", str(lab))
+            if m and 1 <= int(m.group(1)) <= len(cands):
+                picked.append(cands[int(m.group(1)) - 1])
+        got = {c for c, _t, rec in picked if rec}
+        missing = [c for c, _t in intended if c not in got]
+        out = {"ok": bool(data) and not missing, "missing": missing, "picked": sorted(got),
+               "decoy_picks": sorted({c for c, _t, rec in picked if not rec}),
+               "other_facts": [str(x) for x in (data.get("other_facts") or [])], "parsed": bool(data)}
+        self.calls.append({"key": key, "reader": "conveys", "prompt": prompt, "response": res, **out})
+        return out

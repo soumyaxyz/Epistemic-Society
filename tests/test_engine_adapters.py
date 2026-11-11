@@ -46,13 +46,16 @@ def fake_chat(texts):
 
 def test_llm_writer_prompt_carries_only_authorized_claims_and_output_is_audited():
     sim = world()
-    chat = fake_chat(["Hey Bob, heads up: the inspection is now Friday [#F1]. Talk soon, Alice"])
+    chat = fake_chat(["Hey Bob, heads up: the inspection is now Friday. Talk soon, Alice"])
     sim.writers["alice"] = LLMWriter("http://stub", chat=chat)
     out = send(sim, speech_act="inform", claims=("F1",))
     sim.run(until=20)
     msg = sim.messages[out["act"].message_id]
     assert msg.writer == "llm" and "inspection is now Friday" in msg.body
-    assert "F1" in chat.calls[0] and "F2" not in chat.calls[0] and "Q3 budget" not in chat.calls[0]
+    # D1: the prompt carries the claim's content, never an id or a tag; the record stays with the harness
+    assert "pipeline inspection moved to Friday" in chat.calls[0]
+    assert "[#" not in chat.calls[0] and "F1" not in chat.calls[0] and "Q3 budget" not in chat.calls[0]
+    assert msg.meta["claims"] == ["F1"] and "[#" not in msg.body
     assert sim.writers["alice"].calls  # LLM I/O log for replay
 
 
@@ -89,7 +92,7 @@ def reader_stub(answer):
     return chat
 
 
-def test_llm_reader_reads_stripped_text_maps_statements_and_registers_misreadings():
+def test_llm_reader_reads_real_text_and_other_statements_become_ordinary_propositions():
     sim = world()
     out = send(sim, speech_act="inform", claims=("F1",))
     sim.run(until=20)
@@ -100,8 +103,12 @@ def test_llm_reader_reads_stripped_text_maps_statements_and_registers_misreading
     sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
     sim.run(until=40)
     rec = out["act"].receptions["bob"]
-    assert rec.understood == ("F1",) and len(rec.misread) == 1
-    assert sim.world.claims[rec.misread[0]].content == "the inspection is cancelled"
+    # D3: what Bob took away is what he now holds; no misreading label, the extra statement is a proposition
+    assert rec.understood[0] == "F1" and len(rec.understood) == 2
+    other = sim.world.claims[rec.understood[1]]
+    assert other.content == "the inspection is cancelled" and other.kind != "misreading"
+    assert sim.ledger.knows("bob", rec.understood[1], 40)
+    assert not hasattr(rec, "misread")
     prompt = chat.calls[0]["prompt"]
     assert "[#" not in prompt and "F1" not in prompt  # tags and ids never reach the model
     assert "Q3 budget" not in prompt  # Bob knows nothing else, so there are no decoys
@@ -119,7 +126,7 @@ def test_llm_reader_decoys_acquire_nothing_and_unpicked_claims_are_missed():
     sim.run(until=40)
     assert not sim.ledger.knows("bob", "F1", 40)  # missed
     assert reader.calls[0]["decoy_picks"] == ["F2"] and reader.calls[0]["understood"] == []
-    assert {c["claim"]: c["tagged"] for c in reader.calls[0]["candidates"]} == {"F1": True, "F2": False}
+    assert {c["claim"]: c["recorded"] for c in reader.calls[0]["candidates"]} == {"F1": True, "F2": False}
 
 
 def test_llm_reader_cannot_acquire_claims_absent_from_the_text():
@@ -284,5 +291,6 @@ def test_llm_reader_drops_other_facts_that_restate_offered_statements():
     sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
     sim.run(until=40)
     rec = out["act"].receptions["bob"]
-    assert len(rec.misread) == 1 and sim.world.claims[rec.misread[0]].content == "The crane rental ends Monday"
+    extra = [c for c in rec.understood if c not in ("F1", "F2")]
+    assert len(extra) == 1 and sim.world.claims[extra[0]].content == "The crane rental ends Monday"
     assert len(reader.calls[0]["other_facts_restating_candidates"]) == 2

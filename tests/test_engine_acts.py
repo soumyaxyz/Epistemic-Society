@@ -40,9 +40,10 @@ def test_email_content_is_acquired_on_read_not_on_delivery():
     assert rec.source_artifact == act.message_id and rec.parents == (act.act_id,)
     assert act.receptions["bob"].understood == ("F1",)
     assert "F1" in sim.beliefs.B("bob", 70)
-    # the message text names the claim; the corpus body has headers and threading fields
+    # D1: the text is real (no tags) and states the claim; the harness keeps the record
     msg = sim.messages[act.message_id]
-    assert "[#F1]" in msg.body and msg.thread_id == msg.message_id
+    assert "[#" not in msg.body and "pipeline inspection moved to Friday" in msg.body
+    assert msg.meta["claims"] == ["F1"] and msg.thread_id == msg.message_id
 
 
 def test_unauthorized_act_is_rejected_logged_and_never_delivered():
@@ -116,7 +117,7 @@ def test_surface_audit_falls_back_to_certified_template_and_logs_attempts():
     assert sim.uar_report()["unsupported"] == 0
 
 
-def test_misreading_registers_a_false_claim_that_propagates_traceably():
+def test_distorted_reading_is_an_ordinary_proposition_that_propagates_traceably():
     sim = world()
     sim.readers["bob"] = NoisyReader(p_misread=1.0, seed=3)
     out = send(sim, 10, sender="alice", to=("bob",), speech_act="inform", claims=("F1",))
@@ -124,10 +125,12 @@ def test_misreading_registers_a_false_claim_that_propagates_traceably():
     sim.at(30, lambda: sim.read_message("bob", out["act"].message_id))
     sim.run(until=40)
     rec = out["act"].receptions["bob"]
-    assert rec.understood == () and len(rec.misread) == 1
-    bad = rec.misread[0]
-    assert sim.world.claims[bad].kind == "misreading" and not sim.world.holds(bad, 40)
+    # D3: Bob holds what he took away; no misreading label, no understood-vs-intended record
+    assert len(rec.understood) == 1 and rec.understood[0] != "F1"
+    bad = rec.understood[0]
+    assert sim.world.claims[bad].kind != "misreading" and not sim.world.holds(bad, 40)
     assert bad in sim.ledger.H("bob", 40) and bad not in sim.ledger.K_star("bob", 40, sim.world)
+    assert "misread" not in sim.read_log[-1] and "intended" not in sim.read_log[-1]
     # Bob can repeat what he understood: the gate authorizes it against his own H.
     fwd = send(sim, 50, sender="bob", to=("carol",), speech_act="inform", claims=(bad,))
     sim.run(until=60)

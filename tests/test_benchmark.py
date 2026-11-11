@@ -39,8 +39,11 @@ def items(ak):
 
 
 def test_noisy_reader_misreads_into_natural_language(corpus, ak):
-    mis = [c for c in ak.claims.values() if c.kind == "misreading"]
+    # D3: a distorted reading is an ordinary proposition the reader holds; it is identified post hoc by its
+    # provenance (it originated at a reading event), never by a stored misreading label
+    mis = [c for c in ak.claims.values() if c.from_reading]
     assert mis
+    assert all(c.kind != "misreading" for c in mis)
     assert all("(as understood)" not in c.content and "[" not in c.content for c in mis)
     assert all(c.true_at(c.t_from) is False for c in mis)
 
@@ -90,8 +93,8 @@ def test_strata_definitions(items, ak):
         elif i["stratum"] == "unread_change":
             assert not i["truth_acquired"]
             # the observer can see a delivery of the fact to the target
-            assert any(i["target"] in (*ak.messages[m].to, *ak.messages[m].cc) and i["claim_id"] in ak.messages[m].body
-                       for m in i["view_message_ids"])
+            assert any(i["target"] in (*ak.messages[m].to, *ak.messages[m].cc)
+                       and i["claim_id"] in ak.messages[m].own_asserted() for m in i["view_message_ids"])
         elif i["stratum"] == "known_visible":
             assert i["label"] == "KNEW" and i["world_true_at_t"]
         assert all(ak.messages[m].time <= t for m in i["view_message_ids"])

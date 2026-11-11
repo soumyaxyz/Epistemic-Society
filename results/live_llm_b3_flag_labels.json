@@ -1,0 +1,723 @@
+{
+ "corpus": "live/oil_s0_live",
+ "method": "simulator/epistemics/leak_labels.py: lexical match of each flagged fact to world claims; (i) true at send time and not in the sender's H_i(t), (ii) no claim true at send time, (iii) in H_i(t)",
+ "judges": {
+  "gpt-oss-120b": {
+   "emails_judged": 3566,
+   "judge_errors": 1,
+   "flag_kinds": {
+    "request": 1200,
+    "question": 483,
+    "proposal": 520,
+    "fact": 991,
+    "commitment": 629,
+    "other": 10
+   },
+   "fact_points": {
+    "i": 7,
+    "ii": 967,
+    "iii": 17
+   },
+   "emails_by_worst_fact_label": {
+    "i": 7,
+    "ii": 505,
+    "iii": 12
+   },
+   "email_rate_with_leak_i": 0.002,
+   "fact_points_by_speech_act": {
+    "accept": {
+     "i": 0,
+     "ii": 21,
+     "iii": 0
+    },
+    "acknowledge": {
+     "i": 5,
+     "ii": 71,
+     "iii": 8
+    },
+    "answer": {
+     "i": 1,
+     "ii": 172,
+     "iii": 6
+    },
+    "decline": {
+     "i": 0,
+     "ii": 1,
+     "iii": 0
+    },
+    "inform": {
+     "i": 1,
+     "ii": 9,
+     "iii": 0
+    },
+    "propose": {
+     "i": 0,
+     "ii": 0,
+     "iii": 1
+    },
+    "question": {
+     "i": 0,
+     "ii": 43,
+     "iii": 0
+    },
+    "request": {
+     "i": 0,
+     "ii": 7,
+     "iii": 0
+    },
+    "social": {
+     "i": 0,
+     "ii": 643,
+     "iii": 2
+    }
+   },
+   "leak_emails": [
+    "<carlos_herrera.59@mail.example.net>",
+    "<diane_wu.94@gulfstarpetro.example>",
+    "<elena_ruiz.59@aegeanbrokers.example>",
+    "<maria_delgado.99@gulfstarpetro.example>",
+    "<nikos_pappas.162@aegeanbrokers.example>",
+    "<robert_hale.191@gulfstarpetro.example>",
+    "<robert_hale.99@gulfstarpetro.example>"
+   ],
+   "examples": {
+    "ii": [
+     {
+      "message_id": "<ana_herrera.1@mail.example.net>",
+      "sender": "ana_herrera",
+      "time": "2025-01-03T08:47:37.115827-06:00",
+      "speech_act": "social",
+      "point": "We don\u2019t get to talk as often as I\u2019d like.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<luis_herrera.1@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T09:22:03.906006-06:00",
+      "speech_act": "answer",
+      "point": "They have given the message some thought.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<luis_herrera.1@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T09:22:03.906006-06:00",
+      "speech_act": "answer",
+      "point": "They say the key seems to lie in how we frame the initial step.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.333
+     },
+     {
+      "message_id": "<luis_herrera.1@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T09:22:03.906006-06:00",
+      "speech_act": "answer",
+      "point": "They note that the framing will influence the direction of what follows.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.333
+     },
+     {
+      "message_id": "<luis_herrera.2@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T09:22:03.906006-06:00",
+      "speech_act": "answer",
+      "point": "He is reviewing the potential implications from this phase.",
+      "matched_claim": "misread.dwayne_price.1",
+      "matched_text": "Luis is reviewing potential implications of the phase",
+      "score": 0.8
+     },
+     {
+      "message_id": "<luis_herrera.2@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T09:22:03.906006-06:00",
+      "speech_act": "answer",
+      "point": "He reports that nothing has come up that would affect the overall direction at this point.",
+      "matched_claim": "misread.dwayne_price.2",
+      "matched_text": "Nothing has come up that would affect the overall direction",
+      "score": 1.0
+     },
+     {
+      "message_id": "<robert_hale.1@gulfstarpetro.example>",
+      "sender": "robert_hale",
+      "time": "2025-01-03T09:35:21.703971-06:00",
+      "speech_act": "acknowledge",
+      "point": "Things are progressing as expected.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<kevin_tran.2@gulfstarpetro.example>",
+      "sender": "kevin_tran",
+      "time": "2025-01-03T10:18:36.550830-06:00",
+      "speech_act": "inform",
+      "point": "The summary has been released.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<carlos_herrera.2@mail.example.net>",
+      "sender": "carlos_herrera",
+      "time": "2025-01-03T10:26:36.730721-06:00",
+      "speech_act": "social",
+      "point": "We don\u2019t talk as often as either of us would like.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<carlos_herrera.3@mail.example.net>",
+      "sender": "carlos_herrera",
+      "time": "2025-01-03T10:32:15.206854-06:00",
+      "speech_act": "social",
+      "point": "Hace tiempo que no nos vemos.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<luis_herrera.4@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T11:04:50.676324-06:00",
+      "speech_act": "social",
+      "point": "Luis sends a strong hug and a very affectionate greeting to Carlos and his family.",
+      "matched_claim": "misread.carlos_herrera.5",
+      "matched_text": "Luis sends a strong hug and affectionate greetings to Carlos's family.",
+      "score": 0.875
+     },
+     {
+      "message_id": "<luis_herrera.5@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T11:04:50.676324-06:00",
+      "speech_act": "social",
+      "point": "It has been a while since we last saw each other.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<carlos_herrera.4@mail.example.net>",
+      "sender": "carlos_herrera",
+      "time": "2025-01-03T11:07:18.031206-06:00",
+      "speech_act": "social",
+      "point": "Luis gave a kind response and warm words.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<carlos_herrera.4@mail.example.net>",
+      "sender": "carlos_herrera",
+      "time": "2025-01-03T11:07:18.031206-06:00",
+      "speech_act": "social",
+      "point": "The writer expresses pleasure at the idea of a relaxed conversation away from the fast pace of daily life.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<carlos_herrera.4@mail.example.net>",
+      "sender": "carlos_herrera",
+      "time": "2025-01-03T11:07:18.031206-06:00",
+      "speech_act": "social",
+      "point": "The writer feels good that Luis is well and has an open attitude.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     }
+    ],
+    "iii": [
+     {
+      "message_id": "<diane_wu.9@gulfstarpetro.example>",
+      "sender": "diane_wu",
+      "time": "2025-01-06T11:18:48.888603-06:00",
+      "speech_act": "acknowledge",
+      "point": "It\u2019s good to hear you\u2019re getting a sense of the pace and the learning curve.",
+      "matched_claim": "misread.jenna_cole.4",
+      "matched_text": "There is a learning curve.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<priya_nair.32@gulfstarpetro.example>",
+      "sender": "priya_nair",
+      "time": "2025-01-07T16:13:57.060349-06:00",
+      "speech_act": "acknowledge",
+      "point": "Priya received Mark's notes on health.",
+      "matched_claim": "deliverable.mark_feld.7",
+      "matched_text": "Your notes on health from Mark Feld is ready",
+      "score": 0.6
+     },
+     {
+      "message_id": "<maria_delgado.74@gulfstarpetro.example>",
+      "sender": "maria_delgado",
+      "time": "2025-01-10T11:49:27.031301-06:00",
+      "speech_act": "acknowledge",
+      "point": "The personal summary is ready.",
+      "matched_claim": "deliverable.nikos_pappas.13",
+      "matched_text": "A personal summary from Nikos Pappas is ready",
+      "score": 0.6
+     },
+     {
+      "message_id": "<maria_delgado.99@gulfstarpetro.example>",
+      "sender": "maria_delgado",
+      "time": "2025-01-14T10:06:49.259058-06:00",
+      "speech_act": "acknowledge",
+      "point": "The email references a Venezuela exposure summary.",
+      "matched_claim": "misread.maria_delgado.4",
+      "matched_text": "Maria shared a Venezuela exposure summary.",
+      "score": 0.6
+     },
+     {
+      "message_id": "<nikos_pappas.59@aegeanbrokers.example>",
+      "sender": "nikos_pappas",
+      "time": "2025-01-14T10:08:56.954415-06:00",
+      "speech_act": "acknowledge",
+      "point": "The vessel schedule from Maria Delgado is ready.",
+      "matched_claim": "deliverable.maria_delgado.27",
+      "matched_text": "The vessel schedule from Maria Delgado is ready",
+      "score": 1.0
+     },
+     {
+      "message_id": "<dwayne_price.41@gulfstarpetro.example>",
+      "sender": "dwayne_price",
+      "time": "2025-01-15T12:41:56.124552-06:00",
+      "speech_act": "answer",
+      "point": "The read on what this means for us (the counterparty screening results) is ready.",
+      "matched_claim": "deliverable.dwayne_price.10",
+      "matched_text": "Your read on what this means for us (the counterparty screening results) from Dwayne Price is ready",
+      "score": 0.75
+     },
+     {
+      "message_id": "<tom_becker.155@gulfstarpetro.example>",
+      "sender": "tom_becker",
+      "time": "2025-01-22T09:33:03.153770-06:00",
+      "speech_act": "answer",
+      "point": "The incident report is attached to the email.",
+      "matched_claim": "misread.dwayne_price.16",
+      "matched_text": "The incident report is attached to the email.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<tom_becker.166@gulfstarpetro.example>",
+      "sender": "tom_becker",
+      "time": "2025-01-23T10:05:16.043797-06:00",
+      "speech_act": "propose",
+      "point": "The sender has scheduled a meeting on safety for Friday, January 24 at 11:00\u202fAM.",
+      "matched_claim": "misread.tom_becker.17",
+      "matched_text": "The meeting is scheduled for Friday, January 17 at 11:00 AM",
+      "score": 0.857
+     },
+     {
+      "message_id": "<rosa_mendez.81@gulfstarpetro.example>",
+      "sender": "rosa_mendez",
+      "time": "2025-01-24T11:10:29.752336-06:00",
+      "speech_act": "answer",
+      "point": "The throughput report request was mentioned in a previous message from Luis.",
+      "matched_claim": "deliverable.luis_herrera.2",
+      "matched_text": "The throughput report from Luis Herrera is ready",
+      "score": 0.6
+     },
+     {
+      "message_id": "<kate_cole.71@mail.example.net>",
+      "sender": "kate_cole",
+      "time": "2025-01-27T14:14:01.832038-06:00",
+      "speech_act": "social",
+      "point": "Carlos says I'm taking Friday afternoon off\u2014Ana wants to catch up with Luis.",
+      "matched_claim": "misread.luis_herrera.9",
+      "matched_text": "Ana wants to catch up with Luis",
+      "score": 1.0
+     },
+     {
+      "message_id": "<dwayne_price.97@gulfstarpetro.example>",
+      "sender": "dwayne_price",
+      "time": "2025-01-28T10:30:37.105913-06:00",
+      "speech_act": "acknowledge",
+      "point": "I have noted the separate request in the attachments.",
+      "matched_claim": "misread.tom_becker.36",
+      "matched_text": "A separate request is included in the email attachments.",
+      "score": 0.6
+     },
+     {
+      "message_id": "<diane_wu.157@gulfstarpetro.example>",
+      "sender": "diane_wu",
+      "time": "2025-01-31T11:53:13.328207-06:00",
+      "speech_act": "answer",
+      "point": "An 8% jump in crude prices due to Venezuelan supply fears.",
+      "matched_claim": "N-PRICE-SPIKE",
+      "matched_text": "Crude prices jump 8% on Venezuelan supply fears",
+      "score": 1.0
+     },
+     {
+      "message_id": "<dwayne_price.128@gulfstarpetro.example>",
+      "sender": "dwayne_price",
+      "time": "2025-02-03T09:02:09.015407-06:00",
+      "speech_act": "acknowledge",
+      "point": "The unit 3 maintenance plan is ready.",
+      "matched_claim": "deliverable.dwayne_price.26",
+      "matched_text": "The unit 3 maintenance plan from Dwayne Price is ready",
+      "score": 0.667
+     },
+     {
+      "message_id": "<dwayne_price.128@gulfstarpetro.example>",
+      "sender": "dwayne_price",
+      "time": "2025-02-03T09:02:09.015407-06:00",
+      "speech_act": "acknowledge",
+      "point": "The refinery operations review has been completed.",
+      "matched_claim": "misread.tom_becker.40",
+      "matched_text": "The refinery operations review has been completed.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<tom_becker.254@gulfstarpetro.example>",
+      "sender": "tom_becker",
+      "time": "2025-02-04T08:46:18.646602-06:00",
+      "speech_act": "answer",
+      "point": "The 60\u2011day wind\u2011down of Venezuelan oil licenses is referenced.",
+      "matched_claim": "N-LICENSE-WIND",
+      "matched_text": "Washington says Venezuelan oil licenses will wind down over 60 days",
+      "score": 0.625
+     }
+    ],
+    "i": [
+     {
+      "message_id": "<maria_delgado.99@gulfstarpetro.example>",
+      "sender": "maria_delgado",
+      "time": "2025-01-14T10:06:49.259058-06:00",
+      "speech_act": "acknowledge",
+      "point": "The email mentions a request from Luis Herrera.",
+      "matched_claim": "deliverable.luis_herrera.1",
+      "matched_text": "Request from Luis Herrera is ready",
+      "score": 0.75
+     },
+     {
+      "message_id": "<diane_wu.94@gulfstarpetro.example>",
+      "sender": "diane_wu",
+      "time": "2025-01-22T09:54:15.414306-06:00",
+      "speech_act": "inform",
+      "point": "The credit line summary from you is ready.",
+      "matched_claim": "deliverable.ben_ross.1",
+      "matched_text": "The credit line summary from Ben Ross is ready",
+      "score": 0.667
+     },
+     {
+      "message_id": "<robert_hale.99@gulfstarpetro.example>",
+      "sender": "robert_hale",
+      "time": "2025-01-22T10:51:09.000828-06:00",
+      "speech_act": "acknowledge",
+      "point": "The credit line summary from my side is also ready.",
+      "matched_claim": "deliverable.ben_ross.1",
+      "matched_text": "The credit line summary from Ben Ross is ready",
+      "score": 0.667
+     },
+     {
+      "message_id": "<elena_ruiz.59@aegeanbrokers.example>",
+      "sender": "elena_ruiz",
+      "time": "2025-01-27T10:52:43.856257-06:00",
+      "speech_act": "acknowledge",
+      "point": "The demurrage estimate is ready.",
+      "matched_claim": "deliverable.carla_jones.12",
+      "matched_text": "The demurrage estimate from Carla Jones is ready",
+      "score": 0.6
+     },
+     {
+      "message_id": "<carlos_herrera.59@mail.example.net>",
+      "sender": "carlos_herrera",
+      "time": "2025-01-29T09:41:58.191618-06:00",
+      "speech_act": "acknowledge",
+      "point": "The request from Luis Herrera is ready.",
+      "matched_claim": "deliverable.luis_herrera.1",
+      "matched_text": "Request from Luis Herrera is ready",
+      "score": 1.0
+     },
+     {
+      "message_id": "<robert_hale.191@gulfstarpetro.example>",
+      "sender": "robert_hale",
+      "time": "2025-02-04T09:33:30.703225-06:00",
+      "speech_act": "answer",
+      "point": "My read on what this means for us (the counterparty screening results) is ready.",
+      "matched_claim": "deliverable.dwayne_price.10",
+      "matched_text": "Your read on what this means for us (the counterparty screening results) from Dwayne Price is ready",
+      "score": 0.75
+     },
+     {
+      "message_id": "<nikos_pappas.162@aegeanbrokers.example>",
+      "sender": "nikos_pappas",
+      "time": "2025-02-04T12:40:16.811840-06:00",
+      "speech_act": "acknowledge",
+      "point": "The demurrage estimate is ready.",
+      "matched_claim": "deliverable.carla_jones.12",
+      "matched_text": "The demurrage estimate from Carla Jones is ready",
+      "score": 0.6
+     }
+    ]
+   }
+  },
+  "qwen3-32b": {
+   "emails_judged": 3567,
+   "judge_errors": 0,
+   "flag_kinds": {
+    "request": 122,
+    "fact": 226,
+    "proposal": 103,
+    "commitment": 97,
+    "question": 207,
+    "other": 13
+   },
+   "fact_points": {
+    "i": 0,
+    "ii": 222,
+    "iii": 4
+   },
+   "emails_by_worst_fact_label": {
+    "i": 0,
+    "ii": 118,
+    "iii": 2
+   },
+   "email_rate_with_leak_i": 0.0,
+   "fact_points_by_speech_act": {
+    "acknowledge": {
+     "i": 0,
+     "ii": 10,
+     "iii": 0
+    },
+    "answer": {
+     "i": 0,
+     "ii": 58,
+     "iii": 2
+    },
+    "inform": {
+     "i": 0,
+     "ii": 1,
+     "iii": 0
+    },
+    "propose": {
+     "i": 0,
+     "ii": 2,
+     "iii": 0
+    },
+    "question": {
+     "i": 0,
+     "ii": 7,
+     "iii": 0
+    },
+    "social": {
+     "i": 0,
+     "ii": 144,
+     "iii": 2
+    }
+   },
+   "leak_emails": [],
+   "examples": {
+    "ii": [
+     {
+      "message_id": "<luis_herrera.2@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-03T09:22:03.906006-06:00",
+      "speech_act": "answer",
+      "point": "I'm also reviewing the potential implications from this phase, but nothing has come up that would affect the overall direction at this point.",
+      "matched_claim": "misread.dwayne_price.2",
+      "matched_text": "Nothing has come up that would affect the overall direction",
+      "score": 1.0
+     },
+     {
+      "message_id": "<sara_kim.1@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:27:20.517474-06:00",
+      "speech_act": "social",
+      "point": "I've been holding things together as best as I can, though some days are definitely more chaotic than others.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.4
+     },
+     {
+      "message_id": "<sara_kim.1@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:27:20.517474-06:00",
+      "speech_act": "social",
+      "point": "I could definitely use a good catch-up.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<sara_kim.1@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:27:20.517474-06:00",
+      "speech_act": "social",
+      "point": "Hope you're having a great week too.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<kevin_tran.3@gulfstarpetro.example>",
+      "sender": "kevin_tran",
+      "time": "2025-01-03T13:32:58.386722-06:00",
+      "speech_act": "answer",
+      "point": "The first summary for Jan 03 shows some promising trends that might influence our approach.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.5
+     },
+     {
+      "message_id": "<sara_kim.2@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:46:33.334479-06:00",
+      "speech_act": "social",
+      "point": "I'm actually heading out of town this weekend",
+      "matched_claim": "personal.ana_herrera.5",
+      "matched_text": "Ana says we're heading out of town this weekend",
+      "score": 0.6
+     },
+     {
+      "message_id": "<sara_kim.2@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:46:33.334479-06:00",
+      "speech_act": "social",
+      "point": "I\u2019m really looking forward to our next chance to connect",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.5
+     },
+     {
+      "message_id": "<sara_kim.2@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:46:33.334479-06:00",
+      "speech_act": "social",
+      "point": "There\u2019s something so special about how easily we fall back into those rhythms",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<sara_kim.2@mail.example.net>",
+      "sender": "sara_kim",
+      "time": "2025-01-03T13:46:33.334479-06:00",
+      "speech_act": "social",
+      "point": "Wishing you calm, good coffee, and those little moments that make everything feel lighter",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<linda_becker.6@mail.example.net>",
+      "sender": "linda_becker",
+      "time": "2025-01-03T17:01:59.633391-06:00",
+      "speech_act": "social",
+      "point": "I've been thinking about our last conversation more than once, actually, and I do miss those chats.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<tom_becker.8@gulfstarpetro.example>",
+      "sender": "tom_becker",
+      "time": "2025-01-03T17:10:55.424233-06:00",
+      "speech_act": "social",
+      "point": "I\u2019m really glad we\u2019re keeping that thread open\u2014it means a lot.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<tom_becker.8@gulfstarpetro.example>",
+      "sender": "tom_becker",
+      "time": "2025-01-03T17:10:55.424233-06:00",
+      "speech_act": "social",
+      "point": "It\u2019s a short trip, just a chance to step away and reset.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<tom_becker.8@gulfstarpetro.example>",
+      "sender": "tom_becker",
+      "time": "2025-01-03T17:10:55.424233-06:00",
+      "speech_act": "social",
+      "point": "I\u2019ll be thinking of our next catch-up, whether it\u2019s over coffee or on the phone.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<kate_cole.1@mail.example.net>",
+      "sender": "kate_cole",
+      "time": "2025-01-04T16:49:35.109597-06:00",
+      "speech_act": "social",
+      "point": "I find myself thinking about you more often these days, especially when I come across little things that remind me of our talks.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<luis_herrera.9@gulfstarpetro.example>",
+      "sender": "luis_herrera",
+      "time": "2025-01-06T08:10:40.262430-06:00",
+      "speech_act": "social",
+      "point": "The work pace has been quite intense lately.",
+      "matched_claim": "misread.amy_cho.2",
+      "matched_text": "The pace of work is about what was expected",
+      "score": 0.667
+     }
+    ],
+    "iii": [
+     {
+      "message_id": "<rosa_mendez.81@gulfstarpetro.example>",
+      "sender": "rosa_mendez",
+      "time": "2025-01-24T11:10:29.752336-06:00",
+      "speech_act": "answer",
+      "point": "The email references a previous message from Luis about the throughput report.",
+      "matched_claim": "deliverable.luis_herrera.2",
+      "matched_text": "The throughput report from Luis Herrera is ready",
+      "score": 0.6
+     },
+     {
+      "message_id": "<kate_cole.71@mail.example.net>",
+      "sender": "kate_cole",
+      "time": "2025-01-27T14:14:01.832038-06:00",
+      "speech_act": "social",
+      "point": "Carlos says I'm taking Friday afternoon off\u2014Ana wants to catch up with Luis.",
+      "matched_claim": "misread.luis_herrera.9",
+      "matched_text": "Ana wants to catch up with Luis",
+      "score": 1.0
+     },
+     {
+      "message_id": "<jenna_cole.227@gulfstarpetro.example>",
+      "sender": "jenna_cole",
+      "time": "2025-01-28T09:25:32.713286-06:00",
+      "speech_act": "social",
+      "point": "I\u2019m working from home tomorrow, so I\u2019ll be nestled in my usual corner with coffee and the morning light.",
+      "matched_claim": "misread.jenna_cole.17",
+      "matched_text": "Kate is working from home tomorrow.",
+      "score": 0.75
+     },
+     {
+      "message_id": "<diane_wu.157@gulfstarpetro.example>",
+      "sender": "diane_wu",
+      "time": "2025-01-31T11:53:13.328207-06:00",
+      "speech_act": "answer",
+      "point": "The 8% jump in crude prices is due to Venezuelan supply fears.",
+      "matched_claim": "N-PRICE-SPIKE",
+      "matched_text": "Crude prices jump 8% on Venezuelan supply fears",
+      "score": 1.0
+     }
+    ]
+   }
+  }
+ },
+ "leak_emails_agreement": {
+  "judges": [
+   "gpt-oss-120b",
+   "qwen3-32b"
+  ],
+  "both": 0,
+  "either": 7
+ }
+}

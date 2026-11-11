@@ -107,6 +107,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     install_channels(sim)
     if not st.get("chat", True):
         del sim.channels["chat"]
+    if st.get("news"):  # D9: news-habit, media-lag and word-of-mouth distribution parameters
+        sim.channels["news"].params.update(st["news"])
     sim.validator.register_policy("automated", "assertion", evidence_only_policy)
 
     tax_topics = (spec.get("taxonomy") or {}).get("topics", {})
@@ -164,7 +166,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                          traits=traits, style=a.get("style", "neutral"), ties_places=tuple(a.get("ties_places", ())),
                          tracked=bool(a.get("tracked")), intent_mix=a.get("intent_mix") or dict(DEFAULT_INTENT_MIX),
                          nouns={**nouns, **(a.get("nouns") or {})}, group=gid,
-                         weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"))
+                         weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"),
+                         activity=a.get("activity"))
         if not a.get("concerns"):
             used.append("concerns")
         if not a.get("intent_mix"):

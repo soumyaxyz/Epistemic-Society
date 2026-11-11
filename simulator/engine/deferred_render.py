@@ -13,13 +13,14 @@ Messages from senders without the LLM writer keep the template but are
 re-rendered when the message they quote changed. With a deterministic chat,
 the result is byte-identical to the sequential run (tests/test_deferred_render.py).
 
-One gate rule is stricter than the sequential gate: an LLM attempt must carry
-exactly the claim and mention tags the simulated text carried in its own
-(unquoted) part, because the reader acted on those tags. The sequential gate
-lets an attempt omit an authorized claim (the reader then never acquires it);
-here that attempt is regenerated (`attempts` tries, default the run's
-max_regenerations + 1; concurrency makes more tries cheap), and the template
-is the fallback.
+Email text carries no claim tags (D1). During the simulation the identity
+reader acquired each message's recorded claims, so the LLM text must state
+all of them: with a conveyance reader set (sim.conveyance_reader, D4), every
+LLM attempt passes Simulation.conveyance_check, and an attempt that misses a
+recorded claim is regenerated (`attempts` tries, default the run's
+max_regenerations + 1; concurrency makes more tries cheap), with the template
+as the fallback. Without a conveyance reader, attempts are logged with
+"conveys": None (unchecked).
 
 With a LeakJudge set (sim.leak_judge, --sendtime-audit), every LLM attempt
 also passes Simulation.closed_world_check against the sender's evidence
@@ -35,14 +36,7 @@ import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-from simulator.slots import reader as _reader
 from simulator.slots.extractor import audit
-
-
-def _read_tags(body: str) -> tuple[tuple[str, ...], frozenset[str]]:
-    """The claim tags a rule-mode reader takes from a message's own text: asserted (in order) and mentioned."""
-    own = _reader.unquoted(body)
-    return tuple(dict.fromkeys(_reader.ASSERT_MARK.findall(own))), frozenset(_reader.MENTION_MARK.findall(own))
 
 
 def _depths(sim) -> dict[str, int]:
@@ -85,17 +79,17 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
         msg = sim.messages[mid]
         act, parent, fwd = contexts(msg)
         allowed_assert, allowed_mention = set(act.claims), set(act.refs)
-        want = _read_tags(msg.body)  # what the reader took from the simulated (template) text
         attempts, avoid = [], []
         for attempt in range(n_attempts):
             r = writer.render(sim._render_context(act, attempt, parent, fwd, tuple(avoid)))
             verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)
-            complete = _read_tags(r.body) == want
-            if complete:  # the stricter tag rule first; the send-time check then runs as in _send_email
-                verdict = sim.gate_attempt(act, r, verdict, msg.date, attempt=attempt, mode="deferred")
-            attempts.append({"writer": r.writer, "attempt": attempt, **verdict, "complete": complete})
+            if not (r.body or "").strip():
+                verdict = {**verdict, "ok": False, "empty": True}
+            verdict = sim.conveyance_check(act, r, verdict)
+            verdict = sim.gate_attempt(act, r, verdict, msg.date, attempt=attempt, mode="deferred")
+            attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
             avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
-            if verdict["ok"] and complete:
+            if verdict["ok"]:
                 return mid, r, attempts, "committed"
         r = sim.certified_writer.render(sim._render_context(act, 0, parent, fwd))
         verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)

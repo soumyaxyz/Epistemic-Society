@@ -47,6 +47,48 @@ DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", 
 CC_INTENTS = {"routine_request", "fyi", "status_update", "coordinate", "question", "inform", "deliver"}
 # new-mail intents whose handler fixes the recipients; a calibrated To distribution tops them up
 TOPUP_INTENTS = {"social", "status_update", "task_done", "inform", "coordinate"}
+
+
+class Activity:
+    """A person's smooth activity level in [0, 1] (calibration.sample_activity).
+
+    The level at local time t is the person's own 7x24 send shape, read at t
+    minus their personal shift and that day's sampled shift (linear between
+    hourly cells, wrapping around the week), times their weekend multiplier
+    on Saturday and Sunday, divided by their weekday peak. No window and no
+    edge: at each check-in the agent is in working mode with probability
+    equal to the level, so acting is priority times activity in expectation."""
+
+    def __init__(self, spec: dict, key: str) -> None:
+        shape = [float(x) for x in spec["shape"]]
+        peak = max(shape[:120]) or 1.0
+        self.lvl = [x / peak for x in shape]
+        self.shift = float(spec.get("shift_h", 0.0))
+        self.day_sd = float(spec.get("day_sd", 0.0))
+        self.wm = float(spec.get("weekend_mult", 1.0))
+        self.busy_sigma = float(spec.get("busy_sigma", 0.0))
+        self.key = key
+        self._days: dict = {}
+
+    def _day(self, d) -> tuple[float, float]:
+        """That day's time shift ~ Normal(0, day_sd) and busyness ~ LogNormal with mean 1."""
+        hit = self._days.get(d)
+        if hit is None:
+            r = random.Random(f"{self.key}:{d.isoformat()}")
+            s = r.gauss(0.0, self.day_sd) if self.day_sd > 0 else 0.0
+            b = math.exp(r.gauss(-self.busy_sigma ** 2 / 2.0, self.busy_sigma)) if self.busy_sigma > 0 else 1.0
+            hit = self._days[d] = (s, b)
+        return hit
+
+    def level(self, local) -> float:
+        s, busy = self._day(local.date())
+        h = local.weekday() * 24 + local.hour + local.minute / 60.0 - self.shift - s - 0.5
+        i = math.floor(h)
+        f = h - i
+        v = (1.0 - f) * self.lvl[i % 168] + f * self.lvl[(i + 1) % 168]
+        if local.weekday() >= 5:
+            v *= self.wm
+        return min(1.0, max(0.0, v * busy))
 PERSONAL_PLANS = ["I'm taking Friday afternoon off", "I'll be out at a dentist appointment Tuesday morning",
                   "we're heading out of town this weekend", "I'm working from home tomorrow",
                   "I'm coaching my kid's soccer game Saturday", "I'm finally repainting the kitchen this weekend"]
@@ -83,7 +125,12 @@ class AgentRuntime:
         self.id = profile.agent_id
         self.decision = decision or RuleDecision()
         self.rng = random.Random(f"{sim.run_seed}:life:{self.id}")
-        self.baseline = WeeklyBaseline.from_schedule(profile.schedule, profile.traits.responsiveness)
+        if profile.weekly_rates is not None:  # calibrated 7x24 shape (simulator/scenario/calibration.py)
+            self.baseline = WeeklyBaseline([[x * profile.traits.responsiveness for x in row]
+                                            for row in profile.weekly_rates])
+        else:
+            self.baseline = WeeklyBaseline.from_schedule(profile.schedule, profile.traits.responsiveness)
+        self.activity = Activity(profile.activity, f"{sim.run_seed}:activity:{self.id}") if profile.activity else None
         self.hawkes, self.h_alpha, self.h_beta = hawkes, hawkes_alpha, hawkes_beta_min
         self.intents: list[Intent] = []
         self.deferred: dict[str, float] = {}
@@ -105,6 +152,16 @@ class AgentRuntime:
     def mode(self, t: float) -> str:
         return self.p.schedule.mode(self.sim.calendar, t)
 
+    def act_mode(self, t: float) -> str:
+        """The mode this agent acts in now. With a sampled activity: working
+        with probability equal to the activity level, otherwise off hours;
+        unavailable periods (vacation, travel) are scenario facts and stay.
+        Without one: the schedule's mode."""
+        if self.activity is None or self.p.schedule.unavailable_reason(t) is not None:
+            return self.mode(t)
+        lvl = self.activity.level(self.sim.calendar.local(t, self.p.schedule.tz))
+        return "working" if self.rng.random() < lvl else "off_hours"
+
     def rate(self, t: float) -> float:
         """Check-ins per hour at t: weekly baseline in local time, holidays
         and unavailable periods applied, times a stress boost after a recent
@@ -114,6 +171,8 @@ class AgentRuntime:
         r = self.baseline.rate(local)
         if self.p.schedule.unavailable_reason(t) is not None:
             r = BASE_RATES["unavailable"] * self.p.traits.responsiveness
+        elif local.date() in cal.holidays and self.p.weekly_rates is not None:
+            r = self.baseline.rates[6][local.hour]  # a holiday runs at the Sunday rate
         elif local.date() in cal.holidays and r == BASE_RATES["working"] * self.p.traits.responsiveness:
             r = BASE_RATES["off_hours"] * self.p.traits.responsiveness
         imp, t_imp = self.recent_impact
@@ -182,7 +241,7 @@ class AgentRuntime:
                 if c.kind == "appointment" and c.deadline is not None and 0 <= c.deadline - t <= 3 * 1440:
                     self.intents.append(Intent("cancel", t, clip(imp + 0.1), c.topics, "personal",
                                                data={"commitment": c.commitment_id}))
-        mode = self.mode(t)
+        mode = self.act_mode(t)
         if imp >= PRIORS["interrupt"][mode] and mode != "working":
             self.interrupt(f"impact {imp:.2f} from {rec.fact_id}")
 
@@ -293,7 +352,7 @@ class AgentRuntime:
 
     def check_in(self) -> None:
         sim, t = self.sim, self.sim.env.now
-        mode = self.mode(t)
+        mode = self.act_mode(t)
         since = 0.0 if self.last_checkin is None else t - self.last_checkin
         for name in ("news", "records"):
             ch = sim.channels.get(name)
@@ -417,6 +476,20 @@ class AgentRuntime:
             return
         if res.perceived_act in OBLIGATING_ACTS or res.perceived_act == "propose":
             new = [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") == msg.message_id]
+            if new and getattr(self.decision, "gate", False):
+                # calibrated reply rate: whether this question/request/invitation gets an emailed answer at all
+                act = self.sim.acts[msg.act_id]
+                s = self.state(item_kind="mail", speech_act=res.perceived_act, sender=msg.sender,
+                               n_recipients=len(act.to) + len(act.cc), is_to=self.id in act.to,
+                               status="reply" if act.in_reply_to else ("forward" if act.forward_of else "new"),
+                               t=t, mode=mode, item=item, topics=act.topics, category=act.category, sent_at=act.t)
+                if self.rng.random() >= self.decision.respond(s).p:
+                    for c in new:
+                        if c.kind == "rsvp":
+                            self._silent_rsvp(c)
+                        else:
+                            self.sim.complete_commitment(c, f"unanswered.{self.id}", outcome="unanswered")
+                    return
             for c in new:
                 self._C = self.sim.commitments.C(self.id, t)
                 ci = self._commitment_item(c, t)
@@ -427,11 +500,14 @@ class AgentRuntime:
 
     def state(self, *, item_kind: str, speech_act: str | None, sender: str | None, n_recipients: int, is_to: bool,
               status: str, t: float, mode: str, item: Item | None = None, topics=(), category="routine",
-              severity: float = 0.0, n_claims: int = 0, forward_candidates: int = 0) -> DecisionState:
-        local = self.sim.calendar.local(t, self.p.schedule.tz)
+              severity: float = 0.0, n_claims: int = 0, forward_candidates: int = 0,
+              sent_at: float | None = None) -> DecisionState:
+        # hour/weekday describe the message (its send time) when there is one, as in the corpus labels
+        local = self.sim.calendar.local(t if sent_at is None else sent_at, self.p.schedule.tz)
         sp = self.sim.profiles.get(sender) if sender else None
         return DecisionState(
-            agent_id=self.id, role=self.p.role, archetype=self.p.style, item_kind=item_kind, speech_act=speech_act,
+            agent_id=self.id, role=self.p.role, archetype=self.p.archetype or self.p.style, item_kind=item_kind,
+            speech_act=speech_act,
             sender=sender, sender_role=sp.role if sp else ("automated" if sender else None),
             n_recipients=n_recipients, is_to=is_to, status=status, hour=local.hour, weekday=local.weekday(),
             mode=mode, priority=item.prio if item else 0.0, importance=item.importance if item else 0.0,
@@ -468,7 +544,8 @@ class AgentRuntime:
                        n_recipients=len(msg.to) + len(msg.cc), is_to=self.id in msg.to,
                        status="reply" if act.in_reply_to else ("forward" if act.forward_of else "new"),
                        t=t, mode=mode, item=item, topics=topics, category=cat,
-                       severity=self._severity(understood), n_claims=len(understood), forward_candidates=len(fwd))
+                       severity=self._severity(understood), n_claims=len(understood), forward_candidates=len(fwd),
+                       sent_at=act.t)
         d = self.decision.respond(s)
         if d.action == "ignore" or self.rng.random() >= d.p:
             return
@@ -548,6 +625,16 @@ class AgentRuntime:
             sim.complete_commitment(c, f"appointment.{self.id}")
         else:
             sim.complete_commitment(c, f"handled.{self.id}")
+
+    def _silent_rsvp(self, c) -> None:
+        """Answer a meeting invitation in the calendar without an email
+        (the gated, unanswered branch): attendance follows availability."""
+        m = c.data.get("meeting") or {}
+        start = m.get("start")
+        ok = start is not None and self.mode(start) == "working"
+        if ok and "meeting" in self.sim.channels:
+            self.sim.channels["meeting"].rsvp(self.sim, m.get("meeting_id"), self.id, True)
+        self.sim.complete_commitment(c, f"rsvp_silent.{self.id}", outcome="accept" if ok else "decline")
 
     def _follow_up(self, c, t: float) -> None:
         if c.resolved_at is not None:  # answered (or abandoned) since the follow-up item was queued
@@ -649,12 +736,20 @@ class AgentRuntime:
         ch = self.rng.choices(list(probs), list(probs.values()))[0]
         return ch if ch == "email" or ch in sim.channels else "email"
 
+    def _n_to(self, default):
+        """To count of a new message: the calibrated distribution when the
+        profile has one, else the hand-set count (`default`, maybe a callable)."""
+        d = self.p.traits.n_to_dist
+        if not d:
+            return default() if callable(default) else default
+        return self.rng.choices(range(1, len(d) + 1), d)[0]
+
     def _run_intent(self, it: Intent, t: float, mode: str) -> None:
         sim, kind = self.sim, it.kind
         topic = it.topics[0] if it.topics else None
         if kind == "routine_request":
-            to = self._choose(kind, "routine", it.topics, 1, ("colleague", "report", "manager", "client", "vendor"),
-                              t, mode)
+            to = self._choose(kind, "routine", it.topics, self._n_to(1),
+                              ("colleague", "report", "manager", "client", "vendor"), t, mode)
             if to:
                 due = self._due_in_days(t, self.rng.choice([1, 2, 3]))
                 self.send(to, "request", topics=it.topics, task={"noun": self._noun(topic), "due": due,
@@ -666,7 +761,8 @@ class AgentRuntime:
                 claims = self.select_claims((), t, k=1, recent_min=2 * 1440)
             if claims:
                 cl = sim.world.claims[claims[0]]
-                to = self._choose(kind, cl.category, cl.topics, self.rng.choice([1, 1, 2]), t=t, mode=mode)
+                to = self._choose(kind, cl.category, cl.topics, self._n_to(lambda: self.rng.choice([1, 1, 2])),
+                                  t=t, mode=mode)
                 to = [a for a in to if sim.ledger.provenance(self.id, claims[0]).source_agent != a
                       and a not in self.told.get(claims[0], set())]
                 if to:
@@ -675,7 +771,7 @@ class AgentRuntime:
                                                                     sender=None, n_recipients=len(to), is_to=True,
                                                                     status="new", t=t, mode=mode), to))
         elif kind in ("question", "chat_ping"):
-            to = self._choose(kind, "routine", it.topics, 1, t=t, mode=mode)
+            to = self._choose(kind, "routine", it.topics, self._n_to(1) if kind == "question" else 1, t=t, mode=mode)
             if to:
                 ch = "chat" if kind == "chat_ping" and "chat" in sim.channels else "email"
                 self.send(to, "question", topics=it.topics, intent=kind, channel=ch)
@@ -761,7 +857,12 @@ class AgentRuntime:
                 and cc_ok and self.rng.random() < self.p.traits.cc_rate):
             cands = [o for o, r in self.p.relationships.items() if r.type in ("manager", "colleague", "report")
                      and o not in to and o in self.sim.mailboxes and self.p.relevance(o, category) >= 0.2]
-            if cands:
+            ncc = self.p.traits.n_cc_dist
+            if cands and ncc:  # calibrated Cc count
+                k = min(self.rng.choices(range(1, len(ncc) + 1), ncc)[0], len(cands))
+                ranked = sorted(cands, key=lambda o: (-self.p.relevance(o, category), o))
+                cc = tuple(ranked[:max(k, 1)])
+            elif cands:
                 if self.p.manager in cands and self.rng.random() < 0.5:
                     cc = (self.p.manager,)
                 else:

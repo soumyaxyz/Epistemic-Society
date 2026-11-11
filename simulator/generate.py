@@ -86,6 +86,23 @@ def make_leak_judge(a, sim):
     return judge
 
 
+def make_conveyance_reader(a, sim):
+    """D4: attach the render-time conveyance reader (an instruction model that reads each LLM-written
+    email and confirms it states every intended claim; the writer rewrites otherwise)."""
+    from simulator.slots.reader import LLMReader
+    if a.llm_cache:
+        from simulator.slots.llm_cache import CachedChat
+        from simulator.evaluation.writer_grid import chat as live_chat
+        chat = CachedChat(a.llm_cache, None if a.replay else live_chat, replay_only=a.replay, raise_on_error=True)
+    else:
+        from simulator.slots.llm_cache import strict
+        from simulator.evaluation.writer_grid import chat as live_chat
+        chat = strict(live_chat)
+    sim.conveyance_reader = LLMReader(a.conveyance_url, a.conveyance_model or a.llm_model, chat=chat,
+                                      no_think=True, seed=a.seed)
+    return sim.conveyance_reader
+
+
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser(prog="python -m simulator.generate")
     ap.add_argument("scenario", type=Path)
@@ -118,9 +135,13 @@ def main(argv: list[str] | None = None) -> dict:
                     help="regenerations after a failed gate or send-time check before the template fallback")
     ap.add_argument("--audit-allow-supported", action="store_true",
                     help="let a point the sender has evidence for, but the act did not authorize, pass (label iii)")
+    ap.add_argument("--conveyance-url", default=None,
+                    help="OpenAI-compatible endpoint of the render-time conveyance reader (D4): every LLM-written "
+                         "email must state its intended claims or the writer rewrites; without it, unchecked")
+    ap.add_argument("--conveyance-model", default=None, help="conveyance-reader model (an instruction model)")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
-    ap.add_argument("--keep-tags", action="store_true", help="keep [#claim] tags in exported mailbox bodies")
+    ap.add_argument("--keep-tags", action="store_true", help="no effect: email text carries no tags (D1)")
     ap.add_argument("--no-index", action="store_true", help="do not append to results/runs/index.jsonl")
     ap.add_argument("--calibration", default=None,
                     help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
@@ -150,6 +171,7 @@ def main(argv: list[str] | None = None) -> dict:
             slots.pop("lofi_writer", None)
         res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
         judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
+        conveyance = make_conveyance_reader(a, res.sim) if a.conveyance_url else None
         from simulator.agents.profile import AUTHOR_PRIORS
         from simulator.engine.priority import PRIORS
         from simulator.scenario.schema import AUTHOR_PRIORS as SCEN_PRIORS
@@ -169,7 +191,7 @@ def main(argv: list[str] | None = None) -> dict:
         llm_logs = []
         seen_slots = set()
         for slot in (*res.sim.writers.values(), *res.sim.readers.values(), *([deferred] if deferred else []),
-                     *([judge] if judge is not None else [])):
+                     *([judge] if judge is not None else []), *([conveyance] if conveyance is not None else [])):
             if id(slot) not in seen_slots:  # one slot instance is shared by every agent
                 seen_slots.add(id(slot))
                 llm_logs.extend(getattr(slot, "calls", []))
@@ -185,7 +207,7 @@ def main(argv: list[str] | None = None) -> dict:
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))
         run.metrics = {k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s",
-                                             "missed_deadlines", "misreadings", "fidelity", "lofi",
+                                             "missed_deadlines", "fidelity", "lofi",
                                              "sendtime_audit")}
         run.notes["seed"] = a.seed
         if res.spec.get("calibration"):
