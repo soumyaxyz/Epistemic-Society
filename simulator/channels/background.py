@@ -296,14 +296,31 @@ class MeetingChannel(_Channel):
 # public events spreads (media vs interpersonal first source by event importance), never from Enron.
 NEWS_PRIORS = {
     "habit_mean": 0.5, "habit_conc": 4.0,      # person's news habit ~ Beta(mean, concentration)
-    "lag_median_min": 240.0, "lag_median_severe_min": 30.0, "lag_sigma": 1.0,   # media lag ~ LogNormal
-    "tell_p": 0.5, "hop_decay": 0.5, "max_hops": 4,  # word of mouth: P(tell a contact) = tell_p x severity x tie x decay^hop
-    "tell_median_min": 180.0, "tell_median_severe_min": 30.0, "tell_sigma": 1.0,   # telling lag ~ LogNormal
+    # P(media exposure) = 1 - exp(-media_rate x reach x severity^media_gamma x habit x (0.35 + 0.65 closeness)):
+    # saturates for extreme events (wall-to-wall coverage), stays partial for minor ones
+    "media_rate": 6.0, "media_gamma": 2.0,
+    # media lag ~ LogNormal; its median moves log-linearly in severity^2 from lag_median_min (severity 0)
+    # to lag_median_severe_min (severity 1)
+    "lag_median_min": 240.0, "lag_median_severe_min": 15.0, "lag_sigma": 1.0,
+    # word of mouth: P(tell a contact) = tell_p x severity^tell_gamma x tie x hop_decay^hop (people talk about
+    # big news, rarely about small news: the interpersonal share rises with importance)
+    "tell_p": 1.0, "tell_gamma": 4.0, "hop_decay": 0.8, "max_hops": 4,
+    "tell_median_min": 180.0, "tell_median_severe_min": 10.0, "tell_sigma": 1.0,   # telling lag, as the media lag
+    "wake_gamma": 4.0,  # a sleeping person is woken by the news with probability severity^wake_gamma
 }
+# calibration/check_news_diffusion.py, gulfstar_2025 (3,422 people), these values: an extreme event
+# (severity 1) reaches 91% within an hour and 94% within a day, 57% first hearing it from another person
+# (Greenberg 1964: 88% early knowers, about 52% first told by a person); the interpersonal share falls with
+# severity (0.7: 35%, 0.5: 17%, 0.3: 1%), the direction the news-diffusion literature reports.
 
 
 def _lognormal(rng: random.Random, median: float, sigma: float) -> float:
     return median * math.exp(rng.gauss(0.0, sigma))
+
+
+def _median_by_severity(lo_sev: float, hi_sev: float, severity: float) -> float:
+    s = min(max(severity, 0.0), 1.0) ** 2
+    return math.exp(math.log(lo_sev) + (math.log(hi_sev) - math.log(lo_sev)) * s)
 
 
 class NewsChannel(_Channel):
@@ -356,23 +373,26 @@ class NewsChannel(_Channel):
                 continue
             close = max(p.concern_overlap(topics), 1.0 if set(places) & set(p.ties_places) else 0.0,
                         1.0 if p.city and p.city in places else 0.0)
-            expo = min(1.0, reach * self.habit(sim, agent_id) * (0.35 + 0.65 * close) * (1.5 if severity >= 0.8 else 1.0))
+            expo = 1.0 - math.exp(-float(P["media_rate"]) * reach * severity ** float(P["media_gamma"])
+                                  * self.habit(sim, agent_id) * (0.35 + 0.65 * close))
             rng = random.Random(f"{sim.run_seed}:news:{event_id}:{agent_id}")
             if rng.random() >= expo:
                 continue
-            med = P["lag_median_severe_min"] if severity >= 0.8 else P["lag_median_min"]
-            lag = _lognormal(rng, float(med), float(P["lag_sigma"]))
+            med = _median_by_severity(float(P["lag_median_min"]), float(P["lag_median_severe_min"]), severity)
+            lag = _lognormal(rng, med, float(P["lag_sigma"]))
             self.log.append({"event": event_id, "agent": agent_id, "exposure": round(expo, 3), "lag_min": round(lag, 1)})
             sim.at(t0 + lag, lambda a=agent_id: self._expose(sim, a, event_id, tuple(claims), severity))
 
     def _expose(self, sim, agent_id: str, event_id: str, claims, severity: float) -> None:
         t = sim.env.now
         rt = sim.runtimes.get(agent_id)
+        wakes = random.Random(f"{sim.run_seed}:wake:{event_id}:{agent_id}").random() < \
+            min(max(severity, 0.0), 1.0) ** float(self.params["wake_gamma"])
         if rt is not None:
-            if rt.mode(t) == "unavailable" and severity < 0.8:
+            if rt.mode(t) == "unavailable" and not wakes:
                 self.pending.setdefault(agent_id, []).append((event_id, claims, severity))
                 return
-        elif severity < 0.8:  # a low-fidelity person sees non-severe news from 07:00 local on
+        elif not wakes:  # a low-fidelity person not woken sees the news from 07:00 local on
             p = sim.profiles[agent_id]
             local = sim.calendar.local(t, p.schedule.tz if p.schedule else None)
             if local.hour < 7:
@@ -425,11 +445,11 @@ class TalkChannel(_Channel):
             if other not in sim.profiles or other in sim.lists or sim.actor_types.get(other, "human") != "human":
                 continue
             rng = random.Random(f"{sim.run_seed}:talk:{event_id}:{teller}:{other}")
-            q = float(P["tell_p"]) * severity * rel.tie() * float(P["hop_decay"]) ** hop
+            q = float(P["tell_p"]) * severity ** float(P["tell_gamma"]) * rel.tie() * float(P["hop_decay"]) ** hop
             if rng.random() >= q:
                 continue
-            med = P["tell_median_severe_min"] if severity >= 0.8 else P["tell_median_min"]
-            lag = _lognormal(rng, float(med), float(P["tell_sigma"]))
+            med = _median_by_severity(float(P["tell_median_min"]), float(P["tell_median_severe_min"]), severity)
+            lag = _lognormal(rng, med, float(P["tell_sigma"]))
             sim.at(t + lag, lambda o=other: self._tell(sim, teller, o, event_id, claims, severity, topics, hop, P))
 
     def _tell(self, sim, teller: str, listener: str, event_id: str, claims, severity: float, topics, hop: int,
