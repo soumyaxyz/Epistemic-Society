@@ -17,6 +17,13 @@ run concurrently; reasoning traces (<think>...</think>, or a separate
 reasoning field) are stripped and their length recorded, never scored as
 email text.
 
+v2 (--content claims): closed-world realization. Instead of only slot TYPES, the
+prompt hands every model the real email's content as an ordered claim list
+(calibration/skeletons/dev_skeletons_claims.jsonl, from calibration/extract_claims.py)
+and tells it to state exactly those points and add nothing factual, so all writers
+carry the same content and inventing content is a measurable violation
+(see score_writer_grid --v2). Skeletons with no extractable claims are skipped.
+
 Run: python3 -m simulator.evaluation.writer_grid --model-label qwen2.5-14b \
        --url http://127.0.0.1:8000/v1/chat/completions --arms base arch rag \
        --out results/writer_grid/qwen2.5-14b.jsonl
@@ -35,6 +42,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKELETONS = ROOT / "calibration/skeletons/dev_skeletons.jsonl"
+CLAIMS = ROOT / "calibration/skeletons/dev_skeletons_claims.jsonl"
 PERSONAS = ROOT / "calibration/personas"
 RAG = ROOT / "calibration/rag_index/entries.jsonl"
 THINK = re.compile(r"<think>.*?</think>", re.S)
@@ -64,8 +72,24 @@ def skeleton_text(sk: dict) -> str:
             f"no explanation, no notes.")
 
 
-def build_prompt(arm: str, sk: dict, cards: dict, rag: dict, rng: random.Random) -> str:
-    p = skeleton_text(sk)
+def claims_text(sk: dict, claims: list[dict]) -> str:
+    slots = ", ".join(f"<{s}>" for s in sk["allowed_fact_slots"]) or "none"
+    kind = "a reply in an ongoing thread" if sk["status"] == "reply" else (
+        "a forwarded message" if sk["status"] == "forward" else "a new message")
+    pts = "\n".join(f"{i}. [{c['act']}] {c['text']}" for i, c in enumerate(claims, 1))
+    return (f"Write one realistic {sk['channel']} body. It is {kind}; urgency is {sk['urgency']}.\n\n"
+            f"The email must state exactly the following points, in this order where natural, and add "
+            f"nothing factual beyond them: no new facts, names of people, organizations, products or "
+            f"places, dates, numbers, commitments or details. Keep any placeholders ({slots}) exactly as "
+            f"written. You choose only the wording, tone and structure; a brief greeting or sign-off is "
+            f"fine, but a sign-off must not include a personal name. The bracketed word is the speech act "
+            f"of the point.\n\nPoints:\n{pts}\n\n"
+            f"Write only the email body: no subject line, no explanation, no notes.")
+
+
+def build_prompt(arm: str, sk: dict, cards: dict, rag: dict, rng: random.Random,
+                 claims: list[dict] | None = None) -> str:
+    p = claims_text(sk, claims) if claims is not None else skeleton_text(sk)
     card = cards.get(sk["archetype"])
     if arm in ("arch", "rag") and card:
         p += f"\n\nMatch this writer's typical style: {style_summary(card)}"
@@ -182,9 +206,18 @@ def main() -> None:
     ap.add_argument("--hf-model", default=None, help="HF id of the served model (manifest records its snapshot)")
     ap.add_argument("--reasoning-effort", default=None, choices=[None, "low", "medium", "high"])
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--content", choices=["skeleton", "claims"], default="skeleton")
+    ap.add_argument("--claims-file", type=Path, default=CLAIMS)
     a = ap.parse_args()
 
     sks = [json.loads(l) for l in SKELETONS.open(encoding="utf-8")]
+    claim_map: dict[str, list[dict]] | None = None
+    if a.content == "claims":
+        claim_map = {}
+        for l in a.claims_file.open(encoding="utf-8"):
+            c = json.loads(l)
+            claim_map[c["skeleton_id"]] = c["claims"]
+        sks = [sk for sk in sks if claim_map.get(sk["skeleton_id"])]
     if a.limit:
         sks = sks[: a.limit]
     cards = {p.stem: json.loads(p.read_text()) for p in PERSONAS.glob("*.json")}
@@ -197,14 +230,15 @@ def main() -> None:
     for arm in a.arms:
         for sk in sks:
             rng = random.Random(f"{arm}:{sk['skeleton_id']}")
-            jobs.append((arm, sk, build_prompt(PROMPT_ARMS[arm], sk, cards, rag, rng)))
+            jobs.append((arm, sk, build_prompt(PROMPT_ARMS[arm], sk, cards, rag, rng,
+                                                  claim_map[sk["skeleton_id"]] if claim_map is not None else None)))
 
     def run(job):
         arm, sk, prompt = job
         model = a.adapter_name if arm in ADAPTER_ARMS else a.served_name
         seed = sum(map(ord, sk["skeleton_id"] + arm))
         r = chat(a.url, model, prompt, a.max_tokens, seed, a.no_think, a.reasoning_effort)
-        return {"model": a.model_label, "arm": arm, "skeleton_id": sk["skeleton_id"],
+        return {"model": a.model_label, "arm": arm, "content": a.content, "skeleton_id": sk["skeleton_id"],
                 "corpus": sk["corpus"], "archetype": sk["archetype"], **r}
 
     from simulator.runlog import Run
@@ -212,7 +246,8 @@ def main() -> None:
     a.out.parent.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
     cfg["decoding"] = {"temperature": 0.8, "seed": "sum(ord(skeleton_id+arm))"}
-    with Run("writer_grid", cfg, inputs=[SKELETONS, RAG, *sorted(PERSONAS.glob("*.json"))],
+    with Run("writer_grid", cfg, inputs=[SKELETONS, RAG, *sorted(PERSONAS.glob("*.json")),
+                             *([a.claims_file] if a.content == "claims" else [])],
              models=[a.hf_model] if a.hf_model else [],
              manifest_path=a.out.with_suffix(".manifest.json")) as runlog:
         t0, n_ok, ptok, ctok, lat = time.time(), 0, 0, 0, []
