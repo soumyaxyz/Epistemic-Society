@@ -168,6 +168,9 @@ organizations:
 defaults:
   traits:
     initiation_rate: 0.35
+    claim_choice: sampled
+    disclosure: 1.0
+    recall_half_life_days: 7.0
 agents:
 - id: judith_mallory
   name: Judith Mallory
@@ -186,6 +189,7 @@ agents:
     family: 0.77
   traits:
     initiation_rate: 1.05
+    disclosure: 1.5
   recurring:
   - id: weekly_report
     description: Weekly computer science report
@@ -538,6 +542,7 @@ agents:
     family: 0.67
   traits:
     initiation_rate: 0.14
+    disclosure: 0.6
   personal_facts:
   - id: P-DORIS_WARRICK
     content: Doris is coaching a youth soccer team
@@ -10348,35 +10353,41 @@ claims:
   - funding
   - grants_admin
   category: academic
+  salience: 3.0
 - id: F-BUDGET-CAP
   content: The joint proposal's budget is capped at 1.2 million dollars over three years
   topics:
   - funding
   category: academic
+  salience: 3.0
 - id: F-BRU-DATASET
   content: The Blue Ridge group has a cleaned, annotated version of the shared dataset ready for partners
   topics:
   - data
   - research
   category: academic
+  salience: 3.0
 - id: F-JRC-VISITOR
   content: A James River doctoral student will spend the summer in the Tidewater lab
   topics:
   - students
   - research
   category: academic
+  salience: 3.0
 - id: F-PAPER-GAP
   content: The workshop paper draft still lacks an evaluation on the second dataset
   topics:
   - publications
   - research
   category: academic
+  salience: 3.0
 - id: F-E-RESULT
   content: The latest experiment improves accuracy on the benchmark by four points
   topics:
   - research
   - computing
   category: academic
+  salience: 3.0
 timeline:
 - id: ev-tsu-cluster
   at: 2026-02-13T16:00

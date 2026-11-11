@@ -12,7 +12,7 @@ knows a world was composed: the result is one ordinary scenario spec.
 
 Composite brief:
   id, name, description, setting {place, timezone, start, days, warmup_days, holidays, personal_domain},
-  topics, categories, nouns, calibration,
+  topics, categories, nouns, calibration, defaults {traits: world-wide trait defaults},
   members: [org_world brief (its setting gives only domain, and optionally place / personal_domain) | {brief: path}]
   ties: [{id?, from: KEY, to: KEY, type, weight, both (default true)}]   cross-organization core ties
   knowledge: {KEY: [claim ids]}
@@ -148,7 +148,8 @@ def build_multi(mb: dict, seed: int = 0, tie_weights: dict[str, float] | None = 
         "setting": setting,
         "taxonomy": {"topics": topics, "categories": list(mb.get("categories") or parts[0]["taxonomy"]["categories"])},
         "organizations": list(orgs.values()),
-        "defaults": parts[0]["defaults"],
+        "defaults": {**parts[0]["defaults"], **(mb.get("defaults") or {}),
+                     "traits": {**parts[0]["defaults"].get("traits", {}), **((mb.get("defaults") or {}).get("traits") or {})}},
         "agents": [a for sp in parts for a in sp["agents"]],
         "groups": [g for sp in parts for g in sp["groups"]],
         "claims": [c for sp in parts for c in sp["claims"]] + [dict(c) for c in mb.get("claims") or []],

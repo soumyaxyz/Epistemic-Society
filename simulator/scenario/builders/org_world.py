@@ -287,6 +287,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
             if pv.get("sociability") is not None:
                 soc[aid] = float(pv["sociability"])
                 meta[aid]["traits"]["initiation_rate"] = round(0.35 * soc[aid], 4)
+            if pv.get("traits"):
+                meta[aid]["traits"].update(pv["traits"])
         per[d].append(aid)
     left = [key for d in depts for key, _ in pins[d]]
     if left:

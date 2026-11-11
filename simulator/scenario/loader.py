@@ -119,7 +119,10 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     d_sched = _merge(AUTHOR_PRIORS_SCHEDULE, defaults.get("schedule"))
 
     # ---- world content
+    sim.salience = {}  # claim id -> how share-worthy (Traits.claim_choice "sampled"); default 1
     for c in spec.get("claims", []) or []:
+        if c.get("salience") is not None:
+            sim.salience[c["id"]] = float(c["salience"])
         sim.add_claim(c["id"], c["content"], polarity=bool(c.get("true", True)), topics=tuple(c.get("topics", ())),
                       category=c.get("category", "routine"), kind=c.get("kind", "fact"), protected=c.get("protected"),
                       effect=_effect(c, cal, tz), predicate=c.get("predicate"))

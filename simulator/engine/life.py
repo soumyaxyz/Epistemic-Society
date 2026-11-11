@@ -689,8 +689,11 @@ class AgentRuntime:
 
     def select_claims(self, topics, t: float, *, exclude_source: str | None = None, k: int = 3,
                       recent_min: float | None = None) -> tuple[str, ...]:
-        """Claims I actively believe (B_i), on these topics, freshest first."""
+        """Claims I actively believe (B_i), on these topics: freshest first, or sampled by how readily I pass
+        each on (Traits.claim_choice)."""
         ts = set(topics)
+        tr = self.p.traits
+        sampled = tr.claim_choice == "sampled"
         cands = []
         for cid in self.sim.beliefs.B(self.id, t):
             c = self.sim.world.claims.get(cid)
@@ -703,9 +706,20 @@ class AgentRuntime:
                 continue
             if exclude_source and rec.source_agent == exclude_source:
                 continue
-            if recent_min is not None and t - rec.learned_at > recent_min:
+            if not sampled and recent_min is not None and t - rec.learned_at > recent_min:
                 continue
             cands.append((rec.learned_at, cid))
+        if sampled:
+            # the recall half-life replaces the hard recency window
+            sal = getattr(self.sim, "salience", {})
+            hl = max(1e-6, float(tr.recall_half_life_days) * 1440.0)
+            picked = []
+            for learned, cid in sorted(cands):
+                lam = float(tr.disclosure) * sal.get(cid, 1.0) * 2.0 ** (-(t - learned) / hl)
+                if self.rng.random() < 1.0 - math.exp(-lam):
+                    picked.append((lam, cid))
+            picked.sort(reverse=True)
+            return tuple(cid for _, cid in picked[:k])
         cands.sort(reverse=True)
         return tuple(cid for _, cid in cands[:k])
 

@@ -93,6 +93,13 @@ class Traits:
     forward_propensity: float = 0.3
     reply_all: float = 0.2
     cc_rate: float = 0.25  # new threads that cc a manager or colleague
+    # Which known facts go into a message. "freshest": newest first, and unprompted FYIs draw only on the
+    # last few days. "sampled": every fact I hold is a candidate, included with probability
+    # 1 - exp(-disclosure * salience * 2^(-age / recall half-life)) and ranked by that rate; salience is the
+    # fact's (scenario claims carry it; default 1), disclosure and the half-life are mine.
+    claim_choice: str = "freshest"
+    disclosure: float = 1.0
+    recall_half_life_days: float = 7.0
     # Calibrated recipient counts (None = the hand-set per-intent counts):
     # P(k To recipients) for k = 1.. on new mail, P(k Cc) for k = 1.. given a Cc.
     n_to_dist: list[float] | None = None
