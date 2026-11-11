@@ -48,10 +48,13 @@ def make_slots(a) -> dict:
         from simulator.slots.reader import NoisyReader
         kw["reader"] = NoisyReader(p_misread=a.p_misread, seed=a.seed)
     if a.reader == "llm":
-        if not a.llm_url:
-            raise SystemExit("--reader llm needs --llm-url")
+        url, model, source = resolve_reader(a)
+        if not url:
+            raise SystemExit("--reader llm needs --reader-url, --conveyance-url or --llm-url")
         from simulator.slots.reader import LLMReader
-        kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat, no_think=a.llm_no_think, seed=a.seed)
+        kw["reader"] = LLMReader(url, model, chat=chat, no_think=a.llm_no_think if source == "llm" else True,
+                                 seed=a.seed)
+        kw["reader"].source = source
     lofi_params = {k: v for k, v in (("reply_rate", getattr(a, "lofi_reply_rate", None)),
                                      ("reply_rate_spread", getattr(a, "lofi_reply_spread", None))) if v is not None}
     if lofi_params:
@@ -59,6 +62,20 @@ def make_slots(a) -> dict:
     if getattr(a, "lofi_writer", "template") == "same" and "writer" in kw:
         kw["lofi_writer"] = kw["writer"]  # low-fidelity agents use the run's writer too (default: template)
     return kw
+
+
+def resolve_reader(a) -> tuple[str | None, str | None, str]:
+    """The LLM reader's endpoint and model (sim-v1.2): the recipients' reader must not read with the
+    writer's model or adapter. --reader-url/--reader-model win; else the conveyance reader's (base,
+    instruction) model; else the writer's --llm-model, with a warning. Returns (url, model, source)."""
+    if getattr(a, "reader_model", None):
+        return getattr(a, "reader_url", None) or getattr(a, "conveyance_url", None) or a.llm_url, a.reader_model, "reader"
+    if getattr(a, "conveyance_model", None):
+        return getattr(a, "reader_url", None) or getattr(a, "conveyance_url", None) or a.llm_url, \
+            a.conveyance_model, "conveyance"
+    print(f"[reader] warning: no --reader-model or --conveyance-model; the LLM reader uses the writer's model "
+          f"{a.llm_model!r}", flush=True)
+    return getattr(a, "reader_url", None) or a.llm_url, a.llm_model, "llm"
 
 
 def _family(model: str | None) -> str:
@@ -139,6 +156,12 @@ def main(argv: list[str] | None = None) -> dict:
                     help="OpenAI-compatible endpoint of the render-time conveyance reader (D4): every LLM-written "
                          "email must state its intended claims or the writer rewrites; without it, unchecked")
     ap.add_argument("--conveyance-model", default=None, help="conveyance-reader model (an instruction model)")
+    ap.add_argument("--reader-url", default=None,
+                    help="OpenAI-compatible endpoint of the recipients' LLM reader (default: --conveyance-url, "
+                         "else --llm-url)")
+    ap.add_argument("--reader-model", default=None,
+                    help="recipients' LLM reader model, never the writer's adapter (default: --conveyance-model, "
+                         "else --llm-model with a warning)")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="no effect: email text carries no tags (D1)")
@@ -203,6 +226,10 @@ def main(argv: list[str] | None = None) -> dict:
                               "total": round(time.time() - t0, 2)}
         if rstats is not None:
             stats["deferred_render"] = rstats
+        if a.reader == "llm":
+            r = slots["reader"]
+            stats["reader_model"] = {"url": r.url, "model": r.model, "source": getattr(r, "source", None)}
+            run.notes["reader_model"] = stats["reader_model"]
         (a.out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))

@@ -363,7 +363,7 @@ def write_corpus(res, out: str | Path, *, include_warmup: bool = False, strip: b
     stats["observability"] = extra["observability"]
     stats["duplicates"] = duplicate_stats(sim, [m for m in sim.messages.values() if include_warmup or not m.warmup])
     (out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
-    if getattr(sim, "voices", None):  # sim-v1.1: the voices the LLM writer used (rule mode draws none)
+    if getattr(sim, "voices", None):  # the voices the writers used (sim-v1.1 LLM writer; sim-v1.2 template writer)
         (out / "answer_key" / "voices.json").write_text(json.dumps(sim.voices, indent=1, sort_keys=True))
     (out / "scenario.frozen.yaml").write_text(yaml.safe_dump(res.spec, sort_keys=False, allow_unicode=True))
     return stats

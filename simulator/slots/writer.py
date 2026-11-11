@@ -27,8 +27,18 @@ rates logit-normal, questions per message log-normal) plus its own sampling
 temperature. The LLM writer states the agent's voice in the prompt, samples at
 the agent's temperature, shows the agent's own last k simulated emails as
 voice examples, and seeds every call by (run seed, sender, act, attempt)
-(`email_seed`): unique per email and independent of event order. The template
-writer (rule mode) does not use any of this.
+(`email_seed`): unique per email and independent of event order.
+
+Template voice (sim-v1.2). The template writer (rule mode) writes in the same
+per-agent voice: greeting and sign-off rates, typical length and questions per
+message come from `draw_voice`, and the agent's phrasing habits from
+`draw_habits`, its own derived stream: a preference over each phrase bank
+(Dirichlet), lowercase and exclamation habits, claim layout (lines, bullets or
+one paragraph), how often it opens with a speech-act phrase, and how it signs
+its name. Each email draws from these per (run, sender, act, attempt). Claims
+are stated verbatim, the added sentences carry no facts, and the subject line
+is the sim-v1.1 one. The certified fallback (no voice in the context) renders
+exactly as sim-v1.1.
 """
 
 from __future__ import annotations
@@ -88,7 +98,12 @@ VOICE_CARDS: dict[str, dict] = {
 # counts quoted and bulk mail) before the per-agent jitter.
 VOICE_DEFAULTS: dict = {"base_corpus": "enron", "length_sigma": 0.3, "rate_sd": 0.5, "questions_cap": 3.0,
                         "temp_mean": 0.8, "temp_sd": 0.1, "temp_min": 0.6, "temp_max": 1.0,
-                        "examples": 2, "example_words": 80}
+                        "examples": 2, "example_words": 80,
+                        # template voice (sim-v1.2): habit concentration (Dirichlet alpha over each phrase bank),
+                        # content-free extra sentences per message at the median card length (scaled by the
+                        # agent's words / 120), and the share of the agent's questions per message the template
+                        # adds as a content-free follow-up (the act itself carries the substantive questions)
+                        "template_concentration": 0.4, "template_extra_rate": 0.5, "template_question_scale": 0.15}
 
 
 def _logit(p: float) -> float:
@@ -131,6 +146,112 @@ def voice_summary(v: dict) -> str:
     )
 
 
+# Template phrase banks (sim-v1.2; author-written, no corpus text). Every phrase is content-free: it states
+# no world fact. {n}: addressee (first name or a group word), {topic}, {when}, {noun}, {by}: act fields.
+PHRASE_BANKS: dict[str, list[str]] = {
+    "greeting": ["Hi {n},", "Hello {n},", "{n},", "Hey {n},", "Dear {n},", "{n} -", "Morning {n},", "Hi {n} -",
+                 "Good morning {n},", "Hi there {n},"],
+    "group": ["all", "everyone", "team", "folks", "both"],
+    "signoff": ["Best,", "Thanks,", "Regards,", "Cheers,", "Thank you,", "Thanks!", "Best regards,", "Take care,",
+                "Many thanks,", "Talk soon,", "Thx,", "Rgds,"],
+    "name_formal": ["{first}", "{full}", "{initials}"],
+    "name_bare": ["-{i}", "-{first}", "{first}", "{lower}", "{initials}", "- {first}"],
+    "bullet": ["", "- ", "* ", "o "],
+    "vocative_sep": [", ", " - ", " -- "],
+    "forward": ["Forwarding this, thought you should see it.", "See below.", "Sharing in case useful.",
+                "FYI, see below.", "Passing this on.", "Thought you'd want this.", "See the note below.",
+                "For your files.", "{n} - see below.", "Worth a look.", "Fwding for your info."],
+    "inform": ["FYI:", "Quick update:", "Heads up:", "For your awareness:", "Passing this along:", "FYI -",
+               "Update:", "Just so you know:", "{n} - quick note:", "A quick update on {topic}:", "Wanted you to know:",
+               "Some news on {topic}:", "Note:"],
+    "ask": ["Could you send me {noun}{by}?", "Can you put together {noun}{by}?",
+            "Would you be able to get me {noun}{by}?", "Please send over {noun}{by}.",
+            "When you get a chance, could you send {noun}{by}?", "I need {noun}{by} - can you help?",
+            "Can I get {noun} from you{by}?", "Could you pull together {noun}{by}?", "Please get me {noun}{by}.",
+            "{n}, can you send {noun}{by}?", "Any chance you could get me {noun}{by}?",
+            "Would you mind sending {noun}{by}?"],
+    "ref_lead": ["Re: ", "Regarding: ", "Ref: ", "Background: "],
+    "check": ["Is this right?", "Can you confirm this?", "Have you heard this?", "Is this accurate?",
+              "Can you verify this?", "Do you know if this is true?", "Is this correct?", "Can you check this?",
+              "Any idea if this is right?", "True?"],
+    "ask_topic": ["Any news on {topic}?", "Do you know anything more about {topic}?", "What's the latest on {topic}?",
+                  "Have you heard anything on {topic}?", "Where are we on {topic}?", "Anything new on {topic}?",
+                  "Any update on {topic}?", "What do you know about {topic}?", "How are things on {topic}?",
+                  "Heard anything about {topic}?", "{n}, any news on {topic}?"],
+    "answer": ["Here's what I have:", "To answer your question:", "On your question:", "Sure,", "Here you go:",
+               "What I know:", "Short answer:", "On {topic}:", "Here's where it stands:", "Per your question:"],
+    "answer_none": ["Sorry, nothing on {topic} from my side yet.", "I haven't heard anything about {topic}.",
+                    "Don't know, sorry. Will let you know if I hear.", "Nothing new on {topic} that I know of.",
+                    "No news on {topic} here.", "Haven't heard, sorry.", "Not sure, {n}. I'll ask around.",
+                    "I don't know yet. Will pass on anything I hear.", "Nothing on my end yet."],
+    "propose": ["Can we meet {when} to go over {topic}?", "Let's get together {when} about {topic}.",
+                "Proposing a meeting {when} on {topic}.", "Do you have time {when} to talk about {topic}?",
+                "Can we sit down {when} on {topic}?", "How about {when} to cover {topic}?",
+                "Let's meet {when} on {topic}.", "Are you free {when} to discuss {topic}?",
+                "Could we find time {when} for {topic}?"],
+    "accept": ["Works for me.", "Sounds good.", "Will do.", "Happy to.", "Yes, that works.", "Sure, no problem.",
+               "OK, will do.", "Count me in.", "That's fine.", "Sounds good, {n}.", "Yes.", "No problem.",
+               "Fine by me.", "Will get on it.", "Sure thing."],
+    "decline": ["Sorry, I can't make that work.", "Unfortunately that doesn't work for me.",
+                "I'll have to pass on this one.", "Sorry, not possible on my end.", "Can't do it, sorry.",
+                "Sorry {n}, I can't.", "That won't work for me, unfortunately.", "I'm not able to, sorry.",
+                "Have to say no on this one.", "Not going to be able to, sorry."],
+    "acknowledge": ["Thanks, got it.", "Received, thank you.", "Got it, thanks.", "Thanks for the note.", "Noted.",
+                    "Thanks {n}.", "Got it.", "Thanks.", "Thank you.", "Will do, thanks.", "OK, thanks.",
+                    "Many thanks.", "Thanks for letting me know.", "Appreciate it.", "Got it - thanks {n}.",
+                    "Thanks, {n}.", "Understood.", "Thanks for the heads up.", "Received.", "OK."],
+    "social": ["Hope you're doing well.", "How's your week going?", "Hope all is good on your end.", "Long week!",
+               "Good to hear from you.", "How are things?", "Hope things are going well.", "Hi {n}, how are you?",
+               "How was your weekend?", "Been a while!", "Hope you're well, {n}.", "Busy week here.",
+               "Just checking in."],
+    "social_line": ["Let's grab lunch sometime soon.", "Say hi to everyone for me.", "Talk soon.",
+                    "Hope the weekend treats you well.", "We should catch up properly.", "Let's get a drink soon.",
+                    "Give me a call sometime.", "Take it easy.", "Have a good one.", "Let's catch up next week.",
+                    "Miss working with you.", "Enjoy the weekend."],
+    "closer": ["Let me know if you have any questions.", "Happy to discuss.", "Will keep you posted.", "More soon.",
+               "Thanks for your help.", "Appreciate it.", "Call me if easier.", "Let me know.",
+               "Let me know if you need anything else.", "Thanks again.", "Talk later.", "Happy to help.",
+               "Shout if anything is unclear.", "More when I have it.", "Thanks in advance."],
+    "followup": ["Any thoughts?", "Does that work for you?", "Make sense?", "Questions?", "Agree?",
+                 "What do you think?", "OK?", "Can you let me know?", "Sound right?", "Anything I'm missing?"],
+}
+
+
+def _dirichlet(rng: random.Random, k: int, alpha: float) -> list[float]:
+    g = [rng.gammavariate(alpha, 1.0) for _ in range(k)]
+    s = sum(g) or 1.0
+    return [x / s for x in g]
+
+
+def draw_habits(run_seed: int, agent_id: str, params: dict | None = None) -> dict:
+    """The agent's template phrasing habits (sim-v1.2), drawn once from its own derived stream (no other
+    stream is touched): a Dirichlet preference over every phrase bank, so each agent favors a few phrasings,
+    and its typographic and layout habits as Beta draws (author priors)."""
+    p = {**VOICE_DEFAULTS, **(params or {})}
+    rng = random.Random(f"{run_seed}:template_habits:{agent_id}")
+    alpha = float(p["template_concentration"])
+    pref = {b: _dirichlet(rng, len(PHRASE_BANKS[b]), alpha) for b in sorted(PHRASE_BANKS)}
+    return {"pref": pref,
+            "lower": rng.betavariate(0.6, 6.0),  # starts its own phrases in lowercase
+            "exclaim": rng.betavariate(0.8, 8.0),  # ends a phrase with "!" instead of "."
+            "opener": rng.betavariate(4.0, 2.0),  # opens an inform / answer with a speech-act phrase
+            "greet_blank": rng.betavariate(5.0, 1.5),  # blank line after the greeting
+            "bare": rng.betavariate(4.0, 1.5),  # signs with a bare name or initial when not signing off formally
+            "vocative": rng.betavariate(1.5, 3.0),  # names the recipient in its first sentence when not greeting
+            "vocative_front": rng.betavariate(2.0, 2.0),  # ... in front ("John, ...") rather than at the end
+            "join": rng.betavariate(1.5, 3.0)}  # several claims in one paragraph instead of one per line
+
+
+def _poisson(rng: random.Random, lam: float) -> int:
+    if lam <= 0:
+        return 0
+    k, t, L = 0, rng.random(), math.exp(-lam)
+    while t > L:
+        k += 1
+        t *= rng.random()
+    return k
+
+
 def email_seed(run_seed: int, sender: str, act_id: str, attempt: int) -> int:
     """Per-email sampling seed (31 bits): a hash of (run, sender, act) in the high 27 bits and the attempt
     in the low 4 (seed % 16 == attempt for attempt < 16), so it is unique per (run, sender, act, attempt),
@@ -156,6 +277,8 @@ class RenderContext:
     avoid: tuple[str, ...] = ()  # points a failed send-time check flagged: the writer must not state them
     voice: dict | None = None  # the sender's own voice (draw_voice); filled only for writers with wants_voice
     own_examples: tuple[str, ...] = ()  # the sender's own last emails (voice examples), oldest first
+    run_seed: int = 0  # the run's seed (template voice: habits and per-email draws)
+    voice_params: dict | None = None  # the run's writer-voice parameters (generation.writer_voice)
 
 
 @dataclass
@@ -200,11 +323,170 @@ class TemplateWriter:
     SOCIAL_LINES = ["Let's grab lunch sometime soon.", "Say hi to everyone for me.",
                     "Talk soon.", "Hope the weekend treats you well.", "We should catch up properly."]
 
+    wants_voice = True  # sim-v1.2: the simulation fills ctx.voice (not own_examples) for this writer
+    wants_examples = False
+    voice_humans_only = True  # automated identities and lists keep the sim-v1.1 (certified) text
+
+    def __init__(self) -> None:
+        self._habits: dict[tuple, dict] = {}
+
     def render(self, ctx: RenderContext) -> Rendered:
+        """Without a voice in the context (the certified fallback) the email is exactly sim-v1.1's; with one,
+        the body is written in the sender's voice and the subject stays sim-v1.1's."""
         act = ctx.act
         rng = random.Random(f"{act.act_id}:{ctx.attempt}")
-        style = STYLE_ARCHETYPES.get(ctx.style, STYLE_ARCHETYPES["neutral"])
         topic = ctx.topic_title(act.topics[0]) if act.topics else "this"
+        lines = self._lines_v11(ctx, rng, topic)
+        subject = self.subject(act, ctx, topic, rng)
+        if ctx.voice is not None:
+            lines = self._lines_voiced(ctx, topic)
+        body = "\n".join(lines).strip() + "\n"
+        quoted_src = ctx.forwarded or ctx.parent
+        if quoted_src is not None:
+            label = "Forwarded message" if ctx.forwarded is not None else f"On {ctx.when(quoted_src.date)}, {ctx.quoted_sender_name} wrote"
+            body += f"\n----- {label} -----\n" + quote(quoted_src.body) + "\n"
+        return Rendered(subject=subject, body=body, writer=self.name)
+
+    def habits_of(self, ctx: RenderContext) -> dict:
+        key = (ctx.run_seed, ctx.act.sender)
+        h = self._habits.get(key)
+        if h is None:
+            h = self._habits[key] = draw_habits(ctx.run_seed, ctx.act.sender, ctx.voice_params)
+        return h
+
+    def _lines_voiced(self, ctx: RenderContext, topic: str) -> list[str]:
+        act, v = ctx.act, ctx.voice
+        h = self.habits_of(ctx)
+        p = {**VOICE_DEFAULTS, **(ctx.voice_params or {})}
+        rng = random.Random(f"{ctx.run_seed}:template:{act.sender}:{act.act_id}:{ctx.attempt}")
+        sa = act.speech_act
+        firsts = [_first(n) for n in ctx.recipient_names]
+
+        def pick(bank: str) -> str:
+            return rng.choices(PHRASE_BANKS[bank], weights=h["pref"][bank])[0]
+
+        addressee = firsts[0] if len(firsts) == 1 and firsts[0] else pick("group")
+        due = (act.task or {}).get("due")
+        m = act.meeting or {}
+        fields = {"n": addressee, "topic": topic, "noun": (act.task or {}).get("noun") or f"an update on {topic}",
+                  "by": f" by {ctx.when(due)}" if due is not None else "",
+                  "when": ctx.when(m["start"]) if m.get("start") is not None else "this week"}
+
+        named = {"done": False}  # the addressee is already named (greeting or a phrase with {n})
+        personal = len(firsts) == 1 and bool(firsts[0])
+
+        def phrase(bank: str) -> str:
+            tpl = pick(bank)
+            s = tpl.format(**fields)
+            if "{n}" in tpl:
+                named["done"] = True
+            elif personal and not named["done"] and bank not in ("greeting", "signoff") and \
+                    rng.random() < h["vocative"]:
+                named["done"] = True  # addresses the recipient by name in its first sentence
+                if rng.random() < h["vocative_front"]:
+                    s = f"{addressee}{pick('vocative_sep')}" + (s[:1].lower() + s[1:] if s[1:2].islower() else s)
+                elif s[-1:] in ".?!":
+                    s = f"{s[:-1]}, {addressee}{s[-1]}"
+            if s.endswith(".") and not s.endswith("..") and rng.random() < h["exclaim"]:
+                s = s[:-1] + "!"
+            if not s.startswith(addressee) and s[:1].isupper() and s[1:2].islower() and rng.random() < h["lower"]:
+                s = s[:1].lower() + s[1:]
+            return s
+
+        claims = [ctx.claim_text.get(c, c) for c in act.claims]
+
+        def claim_lines() -> list[str]:
+            if len(claims) < 2:
+                return list(claims)
+            bullet = pick("bullet")
+            if bullet:
+                return [bullet + c for c in claims]
+            if rng.random() < h["join"]:
+                return [" ".join(claims)]
+            return list(claims)
+
+        def opener(bank: str) -> list[str]:
+            return [phrase(bank)] if rng.random() < h["opener"] else []
+
+        lines: list[str] = []
+        if rng.random() < v["greeting"]:
+            lines.append(phrase("greeting"))
+            named["done"] = True
+            if rng.random() < h["greet_blank"]:
+                lines.append("")
+        if act.forward_of is not None:
+            lines.append(phrase("forward"))
+            lines.extend(claim_lines())
+        elif sa == "inform":
+            lines.extend(opener("inform") if claims else [phrase("inform")])
+            lines.extend(claim_lines())
+        elif sa == "request":
+            lines.append(phrase("ask"))
+            lines.extend(claim_lines())
+            lead = pick("ref_lead")
+            lines.extend(lead + ctx.claim_text.get(c, c) for c in act.refs)
+        elif sa == "question":
+            if act.refs:
+                lines.append(phrase("check"))
+                lines.extend(ctx.claim_text.get(c, c) for c in act.refs)
+            else:
+                lines.append(phrase("ask_topic"))
+            lines.extend(claim_lines())
+        elif sa == "answer":
+            if claims:
+                lines.extend(opener("answer"))
+                lines.extend(claim_lines())
+            else:
+                lines.append(phrase("answer_none"))
+        elif sa == "propose":
+            lines.append(phrase("propose"))
+            lines.extend(claim_lines())
+        elif sa in ("accept", "decline", "acknowledge", "social"):
+            lines.append(phrase(sa))
+            lines.extend(claim_lines())
+        else:
+            lines.extend(claim_lines())
+        if not any(ln.strip() for ln in lines):
+            lines.append(phrase("acknowledge"))
+
+        # length: content-free extra sentences, more for agents whose typical message is longer
+        brief = sa in ("acknowledge", "accept", "decline")
+        lam = float(p["template_extra_rate"]) * v["words"] / 120.0 * (0.4 if brief else 1.0)
+        extra: list[str] = []
+        if sa == "social" and rng.random() < 1 - math.exp(-v["words"] / 100.0):
+            extra.append(phrase("social_line"))
+        for _ in range(min(_poisson(rng, lam), 2)):
+            s = phrase("closer")
+            if s.lower().rstrip(".!") not in {x.lower().rstrip(".!") for x in extra}:
+                extra.append(s)
+        if sa in ("inform", "answer", "propose") and \
+                rng.random() < 1 - math.exp(-v["questions"] * float(p["template_question_scale"])):
+            extra.append(phrase("followup"))
+        if extra:
+            if rng.random() < h["join"]:
+                lines[-1] = (lines[-1] + " " + " ".join(extra)) if lines and lines[-1] else " ".join(extra)
+            else:
+                lines.extend(extra)
+
+        name = ctx.sender_name or ""
+        first = _first(name)
+        parts = name.split()
+        names = {"first": first, "full": name, "i": first[:1], "lower": first.lower(),
+                 "initials": "".join(x[:1] for x in parts).upper()}
+        if first and rng.random() < v["signoff"]:
+            lines.append("")
+            lines.append(phrase("signoff"))
+            lines.append(pick("name_formal").format(**names))
+        elif first and rng.random() < h["bare"]:
+            lines.append(pick("name_bare").format(**names))
+        if ctx.org_signature:
+            lines.append(ctx.org_signature)
+        return lines
+
+    def _lines_v11(self, ctx: RenderContext, rng: random.Random, topic: str) -> list[str]:
+        """The sim-v1.1 body lines (the certified fallback's text; also advances `rng` to the subject draw)."""
+        act = ctx.act
+        style = STYLE_ARCHETYPES.get(ctx.style, STYLE_ARCHETYPES["neutral"])
         sa = act.speech_act
         lines: list[str] = []
         first_names = [_first(n) for n in ctx.recipient_names] or ["all"]
@@ -277,13 +559,7 @@ class TemplateWriter:
             lines.append(f"-{_first(ctx.sender_name)[:1]}")
         if ctx.org_signature:
             lines.append(ctx.org_signature)
-
-        body = "\n".join(lines).strip() + "\n"
-        quoted_src = ctx.forwarded or ctx.parent
-        if quoted_src is not None:
-            label = "Forwarded message" if ctx.forwarded is not None else f"On {ctx.when(quoted_src.date)}, {ctx.quoted_sender_name} wrote"
-            body += f"\n----- {label} -----\n" + quote(quoted_src.body) + "\n"
-        return Rendered(subject=self.subject(act, ctx, topic, rng), body=body, writer=self.name)
+        return lines
 
     @staticmethod
     def subject(act, ctx: RenderContext, topic: str, rng: random.Random) -> str:

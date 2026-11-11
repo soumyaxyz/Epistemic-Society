@@ -91,7 +91,9 @@ def test_examples_can_be_turned_off(tmp_path):
     assert calls and not any(EXAMPLES_HEAD in c["prompt"] for c in calls)
 
 
-def test_rule_mode_draws_no_voice_and_ignores_voice_parameters(tmp_path):
+def test_rule_mode_ignores_llm_only_voice_parameters(tmp_path):
+    """sim-v1.2: rule mode draws voices (the template writer uses them), but the LLM-only parameters
+    (temperature, own-email examples) leave its text unchanged; a length spread changes it."""
     def rule(tmp, **voice):
         spec = load_spec(SCEN)
         if voice:
@@ -101,9 +103,10 @@ def test_rule_mode_draws_no_voice_and_ignores_voice_parameters(tmp_path):
         write_corpus(res, tmp)
         return res.sim, (tmp / "answer_key" / "messages.jsonl").read_text()
     sim, a = rule(tmp_path / "a")
-    _, b = rule(tmp_path / "b", temp_mean=0.95, length_sigma=0.9, examples=5)
-    assert a == b
-    assert sim.voices == {} and not (tmp_path / "a" / "answer_key" / "voices.json").exists()
+    _, b = rule(tmp_path / "b", temp_mean=0.95, examples=5)
+    _, c = rule(tmp_path / "c", length_sigma=0.9)
+    assert a == b and a != c
+    assert sim.voices and (tmp_path / "a" / "answer_key" / "voices.json").exists()
 
 
 def test_duplicate_stats_counts_only_cross_sender_copies():

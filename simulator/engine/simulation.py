@@ -139,7 +139,7 @@ class Simulation(DiscreteEventScheduler):
         self.sendtime_audit: list[dict] = []
         self._evidence_at_send: dict[str, frozenset[str]] = {}
         # Writer voice (sim-v1.1, slots/writer.py): per-agent voices, drawn lazily from each agent's own
-        # derived stream the first time a voice-using writer renders for it (rule mode never draws one);
+        # derived stream the first time a voice-using writer renders for it (sim-v1.2: the template writer too);
         # sent_by: each sender's committed email acts in send order (the own-email voice examples).
         self.voice_params: dict = dict(VOICE_DEFAULTS)
         self.voices: dict[str, dict] = {}
@@ -631,16 +631,18 @@ class Simulation(DiscreteEventScheduler):
         claim_text = {c: self.claim_text(c) for c in (*act.claims, *act.refs)}
         quoted = forwarded or parent
         voice, examples = None, ()
-        if getattr(writer, "wants_voice", False):
+        if getattr(writer, "wants_voice", False) and not (getattr(writer, "voice_humans_only", False)
+                                                          and self.actor_types.get(act.sender) != "human"):
             voice = self.voice_of(act.sender)
-            examples = self.own_examples(act.sender, act.act_id, writer.name)
+            if getattr(writer, "wants_examples", True):
+                examples = self.own_examples(act.sender, act.act_id, writer.name)
         return RenderContext(
             act=act, sender_name=self.names.get(act.sender, act.sender),
             recipient_names=[self.names.get(r, r) for r in act.to], claim_text=claim_text,
             style=self.styles.get(act.sender, "neutral"), parent=parent, forwarded=forwarded,
             when=(cal.describe if cal is not None else (lambda t: f"t={t:.0f}")), attempt=attempt,
             quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "", avoid=tuple(avoid),
-            voice=voice, own_examples=examples)
+            voice=voice, own_examples=examples, run_seed=self.run_seed, voice_params=self.voice_params)
 
     def voice_of(self, agent_id: str) -> dict:
         """The agent's writing voice (slots.writer.draw_voice), drawn once from its own derived stream."""
