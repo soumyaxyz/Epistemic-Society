@@ -127158,4 +127158,3 @@ generation:
   writer: template
   reader: identity
 calibration:
-  moments_suffix: _meridian

@@ -8,7 +8,7 @@ scenario runs on the hand-set priors (the "uncalibrated" arm).
   calibration:
     profile: enron_v1          # name under calibration/profiles, or a path (no profile: no overlay)
     archetypes: off            # off | sampled | by_role
-    moments_suffix: _meridian  # scenario-specific simulated moments (profile["moments_meridian"])
+    moments_suffix: (legacy, optional) select profile["moments<suffix>"]; the default fit is world-invariant
     lofi_profile: enron_v1_lofi  # low-fidelity overlay (default: <profile>_lofi)
     role_map: {trader: enron_high-log_per_window_high-reply_share}   # by_role only
     seed: 0                    # archetype sampling seed (a scenario property)
@@ -195,7 +195,8 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     lofi = [a for a, g in entries if fidelity_of(a, g) == "low"]
     arch_of = assign_archetypes(humans, P, mode, cal.get("role_map"), seed)
     use_arch = mode != "off" or any(a.get("archetype") for a in humans)
-    # simulated moments are scenario-specific: `moments_suffix` selects e.g. moments_meridian
+    # simulated moments describe people and are shared by every world (fit jointly over scenarios);
+    # `moments_suffix` remains only to reproduce legacy runs
     mkey = "moments_arch" if use_arch else "moments"
     mom = P.get(mkey + str(cal.get("moments_suffix", ""))) or P.get(mkey, {})
 
