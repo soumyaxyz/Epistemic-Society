@@ -102,6 +102,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     codenames = {c["codename"]: c["id"] for c in spec.get("claims", []) or [] if c.get("codename")}
     sim = Simulation(seed=seed, calendar=cal, extractor=MarkerExtractor(codenames), domain=st["domain"])
     sim.warmup_end = cal.minutes(datetime(start_d.year, start_d.month, start_d.day))
+    sim.voice_params.update(gen.get("writer_voice") or {})  # sim-v1.1 writer-voice spreads (slots/writer.py)
     horizon = float(days if days is not None else st["days"])
     end = sim.warmup_end + horizon * 1440.0
     install_channels(sim)

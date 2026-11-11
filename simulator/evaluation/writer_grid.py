@@ -89,10 +89,12 @@ def claims_text(sk: dict, claims: list[dict]) -> str:
 
 def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str], facts: list[str],
                asks: list[str] = (), task: str | None = None, style: str | None = None,
-               avoid: list[str] = (), parent_body: str | None = None, want_subject: bool | None = None) -> str:
+               avoid: list[str] = (), parent_body: str | None = None, want_subject: bool | None = None,
+               examples: list[str] | None = None) -> str:
     """The simulator's writer prompt (slots.writer.LLMWriter builds its prompt here), so the grid
     measures exactly what a simulation sends. status: new | reply | forward. New mail asks the
-    model for its own 'Subject:' line (D11); no tags anywhere (D1)."""
+    model for its own 'Subject:' line (D11); no tags anywhere (D1). `examples` (sim-v1.1): the
+    sender's own recent simulated emails, shown for voice only; None leaves the prompt unchanged."""
     kind = {"reply": "a reply in an ongoing thread", "forward": "a forwarded message"}.get(status, "a new message")
     p = (f"Write one realistic email body from {sender} to {', '.join(recipients)}. "
          f"It is {kind}; its main speech act is '{speech_act}'.")
@@ -107,6 +109,9 @@ def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str],
         p += task
     if style:
         p += f"\n\nMatch this writer's typical style: {style}"
+    if examples:
+        p += ("\n\nRecent emails this sender wrote, for voice only; do not repeat their content or facts:\n"
+              + "\n---\n".join(examples))
     if avoid:
         p += ("\nDo not state any of the following; the sender has no evidence for them:\n"
               + "\n".join(f"- {x}" for x in avoid))

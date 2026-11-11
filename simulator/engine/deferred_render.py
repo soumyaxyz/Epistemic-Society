@@ -39,15 +39,32 @@ from concurrent.futures import ThreadPoolExecutor
 from simulator.slots.extractor import audit
 
 
-def _depths(sim) -> dict[str, int]:
+def _depths(sim, chain=None) -> dict[str, int]:
+    """Wave index per message: after the message it quotes and, when `chain(message)` holds (a writer
+    that shows the sender's own earlier emails as voice examples, sim-v1.1), after the same sender's
+    previous chained message, so its examples are final text exactly as in a sequential run."""
     depth: dict[str, int] = {}
+    prev_of: dict[str, str] = {}
+    if chain is not None:
+        last: dict[str, str] = {}
+        for sender, acts in sim.sent_by.items():
+            for act_id in acts:
+                m = sim._message_of(act_id)
+                if m is None or not chain(m):
+                    continue
+                if sender in last:
+                    prev_of[m.message_id] = last[sender]
+                last[sender] = m.message_id
 
     def d(mid: str) -> int:
         if mid in depth:
             return depth[mid]
         act = sim.acts[sim.messages[mid].act_id]
         src = [sim._message_of(x) for x in (act.in_reply_to, act.forward_of)]
-        depth[mid] = 1 + max((d(m.message_id) for m in src if m is not None), default=-1)
+        deps = [m.message_id for m in src if m is not None]
+        if mid in prev_of:
+            deps.append(prev_of[mid])
+        depth[mid] = 1 + max((d(x) for x in deps), default=-1)
         return depth[mid]
     for mid in sorted(sim.messages, key=lambda m: sim.messages[m].date):
         d(mid)
@@ -62,7 +79,8 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
         senders = set(use_llm)
         use_llm = lambda m: m.sender in senders  # noqa: E731
     audit_of = {x["act_id"]: x for x in sim.audit_log}
-    depth = _depths(sim)
+    voiced = getattr(writer, "wants_voice", False) and int(sim.voice_params.get("examples", 0) or 0) > 0
+    depth = _depths(sim, use_llm if voiced else None)
     waves: dict[int, list[str]] = defaultdict(list)
     for mid, k in depth.items():
         waves[k].append(mid)
@@ -81,7 +99,7 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
         allowed_assert, allowed_mention = set(act.claims), set(act.refs)
         attempts, avoid = [], []
         for attempt in range(n_attempts):
-            r = writer.render(sim._render_context(act, attempt, parent, fwd, tuple(avoid)))
+            r = writer.render(sim._render_context(act, attempt, parent, fwd, tuple(avoid), writer=writer))
             verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)
             if not (r.body or "").strip():
                 verdict = {**verdict, "ok": False, "empty": True}
@@ -100,7 +118,7 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
         msg = sim.messages[mid]
         act, parent, fwd = contexts(msg)
         w = sim.writers.get(act.sender, sim.default_writer)
-        return mid, w.render(sim._render_context(act, 0, parent, fwd))
+        return mid, w.render(sim._render_context(act, 0, parent, fwd, writer=w))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for k in sorted(waves):

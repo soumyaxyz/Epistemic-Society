@@ -11,6 +11,7 @@ Two layers live here:
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 
 from simulator.engine.events import Event
@@ -82,6 +83,16 @@ def unquoted(text: str) -> str:
     """The message's own text, without quoted lines (a reply's or forward's
     quoted history is not asserted again by the person quoting it)."""
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(">"))
+
+
+_QUOTE_HEADER = re.compile(r"^\s*-{3,}.*-{3,}\s*$", re.M)
+
+
+def own_text(text: str) -> str:
+    """The sender's own words: the body cut at the first quote header ('----- Original message -----',
+    '----- On ..., X wrote -----', '----- Forwarded message -----') and without quoted lines."""
+    m = _QUOTE_HEADER.search(text or "")
+    return unquoted(text[: m.start()] if m else (text or "")).strip()
 
 
 def send_event(

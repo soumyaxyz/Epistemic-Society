@@ -51,11 +51,13 @@ class CachedChat:
                 self.cache[row["key"]] = row["response"]
 
     @staticmethod
-    def key(model: str, prompt: str, max_tokens: int, seed: int) -> str:
-        return hashlib.sha256(json.dumps([model, prompt, max_tokens, seed]).encode()).hexdigest()
+    def key(model: str, prompt: str, max_tokens: int, seed: int, temperature: float | None = None) -> str:
+        """Without an explicit temperature the key is the pre-sim-v1.1 key, so older caches still replay."""
+        parts = [model, prompt, max_tokens, seed] + ([] if temperature is None else [round(float(temperature), 6)])
+        return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
     def __call__(self, url: str, model: str, prompt: str, max_tokens: int, seed: int, *a, **kw) -> dict:
-        k = self.key(model, prompt, max_tokens, seed)
+        k = self.key(model, prompt, max_tokens, seed, kw.get("temperature"))
         if k in self.cache:
             self.hits += 1
             return self.cache[k]

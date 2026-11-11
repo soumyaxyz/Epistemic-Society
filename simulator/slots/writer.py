@@ -18,10 +18,23 @@ section 11). The harness keeps the record of what each message conveys.
    reusing the writer-grid prompt pieces and `normalize_output`. Disabled in
    tests (no live calls); the engine falls back to the template writer when
    its output fails the gate.
+
+Writer voice (sim-v1.1). Each agent writes in its own voice, drawn once from
+its own derived stream (`draw_voice`): a base style card (its style
+archetype's card, else one sampled from the base corpus's cards by sender
+count) jittered per agent (typical length log-normal, greeting / sign-off
+rates logit-normal, questions per message log-normal) plus its own sampling
+temperature. The LLM writer states the agent's voice in the prompt, samples at
+the agent's temperature, shows the agent's own last k simulated emails as
+voice examples, and seeds every call by (run seed, sender, act, attempt)
+(`email_seed`): unique per email and independent of event order. The template
+writer (rule mode) does not use any of this.
 """
 
 from __future__ import annotations
 
+import hashlib
+import math
 import random
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
@@ -47,6 +60,84 @@ STYLE_ARCHETYPES: dict[str, dict] = {
     "automated": {"greeting": 0.0, "signoff": 0.0, "verbosity": 0.5},
 }
 
+# Writer-voice base cards: aggregate statistics of calibration/personas/*.json (D_G-train senders; no
+# message text). words = median words per message (the mean is dominated by a few very long messages);
+# n = senders in the cluster (sampling weight). enron_high-questions_per_message_4 (6 senders, bulk mail)
+# is left out.
+VOICE_CARDS: dict[str, dict] = {
+    "enron_high-reply_rate_0": {"corpus": "enron", "n": 2150, "words": 102, "greeting": 0.0349, "signoff": 0.35,
+                                "questions": 1.521, "initiation": 0.6166, "recipients": 5.37},
+    "enron_low-signoff_rate_1": {"corpus": "enron", "n": 2084, "words": 144, "greeting": 0.0233, "signoff": 0.0898,
+                                 "questions": 6.532, "initiation": 0.9425, "recipients": 8.6},
+    "enron_high-greeting_rate_2": {"corpus": "enron", "n": 490, "words": 136, "greeting": 0.717, "signoff": 0.4657,
+                                   "questions": 3.901, "initiation": 0.8216, "recipients": 5.31},
+    "enron_high-avg_recipients_3": {"corpus": "enron", "n": 139, "words": 85, "greeting": 0.0245, "signoff": 0.2665,
+                                    "questions": 2.26, "initiation": 0.9272, "recipients": 132.2},
+    "apache_core-contributor": {"corpus": "apache", "n": 4023, "words": 206, "greeting": 0.2935, "signoff": 0.297,
+                                "questions": 2.153, "initiation": 0.3308, "recipients": 1.33},
+    "apache_maintainer": {"corpus": "apache", "n": 1868, "words": 203, "greeting": 0.0934, "signoff": 0.1654,
+                          "questions": 2.396, "initiation": 0.3112, "recipients": 1.21},
+    "apache_newcomer": {"corpus": "apache", "n": 7587, "words": 131, "greeting": 0.4929, "signoff": 0.3667,
+                        "questions": 1.402, "initiation": 0.736, "recipients": 1.28},
+    "apache_occasional-contributor": {"corpus": "apache", "n": 4542, "words": 175, "greeting": 0.3895,
+                                      "signoff": 0.3395, "questions": 1.9, "initiation": 0.495, "recipients": 1.31},
+}
+
+# Spreads of the per-agent voice around its base card (author priors; scenario generation.writer_voice
+# overrides any of them). questions_cap bounds the base card's questions per message (the corpus figure
+# counts quoted and bulk mail) before the per-agent jitter.
+VOICE_DEFAULTS: dict = {"base_corpus": "enron", "length_sigma": 0.3, "rate_sd": 0.5, "questions_cap": 3.0,
+                        "temp_mean": 0.8, "temp_sd": 0.1, "temp_min": 0.6, "temp_max": 1.0,
+                        "examples": 2, "example_words": 80}
+
+
+def _logit(p: float) -> float:
+    p = min(max(p, 0.005), 0.995)
+    return math.log(p / (1 - p))
+
+
+def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dict | None = None) -> dict:
+    """The agent's writing voice, drawn once from its own derived stream (no other stream is touched,
+    so rule-mode runs are unchanged)."""
+    p = {**VOICE_DEFAULTS, **(params or {})}
+    rng = random.Random(f"{run_seed}:voice:{agent_id}")
+    if style in VOICE_CARDS:
+        base = style
+    else:
+        ids = sorted(k for k, c in VOICE_CARDS.items() if c["corpus"] == p["base_corpus"]) or sorted(VOICE_CARDS)
+        base = rng.choices(ids, weights=[VOICE_CARDS[k]["n"] for k in ids])[0]
+    c = VOICE_CARDS[base]
+    sd = float(p["rate_sd"])
+    sig = lambda x: 1 / (1 + math.exp(-x))  # noqa: E731
+    temp = rng.gauss(float(p["temp_mean"]), float(p["temp_sd"]))
+    return {"base": base,
+            "words": round(c["words"] * math.exp(rng.gauss(0, float(p["length_sigma"])))),
+            "greeting": round(sig(_logit(c["greeting"]) + rng.gauss(0, sd)), 3),
+            "signoff": round(sig(_logit(c["signoff"]) + rng.gauss(0, sd)), 3),
+            "questions": round(min(c["questions"], float(p["questions_cap"])) * math.exp(rng.gauss(0, sd)), 2),
+            "initiation": c["initiation"], "recipients": c["recipients"],
+            "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3)}
+
+
+def voice_summary(v: dict) -> str:
+    """The agent's voice in the writer grid's style-summary format (writer_grid.style_summary)."""
+    return (
+        f"Typical message length: {v['words']:.0f} words. "
+        f"Greets the recipient {v['greeting']*100:.0f}% of the time, "
+        f"signs off formally {v['signoff']*100:.0f}% of the time. "
+        f"Asks {v['questions']:.2f} questions per message on average. "
+        f"Initiates (rather than replies to) {v['initiation']*100:.0f}% of the time, "
+        f"typically addressing {v['recipients']:.1f} recipients."
+    )
+
+
+def email_seed(run_seed: int, sender: str, act_id: str, attempt: int) -> int:
+    """Per-email sampling seed (31 bits): a hash of (run, sender, act) in the high 27 bits and the attempt
+    in the low 4 (seed % 16 == attempt for attempt < 16), so it is unique per (run, sender, act, attempt),
+    independent of event order, and a replay log shows which attempt a call was."""
+    h = int.from_bytes(hashlib.sha256(f"{run_seed}:{sender}:{act_id}".encode()).digest()[:4], "big")
+    return ((h & 0x07FFFFFF) << 4) | (min(int(attempt), 15) & 0xF)
+
 
 @dataclass
 class RenderContext:
@@ -63,6 +154,8 @@ class RenderContext:
     org_signature: str = ""
     quoted_sender_name: str = ""
     avoid: tuple[str, ...] = ()  # points a failed send-time check flagged: the writer must not state them
+    voice: dict | None = None  # the sender's own voice (draw_voice); filled only for writers with wants_voice
+    own_examples: tuple[str, ...] = ()  # the sender's own last emails (voice examples), oldest first
 
 
 @dataclass
@@ -223,6 +316,7 @@ class LLMWriter:
     only behind an explicit flag."""
 
     name = "llm"
+    wants_voice = True  # the simulation fills ctx.voice and ctx.own_examples for this writer
 
     def __init__(self, url: str, model: str = "pkg-sim", cards: dict | None = None,
                  chat: Callable[..., dict] | None = None, max_tokens: int = 400, seed: int = 0,
@@ -244,12 +338,17 @@ class LLMWriter:
         if act.task and act.task.get("noun"):
             due = act.task.get("due")
             task = f"\nIt asks the recipient for {act.task['noun']}" + (f" by {ctx.when(due)}." if due else ".")
-        card = self.cards.get(ctx.style)
+        if ctx.voice is not None:
+            style = voice_summary(ctx.voice)
+        else:
+            card = self.cards.get(ctx.style)
+            style = style_summary(card) if card else None
         return sim_prompt(status, act.speech_act, ctx.sender_name, list(ctx.recipient_names),
                           [ctx.claim_text[c] for c in act.claims], [ctx.claim_text[c] for c in act.refs], task,
-                          style_summary(card) if card else None, list(ctx.avoid or ()),
+                          style, list(ctx.avoid or ()),
                           ctx.parent.body if ctx.parent is not None else None,
-                          want_subject=ctx.parent is None and ctx.forwarded is None)
+                          want_subject=ctx.parent is None and ctx.forwarded is None,
+                          examples=list(ctx.own_examples) or None)
 
     @staticmethod
     def split_subject(text: str) -> tuple[str | None, str]:
@@ -258,9 +357,15 @@ class LLMWriter:
 
     def render(self, ctx: RenderContext) -> Rendered:
         prompt = self.prompt(ctx)
-        res = (self.chat(self.url, self.model, prompt, self.max_tokens, self.seed + ctx.attempt, no_think=True)
-               if self.no_think else self.chat(self.url, self.model, prompt, self.max_tokens, self.seed + ctx.attempt))
-        self.calls.append({"act_id": ctx.act.act_id, "attempt": ctx.attempt, "prompt": prompt, "response": res})
+        seed = email_seed(self.seed, ctx.act.sender, ctx.act.act_id, ctx.attempt)
+        kw = {}
+        if self.no_think:
+            kw["no_think"] = True
+        if ctx.voice is not None:
+            kw["temperature"] = ctx.voice["temperature"]
+        res = self.chat(self.url, self.model, prompt, self.max_tokens, seed, **kw)
+        self.calls.append({"act_id": ctx.act.act_id, "attempt": ctx.attempt, "seed": seed,
+                           "temperature": kw.get("temperature"), "prompt": prompt, "response": res})
         own_subject, text = (self.split_subject(res.get("text") or "") if ctx.parent is None and ctx.forwarded is None
                              else (None, res.get("text") or ""))
         body = text.strip() + "\n"

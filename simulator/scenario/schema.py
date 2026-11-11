@@ -26,7 +26,10 @@ A scenario is one YAML file. Sections:
                {old, id, content, effect})
   scripted     author-scripted acts: at, from, to, cc, channel, speech_act,
                claims, refs, topics, category, task
-  generation   seed, decision, writer, reader, hawkes
+  generation   seed, decision, writer, reader, hawkes, writer_voice (sim-v1.1:
+               base_corpus, length_sigma, rate_sd, questions_cap, temp_mean,
+               temp_sd, temp_min, temp_max, examples, example_words; defaults
+               in slots/writer.py VOICE_DEFAULTS)
   calibration  profile (name under calibration/profiles or a path), archetypes
                (off | sampled | by_role), role_map {role substring: archetype},
                seed: an empirical overlay applied at build time

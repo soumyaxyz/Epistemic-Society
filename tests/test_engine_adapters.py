@@ -172,7 +172,8 @@ def test_llm_writer_prompt_strips_parent_tags_and_passes_no_think():
     sim.at(30, lambda: sim.submit(reply))
     sim.run(until=40)
     prompt, kw = chat_calls[0]
-    assert "pipeline inspection" in prompt and "[#F1]" not in prompt and kw == {"no_think": True}
+    assert "pipeline inspection" in prompt and "[#F1]" not in prompt
+    assert kw == {"no_think": True, "temperature": sim.voices["bob"]["temperature"]}  # sim-v1.1: own temperature
 
 
 def test_cache_never_stores_endpoint_errors(tmp_path):
