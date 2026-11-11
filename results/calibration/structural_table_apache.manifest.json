@@ -1,0 +1,48 @@
+{
+ "run_id": "structural_table-20261109T011526-24848",
+ "kind": "structural_table",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T01:15:26-0500",
+ "wall_seconds": 264.5,
+ "command": "calibration/structural_table.py --corpus apache",
+ "config": {
+  "corpus": "apache",
+  "workers": 23
+ },
+ "code": {
+  "commit": "b6fc0cd59a13a0e1286af5fe4aa4b38fa55cc7d0",
+  "dirty": true,
+  "branch": "calib"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "calibration/processed/partition_manifest.jsonl": "bdf58eb009d061e478ac91d63204dea4ad99584b0adf1f25b2d2904f4fcfbceb"
+ },
+ "outputs": {
+  "calibration/processed/structural_enron.jsonl": {
+   "sha256": "35403983b4dd4bb6517a45bd7e39b3dd6a784c0c3895d677e5b61d7465e980bc",
+   "bytes": 240078256
+  },
+  "calibration/processed/structural_apache.jsonl": {
+   "sha256": "2453d7bbb5f1af3c2e3e03e56d8cabc152a9358b40055140f50c5e728839b41d",
+   "bytes": 416473063
+  }
+ },
+ "metrics": {
+  "apache": {
+   "rows": 1365500
+  }
+ },
+ "notes": {}
+}

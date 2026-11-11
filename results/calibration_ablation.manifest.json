@@ -1,0 +1,96 @@
+{
+ "run_id": "calibration_ablation-20261109T101658-60735",
+ "kind": "calibration_ablation",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-09T10:16:58-0500",
+ "wall_seconds": 310.5,
+ "command": "simulator/evaluation/calibration_ablation.py --seeds 20 --text --llm-model archetype",
+ "config": {
+  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+  "seeds": "20",
+  "arms": "['uncalibrated', 'structural', 'archetypes', 'full']",
+  "raw": "results/calibration_ablation/raw",
+  "out": "results/calibration_ablation.json",
+  "llm_url": "None",
+  "llm_model": "archetype",
+  "llm_cache": "None",
+  "full_seeds": "None",
+  "workers": "8",
+  "no_control": "False",
+  "text": "True"
+ },
+ "code": {
+  "commit": "1b688f383578983be018052ff3db9dabdf8f92fd",
+  "dirty": true,
+  "branch": "calib"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0",
+   "simpy": "4.1.2"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "simulator/scenario/scenarios/houston_oil_2025.yaml": "638cdbe01853fe9dfa126dbb5fc31dd304e237619c9dca8d0c54efdb4b7c7c19",
+  "calibration/profiles/enron_v1.json": "80ff58c97565eecaec51646a3809b5751d60ae1c9b98e0439936675b809bd00c"
+ },
+ "outputs": {
+  "results/calibration_ablation.json": {
+   "sha256": "3b128951451dfc65151e37a2cccd5b7d7c5150d592d6fff417c4bb6b98876f2c",
+   "bytes": 34309
+  }
+ },
+ "metrics": {
+  "uncalibrated": {
+   "reply_rate": 0.4047351493780757,
+   "ks_latency": 0.29796438935332925,
+   "ks_degree": 0.604257528556594,
+   "path_length": 2.05,
+   "delta_meta_mailbox": 0.9996411483253587,
+   "delta_meta_group": 0.98285
+  },
+  "structural": {
+   "reply_rate": 0.068989626046371,
+   "ks_latency": 0.17279843340625195,
+   "ks_degree": 0.6277787994806034,
+   "path_length": 2.0033068783068786,
+   "delta_meta_mailbox": 0.997488038277512,
+   "delta_meta_group": 0.9766375
+  },
+  "archetypes": {
+   "reply_rate": 0.07359066015151018,
+   "ks_latency": 0.13981355050112157,
+   "ks_degree": 0.6413642287062982,
+   "path_length": 2.0066442816442818,
+   "delta_meta_mailbox": 0.9937081339712919,
+   "delta_meta_group": 0.9776687500000001
+  },
+  "full": {
+   "reply_rate": 0.07090978593272171,
+   "ks_latency": 0.11083568919611837,
+   "ks_degree": 0.6624185783064288,
+   "path_length": 1.94006919006919,
+   "delta_meta_mailbox": 0.9834376150165625,
+   "delta_meta_group": 0.9659174311926606
+  },
+  "control: real Feb-Apr 2001 vs D_G-dev": {
+   "reply_rate": 0.05444565524478347,
+   "ks_latency": 0.10577746071653997,
+   "ks_degree": 0.1786743515850144,
+   "path_length": 3.6162459196146295,
+   "delta_meta_mailbox": 0.8744392942583732,
+   "delta_meta_group": 0.7810625
+  }
+ },
+ "notes": {
+  "pending": {}
+ }
+}

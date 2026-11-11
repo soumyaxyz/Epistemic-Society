@@ -84,6 +84,10 @@ class Traits:
     forward_propensity: float = 0.3
     reply_all: float = 0.2
     cc_rate: float = 0.25  # new threads that cc a manager or colleague
+    # Calibrated recipient counts (None = the hand-set per-intent counts):
+    # P(k To recipients) for k = 1.. on new mail, P(k Cc) for k = 1.. given a Cc.
+    n_to_dist: list[float] | None = None
+    n_cc_dist: list[float] | None = None
 
 
 AUTHOR_PRIORS = {
@@ -120,6 +124,8 @@ class AgentProfile:
     intent_mix: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_INTENT_MIX))
     nouns: dict[str, list[str]] = field(default_factory=dict)  # topic -> work-product nouns
     group: str | None = None
+    weekly_rates: list[list[float]] | None = None  # calibrated 7x24 check-in rates (local time); None = from schedule
+    archetype: str | None = None  # behavioral archetype (calibration profile); decision feature ra=<archetype>
 
     def __post_init__(self) -> None:
         if not self.name:

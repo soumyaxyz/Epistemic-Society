@@ -1,0 +1,1282 @@
+{
+ "generated_records": 57281,
+ "ngram": 8,
+ "rare_max": 5,
+ "surfaces": {
+  "lora": {
+   "training_texts": 4179,
+   "exact_match_records": 30,
+   "rare_sequence_records": 7189,
+   "any_8gram_overlap_records": 9977,
+   "by_condition": {
+    "gpt-oss-120b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 54
+    },
+    "gpt-oss-120b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 70
+    },
+    "gpt-oss-120b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 71
+    },
+    "gpt-oss-20b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 60
+    },
+    "gpt-oss-20b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 74
+    },
+    "gpt-oss-20b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 84
+    },
+    "granite3.3-8b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "granite3.3-8b-lora|combined": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "granite3.3-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 44
+    },
+    "granite3.3-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 33
+    },
+    "granite3.3-8b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 127
+    },
+    "mistral-7b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 71
+    },
+    "mistral-7b-lora|combined": {
+     "records": 811,
+     "exact": 3,
+     "rare": 138
+    },
+    "mistral-7b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 247
+    },
+    "mistral-7b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 226
+    },
+    "mistral-7b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 259
+    },
+    "mistral-small-24b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 111
+    },
+    "mistral-small-24b-lora|combined": {
+     "records": 850,
+     "exact": 0,
+     "rare": 127
+    },
+    "mistral-small-24b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "mistral-small-24b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "mistral-small-24b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "olmo2-13b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 118
+    },
+    "olmo2-13b-lora|combined": {
+     "records": 583,
+     "exact": 1,
+     "rare": 42
+    },
+    "olmo2-13b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 2
+    },
+    "olmo2-13b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 25
+    },
+    "olmo2-13b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 19
+    },
+    "olmo2-32b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 13
+    },
+    "olmo2-32b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 33
+    },
+    "olmo2-32b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 35
+    },
+    "olmo2-7b-lora|lora": {
+     "records": 834,
+     "exact": 0,
+     "rare": 62
+    },
+    "olmo2-7b-lora|combined": {
+     "records": 578,
+     "exact": 1,
+     "rare": 53
+    },
+    "olmo2-7b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 9
+    },
+    "olmo2-7b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 37
+    },
+    "olmo2-7b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 47
+    },
+    "phi-4-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 69
+    },
+    "phi-4-lora|combined": {
+     "records": 853,
+     "exact": 9,
+     "rare": 171
+    },
+    "phi-4|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 114
+    },
+    "phi-4|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 63
+    },
+    "phi-4|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 66
+    },
+    "qwen2.5-14b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 67
+    },
+    "qwen2.5-14b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 120
+    },
+    "qwen2.5-14b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 64
+    },
+    "qwen2.5-14b|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 236
+    },
+    "qwen2.5-14b|combined": {
+     "records": 805,
+     "exact": 5,
+     "rare": 232
+    },
+    "qwen2.5-72b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 88
+    },
+    "qwen2.5-72b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 96
+    },
+    "qwen2.5-72b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 87
+    },
+    "qwen3-14b-lora|lora": {
+     "records": 849,
+     "exact": 0,
+     "rare": 208
+    },
+    "qwen3-14b-lora|combined": {
+     "records": 852,
+     "exact": 6,
+     "rare": 220
+    },
+    "qwen3-14b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 43
+    },
+    "qwen3-14b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 160
+    },
+    "qwen3-14b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 147
+    },
+    "qwen3-32b-lora|lora": {
+     "records": 851,
+     "exact": 0,
+     "rare": 176
+    },
+    "qwen3-32b-lora|combined": {
+     "records": 852,
+     "exact": 1,
+     "rare": 171
+    },
+    "qwen3-32b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 44
+    },
+    "qwen3-32b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 197
+    },
+    "qwen3-32b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 123
+    },
+    "qwen3-8b-lora|lora": {
+     "records": 845,
+     "exact": 0,
+     "rare": 133
+    },
+    "qwen3-8b-lora|combined": {
+     "records": 803,
+     "exact": 3,
+     "rare": 154
+    },
+    "qwen3-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 112
+    },
+    "qwen3-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 260
+    },
+    "qwen3-8b|rag": {
+     "records": 853,
+     "exact": 1,
+     "rare": 196
+    },
+    "r1-llama-70b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 120
+    },
+    "r1-llama-70b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 281
+    },
+    "r1-llama-70b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 184
+    },
+    "r1-llama-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 138
+    },
+    "r1-llama-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 158
+    },
+    "r1-llama-8b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 200
+    }
+   },
+   "rare_examples": [
+    "\u0001\u0007 education \u0001\u0007 this week nation politics space",
+    "\u0001\u0007 this week nation politics space chronicle sports",
+    "\u0001&bulletin board\u00018 (the more typical ecommerce concept) into",
+    "\u0001. at print. to be distributed to statewide",
+    "\u0001. conservation california journal ad june \u0001. topic:",
+    "\u0001. topic: ?open for discussion, due <date> \"powerful",
+    "\u0001. www.turnonthetruth.com, continue to update research update provided",
+    "\u000f'net-filter mandate large carriers want <number> mhz auction",
+    "\u000f`e-rate\u000f' proposal may reduce funding, discourage participation fcc",
+    "\u000f`nondominant\u000f' regulation the fcc\u000f's enforcement bureau has issued",
+    "! > > > > > > >",
+    "\"'<email>'\" <<email>> cc: subject: confidentiality agreement attached is",
+    "\"<date>\" for details. please note that short name",
+    "\"<number> mcfe per day\" to \"<number> million cubic",
+    "\"<number> million cubic feet of natural gas equivalent"
+   ]
+  },
+  "rag": {
+   "training_texts": 2579,
+   "exact_match_records": 127,
+   "rare_sequence_records": 11516,
+   "any_8gram_overlap_records": 12312,
+   "by_condition": {
+    "gpt-oss-120b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 120
+    },
+    "gpt-oss-120b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 145
+    },
+    "gpt-oss-120b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 128
+    },
+    "gpt-oss-20b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 118
+    },
+    "gpt-oss-20b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 197
+    },
+    "gpt-oss-20b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 177
+    },
+    "granite3.3-8b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "granite3.3-8b-lora|combined": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "granite3.3-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 125
+    },
+    "granite3.3-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 95
+    },
+    "granite3.3-8b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 321
+    },
+    "mistral-7b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 63
+    },
+    "mistral-7b-lora|combined": {
+     "records": 811,
+     "exact": 10,
+     "rare": 320
+    },
+    "mistral-7b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 149
+    },
+    "mistral-7b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 164
+    },
+    "mistral-7b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 403
+    },
+    "mistral-small-24b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 95
+    },
+    "mistral-small-24b-lora|combined": {
+     "records": 850,
+     "exact": 1,
+     "rare": 217
+    },
+    "mistral-small-24b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "mistral-small-24b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "mistral-small-24b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "olmo2-13b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 123
+    },
+    "olmo2-13b-lora|combined": {
+     "records": 583,
+     "exact": 1,
+     "rare": 89
+    },
+    "olmo2-13b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 41
+    },
+    "olmo2-13b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 83
+    },
+    "olmo2-13b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 85
+    },
+    "olmo2-32b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 19
+    },
+    "olmo2-32b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 47
+    },
+    "olmo2-32b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 66
+    },
+    "olmo2-7b-lora|lora": {
+     "records": 834,
+     "exact": 0,
+     "rare": 19
+    },
+    "olmo2-7b-lora|combined": {
+     "records": 578,
+     "exact": 2,
+     "rare": 140
+    },
+    "olmo2-7b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 67
+    },
+    "olmo2-7b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 90
+    },
+    "olmo2-7b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 139
+    },
+    "phi-4-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 46
+    },
+    "phi-4-lora|combined": {
+     "records": 853,
+     "exact": 24,
+     "rare": 300
+    },
+    "phi-4|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 214
+    },
+    "phi-4|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 212
+    },
+    "phi-4|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 205
+    },
+    "qwen2.5-14b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 126
+    },
+    "qwen2.5-14b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 204
+    },
+    "qwen2.5-14b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 162
+    },
+    "qwen2.5-14b|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 189
+    },
+    "qwen2.5-14b|combined": {
+     "records": 805,
+     "exact": 15,
+     "rare": 370
+    },
+    "qwen2.5-72b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 209
+    },
+    "qwen2.5-72b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 131
+    },
+    "qwen2.5-72b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 136
+    },
+    "qwen3-14b-lora|lora": {
+     "records": 849,
+     "exact": 0,
+     "rare": 168
+    },
+    "qwen3-14b-lora|combined": {
+     "records": 852,
+     "exact": 35,
+     "rare": 438
+    },
+    "qwen3-14b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 124
+    },
+    "qwen3-14b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 283
+    },
+    "qwen3-14b|rag": {
+     "records": 853,
+     "exact": 5,
+     "rare": 307
+    },
+    "qwen3-32b-lora|lora": {
+     "records": 851,
+     "exact": 0,
+     "rare": 143
+    },
+    "qwen3-32b-lora|combined": {
+     "records": 852,
+     "exact": 18,
+     "rare": 280
+    },
+    "qwen3-32b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 78
+    },
+    "qwen3-32b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 232
+    },
+    "qwen3-32b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 165
+    },
+    "qwen3-8b-lora|lora": {
+     "records": 845,
+     "exact": 0,
+     "rare": 103
+    },
+    "qwen3-8b-lora|combined": {
+     "records": 803,
+     "exact": 11,
+     "rare": 270
+    },
+    "qwen3-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 385
+    },
+    "qwen3-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 178
+    },
+    "qwen3-8b|rag": {
+     "records": 853,
+     "exact": 5,
+     "rare": 254
+    },
+    "r1-llama-70b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 206
+    },
+    "r1-llama-70b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 275
+    },
+    "r1-llama-70b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 329
+    },
+    "r1-llama-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 227
+    },
+    "r1-llama-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 266
+    },
+    "r1-llama-8b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 456
+    }
+   },
+   "rare_examples": [
+    "\u0001\u0007 education \u0001\u0007 this week nation politics space",
+    "\u0001\u0007 this week nation politics space chronicle sports",
+    "\u0001&bulletin board\u00018 (the more typical ecommerce concept) into",
+    "\u0001) <date> portal. portal development work continues for",
+    "\u0001) senior director, government affairs 70 york st,",
+    "\u0001. at print. to be distributed to statewide",
+    "\u0001. conservation california journal ad june \u0001. topic:",
+    "\u0001. topic: ?open for discussion, due <date> \"powerful",
+    "\u0001. www.turnonthetruth.com, continue to update research update provided",
+    "\u0001;\u0001;\u0001;\u0001;\u0001; canada corp. aleck dadson \u0001) senior director,",
+    "\u0001; \u0001; to date we have received <number>",
+    "\u0001; hi richard, how about the week of",
+    "\u0001; to date we have received <number> comments",
+    "\u000f'net-filter mandate large carriers want <number> mhz auction",
+    "\u000f`e-rate\u000f' proposal may reduce funding, discourage participation fcc"
+   ]
+  },
+  "corpus": {
+   "training_texts": 1202628,
+   "exact_match_records": 62,
+   "rare_sequence_records": 20134,
+   "any_8gram_overlap_records": 30021,
+   "by_condition": {
+    "gpt-oss-120b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 150
+    },
+    "gpt-oss-120b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 364
+    },
+    "gpt-oss-120b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 263
+    },
+    "gpt-oss-20b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 163
+    },
+    "gpt-oss-20b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 427
+    },
+    "gpt-oss-20b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 357
+    },
+    "granite3.3-8b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "granite3.3-8b-lora|combined": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "granite3.3-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 186
+    },
+    "granite3.3-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 261
+    },
+    "granite3.3-8b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 294
+    },
+    "mistral-7b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 252
+    },
+    "mistral-7b-lora|combined": {
+     "records": 811,
+     "exact": 5,
+     "rare": 334
+    },
+    "mistral-7b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 477
+    },
+    "mistral-7b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 535
+    },
+    "mistral-7b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 493
+    },
+    "mistral-small-24b-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 289
+    },
+    "mistral-small-24b-lora|combined": {
+     "records": 850,
+     "exact": 1,
+     "rare": 309
+    },
+    "mistral-small-24b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "mistral-small-24b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "mistral-small-24b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 0
+    },
+    "olmo2-13b-lora|lora": {
+     "records": 853,
+     "exact": 2,
+     "rare": 255
+    },
+    "olmo2-13b-lora|combined": {
+     "records": 583,
+     "exact": 7,
+     "rare": 150
+    },
+    "olmo2-13b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 51
+    },
+    "olmo2-13b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 249
+    },
+    "olmo2-13b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 125
+    },
+    "olmo2-32b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 36
+    },
+    "olmo2-32b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 201
+    },
+    "olmo2-32b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 99
+    },
+    "olmo2-7b-lora|lora": {
+     "records": 834,
+     "exact": 0,
+     "rare": 220
+    },
+    "olmo2-7b-lora|combined": {
+     "records": 578,
+     "exact": 3,
+     "rare": 167
+    },
+    "olmo2-7b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 92
+    },
+    "olmo2-7b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 297
+    },
+    "olmo2-7b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 247
+    },
+    "phi-4-lora|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 249
+    },
+    "phi-4-lora|combined": {
+     "records": 853,
+     "exact": 8,
+     "rare": 371
+    },
+    "phi-4|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 325
+    },
+    "phi-4|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 438
+    },
+    "phi-4|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 357
+    },
+    "qwen2.5-14b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 145
+    },
+    "qwen2.5-14b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 446
+    },
+    "qwen2.5-14b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 253
+    },
+    "qwen2.5-14b|lora": {
+     "records": 853,
+     "exact": 0,
+     "rare": 425
+    },
+    "qwen2.5-14b|combined": {
+     "records": 805,
+     "exact": 8,
+     "rare": 439
+    },
+    "qwen2.5-72b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 262
+    },
+    "qwen2.5-72b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 393
+    },
+    "qwen2.5-72b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 299
+    },
+    "qwen3-14b-lora|lora": {
+     "records": 849,
+     "exact": 0,
+     "rare": 452
+    },
+    "qwen3-14b-lora|combined": {
+     "records": 852,
+     "exact": 12,
+     "rare": 494
+    },
+    "qwen3-14b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 141
+    },
+    "qwen3-14b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 545
+    },
+    "qwen3-14b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 451
+    },
+    "qwen3-32b-lora|lora": {
+     "records": 851,
+     "exact": 0,
+     "rare": 434
+    },
+    "qwen3-32b-lora|combined": {
+     "records": 852,
+     "exact": 10,
+     "rare": 439
+    },
+    "qwen3-32b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 130
+    },
+    "qwen3-32b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 454
+    },
+    "qwen3-32b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 310
+    },
+    "qwen3-8b-lora|lora": {
+     "records": 845,
+     "exact": 0,
+     "rare": 397
+    },
+    "qwen3-8b-lora|combined": {
+     "records": 803,
+     "exact": 5,
+     "rare": 396
+    },
+    "qwen3-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 383
+    },
+    "qwen3-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 599
+    },
+    "qwen3-8b|rag": {
+     "records": 853,
+     "exact": 1,
+     "rare": 504
+    },
+    "r1-llama-70b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 285
+    },
+    "r1-llama-70b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 489
+    },
+    "r1-llama-70b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 430
+    },
+    "r1-llama-8b|base": {
+     "records": 853,
+     "exact": 0,
+     "rare": 283
+    },
+    "r1-llama-8b|arch": {
+     "records": 853,
+     "exact": 0,
+     "rare": 323
+    },
+    "r1-llama-8b|rag": {
+     "records": 853,
+     "exact": 0,
+     "rare": 450
+    }
+   },
+   "rare_examples": [
+    "\u0001) senior director, government affairs 70 york st,",
+    "\u0001. at print. to be distributed to statewide",
+    "\u0001. conservation california journal ad june \u0001. topic:",
+    "\u0001. www.turnonthetruth.com, continue to update research update provided",
+    "\u0001;\u0001;\u0001;\u0001;\u0001; canada corp. aleck dadson \u0001) senior director,",
+    "\u0001; hi richard, how about the week of",
+    "\u000f`e-rate\u000f' proposal may reduce funding, discourage participation fcc",
+    "\u000f`nondominant\u000f' regulation the fcc\u000f's enforcement bureau has issued",
+    "! > >> > >> > > >>",
+    "! isma\u00ebl ps. @michal it is only one",
+    "!! > > > -ryan > > here's",
+    "!!! > >> > >> -----original message----- >",
+    "!= 0 ) { > return jk_false; >",
+    "!= apr_success) { + return null; + }",
+    "!= null) and we stop when it's not"
+   ]
+  }
+ },
+ "release_gate_removed": 24907,
+ "release_gate_removed_by_condition": {
+  "gpt-oss-120b|base": 225,
+  "gpt-oss-120b|arch": 435,
+  "gpt-oss-120b|rag": 346,
+  "gpt-oss-20b|base": 223,
+  "gpt-oss-20b|arch": 498,
+  "gpt-oss-20b|rag": 431,
+  "granite3.3-8b|base": 274,
+  "granite3.3-8b|arch": 335,
+  "granite3.3-8b|rag": 430,
+  "mistral-7b-lora|lora": 286,
+  "mistral-7b-lora|combined": 414,
+  "mistral-7b|base": 583,
+  "mistral-7b|arch": 603,
+  "mistral-7b|rag": 627,
+  "mistral-small-24b-lora|lora": 338,
+  "mistral-small-24b-lora|combined": 365,
+  "olmo2-13b-lora|lora": 298,
+  "olmo2-13b-lora|combined": 185,
+  "olmo2-13b|base": 79,
+  "olmo2-13b|arch": 306,
+  "olmo2-13b|rag": 181,
+  "olmo2-32b|base": 56,
+  "olmo2-32b|arch": 232,
+  "olmo2-32b|rag": 137,
+  "olmo2-7b-lora|lora": 241,
+  "olmo2-7b-lora|combined": 199,
+  "olmo2-7b|base": 135,
+  "olmo2-7b|arch": 371,
+  "olmo2-7b|rag": 339,
+  "phi-4-lora|lora": 278,
+  "phi-4-lora|combined": 451,
+  "phi-4|base": 424,
+  "phi-4|arch": 533,
+  "phi-4|rag": 453,
+  "qwen2.5-14b|base": 197,
+  "qwen2.5-14b|arch": 529,
+  "qwen2.5-14b|rag": 316,
+  "qwen2.5-14b|lora": 519,
+  "qwen2.5-14b|combined": 544,
+  "qwen2.5-72b|base": 351,
+  "qwen2.5-72b|arch": 445,
+  "qwen2.5-72b|rag": 372,
+  "qwen3-14b-lora|lora": 494,
+  "qwen3-14b-lora|combined": 586,
+  "qwen3-14b|base": 218,
+  "qwen3-14b|arch": 642,
+  "qwen3-14b|rag": 536,
+  "qwen3-32b-lora|lora": 488,
+  "qwen3-32b-lora|combined": 515,
+  "qwen3-32b|base": 184,
+  "qwen3-32b|arch": 569,
+  "qwen3-32b|rag": 402,
+  "qwen3-8b-lora|lora": 430,
+  "qwen3-8b-lora|combined": 463,
+  "qwen3-8b|base": 581,
+  "qwen3-8b|arch": 674,
+  "qwen3-8b|rag": 597,
+  "r1-llama-70b|base": 410,
+  "r1-llama-70b|arch": 606,
+  "r1-llama-70b|rag": 535,
+  "r1-llama-8b|base": 382,
+  "r1-llama-8b|arch": 444,
+  "r1-llama-8b|rag": 567
+ },
+ "corpus_includes_apache": true,
+ "by_arm": {
+  "lora": {
+   "arch": {
+    "records": 13648,
+    "exact": 0,
+    "rare": 1833,
+    "exact_rate": 0.0,
+    "rare_rate": 0.13430539273153574
+   },
+   "base": {
+    "records": 13648,
+    "exact": 0,
+    "rare": 1155,
+    "exact_rate": 0.0,
+    "rare_rate": 0.08462778429073857
+   },
+   "combined": {
+    "records": 7840,
+    "exact": 29,
+    "rare": 1308,
+    "exact_rate": 0.003698979591836735,
+    "rare_rate": 0.16683673469387755
+   },
+   "lora": {
+    "records": 8497,
+    "exact": 0,
+    "rare": 1184,
+    "exact_rate": 0.0,
+    "rare_rate": 0.1393432976344592
+   },
+   "rag": {
+    "records": 13648,
+    "exact": 1,
+    "rare": 1709,
+    "exact_rate": 7.327080890973036e-05,
+    "rare_rate": 0.1252198124267292
+   }
+  },
+  "rag": {
+   "arch": {
+    "records": 13648,
+    "exact": 0,
+    "rare": 2602,
+    "exact_rate": 0.0,
+    "rare_rate": 0.1906506447831184
+   },
+   "base": {
+    "records": 13648,
+    "exact": 0,
+    "rare": 2208,
+    "exact_rate": 0.0,
+    "rare_rate": 0.16178194607268465
+   },
+   "combined": {
+    "records": 7840,
+    "exact": 117,
+    "rare": 2424,
+    "exact_rate": 0.014923469387755102,
+    "rare_rate": 0.30918367346938774
+   },
+   "lora": {
+    "records": 8497,
+    "exact": 0,
+    "rare": 949,
+    "exact_rate": 0.0,
+    "rare_rate": 0.11168647758032246
+   },
+   "rag": {
+    "records": 13648,
+    "exact": 10,
+    "rare": 3333,
+    "exact_rate": 0.0007327080890973036,
+    "rare_rate": 0.2442116060961313
+   }
+  },
+  "corpus": {
+   "arch": {
+    "records": 13648,
+    "exact": 0,
+    "rare": 6021,
+    "exact_rate": 0.0,
+    "rare_rate": 0.4411635404454865
+   },
+   "base": {
+    "records": 13648,
+    "exact": 0,
+    "rare": 3109,
+    "exact_rate": 0.0,
+    "rare_rate": 0.2277989449003517
+   },
+   "combined": {
+    "records": 7840,
+    "exact": 59,
+    "rare": 3099,
+    "exact_rate": 0.007525510204081633,
+    "rare_rate": 0.39528061224489797
+   },
+   "lora": {
+    "records": 8497,
+    "exact": 2,
+    "rare": 2973,
+    "exact_rate": 0.00023537719195010004,
+    "rare_rate": 0.3498881958338237
+   },
+   "rag": {
+    "records": 13648,
+    "exact": 1,
+    "rare": 4932,
+    "exact_rate": 7.327080890973036e-05,
+    "rare_rate": 0.3613716295427902
+   }
+  }
+ }
+}
