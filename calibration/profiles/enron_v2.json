@@ -1743,20 +1743,23 @@
   ]
  },
  "moments_arch": {
-  "volume_scale": 0.13972,
-  "responsiveness": 0.44177,
-  "intercept_shift": -0.73042,
+  "volume_scale": 0.17139,
+  "responsiveness": 1.36962,
+  "intercept_shift": 0.0336,
   "targets": {
    "rate": 0.07144572696062503,
    "lat": 2.433333333333333,
    "vol": 42.0
   },
   "achieved": {
-   "reply_rate": 0.07486843969806921,
-   "latency_p50_h": 2.4956417836083307,
-   "volume_p50_per_window": 43.5
+   "reply_rate": 0.07241790178695237,
+   "latency_p50_h": 2.29285430929727,
+   "volume_p50_per_window": 39.0
   },
-  "scenario": "simulator/scenario/scenarios/houston_oil_2025.yaml",
+  "scenarios": [
+   "simulator/scenario/scenarios/meridian_2001.yaml",
+   "simulator/scenario/scenarios/gulfstar_2025.yaml"
+  ],
   "seeds": [
    100,
    101,
@@ -1766,57 +1769,57 @@
   "trace": [
    {
     "iter": 0,
-    "volume_scale": 0.5,
-    "responsiveness": 1.0,
-    "intercept_shift": 0.0,
-    "sim_rate": 0.1366305045685116,
-    "sim_lat_p50": 1.1271689255701172,
-    "sim_vol_p50": 174.0
+    "volume_scale": 0.12702,
+    "responsiveness": 1.56522,
+    "intercept_shift": -0.10935,
+    "sim_rate": 0.0601370810137726,
+    "sim_lat_p50": 2.164936115576161,
+    "sim_vol_p50": 34.5
    },
    {
     "iter": 1,
-    "volume_scale": 0.16037,
-    "responsiveness": 0.58351,
-    "intercept_shift": -0.5769,
-    "sim_rate": 0.08458138130129696,
-    "sim_lat_p50": 2.0676230908433597,
-    "sim_vol_p50": 50.5
+    "volume_scale": 0.14867,
+    "responsiveness": 1.44227,
+    "intercept_shift": 0.03818,
+    "sim_rate": 0.0699041235825077,
+    "sim_lat_p50": 2.334731744428476,
+    "sim_vol_p50": 37.0
    },
    {
     "iter": 2,
-    "volume_scale": 0.13839,
-    "responsiveness": 0.52064,
-    "intercept_shift": -0.72332,
-    "sim_rate": 0.0791874685499838,
-    "sim_lat_p50": 2.093846880263752,
-    "sim_vol_p50": 41.5
+    "volume_scale": 0.16453,
+    "responsiveness": 1.4011,
+    "intercept_shift": 0.05696,
+    "sim_rate": 0.07308642543935141,
+    "sim_lat_p50": 2.3847087825006907,
+    "sim_vol_p50": 40.0
    },
    {
     "iter": 3,
-    "volume_scale": 0.13972,
-    "responsiveness": 0.46866,
-    "intercept_shift": -0.81232,
-    "sim_rate": 0.07167679135175761,
-    "sim_lat_p50": 2.617024981909328,
-    "sim_vol_p50": 42.0
+    "volume_scale": 0.17108,
+    "responsiveness": 1.38145,
+    "intercept_shift": 0.03738,
+    "sim_rate": 0.0727408316310525,
+    "sim_lat_p50": 2.305257392525673,
+    "sim_vol_p50": 44.0
    },
    {
     "iter": 4,
-    "volume_scale": 0.13972,
-    "responsiveness": 0.49316,
-    "intercept_shift": -0.81511,
-    "sim_rate": 0.06473390067355878,
-    "sim_lat_p50": 2.079339252213637,
-    "sim_vol_p50": 42.0
+    "volume_scale": 0.16483,
+    "responsiveness": 1.33014,
+    "intercept_shift": 0.02189,
+    "sim_rate": 0.07048068834999183,
+    "sim_lat_p50": 2.5371704744299253,
+    "sim_vol_p50": 40.0
    },
    {
     "iter": 5,
-    "volume_scale": 0.13972,
-    "responsiveness": 0.44177,
-    "intercept_shift": -0.73042,
-    "sim_rate": 0.07486843969806921,
-    "sim_lat_p50": 2.4956417836083307,
-    "sim_vol_p50": 43.5
+    "volume_scale": 0.17139,
+    "responsiveness": 1.36962,
+    "intercept_shift": 0.0336,
+    "sim_rate": 0.07241790178695237,
+    "sim_lat_p50": 2.29285430929727,
+    "sim_vol_p50": 39.0
    }
   ]
  },
