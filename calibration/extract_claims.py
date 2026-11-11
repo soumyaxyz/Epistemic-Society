@@ -68,19 +68,26 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=48)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", type=Path, default=ROOT / "calibration/skeletons/dev_skeletons_claims.jsonl")
+    ap.add_argument("--input", type=Path, default=SKELETONS,
+                    help="jsonl of emails; default the dev skeletons (id skeleton_id, text reference)")
+    ap.add_argument("--id-field", default="skeleton_id")
+    ap.add_argument("--text-field", default="reference")
     a = ap.parse_args()
-    sks = [json.loads(l) for l in SKELETONS.open(encoding="utf-8")]
+    sks = [json.loads(l) for l in a.input.open(encoding="utf-8")]
     if a.limit:
         sks = sks[: a.limit]
 
     def run(sk):
-        body = strip_quoted(sk["reference"])
-        return {"skeleton_id": sk["skeleton_id"], "message_id": sk["message_id"], **extract(body, a.url, a.served_name)}
+        text = sk[a.text_field]
+        if text.startswith("Subject:"):  # D11 targets: the subject line is not content
+            text = text.split("\n\n", 1)[1] if "\n\n" in text else ""
+        body = strip_quoted(text)
+        return {a.id_field: sk[a.id_field], "message_id": sk.get("message_id"), **extract(body, a.url, a.served_name)}
 
     from simulator.runlog import Run
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
     cfg["decoding"] = {"temperature": 0, "json_schema": True, "thinking": False}
-    with Run("extract_claims", cfg, inputs=[SKELETONS], models=[a.hf_model] if a.hf_model else [],
+    with Run("extract_claims", cfg, inputs=[a.input], models=[a.hf_model] if a.hf_model else [],
              manifest_path=a.out.with_suffix(".manifest.json")) as runlog:
         t0, n_ok, n_claims = time.time(), 0, 0
         a.out.parent.mkdir(parents=True, exist_ok=True)

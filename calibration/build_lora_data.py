@@ -22,6 +22,7 @@ import random
 from pathlib import Path
 
 from calibration.deidentify import deidentify, infer_speech_act, infer_status, infer_urgency
+from simulator.evaluation.textutil import strip_quoted
 
 MAX_PER_ARCHETYPE = 500
 
@@ -50,18 +51,20 @@ def sample_pairs(messages_path: Path, roles_path: Path, ids: set[str], rng: rand
             if role is None:
                 continue
             arch = role["archetype_id"]
-            body = d["body"] or ""
+            # the writer writes only the sender's own text; the simulator appends the quoted history itself
+            body = strip_quoted(d["body"] or "")
             if len(body.split()) < 5:
                 continue
             realization, slots = deidentify(body)
             status = infer_status(d["subject"])
-            if status == "new" and (d.get("subject") or "").strip():
+            if status in ("new", "initiation") and (d.get("subject") or "").strip():
                 # the writer writes the subject of a new email itself (D1: real email; LLMWriter asks for a
                 # 'Subject:' line), so new-mail targets carry the real, de-identified subject line
                 subj, sslots = deidentify(d["subject"].strip())
                 realization = f"Subject: {subj}\n\n{realization}"
                 slots = sorted(set(slots) | set(sslots))
             pair = {
+                "message_id": d["message_id"],
                 "archetype": arch,
                 "channel": "email",
                 "relationship": "unspecified",
