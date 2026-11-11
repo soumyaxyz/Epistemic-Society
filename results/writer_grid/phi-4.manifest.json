@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-phi-4-64206",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:19:04",
+ "ended": "2026-11-08T16:25:37",
+ "elapsed": "00:06:33",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-phi-4 writer_grid.sbatch",
+ "config": {
+  "label": "phi-4",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "microsoft/phi-4": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64206",
+   "node": "g4-standard-48-11",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/phi-4.jsonl": {
+   "sha256": "ff7aa7c27e6c699bdb898ae5c6eeff46b46b58a32c1597bb1defbff653ca7066",
+   "bytes": 3928207
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 686165,
+  "completion_tokens": 599822,
+  "mean_latency_s": 7.652
+ },
+ "notes": {
+  "job_log_tail": "job 64206 on g4-standard-48-11: phi-4 (microsoft/phi-4) tp=1 arms=[base arch rag]\nserver up after ~90s\n200/2559 ok=200 18s\n400/2559 ok=400 34s\n600/2559 ok=600 47s\n800/2559 ok=800 62s\n1000/2559 ok=1000 80s\n1200/2559 ok=1200 103s\n1400/2559 ok=1400 140s\n1600/2559 ok=1600 166s\n1800/2559 ok=1800 193s\n2000/2559 ok=2000 220s\n2200/2559 ok=2200 262s\n2400/2559 ok=2400 298s\nDONE phi-4: 2559/2559 non-empty in 310s\n"
+ }
+}

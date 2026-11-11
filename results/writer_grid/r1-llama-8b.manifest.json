@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-r1-llama-8b-64204",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:16:34",
+ "ended": "2026-11-08T16:28:15",
+ "elapsed": "00:11:41",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-r1-llama-8b writer_grid.sbatch",
+ "config": {
+  "label": "r1-llama-8b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 3000,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "deepseek-ai/DeepSeek-R1-Distill-Llama-8B": "6a6f4aa4197940add57724a7707d069478df56b1"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64204",
+   "node": "g4-standard-48-9",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/r1-llama-8b.jsonl": {
+   "sha256": "9f1573815e186a7d452db1144fe8d38152ba2071798a56a85fafafbb4c30653c",
+   "bytes": 16963789
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 665382,
+  "completion_tokens": 1832878,
+  "mean_latency_s": 14.934
+ },
+ "notes": {
+  "job_log_tail": "job 64204 on g4-standard-48-9: r1-llama-8b (deepseek-ai/DeepSeek-R1-Distill-Llama-8B) tp=1 arms=[base arch rag]\nserver up after ~90s\n200/2559 ok=200 43s\n400/2559 ok=400 76s\n600/2559 ok=600 100s\n800/2559 ok=800 135s\n1000/2559 ok=1000 203s\n1200/2559 ok=1200 230s\n1400/2559 ok=1400 296s\n1600/2559 ok=1600 330s\n1800/2559 ok=1800 411s\n2000/2559 ok=2000 467s\n2200/2559 ok=2200 523s\n2400/2559 ok=2400 604s\nDONE r1-llama-8b: 2559/2559 non-empty in 617s\n"
+ }
+}

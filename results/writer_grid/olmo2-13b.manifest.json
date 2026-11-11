@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-olmo2-13b-64210",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:25:04",
+ "ended": "2026-11-08T16:30:58",
+ "elapsed": "00:05:54",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-olmo2-13b writer_grid.sbatch",
+ "config": {
+  "label": "olmo2-13b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 4096,
+  "tensor_parallel": 1,
+  "no_think": false,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "allenai/OLMo-2-1124-13B-Instruct": "3a5c85baefbb1896a54d56fe2e76c0395627ddf4"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64210",
+   "node": "g4-standard-48-15",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/olmo2-13b.jsonl": {
+   "sha256": "2a541485fa3fa75627c107fcbd1c6141308a7924396396cb92ecbcc62c147f76",
+   "bytes": 3026680
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 751959,
+  "completion_tokens": 422462,
+  "mean_latency_s": 7.043
+ },
+ "notes": {
+  "job_log_tail": "job 64210 on g4-standard-48-15: olmo2-13b (allenai/OLMo-2-1124-13B-Instruct) tp=1 arms=[base arch rag]\nserver up after ~70s\n200/2559 ok=200 10s\n400/2559 ok=400 16s\n600/2559 ok=600 22s\n800/2559 ok=800 29s\n1000/2559 ok=1000 45s\n1200/2559 ok=1200 60s\n1400/2559 ok=1400 98s\n1600/2559 ok=1600 124s\n1800/2559 ok=1800 151s\n2000/2559 ok=2000 182s\n2200/2559 ok=2200 228s\n2400/2559 ok=2400 269s\nDONE olmo2-13b: 2559/2559 non-empty in 288s\n"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-qwen3-8b-64201",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:13:34",
+ "ended": "2026-11-08T16:18:12",
+ "elapsed": "00:04:38",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-qwen3-8b writer_grid.sbatch",
+ "config": {
+  "label": "qwen3-8b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": true,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "Qwen/Qwen3-8B": "b968826d9c46dd6066d109eabc6255188de91218"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64201",
+   "node": "g4-standard-48-7",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/qwen3-8b.jsonl": {
+   "sha256": "95b4facd907c7e6550b819ae9d8202e1813b8896d6c1375fe5c0b2b5a62c9142",
+   "bytes": 3397635
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 715467,
+  "completion_tokens": 536503,
+  "mean_latency_s": 4.552
+ },
+ "notes": {
+  "job_log_tail": "job 64201 on g4-standard-48-7: qwen3-8b (Qwen/Qwen3-8B) tp=1 arms=[base arch rag]\nserver up after ~100s\n200/2559 ok=200 10s\n400/2559 ok=400 15s\n600/2559 ok=600 18s\n800/2559 ok=800 22s\n1000/2559 ok=1000 33s\n1200/2559 ok=1200 48s\n1400/2559 ok=1400 72s\n1600/2559 ok=1600 87s\n1800/2559 ok=1800 108s\n2000/2559 ok=2000 124s\n2200/2559 ok=2200 151s\n2400/2559 ok=2400 175s\nDONE qwen3-8b: 2559/2559 non-empty in 185s\n"
+ }
+}

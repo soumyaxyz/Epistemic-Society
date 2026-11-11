@@ -1,0 +1,64 @@
+{
+ "run_id": "writer_grid-qwen3-32b-64212",
+ "kind": "writer_grid",
+ "status": "ok",
+ "backfilled": true,
+ "started": "2026-11-08T16:31:34",
+ "ended": "2026-11-08T16:41:31",
+ "elapsed": "00:09:57",
+ "command": "sbatch -p rtxp6000flex-1 --gres=gpu:1 -J wg-qwen3-32b writer_grid.sbatch",
+ "config": {
+  "label": "qwen3-32b",
+  "arms": [
+   "base",
+   "arch",
+   "rag"
+  ],
+  "max_tokens": 400,
+  "max_model_len": 8192,
+  "tensor_parallel": 1,
+  "no_think": true,
+  "lora_path": null,
+  "workers": 64,
+  "decoding": {
+   "temperature": 0.8,
+   "seed": "sum(ord(skeleton_id+arm))"
+  },
+  "vllm": "module vllm/0.22.1, --enforce-eager"
+ },
+ "code": {
+  "commit": "03bbee5",
+  "note": "writer_grid.py/sbatch identical to this commit"
+ },
+ "models": {
+  "Qwen/Qwen3-32B": "9216db5781bf21249d130ec9da846c4624c16137"
+ },
+ "environment": {
+  "slurm": {
+   "SLURM_JOB_ID": "64212",
+   "node": "g4-standard-48-6",
+   "partition": "rtxp6000flex-1",
+   "alloc": "billing=8,cpu=8,gres/gpu=1,node=1"
+  }
+ },
+ "inputs": {
+  "calibration/skeletons/dev_skeletons.jsonl": "0421cfaa268f12017639cf96c9f052a3e254cb3118e4bcebcdbac4ed7688d41c",
+  "calibration/rag_index/entries.jsonl": "e6d743d4734d4db0975a7d2eca5a696417407d7cabe762a9101c41779eff1546"
+ },
+ "outputs": {
+  "results/writer_grid/qwen3-32b.jsonl": {
+   "sha256": "bf92fc71f6c31f5b11213eab3cb933c052b110d53e764c02e2eea808622d399a",
+   "bytes": 2851729
+  }
+ },
+ "metrics": {
+  "calls": 2559,
+  "non_empty": 2559,
+  "prompt_tokens": 715467,
+  "completion_tokens": 419169,
+  "mean_latency_s": 12.447
+ },
+ "notes": {
+  "job_log_tail": "job 64212 on g4-standard-48-6: qwen3-32b (Qwen/Qwen3-32B) tp=1 arms=[base arch rag]\nserver up after ~90s\n200/2559 ok=200 14s\n400/2559 ok=400 27s\n600/2559 ok=600 39s\n800/2559 ok=800 51s\n1000/2559 ok=1000 87s\n1200/2559 ok=1200 134s\n1400/2559 ok=1400 202s\n1600/2559 ok=1600 240s\n1800/2559 ok=1800 289s\n2000/2559 ok=2000 352s\n2200/2559 ok=2200 422s\n2400/2559 ok=2400 482s\nDONE qwen3-32b: 2559/2559 non-empty in 510s\n"
+ }
+}
