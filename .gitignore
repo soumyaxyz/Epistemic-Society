@@ -15,3 +15,8 @@ venv/
 
 # TinyTroupe writes a timestamped run log to cwd on every import
 tinytroupe.*.log
+
+# Skeletons carry deidentified real D_G-dev text as matched references
+calibration/skeletons/
+calibration/decisions/
+CODE_VERSION
