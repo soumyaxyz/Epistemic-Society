@@ -1,0 +1,58 @@
+{
+ "run_id": "laya_finetune-20261108T165924-6053",
+ "kind": "laya_finetune",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-08T16:59:24-0500",
+ "wall_seconds": 0.0,
+ "command": "-",
+ "config": {
+  "backfilled": true,
+  "slurm_job": "64207",
+  "base": "convaiinnovations/laya",
+  "epochs": 3,
+  "loss": "rlcd (default)",
+  "encoder_lr": 2.5e-05,
+  "micro_batch": 8,
+  "grad_accum": 8,
+  "data": "calibration/decisions/laya/G-train.jsonl (all 40000 G-train, natural rate)",
+  "eval": "G-dev 6000",
+  "code_commit": "6488c1b"
+ },
+ "code": {
+  "commit": "39affe98022e50bb7e205c5668c301ab1071a271",
+  "dirty": true,
+  "branch": "redesign"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {},
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {},
+ "outputs": {},
+ "metrics": {
+  "laya-ft": {
+   "n": 6000,
+   "log_loss": 0.16783600100812254,
+   "brier": 0.037910034578333335,
+   "auroc": 0.5305799291922982,
+   "ece": 0.01116135,
+   "mean_p": 0.028171983333333334,
+   "rate": 0.03933333333333333
+  }
+ },
+ "notes": {
+  "train_loss_by_epoch": [
+   0.8988,
+   0.9155,
+   0.9646
+  ],
+  "noul_temperature": "5 (on clamp)",
+  "diagnosis": "loss rose each epoch; predictions near the class prior; AUROC 0.531 on G-dev"
+ }
+}
