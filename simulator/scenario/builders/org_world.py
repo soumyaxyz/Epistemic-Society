@@ -17,7 +17,14 @@ References inside a brief (resolved after the population is drawn):
   @head(dept)               the department's untracked head
   @execs                    the executives (a list)
   @ext(kind,role)           the first outside person of that kind with that role
+  @person(KEY)              a named person pinned by the brief's `people` (see below)
   {org(@ext(kind,role))}    inside a string: that person's organization name
+
+`people` pins named individuals into the tracked set: KEY -> {department, role,
+sociability, concerns, manager (a reference)}. Each takes the next tracked slot
+of its department, in order, so a pinned person listed first is that
+department's senior agent. `builders/multi_world.py` composes several briefs
+into one world and ties the pinned people across organizations.
 
 Run: python -m simulator.scenario.builders.org_world BRIEF.json --out SPEC.yaml [--k 100] [--seed 0]
 """
@@ -33,6 +40,7 @@ from pathlib import Path
 
 import yaml
 
+from simulator.agents.profile import REL_TYPES
 from simulator.scenario.builders.names import Names, lognorm_int
 
 DEFAULT_SCALE = {"k": 100, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
@@ -84,13 +92,16 @@ BRIEF_SCHEMA: dict = {
         "timeline": {"type": "array", "description": "events {id, at, category, severity, scope, topics, channel, claims [{id, content}], orgs?, places?, promote?}"},
         "scripted": {"type": "array"},
         "extra_ties": {"type": "array", "description": "{from, to, type, weight}"},
+        "people": {"type": "object", "description": "KEY -> {department, role, sociability, concerns, manager}: named tracked people"},
         "calibration": {"type": "object"},
     },
 }
 
 SCOPES = {"world", "nation", "city", "org", "team", "personal"}
 CHANNELS = {"news", "records", "direct", "org"}
-REF = re.compile(r"@(lead|tracked|head|ext|execs)(?:\(([^)]*)\))?")
+REF = re.compile(r"@(lead|tracked|head|ext|execs|person)(?:\(([^)]*)\))?")
+# relationship types an outside kind may have with the organization (its reciprocal comes from REL_TYPES)
+EXT_REL_TYPES = sorted(set(REL_TYPES) - {"family", "friend", "list", "subscriber", "manager", "report"})
 
 
 def check_brief(b: dict) -> list[str]:
@@ -121,8 +132,8 @@ def check_brief(b: dict) -> list[str]:
         for f in ("group", "name", "n_orgs", "staff", "name_parts", "roles", "concerns", "rel_type", "timezones"):
             if f not in v:
                 errs.append(f"external kind {kd}: missing {f!r}")
-        if v.get("rel_type") not in (None, "client", "vendor", "regulator"):
-            errs.append(f"external kind {kd}: rel_type must be client, vendor or regulator")
+        if v.get("rel_type") not in (None, *EXT_REL_TYPES):
+            errs.append(f"external kind {kd}: rel_type must be one of {EXT_REL_TYPES}")
         np_ = v.get("name_parts")
         if np_ is not None and (not isinstance(np_, list) or len(np_) != 2 or not all(isinstance(x, list) and x for x in np_)):
             errs.append(f"external kind {kd}: name_parts must be two non-empty lists of words")
@@ -169,18 +180,30 @@ def check_brief(b: dict) -> list[str]:
         for t in e.get("topics") or []:
             if t not in topics:
                 errs.append(f"timeline event {e.get('id')}: topic {t!r} is not in topics")
+    people = b.get("people") or {}
+    for key, pv in people.items():
+        if pv.get("department") not in depts:
+            errs.append(f"people[{key}]: unknown department {pv.get('department')!r}")
+        for t in pv.get("concerns") or {}:
+            if t not in topics:
+                errs.append(f"people[{key}]: concern {t!r} is not in topics")
     for x in [*(b.get("broadcasters") or []), *(b.get("scripted") or []), *(b.get("timeline") or []),
-              *(b.get("extra_ties") or [])]:
+              *(b.get("extra_ties") or []), *people.values()]:
         for m in REF.finditer(json.dumps(x)):
             kind, arg = m.group(1), [s.strip() for s in (m.group(2) or "").split(",") if s.strip()]
             if kind in ("lead", "tracked", "head") and (not arg or arg[0] not in depts):
                 errs.append(f"reference {m.group(0)}: unknown department")
+            if kind == "person" and (len(arg) != 1 or arg[0] not in people):
+                errs.append(f"reference {m.group(0)}: unknown person (not in people)")
             if kind == "ext" and (len(arg) != 2 or arg[0] not in kinds or arg[1] not in kinds[arg[0]].get("roles", [])):
                 errs.append(f"reference {m.group(0)}: needs @ext(kind,role) with a role listed for that kind")
     return errs
 
 
-def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
+def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | None = None,
+                keys_out: dict | None = None, **scale) -> dict:
+    """Expand a brief to a scenario spec. `names` shares one name generator across several builds (so
+    ids stay unique in a composed world); `keys_out` receives the pinned people's KEY -> agent id."""
     sc = {**DEFAULT_SCALE, **(b.get("scale") or {}), **{x: v for x, v in scale.items() if v is not None}}
     if k is not None:
         sc["k"] = k
@@ -192,8 +215,13 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     short = b["org"].get("short") or org_name.split()[0]
     st = b["setting"]
     rng = random.Random(seed)
-    names = Names(rng)
+    names = Names(rng) if names is None else names
     depts = list(DEPTS)
+    own_share = float(sc.get("own_dept_share", 0.8))
+    pins: dict[str, list] = {d: [] for d in depts}
+    for key, pv in (b.get("people") or {}).items():
+        pins[pv["department"]].append((key, pv))
+    keys: dict[str, str] = {}
     agents, groups, lists, autos = [], {}, [], []
     rel: dict[str, list[dict]] = {}
     meta: dict[str, dict] = {}
@@ -249,7 +277,20 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
             init = round(rng.uniform(0.15, 0.6), 3)
         meta[aid] = {"id": aid, "name": nm, "tracked": True, "org": org_id, "department": d, "role": role,
                      "manager": mgr, "concerns": conc, "traits": {"initiation_rate": init}}
+        if pins[d]:
+            key, pv = pins[d].pop(0)
+            keys[key] = aid
+            if pv.get("role"):
+                meta[aid]["role"] = pv["role"]
+            if pv.get("concerns"):
+                meta[aid]["concerns"].update(pv["concerns"])
+            if pv.get("sociability") is not None:
+                soc[aid] = float(pv["sociability"])
+                meta[aid]["traits"]["initiation_rate"] = round(0.35 * soc[aid], 4)
         per[d].append(aid)
+    left = [key for d in depts for key, _ in pins[d]]
+    if left:
+        raise ValueError(f"people {left}: more pinned people than tracked slots in their department at k={k}")
     tracked = [a for d in depts for a in per[d]]
 
     for a in tracked:
@@ -339,7 +380,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
         n_int = lognorm_int(rng, (22 if a in tracked else 30) * s, 0.7, 4, 120 if s == 1.0 else 400)
         own = internal[d]
         other = [x for dd in depts if dd != d for x in internal[dd]]
-        for x in rng.sample(own, min(len(own), int(n_int * 0.8))) + rng.sample(other, min(len(other), int(n_int * 0.2))):
+        for x in (rng.sample(own, min(len(own), int(n_int * own_share)))
+                  + rng.sample(other, min(len(other), int(n_int * round(1 - own_share, 6))))):
             w = rng.betavariate(2, 4) + 0.1
             tie(a, x, "colleague", w)
             tie(x, a, "colleague", w * rng.uniform(0.6, 1.2))
@@ -349,8 +391,7 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
             for x in rng.sample(pool, n):
                 w = rng.betavariate(2, 3) + 0.05
                 tie(a, x, rtype[kind], w)
-                tie(x, a, "vendor" if rtype[kind] == "client" else ("regulated" if rtype[kind] == "regulator" else "client"),
-                    w * rng.uniform(0.6, 1.2))
+                tie(x, a, REL_TYPES[rtype[kind]]["reciprocal"], w * rng.uniform(0.6, 1.2))
                 if kind == "vendor" and rng.random() < 0.08:
                     vendors_with_invoice.append((x, a))
         if a in tracked:
@@ -411,6 +452,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
             return heads[arg[0]]
         if kind == "execs":
             return list(execs)
+        if kind == "person":
+            return keys[arg[0]]
         return first_ext(arg[0], arg[1])
 
     # ---- mailing lists and broadcast senders
@@ -464,6 +507,11 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, **scale) -> dict:
     for t in b.get("extra_ties") or []:
         tie(resolve(t["from"]), resolve(t["to"]), t.get("type", "colleague"), float(t.get("weight", 0.5)))
     scripted = resolve(b.get("scripted") or [])
+    for key, pv in (b.get("people") or {}).items():
+        if pv.get("manager"):
+            meta[keys[key]]["manager"] = resolve(pv["manager"])
+    if keys_out is not None:
+        keys_out.update(keys)
 
     # ---- assemble
     for aid, m in meta.items():

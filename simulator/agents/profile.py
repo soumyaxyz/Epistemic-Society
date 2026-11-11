@@ -35,6 +35,10 @@ REL_TYPES: dict[str, dict] = {
                   "relevance": {"crisis": 0.3, "personal": 0.1, "social": 0.1, "routine": 0.8, "academic": 0.9}},
     "student": {"weight": 0.5, "reciprocal": "professor",
                 "relevance": {"crisis": 0.3, "personal": 0.1, "social": 0.1, "routine": 0.7, "academic": 0.9}},
+    # peers at another institution working on a shared project (grants, papers, data)
+    "collaborator": {"weight": 0.6, "reciprocal": "collaborator",
+                     "relevance": {"crisis": 0.4, "personal": 0.1, "social": 0.3, "routine": 0.7, "academic": 0.9,
+                                   "operations": 0.4}},
     "client": {"weight": 0.6, "reciprocal": "vendor",
                "relevance": {"crisis": 0.5, "personal": 0.05, "social": 0.1, "market": 0.8, "routine": 0.7,
                              "regulatory": 0.5, "operations": 0.6}},
