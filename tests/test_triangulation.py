@@ -1,4 +1,5 @@
-"""Triangulation of C_M, C_G and held-out Enron (simulator/evaluation/triangulation.py) on synthetic packets."""
+"""Triangulation harness (simulator/evaluation/triangulation.py) on synthetic packets: side lengths,
+frozen-scorer score distributions, loaders' summary merging, the lexicon, the sealed-split guard."""
 
 from __future__ import annotations
 
@@ -14,14 +15,15 @@ UNIT = "mailbox"
 NF = len(T.FEATURES[UNIT])
 F = {f: j for j, f in enumerate(T.FEATURES[UNIT])}
 LEX = {"power": "industry", "gas": "industry", "crude": "industry", "cargo": "industry"}
+MW = ("power", "gas", "the", "we", "deal")
+GW = ("crude", "cargo", "the", "we", "deal")
 
 
 def packs(n, shift, *, prefix, seed, words):
     rng = np.random.default_rng(seed)
     r = random.Random(seed)
-    Xs = rng.normal(0, 1, (n, NF)) + shift
     texts = [" ".join(r.choice(words) for _ in range(25)) for _ in range(n)]
-    p = T.Packs(Xs, np.zeros((n, 5)), texts, [f"{prefix}{i % 12}" for i in range(n)])
+    p = T.Packs(rng.normal(0, 1, (n, NF)) + shift, np.zeros((n, 5)), texts, [f"{prefix}{i % 12}" for i in range(n)])
     return p.with_texts(texts)
 
 
@@ -32,75 +34,82 @@ def shift(**kw):
     return v
 
 
-MW = ("power", "gas", "the", "we", "deal")
-GW = ("crude", "cargo", "the", "we", "deal")
+ORG = shift(external_share=2.0, log_distinct_rec=2.0)
+
+
+def corpora(seed=0):
+    # Enron sits near meridian (a small offset on one generic feature); gulfstar differs on organization.
+    return {"enron": packs(150, shift(burstiness=0.3), prefix="e", seed=seed + 1, words=MW),
+            "meridian_2001": packs(150, 0, prefix="m", seed=seed + 2, words=MW),
+            "gulfstar_2025": packs(150, ORG, prefix="g", seed=seed + 3, words=GW)}
 
 
 @pytest.fixture(scope="module")
-def result():
-    # C_M and C_G differ on organizational structure (and industry words); Enron sits on C_M's side,
-    # with a small offset of its own on a generic feature.
-    org = shift(external_share=2.0, log_distinct_rec=2.0)
-    train = {"M": packs(150, 0, prefix="m", seed=1, words=MW), "G": packs(150, org, prefix="g", seed=2, words=GW)}
-    test = {"M": packs(150, 0, prefix="mt", seed=3, words=MW), "G": packs(150, org, prefix="gt", seed=4, words=GW),
-            "E": packs(150, shift(burstiness=0.3), prefix="e", seed=5, words=MW)}
-    return T.triangulate(train, test, UNIT, lexicon=LEX, n_boot=50, perm_repeats=2)
+def scorer():
+    tr = corpora(100)
+    model = T.fit_auditor("structure_logreg", tr["meridian_2001"], tr["gulfstar_2025"])
+    return T.FrozenScorer("structure_logreg", UNIT, model, {"name": "test", "trained_on": "synthetic"})
 
 
-def test_keys(result):
-    for k in ("f_MG", "placement", "sides", "attribution"):
-        assert k in result
-    assert set(result["f_MG"]) == set(T.AUDITORS)
+@pytest.fixture(scope="module")
+def result(scorer):
+    return T.analyze(corpora(), UNIT, scorers=[scorer], lexicon=LEX, n_boot=50)
 
 
-def test_f_MG_separates_the_worlds_on_held_out_runs(result):
-    m = result["f_MG"]["structure_logreg"]["held_out_M_vs_G"]
-    assert m["auroc"] > 0.9 and m["auroc_ci95"][0] <= m["auroc"] <= m["auroc_ci95"][1]
-    assert result["f_MG"]["text"]["held_out_M_vs_G"]["auroc"] > 0.9
+def test_side_lengths_put_enron_next_to_meridian(result):
+    s = result["sides"]["structure"]
+    e = s["energy"]
+    em, eg, mg = (e[k]["value"] for k in ("enron|meridian_2001", "enron|gulfstar_2025", "meridian_2001|gulfstar_2025"))
+    assert em < eg and em < mg
+    assert e["enron|gulfstar_2025 - enron|meridian_2001"]["value"] > 0
+    assert abs(e["enron|gulfstar_2025 - meridian_2001|gulfstar_2025"]["value"]) < 0.5 * mg
+    for kind in ("ks_mean", "js_mean"):
+        assert s[kind]["enron|meridian_2001"]["interval"] == "basic"
+    assert set(s["per_feature"]["enron|meridian_2001"]) == set(T.FEATURES[UNIT])
 
 
-def test_enron_lands_on_meridians_side(result):
-    p = result["placement"]["structure_logreg"]
-    assert p["mean_P_M_given_C_E"]["value"] > 0.8
-    assert p["placement_index"]["value"] > 0.8
-    assert abs(p["auroc_C_E_vs_C_M"]["value"] - 0.5) < 0.15
-    assert sum(p["P_M_given"]["C_E"]["histogram"]["counts"]) == result["n_test_per_corpus"]
-    assert 0 <= p["two_sample_C_E_vs_C_M"]["ks_pvalue"] <= 1
+def test_group_contribution_names_the_differing_group(result):
+    g = result["sides"]["structure"]["group_contribution"]["enron|gulfstar_2025"]
+    assert g["rank"][0] == "organizational_structure" and "industry" not in g["energy"]
+    assert abs(sum(g["share"].values()) - 1) < 1e-9
+    t = result["sides"]["text"]["group_contribution"]["enron|gulfstar_2025"]
+    assert t["rank"][0] == "industry"
 
 
-def test_side_lengths(result):
-    for ch in T.CHANNELS:
-        assert set(result["sides"][ch]) >= {"energy", "ks_mean", "js_mean"}
-    e = result["sides"]["structure"]["energy"]
-    assert e["d_EM"]["value"] < e["d_EG"]["value"]
-    assert e["d_EG_minus_d_EM"]["value"] > 0
-    assert abs(e["d_EG_minus_d_MG"]["value"]) < 0.5 * e["d_MG"]["value"]
+def test_frozen_scorer_scores_each_corpus_independently(result, scorer):
+    sc = result["scores"]["structure_logreg:test"]
+    pc = sc["per_corpus"]
+    assert set(pc) == {"enron", "meridian_2001", "gulfstar_2025"}
+    assert pc["enron"]["mean"] > 0.7 and pc["gulfstar_2025"]["mean"] < 0.3
+    assert sum(pc["enron"]["histogram"]["counts"]) == result["n_per_corpus"]
+    p = sc["pairs"]["enron|meridian_2001"]
+    assert abs(p["auroc_first_above_second"]["value"] - 0.5) < 0.15
+    assert sc["pairs"]["enron|gulfstar_2025"]["ks"]["value"] > p["ks"]["value"]
+    # frozen: scoring is a pure function of the packets
+    c = corpora()
+    assert np.array_equal(scorer.score(c["enron"]), scorer.score(c["enron"]))
 
 
-def test_attribution_ranks_the_scenario_group_first_on_both_comparisons(result):
-    a = result["attribution"]["primary"]["structure_logreg"]
-    assert "industry" not in a["groups"]  # no structure feature belongs to industry
-    assert a["rank_held_out_C_M_vs_C_G"][0] == "organizational_structure"
-    assert a["rank_C_E_as_M_vs_C_G"][0] == "organizational_structure"
-    assert a["rank_correlation"]["value"] > 0
-    t = result["attribution"]["primary"]["text"]
-    assert t["rank_held_out_C_M_vs_C_G"][0] == "industry"
-    x = result["attribution"]["extra_distance_contribution"]
-    assert x["structure_rank"][0] == "organizational_structure" and x["text_rank"][0] == "industry"
+def test_frozen_scorer_round_trips(tmp_path, scorer):
+    path = tmp_path / "s.pkl"
+    sha = scorer.save(path)
+    s2 = T.FrozenScorer.load(path)
+    assert s2.meta["sha256"] == sha and s2.auditor == "structure_logreg"
+    c = corpora()
+    assert np.allclose(s2.score(c["meridian_2001"]), scorer.score(c["meridian_2001"]))
 
 
 def test_bootstrap_energy_distance_is_not_inflated_by_resampling():
     rng = np.random.default_rng(0)
-    M = {"a": rng.normal(0, 1, (200, 4)), "b": rng.normal(0, 1, (200, 4))}
-    sl = T.SideLengths(M)
+    sl = T.SideLengths({"a": rng.normal(0, 1, (200, 4)), "b": rng.normal(0, 1, (200, 4))})
     boot = T.Boot({"a": [f"r{i % 20}" for i in range(200)], "b": [f"s{i % 20}" for i in range(200)]}, 200, 0)
     e = boot.est(lambda b: sl.energy("a", "b", *((None, None) if b is None else (boot.idx["a"][b], boot.idx["b"][b]))))
-    assert abs(e["value"]) < 0.05 and e["ci95"][0] < 0.02  # same distribution: the interval reaches zero
+    assert abs(e["value"]) < 0.05 and e["ci95"][0] < 0.02
 
 
 def test_too_few_packets_is_reported_not_raised():
-    p = {r: packs(5, 0, prefix=r, seed=i, words=MW) for i, r in enumerate("MGE")}
-    assert "error" in T.triangulate(p, p, UNIT, n_boot=5)
+    c = {k: packs(5, 0, prefix=k, seed=i, words=MW) for i, k in enumerate(("enron", "a", "b"))}
+    assert "error" in T.analyze(c, UNIT, n_boot=5)
 
 
 def test_sealed_splits_are_refused():
@@ -143,11 +152,17 @@ def test_merged_run_summaries_match_the_pooled_summary():
             assert merged[k] == pytest.approx(v, rel=1e-9, abs=1e-12), k
 
 
-def test_corpus_sides_have_intervals():
+def test_table_packets_keep_is_seeded_and_bounded():
+    t = _table("r1", 1)
+    a, b = T.table_packets(t, "group", keep=5, seed=0, key="r1"), T.table_packets(t, "group", keep=5, seed=0, key="r1")
+    assert len(a) == 5 and a.texts == b.texts and np.array_equal(a.Xs, b.Xs)
+
+
+def test_corpus_sides_cover_every_pair():
     parts = [T.summary_parts(_table(f"r{i}", i)) for i in range(4)]
-    c = T.corpus_sides(parts[0], parts[1:3], parts[2:], n_boot=5, seed=0)
-    k = next(k for k, v in c["metrics"].items() if v)
-    assert set(c["metrics"][k]) == {"d_EM", "d_EG", "d_MG", "d_EG_minus_d_EM", "d_EG_minus_d_MG"}
+    c = T.corpus_sides(parts[0], {"m": parts[1:3], "g": parts[2:]}, n_boot=5, seed=0)
+    k = next(k for k, v in c["metrics"].items() if any(v.values()))
+    assert set(c["metrics"][k]) == {"enron|m", "enron|g", "m|g"}
 
 
 def test_scenario_lexicon_labels_world_specific_tokens(tmp_path):

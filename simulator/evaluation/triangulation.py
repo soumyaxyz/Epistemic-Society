@@ -1,58 +1,42 @@
-"""Triangulation of two simulated worlds and held-out real Enron.
+"""Triangulation of simulated worlds and held-out real Enron: the design-independent harness.
 
-"Can a discriminator tell generated from real mail" is answered yes by any
-strong enough auditor, so on its own it does not validate behavior. This test
-places three corpora relative to each other: C_M (meridian_2001, built in
-Enron's shape: a 2001 Houston energy trader), C_G (gulfstar_2025, a
-different organization, industry and era) and real Enron C_E, over the three
-sides C_E-C_M, C_E-C_G and C_G-C_M. Enron is always the held-out test set:
-no discriminator is ever trained on Enron.
+The corpora are C_M (meridian_2001, built in Enron's shape: a 2001 Houston
+energy trader), C_G (gulfstar_2025, a different organization, industry and
+era) and real Enron C_E, compared over the sides C_E-C_M, C_E-C_G, C_G-C_M.
+Enron is always held out: nothing here trains on it.
 
-Output keys:
-  f_MG         the discriminator f_{M,G}, trained on simulated corpora only
-               (auditor-training runs of C_M, class 1, against those of C_G,
-               class 0), and its held-out AUROC on test runs of C_M vs C_G.
-  placement    f_{M,G} applied unchanged to C_E. P(M | Enron) against
-               P(M | held-out C_M) and P(M | held-out C_G): full score
-               distributions (quantiles, histograms), means, the placement
-               index (mean_E - mean_G) / (mean_M - mean_G) (1 = Enron sits
-               where held-out Meridian does, 0 = where Gulfstar does),
-               AUROC(E vs held-out M) (0.5 = as confidently on Meridian's
-               side as held-out Meridian), and two-sample KS and
-               Mann-Whitney tests of E vs held-out M.
-  sides        side lengths on the same feature vectors, no training on
-               Enron: per-feature KS and Jensen-Shannon distances
-               (aggregated by mean) and the energy distance of the
-               standardized vectors, for d(E,M), d(E,G), d(M,G), with the
-               contrasts d(E,G) - d(E,M) (M is the short side when > 0) and
-               d(E,G) - d(M,G) (~ 0 expected); the structure channel also at
-               corpus scale (structural statistics pooled over runs).
-  attribution  primary: f_{M,G}'s own importance per feature group (AUROC
-               loss when the group is permuted jointly; for text, when the
-               group's tokens are ablated), computed on held-out C_M vs C_G
-               and on C_E vs C_G (Enron scored by f_{M,G} as the Meridian
-               class), and the rank correlation of the two group rankings.
-               Groups: era, industry, event schedule, organizational
-               structure, generic. Extra: each group's share of the C_E-C_G
-               distance (distance-based, no training).
+This module holds the parts that stand under any discriminator design:
+
+  loaders       generated runs (a seeded subset of packets per run and scale,
+                plus a mergeable corpus summary) and the Enron test split
+                (D_G-dev core by default; D_final and D_A-train refused)
+  features      per channel and scale: structure (header and timing features
+                of simulator/evaluation/structural.py) and text (joint text
+                for the text auditors; stylometric and layout features), at
+                mailbox and group scale (the rehearsal's packets)
+  sides         feature-level side lengths with no training: per-feature KS
+                and Jensen-Shannon distances (aggregated by mean) and the
+                energy distance of the standardized vectors, for every pair
+                of corpora, with contrasts against the Enron sides; each
+                feature group's share of a side (era, industry, event
+                schedule, organizational structure, generic); and the corpus
+                scale (structural statistics pooled over runs)
+  scores        the per-corpus scoring harness: a FROZEN scorer (fitted once
+                beforehand, saved with `FrozenScorer.save`) scores every
+                corpus independently, and the harness reports each corpus's
+                score distribution and the distances between score
+                distributions (mean difference, KS, Wasserstein-1, JS,
+                AUROC, two-sample tests). What the scorer is trained on is
+                decided elsewhere; the harness never fits one.
 Every interval is a 95% cluster bootstrap (generated packets resampled by
-run, Enron packets by sender). Reporting is soft: no pass/fail margin.
-
-Channels and scales. Structure (header and timing features of
-simulator/evaluation/structural.py: logistic regression and gradient-boosted
-trees) and text (sealed_e2e's text, text_masked and stylometric auditors;
-side lengths on the stylometric and layout features), at mailbox and group
-scale (the rehearsal's packets). Clustering, external share and thread length
-are compared features, never targets.
-
-Data. f_{M,G} trains on auditor-training runs (seeds 2000..) and is scored
-on test runs (seeds 1000..). Enron: D_G-dev's core (Jul-Sep 2001) by
-default; D_final and D_A-train are refused (the sealed run owns them).
+run, Enron packets by sender), joint across corpora so contrasts get their
+own intervals; plug-in distances (KS, JS, W1) get basic intervals, the energy
+distance is a U-statistic. Reporting is soft: no pass/fail margin.
 
 Run:
   python -m simulator.evaluation.triangulation --out results/triangulation_x.json \
-      --world meridian_2001 'RUNS/mer/audit/s2*' 'RUNS/mer/test/s1*' \
-      --world gulfstar_2025 'RUNS/gul/audit/s2*' 'RUNS/gul/test/s1*'
+      --corpus meridian_2001 'RUNS/mer/test/s1*' --corpus gulfstar_2025 'RUNS/gul/test/s1*' \
+      [--scorer frozen_structure_gbt_mailbox.pkl ...]
 """
 
 from __future__ import annotations
@@ -60,12 +44,13 @@ from __future__ import annotations
 import argparse
 import glob
 import hashlib
+import itertools
 import json
 import math
 import pickle
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -73,12 +58,12 @@ import numpy as np
 
 from simulator.evaluation import sealed_e2e as E
 from simulator.evaluation import structural as S
-from simulator.evaluation.soft_report import soft_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
 UNITS = ("mailbox", "group")
 CHANNELS = {"structure": ("structure_logreg", "structure_gbt"), "text": ("text", "text_masked", "style")}
 AUDITORS = CHANNELS["structure"] + CHANNELS["text"]
+REAL = "enron"
 CAP = 400
 FEATURES = {"mailbox": S.MAILBOX_FEATURES, "group": S.THREAD_FEATURES}
 STYLE_FEATURES = ["log_word_count", "questions_per_100words", "has_greeting", "has_signoff", "avg_sentence_len"]
@@ -108,7 +93,7 @@ PROFILE_KS = ("rhythm_js", "latency_ks", "to_new_ks", "thread_length_ks", "volum
               "correspondents_ks")
 PROFILE_ABS = ("reply_rate", "cc_share", "external_share", "reciprocity", "clustering", "path_length")
 LOCKED = {"final", "A-train"}
-HIST_BINS = np.linspace(0, 1, 21)
+SCORE_BINS = np.linspace(0, 1, 21)
 TOKEN = re.compile(r"[A-Za-z]+|\d+")
 for _u in UNITS:
     assert sorted(f for g in FEATURE_GROUPS[_u].values() for f in g) == sorted(FEATURES[_u]), _u
@@ -132,6 +117,7 @@ class Packs:
         return Packs(self.Xs[idx], self.Xt[idx], [self.texts[i] for i in idx], [self.clusters[i] for i in idx])
 
     def with_texts(self, texts: list) -> "Packs":
+        """The same packets carrying new texts (stylometric features recomputed)."""
         return Packs(self.Xs, E.stylo_X([[{"body": t}] for t in texts]) if texts else self.Xt, texts, self.clusters)
 
     @staticmethod
@@ -159,6 +145,19 @@ def subsample(p: Packs, n: int, seed: int) -> Packs:
     if len(p) <= n:
         return p
     return p.take(sorted(np.random.default_rng(seed).choice(len(p), n, replace=False)))
+
+
+def channel_matrix(p: Packs, channel: str) -> np.ndarray:
+    """The feature vectors a channel's side lengths use."""
+    if channel == "structure":
+        return p.Xs
+    from simulator.evaluation.topic_mask import layout_matrix
+    return np.column_stack([p.Xt, layout_matrix(p.texts)]) if len(p) else np.zeros((0, 15))
+
+
+def channel_features(channel: str, unit: str) -> list[str]:
+    from simulator.evaluation.topic_mask import LAYOUT_FEATURES
+    return FEATURES[unit] if channel == "structure" else STYLE_FEATURES + LAYOUT_FEATURES
 
 
 # ---------------------------------------------------------- corpus summaries
@@ -226,6 +225,7 @@ def run_payload(args) -> dict:
 
 
 def load_world(dirs: list[str], keep: int, seed: int, workers: int) -> dict:
+    """Generated runs of one world: pooled packets per scale, per-run summaries, run provenance."""
     jobs = [(d, keep, seed) for d in dirs]
     if workers > 1:
         with Pool(workers, maxtasksperchild=4) as pool:
@@ -237,99 +237,33 @@ def load_world(dirs: list[str], keep: int, seed: int, workers: int) -> dict:
             "runs": [{"dir": p["run"], "messages": p["n_messages"], "generator": p.get("generator")} for p in pays]}
 
 
+def per_run_keep(n_runs: int) -> int:
+    """Packets kept per run and scale: enough that the pooled corpus reaches 2 x CAP."""
+    return max(10, math.ceil(2 * CAP / max(n_runs, 1)))
+
+
 def parse_split(spec: str) -> tuple[str, tuple | None]:
     """'G-dev' -> ('G-dev', None); 'G-train:2001-02-01..2001-05-01' -> ('G-train', (lo, hi))."""
     split, _, win = spec.partition(":")
     if split in LOCKED:
-        raise PermissionError(f"split {split!r} is reserved for the sealed run; this test never opens it")
+        raise PermissionError(f"split {split!r} is reserved for the sealed run; this harness never opens it")
     if not win:
         return split, None
     lo, hi = win.split("..")
     return split, (lo or None, hi or None)
 
 
-# ----------------------------------------------------------------- auditors
-def fit(auditor: str, pos: Packs, neg: Packs, *, seed: int = 0):
-    """f_{pos,neg}: a discriminator trained on `pos` (class 1) against `neg` (class 0)."""
-    from simulator.evaluation.topic_mask import masked_text_model, text_model
-    y = np.array([0] * len(neg) + [1] * len(pos))
-    if auditor == "structure_logreg":
-        return E._lr().fit(np.vstack([neg.Xs, pos.Xs]), y)
-    if auditor == "structure_gbt":
-        return E._gbt(seed).fit(np.vstack([neg.Xs, pos.Xs]), y)
-    if auditor == "style":
-        return E._lr().fit(np.vstack([neg.Xt, pos.Xt]), y)
-    model = text_model(seed) if auditor == "text" else masked_text_model(seed)
-    return model.fit(neg.texts + pos.texts, y)
+def load_real(spec: str) -> dict:
+    """The Enron test split as packets per scale plus its summary (never a locked split)."""
+    t = E.load_real_split(*parse_split(spec), allow_locked=False)
+    return {"packets": {u: table_packets(t, u) for u in UNITS}, "summary": summary_parts(t), "source": t.source}
 
 
-def score(model, auditor: str, p: Packs) -> np.ndarray:
-    """P(class 1) = P(M | packet)."""
-    if not len(p):
-        return np.zeros(0)
-    x = p.Xs if auditor.startswith("structure") else (p.Xt if auditor == "style" else p.texts)
-    return model.predict_proba(x)[:, 1]
-
-
-def feature_names(est) -> list[str] | None:
-    """Names of the features a text pipeline feeds its final estimator."""
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.pipeline import FeatureUnion, Pipeline
-    from sklearn.preprocessing import StandardScaler
-    from simulator.evaluation.topic_mask import LAYOUT_FEATURES
-    if isinstance(est, Pipeline):
-        for _, step in reversed(est.steps):
-            n = feature_names(step)
-            if n is not None:
-                return n
-        return None
-    if isinstance(est, FeatureUnion):
-        out = []
-        for _, tr in est.transformer_list:
-            n = feature_names(tr)
-            if n is None:
-                return None
-            out += n
-        return out
-    if isinstance(est, TfidfVectorizer):
-        pre = "c:" if est.analyzer in ("char", "char_wb") else "w:"
-        return [pre + x for x in est.get_feature_names_out()]
-    if isinstance(est, StandardScaler) and getattr(est, "n_features_in_", 0) == len(LAYOUT_FEATURES):
-        return ["l:" + x for x in LAYOUT_FEATURES]
-    return None
-
-
-def weights(model, auditor: str, unit: str) -> dict | None:
-    """Standardized linear weights (positive = toward C_M), by feature name."""
-    if auditor == "structure_gbt":
-        return None
-    lr = model.steps[-1][1]
-    if auditor == "structure_logreg":
-        names = FEATURES[unit]
-    elif auditor == "style":
-        names = STYLE_FEATURES
-    else:
-        names = feature_names(model.steps[0][1]) or []
-    if len(names) != lr.coef_.shape[1]:
-        names = [f"f{i}" for i in range(lr.coef_.shape[1])]
-    return {"names": names, "coef": lr.coef_[0]}
-
-
-def _auc(pos: np.ndarray, neg: np.ndarray) -> float:
-    from scipy.stats import rankdata
-    if not len(pos) or not len(neg):
-        return float("nan")
-    r = rankdata(np.concatenate([neg, pos]))
-    n0, n1 = len(neg), len(pos)
-    return float((r[n0:].sum() - n1 * (n1 + 1) / 2) / (n0 * n1))
-
-
-def _spearman(a, b) -> float:
-    from scipy.stats import spearmanr
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if len(a) < 3 or np.ptp(a) == 0 or np.ptp(b) == 0:
-        return float("nan")
-    return float(spearmanr(a, b).statistic)
+def expand(pattern: str) -> list[str]:
+    dirs = sorted(d for d in glob.glob(pattern) if (Path(d) / "answer_key/messages.jsonl").exists())
+    if not dirs:
+        raise SystemExit(f"no run directories match {pattern!r}")
+    return dirs
 
 
 # --------------------------------------------------------------- bootstrap
@@ -361,27 +295,32 @@ class Boot:
         t = f(None)
         return {"value": t, "ci95": self.ci(f, t if basic else None), **({"interval": "basic"} if basic else {})}
 
+    def pick(self, x: np.ndarray, name: str, b) -> np.ndarray:
+        return x if b is None else x[self.idx[name][b]]
+
 
 # --------------------------------------------------------------- distances
-def channel_matrix(p: Packs, channel: str) -> np.ndarray:
-    if channel == "structure":
-        return p.Xs
-    from simulator.evaluation.topic_mask import layout_matrix
-    return np.column_stack([p.Xt, layout_matrix(p.texts)]) if len(p) else np.zeros((0, 15))
-
-
-def channel_features(channel: str, unit: str) -> list[str]:
-    from simulator.evaluation.topic_mask import LAYOUT_FEATURES
-    return FEATURES[unit] if channel == "structure" else STYLE_FEATURES + LAYOUT_FEATURES
+def _auc(pos: np.ndarray, neg: np.ndarray) -> float:
+    from scipy.stats import rankdata
+    if not len(pos) or not len(neg):
+        return float("nan")
+    r = rankdata(np.concatenate([neg, pos]))
+    n0, n1 = len(neg), len(pos)
+    return float((r[n0:].sum() - n1 * (n1 + 1) / 2) / (n0 * n1))
 
 
 def _ks(a: np.ndarray, b: np.ndarray) -> float:
-    """Two-sample KS statistic (no p-value; fast enough for the bootstrap)."""
+    """Two-sample KS statistic."""
     if not len(a) or not len(b):
         return float("nan")
     a, b = np.sort(a), np.sort(b)
     x = np.concatenate([a, b])
     return float(np.max(np.abs(np.searchsorted(a, x, "right") / len(a) - np.searchsorted(b, x, "right") / len(b))))
+
+
+def _w1(a: np.ndarray, b: np.ndarray) -> float:
+    from scipy.stats import wasserstein_distance
+    return float(wasserstein_distance(a, b)) if len(a) and len(b) else float("nan")
 
 
 def _js_binned(a: np.ndarray, b: np.ndarray, edges: np.ndarray) -> float:
@@ -394,11 +333,19 @@ def _js_binned(a: np.ndarray, b: np.ndarray, edges: np.ndarray) -> float:
 
 
 def _edges(col: np.ndarray, bins: int = 20) -> np.ndarray:
-    e = np.unique(np.quantile(col, np.linspace(0, 1, bins + 1)))
+    e = np.unique(np.quantile(col, np.linspace(0, 1, bins + 1))) if len(col) else np.array([0.0, 1.0])
     if len(e) < 2:
-        e = np.array([col.min() - 0.5, col.max() + 0.5])
+        e = np.array([e[0] - 0.5, e[0] + 0.5])
     e[0], e[-1] = -np.inf, np.inf
     return e
+
+
+def _spearman(a, b) -> float:
+    from scipy.stats import spearmanr
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    if len(a) < 3 or np.ptp(a) == 0 or np.ptp(b) == 0:
+        return float("nan")
+    return float(spearmanr(a, b).statistic)
 
 
 def _within_mean(D: np.ndarray, ix: np.ndarray | None) -> float:
@@ -418,8 +365,8 @@ def energy_from(D_xy, D_xx, D_yy, ix=None, iy=None) -> float:
 
 
 class SideLengths:
-    """Distances between the three test corpora on one channel's feature vectors, standardized over the
-    three; per-feature KS and JS, their means, and the energy distance (all columns, or a column group)."""
+    """Distances between corpora on one channel's feature vectors, standardized over all corpora:
+    per-feature KS and JS, and the energy distance (all columns, or a column group)."""
 
     def __init__(self, M: dict[str, np.ndarray]):
         from scipy.spatial.distance import cdist
@@ -427,8 +374,8 @@ class SideLengths:
         mu, sd = allM.mean(0), allM.std(0)
         sd[sd == 0] = 1.0
         self.Z = {k: (v - mu) / sd for k, v in M.items()}
-        self.edges = [_edges(allM[:, j] if len(allM) else np.zeros(1)) for j in range(allM.shape[1])]
-        self.edges = [(e - mu[j]) / sd[j] for j, e in enumerate(self.edges)]
+        Za = (allM - mu) / sd
+        self.edges = [_edges(Za[:, j]) for j in range(Za.shape[1])]
         self.cdist = cdist
         self.D = {(a, b): cdist(self.Z[a], self.Z[b]) for a in M for b in M}
 
@@ -440,10 +387,19 @@ class SideLengths:
 
     def energy(self, x, y, ix=None, iy=None, cols=None) -> float:
         if cols is not None:
-            X = self.Z[x][:, cols] if ix is None else self.Z[x][ix][:, cols]
-            Y = self.Z[y][:, cols] if iy is None else self.Z[y][iy][:, cols]
-            return energy_from(self.cdist(X, Y), self.cdist(X, X), self.cdist(Y, Y))
+            X, Y = self.Z[x][:, cols], self.Z[y][:, cols]
+            return energy_from(self.cdist(X, Y), self.cdist(X, X), self.cdist(Y, Y), ix, iy)
         return energy_from(self.D[(x, y)], self.D[(x, x)], self.D[(y, y)], ix, iy)
+
+
+def _pairs(names: list[str]) -> list[tuple[str, str]]:
+    """Every unordered pair, Enron first when present (C_E-C_M, C_E-C_G, ..., then world-world sides)."""
+    ordered = [REAL] + [n for n in names if n != REAL] if REAL in names else list(names)
+    return list(itertools.combinations(ordered, 2))
+
+
+def _side(a: str, b: str) -> str:
+    return f"{a}|{b}"
 
 
 # ---------------------------------------------------------- text groups
@@ -482,7 +438,8 @@ def token_group(tok: str, lexicon: dict) -> str:
 
 
 def ablate(texts: list[str], group: str, lexicon: dict) -> list[str]:
-    """Replace every token of `group` with a neutral filler of the same shape ('x' / '0')."""
+    """Replace every token of `group` with a neutral filler of the same kind ('x' / '0'); for scorers
+    that need a text-side group ablation."""
     def sub(m):
         t = m.group(0)
         if token_group(t, lexicon) != group:
@@ -510,334 +467,272 @@ def _js_counts(a: Counter, b: Counter) -> float | None:
     return float(0.5 * np.sum(p * np.log2(p / m)) + 0.5 * np.sum(q * np.log2(q / m)))
 
 
-def top_terms(w: dict, lexicon: dict, k: int = 20) -> dict:
-    names, coef = np.array(w["names"]), np.asarray(w["coef"], float)
+# --------------------------------------------------------- frozen scorers
+@dataclass
+class FrozenScorer:
+    """A fitted model frozen before the analysis: it scores packets of one scale and is never refitted.
+    `auditor` picks the input (structure features, stylometric features, or joint text); `meta` records
+    what it was trained on (the harness does not decide that)."""
+    auditor: str
+    unit: str
+    model: object
+    meta: dict = field(default_factory=dict)
+    positive_class: int = 1
 
-    def label(n):
-        if not n.startswith("w:"):
-            return None
-        toks = TOKEN.findall(n[2:])
-        gs = [token_group(t, lexicon) for t in toks]
-        return next((g for g in gs if g != "generic"), "generic")
-    o = np.argsort(coef)
-    pick = lambda ii: [{"feature": str(names[i]), "weight": float(coef[i]), "group": label(names[i])} for i in ii]  # noqa: E731
-    return {"toward_C_M": pick(o[::-1][:k]), "toward_C_G": pick(o[:k])}
+    def score(self, p: Packs) -> np.ndarray:
+        if not len(p):
+            return np.zeros(0)
+        x = p.Xs if self.auditor.startswith("structure") else (p.Xt if self.auditor == "style" else p.texts)
+        proba = self.model.predict_proba(x)
+        col = list(self.model.classes_).index(self.positive_class)
+        return proba[:, col]
+
+    def save(self, path: Path) -> str:
+        blob = pickle.dumps(self)
+        Path(path).write_bytes(blob)
+        return hashlib.sha256(blob).hexdigest()
+
+    @staticmethod
+    def load(path: Path) -> "FrozenScorer":
+        s = pickle.loads(Path(path).read_bytes())
+        if not isinstance(s, FrozenScorer):
+            raise TypeError(f"{path} is not a FrozenScorer")
+        s.meta = {**s.meta, "path": str(path), "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+        return s
 
 
-# --------------------------------------------------------------- the test
+def fit_auditor(auditor: str, X_pos: Packs, X_neg: Packs, *, seed: int = 0):
+    """An auditor of the sealed_e2e family fitted on (pos = 1, neg = 0). A utility for building a frozen
+    scorer outside the analysis; the harness itself never calls it."""
+    from simulator.evaluation.topic_mask import masked_text_model, text_model
+    y = np.array([0] * len(X_neg) + [1] * len(X_pos))
+    if auditor == "structure_logreg":
+        return E._lr().fit(np.vstack([X_neg.Xs, X_pos.Xs]), y)
+    if auditor == "structure_gbt":
+        return E._gbt(seed).fit(np.vstack([X_neg.Xs, X_pos.Xs]), y)
+    if auditor == "style":
+        return E._lr().fit(np.vstack([X_neg.Xt, X_pos.Xt]), y)
+    model = text_model(seed) if auditor == "text" else masked_text_model(seed)
+    return model.fit(X_neg.texts + X_pos.texts, y)
+
+
 def _dist_summary(s: np.ndarray) -> dict:
-    return {"mean": float(np.mean(s)), "quantiles": dict(zip(("p05", "p25", "p50", "p75", "p95"),
-                                                             map(float, np.percentile(s, [5, 25, 50, 75, 95])))),
+    return {"n": int(len(s)), "mean": float(np.mean(s)),
+            "quantiles": dict(zip(("p05", "p25", "p50", "p75", "p95"), map(float, np.percentile(s, [5, 25, 50, 75, 95])))),
             "share_above_0.5": float(np.mean(s > 0.5)),
-            "histogram": {"edges": HIST_BINS.tolist(), "counts": np.histogram(s, HIST_BINS)[0].tolist()}}
+            "histogram": {"edges": SCORE_BINS.tolist(), "counts": np.histogram(s, SCORE_BINS)[0].tolist()}}
 
 
-def triangulate(train: dict[str, Packs], test: dict[str, Packs], unit: str, *, lexicon: dict | None = None,
-                seed: int = 0, n_boot: int = 2000, perm_repeats: int = 5) -> dict:
-    """f_MG, placement, sides and attribution at one scale. `train` holds roles M and G (simulated only);
-    `test` holds held-out M and G and the Enron test set E. No model ever sees E's labels."""
+def score_corpora(scorer: FrozenScorer, corpora: dict[str, Packs], boot: Boot) -> dict:
+    """Score every corpus independently with one frozen scorer; per-corpus score distributions and the
+    distances between them for every pair (joint cluster bootstrap)."""
     from scipy.stats import ks_2samp, mannwhitneyu
+    s = {k: scorer.score(p) for k, p in corpora.items()}
+    out = {"scorer": {"auditor": scorer.auditor, "unit": scorer.unit, **scorer.meta},
+           "per_corpus": {k: {**_dist_summary(v), "mean_ci": boot.est(lambda b, k=k: float(np.mean(boot.pick(s[k], k, b))))}
+                          for k, v in s.items()},
+           "pairs": {}}
+    for a, b in _pairs(list(corpora)):
+        A = lambda bb: boot.pick(s[a], a, bb)  # noqa: E731
+        B = lambda bb: boot.pick(s[b], b, bb)  # noqa: E731
+        ks, mw = ks_2samp(s[a], s[b]), mannwhitneyu(s[a], s[b])
+        out["pairs"][_side(a, b)] = {
+            "mean_difference": boot.est(lambda bb: float(np.mean(A(bb)) - np.mean(B(bb)))),
+            "auroc_first_above_second": boot.est(lambda bb: _auc(A(bb), B(bb))),
+            "ks": boot.est(lambda bb: _ks(A(bb), B(bb)), basic=True),
+            "wasserstein1": boot.est(lambda bb: _w1(A(bb), B(bb)), basic=True),
+            "js": boot.est(lambda bb: _js_binned(A(bb), B(bb), SCORE_BINS), basic=True),
+            "two_sample": {"ks_pvalue": float(ks.pvalue), "mannwhitney_u": float(mw.statistic),
+                           "mannwhitney_pvalue": float(mw.pvalue),
+                           "note": "packet-level tests; packets cluster by run and sender, so p-values are "
+                                   "anti-conservative; the bootstrap intervals are not"}}
+    return out
+
+
+# --------------------------------------------------------------- analysis
+def balance(corpora: dict[str, Packs], seed: int) -> dict[str, Packs]:
+    n = min(CAP, *(len(p) for p in corpora.values()))
+    return {k: subsample(p, n, seed + i) for i, (k, p) in enumerate(corpora.items())}  # input order kept
+
+
+def sides(corpora: dict[str, Packs], unit: str, boot: Boot, *, lexicon: dict | None = None) -> dict:
+    """Feature-level side lengths for every pair of corpora on both channels, no training; per feature
+    group, each group's energy distance and share of each side (structure) and the token JS by
+    scenario-lexicon group (text)."""
     lexicon = lexicon or {}
-    n_tr = min(CAP, len(train["M"]), len(train["G"]))
-    n_te = min(CAP, *(len(test[r]) for r in "MGE"))
-    if min(n_tr, n_te) < 10:
-        return {"error": f"too few packets (train {n_tr}, test {n_te} per corpus)"}
-    tr = {r: subsample(train[r], n_tr, seed + i) for i, r in enumerate("MG")}
-    te = {r: subsample(test[r], n_te, seed + 10 + i) for i, r in enumerate("MGE")}
-    boot = Boot({r: te[r].clusters for r in "MGE"}, n_boot, seed)
-    I = boot.idx  # noqa: E741
-    res = {"n_train_per_world": n_tr, "n_test_per_corpus": n_te,
-           "test_clusters": {f"C_{r}": len(set(te[r].clusters)) for r in "MGE"}}
+    names = list(corpora)
+    pairs = _pairs(names)
     fidx = {f: j for j, f in enumerate(FEATURES[unit])}
-    fgroups = {g: [fidx[f] for f in FEATURE_GROUPS[unit][g]] for g in GROUPS}
-
-    def take(s, r, b):
-        return s[r] if b is None else s[r][I[r][b]]
-
-    f_mg, placement, attribution = {}, {}, {}
-    for aud in AUDITORS:
-        model = fit(aud, tr["M"], tr["G"], seed=seed)
-        s = {r: score(model, aud, te[r]) for r in "MGE"}
-        y = np.array([0] * n_te + [1] * n_te)
-        f_mg[aud] = {"held_out_M_vs_G": soft_metrics(y, np.concatenate([s["G"], s["M"]]),
-                                                     te["G"].clusters + te["M"].clusters, n_boot=n_boot, seed=seed)}
-        w = weights(model, aud, unit)
-        if w is not None and aud in ("structure_logreg", "style"):
-            f_mg[aud]["weights_toward_C_M"] = dict(zip(w["names"], map(float, w["coef"])))
-        elif w is not None:
-            f_mg[aud]["top_terms"] = top_terms(w, lexicon)
-
-        # ---- placement of Enron by f_MG
-        mean = lambda r, b=None: float(np.mean(take(s, r, b)))  # noqa: E731
-
-        def pidx(b=None):
-            d = mean("M", b) - mean("G", b)
-            return (mean("E", b) - mean("G", b)) / d if abs(d) > 1e-9 else float("nan")
-        ks = ks_2samp(s["E"], s["M"])
-        mw = mannwhitneyu(s["E"], s["M"])
-        placement[aud] = {
-            "P_M_given": {"C_E": _dist_summary(s["E"]), "C_M_held_out": _dist_summary(s["M"]),
-                          "C_G_held_out": _dist_summary(s["G"])},
-            "mean_P_M_given_C_E": boot.est(lambda b: mean("E", b)),
-            "mean_P_M_given_C_M": boot.est(lambda b: mean("M", b)),
-            "mean_P_M_given_C_G": boot.est(lambda b: mean("G", b)),
-            "mean_C_E_minus_C_M": boot.est(lambda b: mean("E", b) - mean("M", b)),
-            "placement_index": boot.est(pidx),
-            "auroc_C_E_vs_C_G": boot.est(lambda b: _auc(take(s, "E", b), take(s, "G", b))),
-            "auroc_C_E_vs_C_M": boot.est(lambda b: _auc(take(s, "E", b), take(s, "M", b))),
-            "two_sample_C_E_vs_C_M": {"ks_statistic": float(ks.statistic), "ks_pvalue": float(ks.pvalue),
-                                      "mannwhitney_u": float(mw.statistic), "mannwhitney_pvalue": float(mw.pvalue),
-                                      "note": "packet-level tests; packets cluster by run and sender, so "
-                                              "p-values are anti-conservative; the bootstrap intervals are not"}}
-
-        # ---- primary attribution: f_MG's AUROC loss per feature group, on M vs G and on E (as M) vs G
-        rng = np.random.default_rng(seed)
-        perm = {}  # group -> list of permuted score dicts
-        for g in GROUPS:
-            if aud.startswith("structure") or aud == "style":
-                cols = fgroups[g] if aud.startswith("structure") else None
-                if aud.startswith("structure") and not cols:
-                    continue
-                if aud == "style":  # ablate the group's tokens, recompute the stylometric features
-                    perm[g] = [{r: score(model, aud, te[r].with_texts(ablate(te[r].texts, g, lexicon))) for r in "MGE"}]
-                    continue
-                reps = []
-                for _ in range(perm_repeats):
-                    # permute the group's columns jointly over the pooled packets of both compared corpora
-                    rep = {}
-                    for pair in (("M", "G"), ("E", "G")):
-                        X = np.vstack([te[pair[0]].Xs, te[pair[1]].Xs])
-                        Xp = X.copy()
-                        Xp[:, cols] = X[rng.permutation(len(X))][:, cols]
-                        sp = model.predict_proba(Xp)[:, 1]
-                        rep[pair] = (sp[:n_te], sp[n_te:])
-                    reps.append(rep)
-                perm[g] = [{"M": r[("M", "G")][0], "G_MG": r[("M", "G")][1], "E": r[("E", "G")][0],
-                            "G_EG": r[("E", "G")][1]} for r in reps]
-            else:
-                perm[g] = [{r: score(model, aud, Packs(te[r].Xs, te[r].Xt, ablate(te[r].texts, g, lexicon),
-                                                       te[r].clusters)) for r in "MGE"}]
-        for g in perm:
-            for rep in perm[g]:
-                rep.setdefault("G_MG", rep.get("G"))
-                rep.setdefault("G_EG", rep.get("G"))
-
-        def loss(g, pos, gkey, b=None):
-            base = _auc(take(s, pos, b), take(s, "G", b))
-            ps = [_auc(rep[pos] if b is None else rep[pos][I[pos][b]],
-                       rep[gkey] if b is None else rep[gkey][I["G"][b]]) for rep in perm[g]]
-            return base - float(np.mean(ps))
-        gl = list(perm)
-        imp_mg = {g: boot.est(lambda b, g=g: loss(g, "M", "G_MG", b)) for g in gl}
-        imp_eg = {g: boot.est(lambda b, g=g: loss(g, "E", "G_EG", b)) for g in gl}
-        rc = lambda b=None: _spearman([loss(g, "M", "G_MG", b) for g in gl], [loss(g, "E", "G_EG", b) for g in gl])  # noqa: E731
-        attribution[aud] = {
-            "measure": "AUROC loss of f_MG when the group is permuted jointly" if aud.startswith("structure")
-                       else "AUROC loss of f_MG when the group's tokens are ablated",
-            "groups": gl, "held_out_C_M_vs_C_G": imp_mg, "C_E_as_M_vs_C_G": imp_eg,
-            "rank_held_out_C_M_vs_C_G": sorted(gl, key=lambda g: -imp_mg[g]["value"]),
-            "rank_C_E_as_M_vs_C_G": sorted(gl, key=lambda g: -imp_eg[g]["value"]),
-            "rank_correlation": boot.est(rc)}
-
-    # ---- sides
-    sides = {}
+    out = {}
     for ch in CHANNELS:
-        sl = SideLengths({r: channel_matrix(te[r], ch) for r in "MGE"})
-        names = channel_features(ch, unit)
+        sl = SideLengths({k: channel_matrix(p, ch) for k, p in corpora.items()})
+        feats = channel_features(ch, unit)
 
         def agg(x, y, kind, b=None):
-            ix = None if b is None else I[x][b]
-            iy = None if b is None else I[y][b]
+            ix = None if b is None else boot.idx[x][b]
+            iy = None if b is None else boot.idx[y][b]
             if kind == "energy":
                 return sl.energy(x, y, ix, iy)
             ks_, js_ = sl.per_feature(x, y, ix, iy)
             return float(np.mean(ks_ if kind == "ks_mean" else js_))
-        out = {}
+        res = {}
         for kind in ("energy", "ks_mean", "js_mean"):
-            basic = kind != "energy"  # plug-in KS/JS are inflated by resampling; energy uses the U-statistic
-            d = {f"d_{x}{y}": boot.est(lambda b, x=x, y=y: agg(x, y, kind, b), basic)
-                 for x, y in (("E", "M"), ("E", "G"), ("M", "G"))}
-            d["d_EG_minus_d_EM"] = boot.est(lambda b: agg("E", "G", kind, b) - agg("E", "M", kind, b), basic)
-            d["d_EG_minus_d_MG"] = boot.est(lambda b: agg("E", "G", kind, b) - agg("M", "G", kind, b), basic)
-            out[kind] = d
-        pf = {f"d_{x}{y}": dict(zip(names, zip(*sl.per_feature(x, y)))) for x, y in (("E", "M"), ("E", "G"), ("M", "G"))}
-        out["per_feature_ks_js"] = {k: {f: {"ks": a, "js": b_} for f, (a, b_) in v.items()} for k, v in pf.items()}
-        sides[ch] = out
+            basic = kind != "energy"  # plug-in KS/JS are inflated by resampling; energy is a U-statistic
+            d = {_side(x, y): boot.est(lambda b, x=x, y=y: agg(x, y, kind, b), basic) for x, y in pairs}
+            if REAL in names:  # contrasts of the Enron sides with each other and with the world-world sides
+                worlds = [n for n in names if n != REAL]
+                for w1, w2 in itertools.combinations(worlds, 2):
+                    d[f"{_side(REAL, w2)} - {_side(REAL, w1)}"] = boot.est(
+                        lambda b, w1=w1, w2=w2: agg(REAL, w2, kind, b) - agg(REAL, w1, kind, b), basic)
+                    for w in (w1, w2):
+                        d[f"{_side(REAL, w)} - {_side(w1, w2)}"] = boot.est(
+                            lambda b, w=w, w1=w1, w2=w2: agg(REAL, w, kind, b) - agg(w1, w2, kind, b), basic)
+            res[kind] = d
+        res["per_feature"] = {_side(x, y): {f: {"ks": a, "js": b_} for f, a, b_ in zip(feats, *sl.per_feature(x, y))}
+                              for x, y in pairs}
+        if ch == "structure":
+            grp = {}
+            for x, y in pairs:
+                e = {g: sl.energy(x, y, cols=[fidx[f] for f in FEATURE_GROUPS[unit][g]])
+                     for g in GROUPS if FEATURE_GROUPS[unit][g]}
+                tot = sum(max(v, 0) for v in e.values()) or 1.0
+                grp[_side(x, y)] = {"energy": e, "share": {g: max(v, 0) / tot for g, v in e.items()},
+                                    "rank": sorted(e, key=lambda g: -e[g])}
+            res["group_contribution"] = grp
+        else:
+            tc = {k: token_counts(p.texts, lexicon) for k, p in corpora.items()}
+            grp = {}
+            for x, y in pairs:
+                js = {g: _js_counts(tc[x][g], tc[y][g]) for g in GROUPS}
+                grp[_side(x, y)] = {"token_js": js, "rank": sorted([g for g in js if js[g] is not None],
+                                                                   key=lambda g: -js[g])}
+            res["group_contribution"] = grp
+        out[ch] = res
+    return out
 
-    # ---- extra attribution: each group's share of the C_E-C_G distance (no training)
-    sl = SideLengths({r: te[r].Xs for r in "MGE"})
-    eg = {g: sl.energy("E", "G", cols=fgroups[g]) for g in GROUPS if fgroups[g]}
-    tot = sum(max(v, 0) for v in eg.values()) or 1.0
-    tc = {r: token_counts(te[r].texts, lexicon) for r in "EG"}
-    tj = {g: _js_counts(tc["E"][g], tc["G"][g]) for g in GROUPS}
-    distance_extra = {"structure_energy_C_E_C_G": {g: {"energy": v, "share": max(v, 0) / tot} for g, v in eg.items()},
-                      "structure_rank": sorted(eg, key=lambda g: -eg[g]),
-                      "text_token_js_C_E_C_G": tj,
-                      "text_rank": sorted([g for g in tj if tj[g] is not None], key=lambda g: -tj[g])}
-    for aud in AUDITORS:
-        ref = distance_extra["structure_energy_C_E_C_G"] if aud.startswith("structure") else \
-            {g: {"energy": v} for g, v in tj.items() if v is not None}
-        gl = [g for g in attribution[aud]["groups"] if g in ref]
-        attribution[aud]["extra_rank_correlation_with_distance_contribution_C_E_C_G"] = _spearman(
-            [attribution[aud]["held_out_C_M_vs_C_G"][g]["value"] for g in gl], [ref[g]["energy"] for g in gl])
-    return {**res, "f_MG": f_mg, "placement": placement, "sides": sides,
-            "attribution": {"primary": attribution, "extra_distance_contribution": distance_extra}}
+
+def analyze(corpora: dict[str, Packs], unit: str, *, scorers: list[FrozenScorer] = (), lexicon: dict | None = None,
+            seed: int = 0, n_boot: int = 2000) -> dict:
+    """One scale: balanced corpora, feature-level sides, and the per-corpus scores of each frozen scorer."""
+    n_min = min(len(p) for p in corpora.values())
+    if n_min < 10:
+        return {"error": f"too few packets ({ {k: len(p) for k, p in corpora.items()} })"}
+    bal = balance(corpora, seed)
+    boot = Boot({k: p.clusters for k, p in bal.items()}, n_boot, seed)
+    res = {"n_per_corpus": len(next(iter(bal.values()))), "clusters": {k: len(set(p.clusters)) for k, p in bal.items()},
+           "sides": sides(bal, unit, boot, lexicon=lexicon)}
+    res["scores"] = {f"{s.auditor}:{s.meta.get('name', i)}": score_corpora(s, bal, boot)
+                     for i, s in enumerate(scorers) if s.unit == unit}
+    return res
 
 
-def corpus_sides(E_sum: dict, M: list[dict], G: list[dict], *, n_boot: int, seed: int) -> dict:
-    """Corpus-scale structure distances d(E,M), d(E,G), d(M,G), bootstrap over runs (Enron fixed)."""
+def corpus_sides(real: dict | None, worlds: dict[str, list[dict]], *, n_boot: int, seed: int) -> dict:
+    """Corpus-scale structure distances for every pair (Enron fixed, generated runs resampled)."""
     rng = np.random.default_rng(seed)
+    names = ([REAL] if real is not None else []) + list(worlds)
+    pairs = _pairs(names)
 
-    def all3(m, g):
-        mm, gg = merge_summaries(m), merge_summaries(g)
-        return {"d_EM": profile_distances(E_sum, mm), "d_EG": profile_distances(E_sum, gg),
-                "d_MG": profile_distances(mm, gg)}
-    point = all3(M, G)
-    boots = [all3([M[i] for i in rng.integers(0, len(M), len(M))], [G[i] for i in rng.integers(0, len(G), len(G))])
-             for _ in range(n_boot)]
+    def summaries(pick):
+        d = {w: merge_summaries([runs[i] for i in pick(len(runs))]) for w, runs in worlds.items()}
+        if real is not None:
+            d[REAL] = real
+        return d
 
-    def est(f):
-        v = np.array([f(x) for x in boots], float)
-        v = v[~np.isnan(v)] if len(v) else v
-        return {"value": f(point), "ci95": [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
-                if len(v) else [None, None]}
-    out = {}
-    for k in point["d_EM"]:
-        if any(point[s][k] is None for s in ("d_EM", "d_EG", "d_MG")):
-            out[k] = None
-            continue
-        def val(x, side, k=k):
-            return float("nan") if x[side][k] is None else x[side][k]
-        out[k] = {"d_EM": est(lambda x: val(x, "d_EM")), "d_EG": est(lambda x: val(x, "d_EG")),
-                  "d_MG": est(lambda x: val(x, "d_MG")),
-                  "d_EG_minus_d_EM": est(lambda x: val(x, "d_EG") - val(x, "d_EM")),
-                  "d_EG_minus_d_MG": est(lambda x: val(x, "d_EG") - val(x, "d_MG"))}
-    valid = [k for k, v in out.items() if v]
-    return {"metrics": out, "n_metrics": len(valid),
-            "M_short_side_on": [k for k in valid if out[k]["d_EG_minus_d_EM"]["value"] > 0],
-            "scalars": {"C_E": S.scalars(E_sum), "C_M": S.scalars(merge_summaries(M)),
-                        "C_G": S.scalars(merge_summaries(G))}}
-
-
-# ------------------------------------------------------------------ summary
-def _r(x):
-    return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(x, 4)
+    def all_pairs(d):
+        return {_side(a, b): profile_distances(d[a], d[b]) for a, b in pairs}
+    point = all_pairs(summaries(lambda n: range(n)))
+    boots = [all_pairs(summaries(lambda n: rng.integers(0, n, n))) for _ in range(n_boot)]
+    metrics = {}
+    for k in next(iter(point.values())):
+        row = {}
+        for side, v in point.items():
+            if v[k] is None:
+                row[side] = None
+                continue
+            bv = np.array([np.nan if x[side][k] is None else x[side][k] for x in boots], float)
+            bv = bv[~np.isnan(bv)]
+            row[side] = {"value": v[k], "ci95": [float(np.percentile(bv, 2.5)), float(np.percentile(bv, 97.5))]
+                         if len(bv) else [None, None]}
+        metrics[k] = row
+    scal = {w: S.scalars(merge_summaries(r)) for w, r in worlds.items()}
+    if real is not None:
+        scal[REAL] = S.scalars(real)
+    return {"metrics": metrics, "scalars": scal}
 
 
 def headline(res: dict) -> dict:
+    """Point values of the side lengths per scale and channel."""
     out = {}
-    for unit in UNITS:
-        m = res["sides_and_scores"].get(unit, {})
-        if "f_MG" not in m:
+    for u in UNITS:
+        a = res["units"].get(u, {})
+        if "sides" not in a:
             continue
-        row = {}
-        for a in AUDITORS:
-            p = m["placement"][a]
-            at = m["attribution"]["primary"][a]
-            row[a] = {"f_MG_auroc_held_out": _r(m["f_MG"][a]["held_out_M_vs_G"]["auroc"]),
-                      "mean_P_M": {k: _r(p[f"mean_P_M_given_{k}"]["value"]) for k in ("C_E", "C_M", "C_G")},
-                      "placement_index": _r(p["placement_index"]["value"]),
-                      "auroc_C_E_vs_C_M": _r(p["auroc_C_E_vs_C_M"]["value"]),
-                      "attribution_rank_held_out": at["rank_held_out_C_M_vs_C_G"],
-                      "attribution_rank_C_E": at["rank_C_E_as_M_vs_C_G"],
-                      "attribution_rank_correlation": _r(at["rank_correlation"]["value"])}
-        for ch in CHANNELS:
-            row[f"sides_{ch}"] = {k: {s: _r(v[s]["value"]) for s in ("d_EM", "d_EG", "d_MG")}
-                                  for k, v in m["sides"][ch].items() if k != "per_feature_ks_js"}
-        out[unit] = row
+        out[u] = {ch: {kind: {k: (None if v["value"] is None else round(v["value"], 4)) for k, v in d.items()}
+                       for kind, d in a["sides"][ch].items() if kind in ("energy", "ks_mean", "js_mean")}
+                  for ch in CHANNELS}
     return out
 
 
 # --------------------------------------------------------------------- main
-def expand(pattern: str) -> list[str]:
-    dirs = sorted(d for d in glob.glob(pattern) if (Path(d) / "answer_key/messages.jsonl").exists())
-    if not dirs:
-        raise SystemExit(f"no run directories match {pattern!r}")
-    return dirs
-
-
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m simulator.evaluation.triangulation")
-    ap.add_argument("--world", nargs=3, action="append", metavar=("NAME", "TRAIN_GLOB", "TEST_GLOB"), required=True,
-                    help="twice: the Enron-shaped world first (C_M), the other world second (C_G)")
+    ap.add_argument("--corpus", nargs=2, action="append", metavar=("NAME", "GLOB"), required=True,
+                    help="a generated world's evaluation runs (repeat per world; the Enron-shaped world first)")
     ap.add_argument("--real-test", default="G-dev", help="the Enron test split (never D_final / D_A-train)")
+    ap.add_argument("--scorer", action="append", type=Path, default=[], help="a FrozenScorer pickle (repeatable)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--n-boot-corpus", type=int, default=300)
-    ap.add_argument("--per-run", type=int, default=None,
-                    help="packets kept per run and scale (default: max(10, ceil(2*CAP/runs)))")
-    ap.add_argument("--perm-repeats", type=int, default=5)
+    ap.add_argument("--per-run", type=int, default=None, help="packets kept per run and scale")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--cache", type=Path, default=None, help="pickle of the loaded runs (reused when present)")
     a = ap.parse_args(argv)
-    if len(a.world) != 2:
-        raise SystemExit("exactly two --world arguments: the Enron-shaped world (C_M), then the other (C_G)")
-    real_spec = parse_split(a.real_test)
+    parse_split(a.real_test)
     from simulator.runlog import Run
-    worlds = [{"name": n, "train": expand(trg), "test": expand(teg)} for n, trg, teg in a.world]
-    overlap = set(worlds[0]["train"] + worlds[1]["train"]) & set(worlds[0]["test"] + worlds[1]["test"])
-    if overlap:
-        raise SystemExit(f"train and test runs overlap: {sorted(overlap)[:3]}")
-    frozen = [Path(w["test"][0]) / "scenario.frozen.yaml" for w in worlds]
-    inputs = frozen + [S.PROC / "structural_enron.jsonl", S.PROC / "partition_manifest.jsonl"]
+    worlds = {n: expand(g) for n, g in a.corpus}
+    frozen = [Path(d[0]) / "scenario.frozen.yaml" for d in worlds.values()]
+    scorers = [FrozenScorer.load(p) for p in a.scorer]
+    inputs = frozen + list(a.scorer) + [S.PROC / "structural_enron.jsonl", S.PROC / "partition_manifest.jsonl"]
     with Run("triangulation", {k: str(v) for k, v in vars(a).items()}, inputs=inputs,
              manifest_path=a.out.with_suffix(".manifest.json"), index=False) as run:
         key = json.dumps([worlds, a.seed, a.per_run])
         data = None
         if a.cache and a.cache.exists():
             c = pickle.loads(a.cache.read_bytes())
-            data = c["data"] if c.get("key") == key else None
+            data = c.get("by_world") if c.get("key") == key else None
         if data is None:
-            data = {}
-            for w in worlds:
-                kt = a.per_run or max(10, math.ceil(2 * CAP / len(w["train"])))
-                ke = a.per_run or max(10, math.ceil(2 * CAP / len(w["test"])))
-                data[w["name"]] = {"train": load_world(w["train"], kt, a.seed, a.workers),
-                                   "test": load_world(w["test"], ke, a.seed, a.workers)}
-                print(f"loaded {w['name']}: {len(w['train'])} train runs, {len(w['test'])} test runs", flush=True)
+            data = {n: load_world(d, a.per_run or per_run_keep(len(d)), a.seed, a.workers) for n, d in worlds.items()}
             if a.cache:
-                a.cache.write_bytes(pickle.dumps({"key": key, "data": data}))
-        real = E.load_real_split(*real_spec, allow_locked=False)
-        rp = {u: table_packets(real, u) for u in UNITS}
-        lex = scenario_lexicon(frozen)
-        Mn, Gn = worlds[0]["name"], worlds[1]["name"]
-        res = {"test_name": "triangulation over C_E-C_M, C_E-C_G, C_G-C_M; Enron always held out",
-               "corpora": {"C_M": Mn, "C_G": Gn, "C_E": "enron"},
-               "discriminator": "f_MG: trained on auditor-training runs of C_M (class 1) against C_G (class 0); "
-                                "never sees Enron; scores are P(M | packet)",
-               "reporting": "soft: AUROC, distances, 95% cluster-bootstrap intervals (generated packets by run, "
-                            "Enron packets by sender); no pass/fail margin",
-               "enron_test": real.source,
+                a.cache.write_bytes(pickle.dumps({"key": key, "by_world": data}))
+        print("loaded " + ", ".join(f"{n}: {len(d)} runs" for n, d in worlds.items()), flush=True)
+        real = load_real(a.real_test)
+        lex = scenario_lexicon(frozen) if len(frozen) == 2 else {}
+        res = {"harness": "triangulation, design-independent parts: loaders, features, side lengths, frozen-scorer "
+                          "score distributions; nothing is trained on Enron, nothing is trained here",
+               "corpora": {**{n: f"generated: {len(d)} runs" for n, d in worlds.items()}, REAL: real["source"]},
+               "reporting": "soft: distances with 95% cluster-bootstrap intervals (generated packets by run, Enron "
+                            "packets by sender), basic intervals for plug-in KS/JS/W1, U-statistic energy distance; "
+                            "no pass/fail margin",
                "seeds": {"analysis": a.seed, "n_boot": a.n_boot, "n_boot_corpus": a.n_boot_corpus,
-                         "per_run_packets": a.per_run, "perm_repeats": a.perm_repeats},
+                         "per_run_packets": a.per_run or {n: per_run_keep(len(d)) for n, d in worlds.items()}},
                "feature_groups": FEATURE_GROUPS,
                "scenario_lexicon": {"size": len(lex), "by_group": dict(Counter(lex.values()))},
-               "inputs": {w["name"]: {"train": data[w["name"]]["train"]["runs"], "test": data[w["name"]]["test"]["runs"]}
-                          for w in worlds},
-               "sides_and_scores": {}}
+               "inputs": {n: data[n]["runs"] for n in worlds},
+               "scorers": [{"auditor": s.auditor, "unit": s.unit, **s.meta} for s in scorers],
+               "units": {}}
         for u in UNITS:
-            res["sides_and_scores"][u] = triangulate(
-                {"M": data[Mn]["train"]["packets"][u], "G": data[Gn]["train"]["packets"][u]},
-                {"M": data[Mn]["test"]["packets"][u], "G": data[Gn]["test"]["packets"][u], "E": rp[u]}, u,
-                lexicon=lex, seed=a.seed, n_boot=a.n_boot, perm_repeats=a.perm_repeats)
+            corpora = {REAL: real["packets"][u], **{n: data[n]["packets"][u] for n in worlds}}
+            res["units"][u] = analyze(corpora, u, scorers=scorers, lexicon=lex, seed=a.seed, n_boot=a.n_boot)
             print(f"[{u}] done", flush=True)
-        corpus = corpus_sides(summary_parts(real), data[Mn]["test"]["summaries"], data[Gn]["test"]["summaries"],
-                              n_boot=a.n_boot_corpus, seed=a.seed)
-        # the four required top-level keys, each split by scale
-        for k in ("f_MG", "placement", "sides", "attribution"):
-            res[k] = {u: res["sides_and_scores"][u].get(k) for u in UNITS}
-        res["sides"]["corpus"] = {"structure": corpus}
-        res["counts"] = {u: {k: v for k, v in res["sides_and_scores"][u].items()
-                             if k not in ("f_MG", "placement", "sides", "attribution")} for u in UNITS}
+        res["corpus"] = {"structure": corpus_sides(real["summary"], {n: data[n]["summaries"] for n in worlds},
+                                                   n_boot=a.n_boot_corpus, seed=a.seed)}
         res["headline"] = headline(res)
-        del res["sides_and_scores"]
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res, indent=1, default=float))
         run.outputs = [a.out]
         run.metrics = res["headline"]
-        run.notes = {"enron_test": real.source,
-                     "runs": {w["name"]: {"train": len(w["train"]), "test": len(w["test"])} for w in worlds}}
+        run.notes = {"enron_test": real["source"], "runs": {n: len(d) for n, d in worlds.items()}}
     print(json.dumps(res["headline"], indent=1))
 
 
