@@ -1461,11 +1461,11 @@
      "group_contribution": {
       "enron|meridian_2001": {
        "token_js": {
-        "era": 0.2922106780336873,
-        "industry": 0.3036534185005603,
+        "era": 0.2922106780336872,
+        "industry": 0.30365341850056027,
         "event_schedule": 0.5604550761454938,
         "organizational_structure": 0.48832801757661015,
-        "generic": 0.4972328482659068
+        "generic": 0.49723284826590686
        },
        "rank": [
         "event_schedule",
@@ -1477,11 +1477,11 @@
       },
       "enron|gulfstar_2025": {
        "token_js": {
-        "era": 0.29949117529633257,
+        "era": 0.2994911752963325,
         "industry": 0.6624244684030416,
         "event_schedule": 0.5644050722527205,
-        "organizational_structure": 0.6724975298462582,
-        "generic": 0.5058838785761729
+        "organizational_structure": 0.6724975298462581,
+        "generic": 0.5058838785761728
        },
        "rank": [
         "organizational_structure",
@@ -1495,7 +1495,7 @@
        "token_js": {
         "era": 0.03834422846839254,
         "industry": 0.9999999994225974,
-        "event_schedule": 0.8023799330014215,
+        "event_schedule": 0.8023799330014216,
         "organizational_structure": 0.7352595675796529,
         "generic": 0.0856302599343024
        },
@@ -2194,9 +2194,9 @@
        "token_js": {
         "era": 0.29665761088205855,
         "industry": 0.33962683082194134,
-        "event_schedule": 0.6614078717629739,
-        "organizational_structure": 0.5352572619231203,
-        "generic": 0.5501033867412999
+        "event_schedule": 0.661407871762974,
+        "organizational_structure": 0.5352572619231202,
+        "generic": 0.5501033867412998
        },
        "rank": [
         "event_schedule",
@@ -2208,10 +2208,10 @@
       },
       "enron|gulfstar_2025": {
        "token_js": {
-        "era": 0.29114663922874334,
+        "era": 0.2911466392287433,
         "industry": 0.6882140676589055,
-        "event_schedule": 0.6142237801188508,
-        "organizational_structure": 0.7029353949834198,
+        "event_schedule": 0.6142237801188509,
+        "organizational_structure": 0.7029353949834201,
         "generic": 0.5610968846094944
        },
        "rank": [
@@ -2224,9 +2224,9 @@
       },
       "meridian_2001|gulfstar_2025": {
        "token_js": {
-        "era": 0.02973363975578997,
+        "era": 0.029733639755789965,
         "industry": 0.9999999982262515,
-        "event_schedule": 0.8251114117036893,
+        "event_schedule": 0.8251114117036894,
         "organizational_structure": 0.7443092509802005,
         "generic": 0.1162221367841868
        },

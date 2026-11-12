@@ -1,10 +1,10 @@
 {
- "run_id": "triangulation-20261111T214850-76099",
+ "run_id": "triangulation-20261111T215825-77533",
  "kind": "triangulation",
  "status": "ok",
  "error": null,
- "started": "2026-11-11T21:48:50-0500",
- "wall_seconds": 482.3,
+ "started": "2026-11-11T21:58:25-0500",
+ "wall_seconds": 425.3,
  "command": "simulator/evaluation/triangulation.py --out results/triangulation_rule_simv12.json --workers 4 --cache runs/simv12/tri_cache_harness.pkl --corpus meridian_2001 results/sealed_e2e/raw/rehearsal_simv12/test/s1* --corpus gulfstar_2025 runs/simv12/tri_gul/test/s1*",
  "config": {
   "corpus": "[['meridian_2001', 'results/sealed_e2e/raw/rehearsal_simv12/test/s1*'], ['gulfstar_2025', 'runs/simv12/tri_gul/test/s1*']]",
@@ -19,8 +19,8 @@
   "cache": "runs/simv12/tri_cache_harness.pkl"
  },
  "code": {
-  "commit": "ce85a6147eac6ad0df50bdf92c58772eb1a5d442",
-  "dirty": false,
+  "commit": "4485eb2e258c6ba6c928b94c48e2f3c656651d47",
+  "dirty": true,
   "branch": "dev"
  },
  "models": {},
@@ -43,7 +43,7 @@
  },
  "outputs": {
   "results/triangulation_rule_simv12.json": {
-   "sha256": "5ea96b78263132f70c6dd520a7130e431d0ff045db48f788982b34343e3b888c",
+   "sha256": "4aeebe2120f62b8110e302fbcf6454750109fa1bef52760848a02b8a50a7e860",
    "bytes": 88254
   }
  },
