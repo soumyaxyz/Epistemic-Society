@@ -1,0 +1,49 @@
+{
+ "definition": "simulator/tracking/corpus.py: human senders' emails, own text (quotes cut, whitespace normalized); exact = identical to an email from a different sender; near = word 5-gram Jaccard >= 0.9 with an email from a different sender (includes exact); rates over the human-sent emails of the run",
+ "scenario": "meridian_2001",
+ "seed": 0,
+ "versions": {
+  "sim-v1.1": {
+   "run": "runs/dups/v11",
+   "generator_commit": "65bf7623d12cafcc8cd0971173c6e756d0663638",
+   "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 0 --out runs/dups/v11 --no-index --calibration enron_v3 --archetypes sampled",
+   "duplicates": {
+    "messages": 12006,
+    "exact_groups": 241,
+    "exact_messages": 1061,
+    "exact_rate": 0.0884,
+    "near_pairs": 21,
+    "near_messages": 1088,
+    "near_rate": 0.0906,
+    "jaccard_threshold": 0.9,
+    "shingle_words": 5
+   }
+  },
+  "sim-v1.2": {
+   "run": "runs/dups/v12",
+   "generator_commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+   "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 0 --out runs/dups/v12 --no-index --calibration enron_v3 --archetypes sampled",
+   "duplicates": {
+    "messages": 12006,
+    "exact_groups": 83,
+    "exact_messages": 208,
+    "exact_rate": 0.0173,
+    "near_pairs": 18,
+    "near_messages": 268,
+    "near_rate": 0.0223,
+    "jaccard_threshold": 0.9,
+    "shingle_words": 5
+   }
+  }
+ },
+ "change": {
+  "exact_rate": [
+   0.0884,
+   0.0173
+  ],
+  "near_rate": [
+   0.0906,
+   0.0223
+  ]
+ }
+}

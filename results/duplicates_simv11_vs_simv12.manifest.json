@@ -1,0 +1,50 @@
+{
+ "run_id": "duplicates_simv11_vs_simv12-20261111T210258-70672",
+ "kind": "duplicates_simv11_vs_simv12",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-11T21:02:58-0500",
+ "wall_seconds": 0.0,
+ "command": "paper/duplicates_simv11_vs_simv12.py results/duplicates_simv11_vs_simv12.json sim-v1.1=runs/dups/v11 sim-v1.2=runs/dups/v12",
+ "config": {
+  "runs": {
+   "sim-v1.1": "runs/dups/v11",
+   "sim-v1.2": "runs/dups/v12"
+  }
+ },
+ "code": {
+  "commit": "8486019a921b7cb8e6453bbccc58ed5e513a79fb",
+  "dirty": false,
+  "branch": "dev"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {},
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "runs/dups/v11/stats.json": "6dfe2871770bcadb36996010a57671c6473d7c2f5a3a0778ef6bcebcfaacef5f",
+  "runs/dups/v12/stats.json": "e4e8785053693327724edea383ef1df435d197a0d8eb7553cc85c71470af622b"
+ },
+ "outputs": {
+  "results/duplicates_simv11_vs_simv12.json": {
+   "sha256": "58bc631cc89626828946caef65af54e2b770506425a6601ba7e8242931f9a451",
+   "bytes": 1720
+  }
+ },
+ "metrics": {
+  "exact_rate": [
+   0.0884,
+   0.0173
+  ],
+  "near_rate": [
+   0.0906,
+   0.0223
+  ]
+ },
+ "notes": {}
+}
