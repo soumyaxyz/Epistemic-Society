@@ -19,7 +19,7 @@
   "cache": "runs/simv12/tri_cache_harness.pkl"
  },
  "code": {
-  "commit": "4485eb2e258c6ba6c928b94c48e2f3c656651d47",
+  "commit": "10256f8932958e4e36fb492d54191b40dedcbeda",
   "dirty": true,
   "branch": "dev"
  },
@@ -43,7 +43,7 @@
  },
  "outputs": {
   "results/triangulation_rule_simv12.json": {
-   "sha256": "4aeebe2120f62b8110e302fbcf6454750109fa1bef52760848a02b8a50a7e860",
+   "sha256": "f1a4b158a52a73ba4d9795399228da2a6b1a0dcb9e799d9eac1265a2ad7fa1a6",
    "bytes": 88254
   }
  },

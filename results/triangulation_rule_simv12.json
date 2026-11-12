@@ -79,7 +79,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1000",
     "messages": 10988,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -87,7 +87,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1001",
     "messages": 11201,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -95,7 +95,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1002",
     "messages": 11169,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -103,7 +103,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1003",
     "messages": 11051,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -111,7 +111,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1004",
     "messages": 11035,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -119,7 +119,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1005",
     "messages": 11071,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -127,7 +127,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1006",
     "messages": 11439,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -135,7 +135,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1007",
     "messages": 11404,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -143,7 +143,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1008",
     "messages": 11236,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -151,7 +151,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1009",
     "messages": 11434,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -159,7 +159,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1010",
     "messages": 11169,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -167,7 +167,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1011",
     "messages": 11257,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -175,7 +175,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1012",
     "messages": 11490,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -183,7 +183,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1013",
     "messages": 10964,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -191,7 +191,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1014",
     "messages": 11483,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -199,7 +199,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1015",
     "messages": 11016,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -207,7 +207,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1016",
     "messages": 11082,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -215,7 +215,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1017",
     "messages": 11438,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -223,7 +223,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1018",
     "messages": 11360,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -231,7 +231,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1019",
     "messages": 11090,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -239,7 +239,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1020",
     "messages": 11342,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -247,7 +247,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1021",
     "messages": 10995,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -255,7 +255,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1022",
     "messages": 11018,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -263,7 +263,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1023",
     "messages": 11341,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -271,7 +271,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1024",
     "messages": 11274,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -279,7 +279,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1025",
     "messages": 11358,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -287,7 +287,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1026",
     "messages": 11299,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -295,7 +295,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1027",
     "messages": 11344,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -303,7 +303,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1028",
     "messages": 11547,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -311,7 +311,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1029",
     "messages": 11374,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -319,7 +319,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1030",
     "messages": 11018,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -327,7 +327,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1031",
     "messages": 11121,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -335,7 +335,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1032",
     "messages": 11262,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -343,7 +343,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1033",
     "messages": 11043,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -351,7 +351,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1034",
     "messages": 11096,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -359,7 +359,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1035",
     "messages": 11153,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -367,7 +367,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1036",
     "messages": 11107,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -375,7 +375,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1037",
     "messages": 10913,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -383,7 +383,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1038",
     "messages": 11076,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    },
@@ -391,7 +391,7 @@
     "dir": "results/sealed_e2e/raw/rehearsal_simv12/test/s1039",
     "messages": 11889,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/evaluation/sealed_e2e.py --rehearse --n 40 --calibration enron_v3 --archetypes sampled --workers 2 --tag rehearsal_simv12"
     }
    }
@@ -401,7 +401,7 @@
     "dir": "runs/simv12/tri_gul/test/s1000",
     "messages": 12692,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1000 --out runs/simv12/tri_gul/test/s1000 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -409,7 +409,7 @@
     "dir": "runs/simv12/tri_gul/test/s1001",
     "messages": 12453,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1001 --out runs/simv12/tri_gul/test/s1001 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -417,7 +417,7 @@
     "dir": "runs/simv12/tri_gul/test/s1002",
     "messages": 12937,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1002 --out runs/simv12/tri_gul/test/s1002 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -425,7 +425,7 @@
     "dir": "runs/simv12/tri_gul/test/s1003",
     "messages": 12742,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1003 --out runs/simv12/tri_gul/test/s1003 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -433,7 +433,7 @@
     "dir": "runs/simv12/tri_gul/test/s1004",
     "messages": 12306,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1004 --out runs/simv12/tri_gul/test/s1004 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -441,7 +441,7 @@
     "dir": "runs/simv12/tri_gul/test/s1005",
     "messages": 12483,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1005 --out runs/simv12/tri_gul/test/s1005 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -449,7 +449,7 @@
     "dir": "runs/simv12/tri_gul/test/s1006",
     "messages": 12733,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1006 --out runs/simv12/tri_gul/test/s1006 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -457,7 +457,7 @@
     "dir": "runs/simv12/tri_gul/test/s1007",
     "messages": 12646,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1007 --out runs/simv12/tri_gul/test/s1007 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -465,7 +465,7 @@
     "dir": "runs/simv12/tri_gul/test/s1008",
     "messages": 13030,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1008 --out runs/simv12/tri_gul/test/s1008 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -473,7 +473,7 @@
     "dir": "runs/simv12/tri_gul/test/s1009",
     "messages": 12595,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1009 --out runs/simv12/tri_gul/test/s1009 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -481,7 +481,7 @@
     "dir": "runs/simv12/tri_gul/test/s1010",
     "messages": 13018,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1010 --out runs/simv12/tri_gul/test/s1010 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -489,7 +489,7 @@
     "dir": "runs/simv12/tri_gul/test/s1011",
     "messages": 12570,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1011 --out runs/simv12/tri_gul/test/s1011 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -497,7 +497,7 @@
     "dir": "runs/simv12/tri_gul/test/s1012",
     "messages": 12511,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1012 --out runs/simv12/tri_gul/test/s1012 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -505,7 +505,7 @@
     "dir": "runs/simv12/tri_gul/test/s1013",
     "messages": 12890,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1013 --out runs/simv12/tri_gul/test/s1013 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -513,7 +513,7 @@
     "dir": "runs/simv12/tri_gul/test/s1014",
     "messages": 12601,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1014 --out runs/simv12/tri_gul/test/s1014 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -521,7 +521,7 @@
     "dir": "runs/simv12/tri_gul/test/s1015",
     "messages": 12739,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1015 --out runs/simv12/tri_gul/test/s1015 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -529,7 +529,7 @@
     "dir": "runs/simv12/tri_gul/test/s1016",
     "messages": 13045,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1016 --out runs/simv12/tri_gul/test/s1016 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -537,7 +537,7 @@
     "dir": "runs/simv12/tri_gul/test/s1017",
     "messages": 12920,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1017 --out runs/simv12/tri_gul/test/s1017 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -545,7 +545,7 @@
     "dir": "runs/simv12/tri_gul/test/s1018",
     "messages": 12539,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1018 --out runs/simv12/tri_gul/test/s1018 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -553,7 +553,7 @@
     "dir": "runs/simv12/tri_gul/test/s1019",
     "messages": 12557,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1019 --out runs/simv12/tri_gul/test/s1019 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -561,7 +561,7 @@
     "dir": "runs/simv12/tri_gul/test/s1020",
     "messages": 12609,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1020 --out runs/simv12/tri_gul/test/s1020 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -569,7 +569,7 @@
     "dir": "runs/simv12/tri_gul/test/s1021",
     "messages": 12627,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1021 --out runs/simv12/tri_gul/test/s1021 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -577,7 +577,7 @@
     "dir": "runs/simv12/tri_gul/test/s1022",
     "messages": 12725,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1022 --out runs/simv12/tri_gul/test/s1022 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -585,7 +585,7 @@
     "dir": "runs/simv12/tri_gul/test/s1023",
     "messages": 12517,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1023 --out runs/simv12/tri_gul/test/s1023 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -593,7 +593,7 @@
     "dir": "runs/simv12/tri_gul/test/s1024",
     "messages": 12630,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1024 --out runs/simv12/tri_gul/test/s1024 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -601,7 +601,7 @@
     "dir": "runs/simv12/tri_gul/test/s1025",
     "messages": 12661,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1025 --out runs/simv12/tri_gul/test/s1025 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -609,7 +609,7 @@
     "dir": "runs/simv12/tri_gul/test/s1026",
     "messages": 12825,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1026 --out runs/simv12/tri_gul/test/s1026 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -617,7 +617,7 @@
     "dir": "runs/simv12/tri_gul/test/s1027",
     "messages": 12642,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1027 --out runs/simv12/tri_gul/test/s1027 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -625,7 +625,7 @@
     "dir": "runs/simv12/tri_gul/test/s1028",
     "messages": 12640,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1028 --out runs/simv12/tri_gul/test/s1028 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -633,7 +633,7 @@
     "dir": "runs/simv12/tri_gul/test/s1029",
     "messages": 12570,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1029 --out runs/simv12/tri_gul/test/s1029 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -641,7 +641,7 @@
     "dir": "runs/simv12/tri_gul/test/s1030",
     "messages": 12648,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1030 --out runs/simv12/tri_gul/test/s1030 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -649,7 +649,7 @@
     "dir": "runs/simv12/tri_gul/test/s1031",
     "messages": 12374,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1031 --out runs/simv12/tri_gul/test/s1031 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -657,7 +657,7 @@
     "dir": "runs/simv12/tri_gul/test/s1032",
     "messages": 12775,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1032 --out runs/simv12/tri_gul/test/s1032 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -665,7 +665,7 @@
     "dir": "runs/simv12/tri_gul/test/s1033",
     "messages": 12622,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1033 --out runs/simv12/tri_gul/test/s1033 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -673,7 +673,7 @@
     "dir": "runs/simv12/tri_gul/test/s1034",
     "messages": 12563,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1034 --out runs/simv12/tri_gul/test/s1034 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -681,7 +681,7 @@
     "dir": "runs/simv12/tri_gul/test/s1035",
     "messages": 12606,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1035 --out runs/simv12/tri_gul/test/s1035 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -689,7 +689,7 @@
     "dir": "runs/simv12/tri_gul/test/s1036",
     "messages": 12784,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1036 --out runs/simv12/tri_gul/test/s1036 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -697,7 +697,7 @@
     "dir": "runs/simv12/tri_gul/test/s1037",
     "messages": 12879,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1037 --out runs/simv12/tri_gul/test/s1037 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -705,7 +705,7 @@
     "dir": "runs/simv12/tri_gul/test/s1038",
     "messages": 12555,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1038 --out runs/simv12/tri_gul/test/s1038 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -713,7 +713,7 @@
     "dir": "runs/simv12/tri_gul/test/s1039",
     "messages": 12702,
     "generator": {
-     "commit": "f6795e9bba58a9556046090bc73083d55ba717e9",
+     "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1039 --out runs/simv12/tri_gul/test/s1039 --no-index --writer template --reader identity --calibration enron_v3 --archetypes sampled"
     }
    }
