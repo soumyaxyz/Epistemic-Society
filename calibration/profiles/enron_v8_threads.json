@@ -1,0 +1,317 @@
+{
+ "name": "enron_v8_threads",
+ "profile": "enron_v8",
+ "continue_p": 0.3,
+ "fatigue": 0.9,
+ "reply_odds": 0.6,
+ "forward_rate": 0.003,
+ "fit": {
+  "method": "grid on meridian_2001 (rule mode, --calibration enron_v5, behavior v5, org archetypes on), seeds 100-101; test seeds 1000+ untouched; continue_p {0.3,0.5,0.7} x fatigue {0.85,0.9} x reply_odds {0.4,0.6,1.0}, forward_rate 0.003 fixed",
+  "thread_definition": "reconstructed conversations on both sides (simulator/evaluation/conversations.py)",
+  "targets_split": "enron G-train core, physically de-duplicated; G-dev never used",
+  "targets": {
+   "thread_len_eq3_given_ge3": 0.5546,
+   "thread_len_ge6_given_ge3": 0.1231,
+   "reply_rate": 0.0739,
+   "reply_share_custodian_sent": 0.4882,
+   "forward_share_custodian_sent": 0.0295
+  },
+  "achieved": {
+   "thread_len_eq3_given_ge3": 0.5287,
+   "thread_len_ge6_given_ge3": 0.147,
+   "reply_rate": 0.0544,
+   "reply_share_custodian_sent": 0.3245,
+   "forward_share_custodian_sent": 0.1075
+  },
+  "loss": 0.2221,
+  "grid": [
+   {
+    "params": [
+     0.3,
+     0.9,
+     0.6
+    ],
+    "loss": 0.2221,
+    "thread_len_eq3_given_ge3": 0.5287,
+    "thread_len_ge6_given_ge3": 0.147,
+    "reply_rate": 0.0544,
+    "reply_share_custodian_sent": 0.3245,
+    "forward_share_custodian_sent": 0.1075
+   },
+   {
+    "params": [
+     0.5,
+     0.85,
+     0.6
+    ],
+    "loss": 0.2997,
+    "thread_len_eq3_given_ge3": 0.4342,
+    "thread_len_ge6_given_ge3": 0.1588,
+    "reply_rate": 0.0545,
+    "reply_share_custodian_sent": 0.334,
+    "forward_share_custodian_sent": 0.0638
+   },
+   {
+    "params": [
+     0.3,
+     0.85,
+     0.6
+    ],
+    "loss": 0.3287,
+    "thread_len_eq3_given_ge3": 0.524,
+    "thread_len_ge6_given_ge3": 0.1345,
+    "reply_rate": 0.0451,
+    "reply_share_custodian_sent": 0.29,
+    "forward_share_custodian_sent": 0.1373
+   },
+   {
+    "params": [
+     0.3,
+     0.85,
+     1.0
+    ],
+    "loss": 0.3848,
+    "thread_len_eq3_given_ge3": 0.4278,
+    "thread_len_ge6_given_ge3": 0.1783,
+    "reply_rate": 0.0758,
+    "reply_share_custodian_sent": 0.3115,
+    "forward_share_custodian_sent": 0.2403
+   },
+   {
+    "params": [
+     0.3,
+     0.85,
+     0.4
+    ],
+    "loss": 0.389,
+    "thread_len_eq3_given_ge3": 0.5937,
+    "thread_len_ge6_given_ge3": 0.101,
+    "reply_rate": 0.0419,
+    "reply_share_custodian_sent": 0.2903,
+    "forward_share_custodian_sent": 0.0747
+   },
+   {
+    "params": [
+     0.3,
+     0.9,
+     1.0
+    ],
+    "loss": 0.3919,
+    "thread_len_eq3_given_ge3": 0.4358,
+    "thread_len_ge6_given_ge3": 0.1825,
+    "reply_rate": 0.0725,
+    "reply_share_custodian_sent": 0.3244,
+    "forward_share_custodian_sent": 0.2141
+   },
+   {
+    "params": [
+     0.3,
+     0.9,
+     0.4
+    ],
+    "loss": 0.4169,
+    "thread_len_eq3_given_ge3": 0.5219,
+    "thread_len_ge6_given_ge3": 0.1358,
+    "reply_rate": 0.0419,
+    "reply_share_custodian_sent": 0.2619,
+    "forward_share_custodian_sent": 0.1449
+   },
+   {
+    "params": [
+     0.5,
+     0.85,
+     0.4
+    ],
+    "loss": 0.5909,
+    "thread_len_eq3_given_ge3": 0.5012,
+    "thread_len_ge6_given_ge3": 0.188,
+    "reply_rate": 0.0494,
+    "reply_share_custodian_sent": 0.2733,
+    "forward_share_custodian_sent": 0.1562
+   },
+   {
+    "params": [
+     0.7,
+     0.9,
+     0.4
+    ],
+    "loss": 0.6504,
+    "thread_len_eq3_given_ge3": 0.4746,
+    "thread_len_ge6_given_ge3": 0.2048,
+    "reply_rate": 0.0573,
+    "reply_share_custodian_sent": 0.3065,
+    "forward_share_custodian_sent": 0.126
+   },
+   {
+    "params": [
+     0.5,
+     0.85,
+     1.0
+    ],
+    "loss": 0.6537,
+    "thread_len_eq3_given_ge3": 0.4366,
+    "thread_len_ge6_given_ge3": 0.2071,
+    "reply_rate": 0.0979,
+    "reply_share_custodian_sent": 0.3948,
+    "forward_share_custodian_sent": 0.0975
+   },
+   {
+    "params": [
+     0.7,
+     0.85,
+     0.4
+    ],
+    "loss": 0.6871,
+    "thread_len_eq3_given_ge3": 0.4746,
+    "thread_len_ge6_given_ge3": 0.2132,
+    "reply_rate": 0.0887,
+    "reply_share_custodian_sent": 0.3413,
+    "forward_share_custodian_sent": 0.112
+   },
+   {
+    "params": [
+     0.5,
+     0.9,
+     0.4
+    ],
+    "loss": 0.6914,
+    "thread_len_eq3_given_ge3": 0.4816,
+    "thread_len_ge6_given_ge3": 0.2115,
+    "reply_rate": 0.0591,
+    "reply_share_custodian_sent": 0.3204,
+    "forward_share_custodian_sent": 0.1027
+   },
+   {
+    "params": [
+     0.5,
+     0.9,
+     0.6
+    ],
+    "loss": 1.0374,
+    "thread_len_eq3_given_ge3": 0.4115,
+    "thread_len_ge6_given_ge3": 0.2409,
+    "reply_rate": 0.0781,
+    "reply_share_custodian_sent": 0.3766,
+    "forward_share_custodian_sent": 0.0968
+   },
+   {
+    "params": [
+     0.7,
+     0.85,
+     0.6
+    ],
+    "loss": 1.3187,
+    "thread_len_eq3_given_ge3": 0.3885,
+    "thread_len_ge6_given_ge3": 0.2323,
+    "reply_rate": 0.1197,
+    "reply_share_custodian_sent": 0.3707,
+    "forward_share_custodian_sent": 0.1186
+   },
+   {
+    "params": [
+     0.5,
+     0.9,
+     1.0
+    ],
+    "loss": 1.48,
+    "thread_len_eq3_given_ge3": 0.3807,
+    "thread_len_ge6_given_ge3": 0.2506,
+    "reply_rate": 0.1126,
+    "reply_share_custodian_sent": 0.3965,
+    "forward_share_custodian_sent": 0.1602
+   },
+   {
+    "params": [
+     0.7,
+     0.85,
+     1.0
+    ],
+    "loss": 1.8488,
+    "thread_len_eq3_given_ge3": 0.399,
+    "thread_len_ge6_given_ge3": 0.2675,
+    "reply_rate": 0.1194,
+    "reply_share_custodian_sent": 0.4307,
+    "forward_share_custodian_sent": 0.107
+   },
+   {
+    "params": [
+     0.7,
+     0.9,
+     0.6
+    ],
+    "loss": 1.9514,
+    "thread_len_eq3_given_ge3": 0.375,
+    "thread_len_ge6_given_ge3": 0.2852,
+    "reply_rate": 0.0898,
+    "reply_share_custodian_sent": 0.3628,
+    "forward_share_custodian_sent": 0.1315
+   },
+   {
+    "params": [
+     0.7,
+     0.9,
+     1.0
+    ],
+    "loss": 3.787,
+    "thread_len_eq3_given_ge3": 0.3725,
+    "thread_len_ge6_given_ge3": 0.269,
+    "reply_rate": 0.1853,
+    "reply_share_custodian_sent": 0.4654,
+    "forward_share_custodian_sent": 0.0872
+   }
+  ],
+  "date": "2026-11-13"
+ },
+ "recipient_beta": 0.0,
+ "fit_recipient_beta": {
+  "method": "grid {0,0.5,1,2,4} on meridian_2001 seeds 100-101, behavior v6",
+  "targets_split": "enron G-train core (de-duplicated), mailbox packet means",
+  "targets": {
+   "log_distinct_rec": 3.2614,
+   "rec_diversity": 0.5355
+  },
+  "grid": {
+   "mer:0.0": {
+    "log_distinct_rec": 2.776,
+    "rec_diversity": 0.4821
+   },
+   "mer:0.5": {
+    "log_distinct_rec": 2.7298,
+    "rec_diversity": 0.4402
+   },
+   "mer:1.0": {
+    "log_distinct_rec": 2.6471,
+    "rec_diversity": 0.4542
+   },
+   "mer:2.0": {
+    "log_distinct_rec": 2.6479,
+    "rec_diversity": 0.4401
+   },
+   "mer:4.0": {
+    "log_distinct_rec": 2.6286,
+    "rec_diversity": 0.3948
+   },
+   "aca:0.0": {
+    "log_distinct_rec": 2.5163,
+    "rec_diversity": 0.578
+   },
+   "aca:0.5": {
+    "log_distinct_rec": 2.5548,
+    "rec_diversity": 0.5506
+   },
+   "aca:1.0": {
+    "log_distinct_rec": 2.5438,
+    "rec_diversity": 0.5752
+   },
+   "aca:2.0": {
+    "log_distinct_rec": 2.5637,
+    "rec_diversity": 0.5186
+   },
+   "aca:4.0": {
+    "log_distinct_rec": 2.3916,
+    "rec_diversity": 0.5216
+   }
+  },
+  "date": "2026-11-13"
+ }
+}

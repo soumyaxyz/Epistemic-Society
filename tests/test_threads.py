@@ -32,7 +32,8 @@ def test_continuation_falls_with_depth_and_is_capped():
 def test_load_threads_legacy_without_profile_and_overrides():
     assert C.load_threads({}) == {"continue_p": 0.0, "forward_rate": 0.0, "reply_odds": 1.0, "fatigue": 0.85,
                                      "recipient_beta": 2.0,
-                                     "session_alpha": 0.5, "session_beta_min": 45.0}
+                                     "session_alpha": 0.5, "session_beta_min": 45.0,
+                                     "forward_propensity": 0.3}
     t = C.load_threads({"profile": "enron_v3", "threads": {"continue_p": 0.5}})
     assert t["continue_p"] == 0.5 and t["reply_odds"] < 1.0 and t["forward_rate"] > 0.0
 

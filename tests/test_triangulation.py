@@ -172,3 +172,13 @@ def test_scenario_lexicon_labels_world_specific_tokens(tmp_path):
     lex = T.scenario_lexicon([a, b])
     assert lex["power"] == "industry" and lex["crude"] == "industry"
     assert lex["kenneth"] == "organizational_structure" and "desk" not in lex
+
+
+def test_fixed_scale_makes_a_side_independent_of_the_other_corpora():
+    rng = np.random.default_rng(1)
+    a, b = rng.normal(0, 1, (150, 3)), rng.normal(0.3, 1, (150, 3))
+    near, far = rng.normal(0, 1, (150, 3)), rng.normal(0, 8, (150, 3))
+    pooled = [T.SideLengths({"a": a, "b": b, "w": w}).energy("a", "b") for w in (near, far)]
+    fixed = [T.SideLengths({"a": a, "b": b, "w": w}, ref="b").energy("a", "b") for w in (near, far)]
+    assert abs(pooled[0] - pooled[1]) > 0.05
+    assert abs(fixed[0] - fixed[1]) < 1e-12

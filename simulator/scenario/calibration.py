@@ -72,7 +72,7 @@ def load_threads(cal: dict) -> dict:
     rates, calibration/fit_threads.py), then explicit `calibration.threads` values. No file: the legacy
     engine (0, 0)."""
     out = {"continue_p": 0.0, "forward_rate": 0.0, "reply_odds": 1.0, "fatigue": 0.85, "recipient_beta": 2.0,
-           "session_alpha": 0.5, "session_beta_min": 45.0}
+           "session_alpha": 0.5, "session_beta_min": 45.0, "forward_propensity": 0.3}
     ref = cal.get("profile")
     if isinstance(ref, str) and not Path(ref).suffix and (PROFILES / f"{ref}_threads.json").exists():
         f = json.loads((PROFILES / f"{ref}_threads.json").read_text())
@@ -245,6 +245,7 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
             "reply_odds": threads["reply_odds"], "fatigue": threads["fatigue"],
             "recipient_beta": threads["recipient_beta"],
             "session_alpha": threads["session_alpha"], "session_beta_min": threads["session_beta_min"],
+            "forward_propensity": threads["forward_propensity"],
         })
         a["traits"] = traits
         rates = np.asarray(b["weekly_rates"], dtype=float)

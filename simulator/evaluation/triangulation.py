@@ -215,8 +215,8 @@ def profile_distances(ref: dict, other: dict) -> dict:
 # ------------------------------------------------------------------ loading
 def run_payload(args) -> dict:
     """One generated run: a seeded subset of its packets at each scale and its mergeable summary."""
-    run_dir, keep, seed, threads = args
-    t = S.load_sim(run_dir, threads=threads)
+    run_dir, keep, seed, threads, retention = args
+    t = S.load_sim(run_dir, threads=threads, retention=retention[0], retention_answered=retention[1])
     out = {"run": str(run_dir), "packets": {u: table_packets(t, u, keep, seed, Path(run_dir).name) for u in UNITS},
            "summary": summary_parts(t), "n_messages": len(t.rows)}
     man = Path(run_dir) / "manifest.json"
@@ -226,9 +226,10 @@ def run_payload(args) -> dict:
     return out
 
 
-def load_world(dirs: list[str], keep: int, seed: int, workers: int, threads: str = "conv") -> dict:
+def load_world(dirs: list[str], keep: int, seed: int, workers: int, threads: str = "conv",
+               retention: tuple = (1.0, None)) -> dict:
     """Generated runs of one world: pooled packets per scale, per-run summaries, run provenance."""
-    jobs = [(d, keep, seed, threads) for d in dirs]
+    jobs = [(d, keep, seed, threads, retention) for d in dirs]
     if workers > 1:
         with Pool(workers, maxtasksperchild=4) as pool:
             pays = pool.map(run_payload, jobs, chunksize=1)
@@ -367,17 +368,24 @@ def energy_from(D_xy, D_xx, D_yy, ix=None, iy=None) -> float:
 
 
 class SideLengths:
-    """Distances between corpora on one channel's feature vectors, standardized over all corpora:
-    per-feature KS and JS, and the energy distance (all columns, or a column group)."""
+    """Distances between corpora on one channel's feature vectors: per-feature KS and JS, and the energy
+    distance (all columns, or a column group).
 
-    def __init__(self, M: dict[str, np.ndarray]):
+    Features are standardized by the mean and sd of the corpus named `ref` (default: the earlier-Enron drift
+    corpus, D_G-train), so the yardstick is fixed: the distance between two corpora does not depend on which
+    other corpora are in the analysis. `ref=None` standardizes over all corpora pooled (the pre-2026-11-13
+    behavior, under which e.g. the Enron A-B side moved from 0.14 to 0.23 when only the generated worlds
+    changed). KS is scale-free and unaffected; energy and JS are."""
+
+    def __init__(self, M: dict[str, np.ndarray], ref: str | None = None):
         from scipy.spatial.distance import cdist
         allM = np.vstack(list(M.values()))
-        mu, sd = allM.mean(0), allM.std(0)
+        base = M[ref] if ref is not None and ref in M else allM
+        mu, sd = base.mean(0), base.std(0)
         sd[sd == 0] = 1.0
         self.Z = {k: (v - mu) / sd for k, v in M.items()}
-        Za = (allM - mu) / sd
-        self.edges = [_edges(Za[:, j]) for j in range(Za.shape[1])]
+        Zb = (base - mu) / sd
+        self.edges = [_edges(Zb[:, j]) for j in range(Zb.shape[1])]
         self.cdist = cdist
         self.D = {(a, b): cdist(self.Z[a], self.Z[b]) for a in M for b in M}
 
@@ -557,7 +565,8 @@ def balance(corpora: dict[str, Packs], seed: int) -> dict[str, Packs]:
     return {k: subsample(p, n, seed + i) for i, (k, p) in enumerate(corpora.items())}  # input order kept
 
 
-def sides(corpora: dict[str, Packs], unit: str, boot: Boot, *, lexicon: dict | None = None) -> dict:
+def sides(corpora: dict[str, Packs], unit: str, boot: Boot, *, lexicon: dict | None = None,
+          scale_ref: str | None = None) -> dict:
     """Feature-level side lengths for every pair of corpora on both channels, no training; per feature
     group, each group's energy distance and share of each side (structure) and the token JS by
     scenario-lexicon group (text)."""
@@ -567,7 +576,7 @@ def sides(corpora: dict[str, Packs], unit: str, boot: Boot, *, lexicon: dict | N
     fidx = {f: j for j, f in enumerate(FEATURES[unit])}
     out = {}
     for ch in CHANNELS:
-        sl = SideLengths({k: channel_matrix(p, ch) for k, p in corpora.items()})
+        sl = SideLengths({k: channel_matrix(p, ch) for k, p in corpora.items()}, ref=scale_ref)
         feats = channel_features(ch, unit)
 
         def agg(x, y, kind, b=None):
@@ -618,7 +627,7 @@ def sides(corpora: dict[str, Packs], unit: str, boot: Boot, *, lexicon: dict | N
 
 
 def analyze(corpora: dict[str, Packs], unit: str, *, scorers: list[FrozenScorer] = (), lexicon: dict | None = None,
-            seed: int = 0, n_boot: int = 2000) -> dict:
+            seed: int = 0, n_boot: int = 2000, scale_ref: str | None = None) -> dict:
     """One scale: balanced corpora, feature-level sides, and the per-corpus scores of each frozen scorer."""
     n_min = min(len(p) for p in corpora.values())
     if n_min < 10:
@@ -626,7 +635,7 @@ def analyze(corpora: dict[str, Packs], unit: str, *, scorers: list[FrozenScorer]
     bal = balance(corpora, seed)
     boot = Boot({k: p.clusters for k, p in bal.items()}, n_boot, seed)
     res = {"n_per_corpus": len(next(iter(bal.values()))), "clusters": {k: len(set(p.clusters)) for k, p in bal.items()},
-           "sides": sides(bal, unit, boot, lexicon=lexicon)}
+           "scale_ref": scale_ref or "pooled", "sides": sides(bal, unit, boot, lexicon=lexicon, scale_ref=scale_ref)}
     res["scores"] = {f"{s.auditor}:{s.meta.get('name', i)}": score_corpora(s, bal, boot)
                      for i, s in enumerate(scorers) if s.unit == unit}
     return res
@@ -704,6 +713,15 @@ def main(argv=None) -> None:
                          "conversations reconstructed from subject, participants and time "
                          "(simulator/evaluation/conversations.py). auto/chain: the pre-2026-11-12 tables "
                          "(Enron by subject, template runs by reply chain)")
+    ap.add_argument("--scale", choices=("drift", "real", "pooled"), default="drift",
+                    help="feature standardization: drift (default) = mean/sd of the earlier-Enron drift corpus "
+                         "(D_G-train), a fixed yardstick; real = the Enron test split; pooled = all corpora "
+                         "(pre-2026-11-13; distances then depend on which worlds are included)")
+    ap.add_argument("--retention", type=float, default=1.0,
+                    help="observation model for generated runs: P(an observable mailbox keeps a received message) "
+                         "(structural.load_sim); fitted on D_G-train, the same for every world")
+    ap.add_argument("--retention-answered", type=float, default=None,
+                    help="observation model: P(keep a received message the owner replied to); default --retention")
     ap.add_argument("--cache", type=Path, default=None, help="pickle of the loaded runs (reused when present)")
     a = ap.parse_args(argv)
     parse_split(a.real_test)
@@ -716,13 +734,14 @@ def main(argv=None) -> None:
     inputs = frozen + list(a.scorer) + [S.PROC / "structural_enron.jsonl", S.PROC / "partition_manifest.jsonl"]
     with Run("triangulation", {k: str(v) for k, v in vars(a).items()}, inputs=inputs,
              manifest_path=a.out.with_suffix(".manifest.json"), index=False) as run:
-        key = json.dumps([worlds, a.seed, a.per_run, a.threads])
+        key = json.dumps([worlds, a.seed, a.per_run, a.threads, a.retention, a.retention_answered])
         data = None
         if a.cache and a.cache.exists():
             c = pickle.loads(a.cache.read_bytes())
             data = c.get("by_world") if c.get("key") == key else None
         if data is None:
-            data = {n: load_world(d, a.per_run or per_run_keep(len(d)), a.seed, a.workers, a.threads) for n, d in worlds.items()}
+            data = {n: load_world(d, a.per_run or per_run_keep(len(d)), a.seed, a.workers, a.threads,
+                                     (a.retention, a.retention_answered)) for n, d in worlds.items()}
             if a.cache:
                 a.cache.write_bytes(pickle.dumps({"key": key, "by_world": data}))
         print("loaded " + ", ".join(f"{n}: {len(d)} runs" for n, d in worlds.items()), flush=True)
@@ -739,7 +758,7 @@ def main(argv=None) -> None:
                             "no pass/fail margin",
                "seeds": {"analysis": a.seed, "n_boot": a.n_boot, "n_boot_corpus": a.n_boot_corpus,
                          "per_run_packets": a.per_run or {n: per_run_keep(len(d)) for n, d in worlds.items()}},
-               "threads": a.threads,
+               "threads": a.threads, "scale": a.scale, "retention": a.retention, "retention_answered": a.retention_answered,
                "feature_groups": FEATURE_GROUPS,
                "scenario_lexicon": {"size": len(lex), "by_group": dict(Counter(lex.values()))},
                "inputs": {n: data[n]["runs"] for n in worlds},
@@ -748,7 +767,11 @@ def main(argv=None) -> None:
         for u in UNITS:
             corpora = {REAL: real["packets"][u], **({DRIFT: drift["packets"][u]} if drift else {}),
                        **{n: data[n]["packets"][u] for n in worlds}}
-            res["units"][u] = analyze(corpora, u, scorers=scorers, lexicon=lex, seed=a.seed, n_boot=a.n_boot)
+            ref = None if a.scale == "pooled" else (DRIFT if a.scale == "drift" else REAL)
+            if ref is not None and ref not in corpora:
+                raise SystemExit(f"--scale {a.scale}: corpus {ref} is not in the analysis")
+            res["units"][u] = analyze(corpora, u, scorers=scorers, lexicon=lex, seed=a.seed, n_boot=a.n_boot,
+                                      scale_ref=ref)
             print(f"[{u}] done", flush=True)
         res["corpus"] = {"structure": corpus_sides(real["summary"], {n: data[n]["summaries"] for n in worlds},
                                                    n_boot=a.n_boot_corpus, seed=a.seed,

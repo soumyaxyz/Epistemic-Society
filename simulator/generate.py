@@ -187,6 +187,10 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--forward-rate", type=float, default=None, help="override the profile's forward rate")
     ap.add_argument("--reply-odds", type=float, default=None, help="override the profile's reply-odds multiplier")
     ap.add_argument("--fatigue", type=float, default=None, help="override the profile's thread fatigue")
+    ap.add_argument("--forward-propensity", type=float, default=None,
+                    help="override the profile's forward_propensity (P(forward a severe news item to contacts))")
+    ap.add_argument("--busy-sigma", type=float, default=None,
+                    help="override the profile's schedule_population busy_sigma (day-to-day busyness, LogNormal sd)")
     ap.add_argument("--session-alpha", type=float, default=None, help="override session_alpha (behavior sessions)")
     ap.add_argument("--session-beta-min", type=float, default=None, help="override session_beta_min (minutes)")
     ap.add_argument("--recipient-beta", type=float, default=None,
@@ -207,11 +211,17 @@ def main(argv: list[str] | None = None) -> dict:
             over = {k: v for k, v in (("continue_p", a.continue_p), ("forward_rate", a.forward_rate),
                                       ("reply_odds", a.reply_odds), ("fatigue", a.fatigue),
                                       ("recipient_beta", a.recipient_beta), ("session_alpha", a.session_alpha),
-                                      ("session_beta_min", a.session_beta_min)) if v is not None}
+                                      ("session_beta_min", a.session_beta_min),
+                                      ("forward_propensity", a.forward_propensity)) if v is not None}
             if a.threads == "off":
                 spec["calibration"]["threads"] = {"continue_p": 0.0, "forward_rate": 0.0}
             elif over:
                 spec["calibration"]["threads"] = {**(spec["calibration"].get("threads") or {}), **over}
+        if a.busy_sigma is not None and a.calibration and not Path(a.calibration).suffix:
+            pf = Path("calibration/profiles") / f"{a.calibration}.json"
+            pop = dict(json.loads(pf.read_text()).get("schedule_population") or {})
+            pop["busy_sigma"] = a.busy_sigma
+            spec["calibration"]["schedule_population"] = pop
         if not a.behavior and a.calibration and not Path(a.calibration).suffix:
             pf = Path("calibration/profiles") / f"{a.calibration}.json"
             if pf.exists():  # the engine behavior the profile was fitted with

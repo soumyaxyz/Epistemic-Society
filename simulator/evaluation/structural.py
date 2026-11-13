@@ -133,7 +133,7 @@ def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] 
 
 
 def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None,
-             threads: str = "auto") -> Table:
+             threads: str = "auto", retention: float = 1.0, retention_answered: float | None = None) -> Table:
     """Emails of a generated run (answer key), as a normalized table.
     Agent ids stand in for addresses; organization membership comes from
     the frozen scenario (agents without an org are their own outside party).
@@ -149,7 +149,12 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
     subject lines, which the writer model writes. "chain" uses the simulator's
     own reply chains. "conv" reconstructs conversations from subject,
     participants and time (`conversation_threads`), the rule that is also
-    applied to the real table. "auto" (default): "subject" when most of the run's
+    applied to the real table. `retention` (observation model, default 1 = complete mailboxes): each observable
+    mailbox keeps each message it RECEIVED with this probability (seeded per run, message and mailbox); sent mail is
+    always kept. A received message stays a row if any observable recipient kept it. The Enron corpus is such an
+    observation: custodians deleted much received mail and kept their sent folders, so only ~22% of their replies
+    have a visible parent (D_G-train). `retention_answered` (default: `retention`) applies instead to a received
+    message the mailbox owner replied to (answered mail is filed or deleted more often). "auto" (default): "subject" when most of the run's
     emails are written by a writer model, "chain" for template text (whose
     subjects are the certified fallback's, not real)."""
     from calibration.parse_enron import derive_thread_id
@@ -175,6 +180,14 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
                 tracked.add(a["id"])
     obs = tracked if observe == "tracked" else humans
     rows = []
+    answered = set()
+    if retention < 1.0 or (retention_answered is not None and retention_answered < 1.0):
+        with (run_dir / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
+            for line in f:
+                m = json.loads(line)
+                if m.get("in_reply_to"):
+                    answered.add((m["in_reply_to"], m["sender"]))
+    r_ans = retention if retention_answered is None else retention_answered
     with (run_dir / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
         for line in f:
             m = json.loads(line)
@@ -182,6 +195,11 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
                 continue
             if observe == "tracked" and not m.get("tracked_mailbox"):
                 continue
+            if (retention < 1.0 or r_ans < 1.0) and m["sender"] not in obs:
+                holders = [a for a in (m.get("tracked_mailbox") or [*m["to"], *m["cc"]]) if a in obs and a != m["sender"]]
+                if not any(_u(f"{run_dir.name}:{m['message_id']}:{a}", 0)
+                           < (r_ans if (m["message_id"], a) in answered else retention) for a in holders):
+                    continue
             dt = datetime.fromisoformat(m["time"])
             meta = m.get("meta") or {}
             status = "forward" if meta.get("forward") else ("reply" if m.get("in_reply_to") else "new")
