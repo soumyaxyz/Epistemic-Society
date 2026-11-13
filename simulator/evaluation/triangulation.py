@@ -1,7 +1,7 @@
 """Triangulation of simulated worlds and held-out real Enron: the design-independent harness.
 
 The corpora are C_M (meridian_2001, built in Enron's shape: a 2001 Houston
-energy trader), C_G (gulfstar_2025, a different organization, industry and
+energy trader), C_G (gulfstar_2026, a different organization, industry and
 era) and real Enron C_E, compared over the sides C_E-C_M, C_E-C_G, C_G-C_M.
 Enron is always held out: nothing here trains on it.
 
@@ -35,7 +35,7 @@ distance is a U-statistic. Reporting is soft: no pass/fail margin.
 
 Run:
   python -m simulator.evaluation.triangulation --out results/triangulation_x.json \
-      --corpus meridian_2001 'RUNS/mer/test/s1*' --corpus gulfstar_2025 'RUNS/gul/test/s1*' \
+      --corpus meridian_2001 'RUNS/mer/test/s1*' --corpus gulfstar_2026 'RUNS/gul/test/s1*' \
       [--scorer frozen_structure_gbt_mailbox.pkl ...]
 """
 

@@ -15,7 +15,7 @@ from simulator.slots.leak_judge import LLMLeakJudge, RuleLeakJudge
 from simulator.slots.writer import LLMWriter
 from simulator.tracking.corpus import write_corpus
 
-SCEN = "simulator/scenario/scenarios/houston_oil_2025.yaml"
+SCEN = "simulator/scenario/scenarios/gulfstar_2026.yaml"
 
 
 def world() -> Simulation:

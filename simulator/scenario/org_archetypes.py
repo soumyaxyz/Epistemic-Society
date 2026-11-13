@@ -94,6 +94,14 @@ ARCHETYPES: dict[str, dict] = {
                          "(24-48 h windows: UMass Amherst email protocols, Lindenwood and Guelph policies); "
                          "under load a smaller share of mail is answered (Kooti et al. 2015); calls for papers, "
                          "seminar notices and grant announcements are routinely forwarded"),
+    "hospital": _m(volume=0.7, responsiveness=0.7, external=0.8, start_h=-1.0, offhours=1.6, weekend=1.8,
+                   reply=0.9, latency=1.4,
+                   why="clinical messaging runs through the EHR in-basket, so email carries committees, scheduling, "
+                       "education and administration (lower volume); physicians read email between clinical duties "
+                       "and after hours: 5.9 of an 11.4-hour workday in the EHR, 1.4 h after clinic hours (Arndt et "
+                       "al. 2017, Ann Fam Med 15:419), about 1.5 h/day of EHR work outside office hours (Tai-Seale "
+                       "et al. 2017, Health Aff 36:655); round-the-clock shifts and call put mail on evenings and "
+                       "weekends; day shifts and rounds start about 07:00"),
     "default": _m(sd=0.2, why="an organization of unknown kind"),
 }
 
@@ -102,7 +110,7 @@ KIND_ARCHETYPE = {"counterparty": "energy_trading", "shipping": "vendor_services
                   "law_firm": "law_firm", "regulator": "government", "vendor": "vendor_services",
                   "consultant": "consultancy"}
 # fallback for organizations without an archetype: words in the name
-NAME_RULES = [(r"\bbank\b", "bank"), (r"\bcapital\b", "investment_capital"), (r"\b(llp|law)\b", "law_firm"),
+NAME_RULES = [(r"\b(hospital|medical center|health system|clinic)\b", "hospital"), (r"\bbank\b", "bank"), (r"\bcapital\b", "investment_capital"), (r"\b(llp|law)\b", "law_firm"),
               (r"\b(consulting|advisors|partners)\b", "consultancy"), (r"\butilit", "utility"),
               (r"\bpipeline\b", "midstream"), (r"\b(commission|board|authority|office|inspectorate|department)\b",
                                                 "government"),

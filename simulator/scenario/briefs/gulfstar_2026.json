@@ -8,12 +8,16 @@
   "start": "2025-12-08",
   "days": 40,
   "warmup_days": 3,
-  "personal_domain": "mail.example.net"
+  "personal_domain": "mail.example.net",
+  "holidays": [
+   "2025-12-25",
+   "2026-01-01"
+  ]
  },
  "topics": [
   "us_venezuela_crisis",
   "oil_seizures",
-  "blockade",
+  "supply_chain",
   "respiratory_virus_surge",
   "holidays",
   "staffing_shortages",
@@ -73,7 +77,8 @@
    "org": {
     "id": "bayou",
     "name": "Bayou City Medical Center",
-    "short": "Bayou City Medical"
+    "short": "Bayou City Medical",
+    "archetype": "hospital"
    },
    "departments": {
     "bayou_emergency": {
@@ -279,7 +284,7 @@
      "concerns": {
       "army_reserve": 1.0,
       "medical_operations": 0.7,
-      "blockade": 0.4
+      "supply_chain": 0.4
      },
      "rel_type": "vendor",
      "timezones": [
@@ -291,7 +296,7 @@
    "topics": [
     "us_venezuela_crisis",
     "oil_seizures",
-    "blockade",
+    "supply_chain",
     "respiratory_virus_surge",
     "holidays",
     "staffing_shortages",
@@ -336,7 +341,7 @@
      "the billing compliance report",
      "the private payer contract"
     ],
-    "blockade": [
+    "supply_chain": [
      "the supply chain alert",
      "the alternative vendor list",
      "the fuel rationing notice"
@@ -430,20 +435,6 @@
       "academic_medical_center_operations"
      ],
      "category": "academic"
-    },
-    {
-     "id": "bayou_army_reserve",
-     "name": "Delta Medical Detachment",
-     "to": [
-      "@tracked(bayou_trauma)"
-     ],
-     "days": "Mon-Fri",
-     "hour": 14,
-     "content": "Reserve Medical Alert no. {n} ({date}): mobilization and readiness updates",
-     "topics": [
-      "army_reserve"
-     ],
-     "category": "operations"
     }
    ],
    "claims": [],
@@ -560,7 +551,8 @@
    "org": {
     "id": "westbury",
     "name": "Westbury Regional Hospital",
-    "short": "Westbury"
+    "short": "Westbury",
+    "archetype": "hospital"
    },
    "departments": {
     "westbury_emergency": {
@@ -774,7 +766,7 @@
     "holidays",
     "us_venezuela_crisis",
     "oil_seizures",
-    "blockade",
+    "supply_chain",
     "family",
     "personal",
     "social"
@@ -832,7 +824,7 @@
      "the supply chain disruption report",
      "the PPE procurement memo"
     ],
-    "blockade": [
+    "supply_chain": [
      "the alternative supply route",
      "the import delay notice"
     ]
@@ -905,35 +897,6 @@
       "respiratory_virus_surge"
      ],
      "category": "medical"
-    },
-    {
-     "id": "westbury_safety_net",
-     "name": "Safety Net Hospital Memo",
-     "to": [
-      "@tracked(westbury_emergency)",
-      "@tracked(westbury_internal)"
-     ],
-     "days": "Wed",
-     "hour": 14,
-     "content": "Safety net hospital operations and policy updates for {date}",
-     "topics": [
-      "safety_net_hospital_challenges"
-     ],
-     "category": "operations"
-    },
-    {
-     "id": "westbury_army_reserve",
-     "name": "Reserve Physician Notices",
-     "to": [
-      "@ext(army_reserve,physician)"
-     ],
-     "days": "Fri",
-     "hour": 16,
-     "content": "Deployment and mobilization updates for {date}",
-     "topics": [
-      "army_reserve"
-     ],
-     "category": "staffing"
     }
    ],
    "claims": [],
@@ -1042,7 +1005,8 @@
    "org": {
     "id": "clinton",
     "name": "Clinton Park County Hospital",
-    "short": "Clinton Park"
+    "short": "Clinton Park",
+    "archetype": "hospital"
    },
    "departments": {
     "clinton_emergency": {
@@ -1057,7 +1021,7 @@
       "medical_operations": 0.9,
       "respiratory_virus_surge": 0.8,
       "staffing_shortages": 0.7,
-      "blockade": 0.3
+      "supply_chain": 0.3
      },
      "external": {
       "county_health": 1.0,
@@ -1074,7 +1038,7 @@
      ],
      "concerns": {
       "medical_operations": 0.9,
-      "blockade": 0.4,
+      "supply_chain": 0.4,
       "safety_net_hospital_challenges": 0.6
      },
      "external": {
@@ -1126,7 +1090,7 @@
     "medical_operations": 0.8,
     "respiratory_virus_surge": 0.6,
     "staffing_shortages": 0.7,
-    "blockade": 0.3
+    "supply_chain": 0.3
    },
    "report_to_top": [
     "clinton_emergency",
@@ -1190,7 +1154,7 @@
      ],
      "concerns": {
       "oil_seizures": 0.8,
-      "blockade": 0.5,
+      "supply_chain": 0.5,
       "medical_operations": 0.4
      },
      "rel_type": "client",
@@ -1218,7 +1182,7 @@
      ],
      "concerns": {
       "army_reserve": 1.0,
-      "blockade": 0.6,
+      "supply_chain": 0.6,
       "medical_operations": 0.5
      },
      "rel_type": "vendor",
@@ -1249,7 +1213,7 @@
      "concerns": {
       "medical_operations": 0.8,
       "respiratory_virus_surge": 0.6,
-      "blockade": 0.4
+      "supply_chain": 0.4
      },
      "rel_type": "vendor",
      "timezones": [
@@ -1260,7 +1224,7 @@
    "topics": [
     "us_venezuela_crisis",
     "oil_seizures",
-    "blockade",
+    "supply_chain",
     "respiratory_virus_surge",
     "holidays",
     "staffing_shortages",
@@ -1280,8 +1244,8 @@
      "the pediatric ICU census",
      "the PPE stockpile status"
     ],
-    "blockade": [
-     "the blockade status update",
+    "supply_chain": [
+     "the supply shortage list",
      "the supply chain disruption report"
     ],
     "staffing_shortages": [
@@ -1302,8 +1266,8 @@
      "the occupational health screening"
     ],
     "army_reserve": [
-     "the mobilization notice",
-     "the reserve unit deployment schedule"
+     "the drill weekend schedule",
+     "the reserve duty roster"
     ]
    },
    "categories": [
@@ -1405,20 +1369,6 @@
       "staffing_shortages"
      ],
      "category": "routine"
-    },
-    {
-     "id": "clinton_blockade_report",
-     "name": "Blockade Status Report",
-     "to": [
-      "list_all_clinton"
-     ],
-     "days": "Mon-Fri",
-     "hour": 15,
-     "content": "Blockade and supply chain status no. {n} ({date})",
-     "topics": [
-      "blockade"
-     ],
-     "category": "crisis"
     }
    ],
    "claims": [],
@@ -1576,7 +1526,7 @@
    "id": "ev-oil-seizure-1",
    "at": "2025-12-10T12:00",
    "category": "crisis",
-   "severity": 0.4,
+   "severity": 0.5,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1586,18 +1536,17 @@
      "content": "The US seizes an oil tanker carrying Venezuelan oil."
     }
    ],
-   "scope": "org",
-   "orgs": [
-    "bayou"
-   ],
-   "teams": [],
-   "channel": "org"
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
   },
   {
    "id": "ev-blockade-announced",
    "at": "2025-12-16T12:00",
    "category": "crisis",
-   "severity": 0.4,
+   "severity": 0.6,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1607,18 +1556,17 @@
      "content": "The US announces a blockade of sanctioned oil tankers to and from Venezuela."
     }
    ],
-   "scope": "org",
-   "orgs": [
-    "westbury"
-   ],
-   "teams": [],
-   "channel": "org"
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
   },
   {
    "id": "ev-oil-seizure-2",
    "at": "2025-12-20T12:00",
    "category": "crisis",
-   "severity": 0.4,
+   "severity": 0.5,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1628,18 +1576,17 @@
      "content": "The US seizes a second oil tanker."
     }
    ],
-   "scope": "org",
-   "orgs": [
-    "clinton"
-   ],
-   "teams": [],
-   "channel": "org"
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
   },
   {
    "id": "ev-maduro-strike",
-   "at": "2026-01-03T12:00",
+   "at": "2026-01-03T06:00",
    "category": "crisis",
-   "severity": 0.4,
+   "severity": 0.9,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1649,18 +1596,17 @@
      "content": "US strikes across Venezuela and a raid captures President Maduro and flies him to New York."
     }
    ],
-   "scope": "org",
-   "orgs": [
-    "bayou"
-   ],
-   "teams": [],
-   "channel": "org"
+   "scope": "world",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
   },
   {
    "id": "ev-maduro-pleads",
    "at": "2026-01-05T12:00",
    "category": "crisis",
-   "severity": 0.4,
+   "severity": 0.5,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1670,18 +1616,17 @@
      "content": "Maduro pleads not guilty in New York."
     }
    ],
-   "scope": "org",
-   "orgs": [
-    "westbury"
-   ],
-   "teams": [],
-   "channel": "org"
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
   },
   {
    "id": "ev-holiday-staffing",
    "at": "2025-12-25T09:00",
    "category": "operations",
-   "severity": 0.4,
+   "severity": 0.3,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1693,6 +1638,8 @@
    ],
    "scope": "org",
    "orgs": [
+    "bayou",
+    "westbury",
     "clinton"
    ],
    "teams": [],
@@ -1702,7 +1649,7 @@
    "id": "ev-reservists-on-alert",
    "at": "2026-01-03T12:00",
    "category": "operations",
-   "severity": 0.4,
+   "severity": 0.5,
    "topics": [
     "us_venezuela_crisis"
    ],
@@ -1714,7 +1661,8 @@
    ],
    "scope": "org",
    "orgs": [
-    "bayou"
+    "bayou",
+    "clinton"
    ],
    "teams": [],
    "channel": "org"

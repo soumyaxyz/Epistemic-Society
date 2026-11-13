@@ -308,10 +308,10 @@ NEWS_PRIORS = {
     "tell_median_min": 180.0, "tell_median_severe_min": 10.0, "tell_sigma": 1.0,   # telling lag, as the media lag
     "wake_gamma": 4.0,  # a sleeping person is woken by the news with probability severity^wake_gamma
 }
-# calibration/check_news_diffusion.py, gulfstar_2025 (3,422 people), these values: an extreme event
-# (severity 1) reaches 91% within an hour and 94% within a day, 57% first hearing it from another person
+# calibration/check_news_diffusion.py, gulfstar_2026 (707 people, enron_v6), these values: an extreme event
+# (severity 1) reaches 88% within an hour and 90% within a day, 48% first hearing it from another person
 # (Greenberg 1964: 88% early knowers, about 52% first told by a person); the interpersonal share falls with
-# severity (0.7: 35%, 0.5: 17%, 0.3: 1%), the direction the news-diffusion literature reports.
+# severity (0.7: 29%, 0.5: 7%, 0.3: 1%), the direction the news-diffusion literature reports.
 
 
 def _lognormal(rng: random.Random, median: float, sigma: float) -> float:

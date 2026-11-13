@@ -41,13 +41,13 @@ def corpora(seed=0):
     # Enron sits near meridian (a small offset on one generic feature); gulfstar differs on organization.
     return {"enron": packs(150, shift(burstiness=0.3), prefix="e", seed=seed + 1, words=MW),
             "meridian_2001": packs(150, 0, prefix="m", seed=seed + 2, words=MW),
-            "gulfstar_2025": packs(150, ORG, prefix="g", seed=seed + 3, words=GW)}
+            "gulfstar_2026": packs(150, ORG, prefix="g", seed=seed + 3, words=GW)}
 
 
 @pytest.fixture(scope="module")
 def scorer():
     tr = corpora(100)
-    model = T.fit_auditor("structure_logreg", tr["meridian_2001"], tr["gulfstar_2025"])
+    model = T.fit_auditor("structure_logreg", tr["meridian_2001"], tr["gulfstar_2026"])
     return T.FrozenScorer("structure_logreg", UNIT, model, {"name": "test", "trained_on": "synthetic"})
 
 
@@ -59,32 +59,32 @@ def result(scorer):
 def test_side_lengths_put_enron_next_to_meridian(result):
     s = result["sides"]["structure"]
     e = s["energy"]
-    em, eg, mg = (e[k]["value"] for k in ("enron|meridian_2001", "enron|gulfstar_2025", "meridian_2001|gulfstar_2025"))
+    em, eg, mg = (e[k]["value"] for k in ("enron|meridian_2001", "enron|gulfstar_2026", "meridian_2001|gulfstar_2026"))
     assert em < eg and em < mg
-    assert e["enron|gulfstar_2025 - enron|meridian_2001"]["value"] > 0
-    assert abs(e["enron|gulfstar_2025 - meridian_2001|gulfstar_2025"]["value"]) < 0.5 * mg
+    assert e["enron|gulfstar_2026 - enron|meridian_2001"]["value"] > 0
+    assert abs(e["enron|gulfstar_2026 - meridian_2001|gulfstar_2026"]["value"]) < 0.5 * mg
     for kind in ("ks_mean", "js_mean"):
         assert s[kind]["enron|meridian_2001"]["interval"] == "basic"
     assert set(s["per_feature"]["enron|meridian_2001"]) == set(T.FEATURES[UNIT])
 
 
 def test_group_contribution_names_the_differing_group(result):
-    g = result["sides"]["structure"]["group_contribution"]["enron|gulfstar_2025"]
+    g = result["sides"]["structure"]["group_contribution"]["enron|gulfstar_2026"]
     assert g["rank"][0] == "organizational_structure" and "industry" not in g["energy"]
     assert abs(sum(g["share"].values()) - 1) < 1e-9
-    t = result["sides"]["text"]["group_contribution"]["enron|gulfstar_2025"]
+    t = result["sides"]["text"]["group_contribution"]["enron|gulfstar_2026"]
     assert t["rank"][0] == "industry"
 
 
 def test_frozen_scorer_scores_each_corpus_independently(result, scorer):
     sc = result["scores"]["structure_logreg:test"]
     pc = sc["per_corpus"]
-    assert set(pc) == {"enron", "meridian_2001", "gulfstar_2025"}
-    assert pc["enron"]["mean"] > 0.7 and pc["gulfstar_2025"]["mean"] < 0.3
+    assert set(pc) == {"enron", "meridian_2001", "gulfstar_2026"}
+    assert pc["enron"]["mean"] > 0.7 and pc["gulfstar_2026"]["mean"] < 0.3
     assert sum(pc["enron"]["histogram"]["counts"]) == result["n_per_corpus"]
     p = sc["pairs"]["enron|meridian_2001"]
     assert abs(p["auroc_first_above_second"]["value"] - 0.5) < 0.15
-    assert sc["pairs"]["enron|gulfstar_2025"]["ks"]["value"] > p["ks"]["value"]
+    assert sc["pairs"]["enron|gulfstar_2026"]["ks"]["value"] > p["ks"]["value"]
     # frozen: scoring is a pure function of the packets
     c = corpora()
     assert np.array_equal(scorer.score(c["enron"]), scorer.score(c["enron"]))

@@ -1,5 +1,5 @@
 """Four-tuples vs D_G-train (reconstruction of results/four_tuple_gtrain_simv1.json; no script was committed).
-  python paper/four_tuple_gtrain.py OUT.json meridian_2001=DIR1,DIR2,... gulfstar_2025=DIR1,...
+  python paper/four_tuple_gtrain.py OUT.json meridian_2001=DIR1,DIR2,... gulfstar_2026=DIR1,...
 Per seed: reply rate, latency KS vs Enron G-train core, reciprocity, path length, clustering, external share;
 pooled latency KS over the seeds."""
 import json, sys

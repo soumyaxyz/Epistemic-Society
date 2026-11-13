@@ -12,7 +12,7 @@ overall). Direction for lesser events: the interpersonal share falls with import
 literature reviews); routine major news is learned mostly from the media (Deutschmann & Danielson 1960,
 exact shares to verify from the full text).
 
-Run: python -m calibration.check_news_diffusion --scenario simulator/scenario/scenarios/gulfstar_2025.yaml \
+Run: python -m calibration.check_news_diffusion --scenario simulator/scenario/scenarios/gulfstar_2026.yaml \
         --calibration enron_v2 --severity 1.0 0.5 [--set tell_p=0.6 habit_mean=0.5]
 """
 

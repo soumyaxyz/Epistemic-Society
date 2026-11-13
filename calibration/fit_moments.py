@@ -22,7 +22,7 @@ Pass several scenarios and the fit pools their runs (seeds are dealt
 round-robin across scenarios), so no world gets its own parameters.
 
 Run: python -m calibration.fit_moments --name enron_v2 \
-       --scenario simulator/scenario/scenarios/meridian_2001.yaml simulator/scenario/scenarios/gulfstar_2025.yaml
+       --scenario simulator/scenario/scenarios/meridian_2001.yaml simulator/scenario/scenarios/gulfstar_2026.yaml
 """
 
 from __future__ import annotations

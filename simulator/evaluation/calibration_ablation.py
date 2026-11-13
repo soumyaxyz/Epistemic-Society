@@ -175,9 +175,9 @@ def main() -> None:
     from simulator.runlog import Run
     scen_id = Path(a.scenario).stem
     if a.out is None:
-        a.out = ROOT / ("results/calibration_ablation.json" if scen_id == "houston_oil_2025"
+        a.out = ROOT / ("results/calibration_ablation.json" if scen_id == "gulfstar_2026"
                         else f"results/calibration_ablation_{scen_id}.json")
-    raw = a.raw / scen_id if scen_id != "houston_oil_2025" else a.raw
+    raw = a.raw / scen_id if scen_id != "gulfstar_2026" else a.raw
     raw.mkdir(parents=True, exist_ok=True)
     cfg = {k: str(v) for k, v in vars(a).items()}
     with Run("calibration_ablation", cfg, inputs=[Path(a.scenario), ROOT / f"calibration/profiles/{a.profile}.json",
