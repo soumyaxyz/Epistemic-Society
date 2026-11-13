@@ -1,0 +1,241 @@
+"""Organization archetypes: every organization samples its own communication settings.
+
+A world is set with a seed. Every organization in the world draws its settings
+from the distribution of its archetype (energy trading, bank, law firm, ...),
+its departments vary around the organization, and its people vary around their
+department. Worlds therefore differ by sampling, with no per-world tuning.
+
+The archetype distributions are built in from general descriptions of how each
+kind of organization communicates; no archetype is fitted to a corpus. Each
+setting is a multiplier on the people-level calibration profile (fitted on
+D_G-train), drawn on the log scale, or a shift in hours:
+
+  volume          initiation rate (messages started)
+  responsiveness  check-in rate (how fast mail is seen)
+  external        weight of ties to people in other organizations
+  cc              P(Cc on a new email)
+  recipients      tilt of the To and Cc count distributions (+: more recipients)
+  start_h         shift of the working day (hours; + later)
+  offhours        check-in rate outside 08:00-18:00 on weekdays
+  weekend         check-in rate on Saturday and Sunday
+  reply_all       P(reply-all)
+  continuation    P(a closing reply draws a follow-up question): how long conversations run
+  forward         P(passing facts on to contacts who lack them)
+  reply           odds of answering mail at all
+  latency         read and reply delay of low-fidelity people (full agents: through responsiveness)
+
+`draw(archetype, key)` gives one organization's settings (mean + sd * z with
+z ~ N(0, 1) seeded by the key); departments and people add their own draws
+with smaller spreads (DEPT_SCALE, PERSON_SCALE of the archetype's spread).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+
+import numpy as np
+
+SETTINGS = ("volume", "responsiveness", "external", "cc", "recipients", "start_h", "offhours", "weekend", "reply_all",
+            "continuation", "forward", "reply", "latency")
+LOG_SETTINGS = {"volume", "responsiveness", "external", "cc", "offhours", "weekend", "reply_all", "continuation",
+                "forward", "reply", "latency"}
+DEPT_SCALE = 0.4
+PERSON_SCALE = 0.6
+WORK_HOURS = (8, 18)
+
+
+def _m(volume=1.0, responsiveness=1.0, external=1.0, cc=1.0, recipients=0.0, start_h=0.0, offhours=1.0,
+       weekend=1.0, reply_all=1.0, continuation=1.0, forward=1.0, reply=1.0, latency=1.0, sd=0.25, sd_h=0.5,
+       why=""):
+    """Archetype: centre per setting (multipliers; recipients a tilt; start_h hours) and spreads."""
+    centre = dict(volume=volume, responsiveness=responsiveness, external=external, cc=cc, recipients=recipients,
+                  start_h=start_h, offhours=offhours, weekend=weekend, reply_all=reply_all,
+                  continuation=continuation, forward=forward, reply=reply, latency=latency)
+    spread = {s: (sd_h if s == "start_h" else 0.15 if s == "recipients" else sd) for s in SETTINGS}
+    return {"centre": centre, "spread": spread, "why": why}
+
+
+# Centres are relative to the people-level profile, whose anchor is an energy-trading firm (D_G-train).
+ARCHETYPES: dict[str, dict] = {
+    "energy_trading": _m(why="the profile's own anchor: deal-driven desks, dense internal mail, early starts"),
+    "refining_marketing": _m(volume=0.9, external=1.1, offhours=1.3, weekend=1.4, start_h=-0.5,
+                             why="continuous plant operations and shift work add evening and weekend mail"),
+    "tech_software": _m(volume=0.6, responsiveness=0.8, external=1.4, cc=0.75, recipients=-0.1, start_h=1.0,
+                        offhours=1.5, weekend=1.3, reply_all=0.8, continuation=0.6, forward=0.8, sd=0.3,
+                        why="chat carries routine internal traffic, so email is sparser and leans external; "
+                            "back-and-forth moves to chat, so email threads stay short; "
+                            "flexible, later and distributed hours"),
+    "bank": _m(volume=1.0, external=1.2, cc=1.3, recipients=0.1, start_h=-0.5, offhours=0.8, weekend=0.6,
+               forward=1.3, why="compliance copies and approval chains (mail is passed up for sign-off); market "
+                                "hours; little weekend mail"),
+    "investment_capital": _m(volume=1.1, responsiveness=1.2, external=1.5, offhours=1.3, weekend=1.0,
+                             why="deal teams and clients outside the firm; long days"),
+    "consultancy": _m(volume=1.1, responsiveness=1.1, external=1.8, cc=1.3, offhours=1.4, weekend=1.2, reply=1.2,
+                      latency=0.7, why="client-facing work: most mail crosses the firm boundary and clients get "
+                                       "fast answers; travel and late hours"),
+    "law_firm": _m(volume=1.0, external=1.6, cc=1.4, recipients=0.1, offhours=1.4, weekend=1.3, continuation=1.3,
+                   latency=0.8, why="matters run with clients and opposing counsel (negotiation runs long "
+                                    "threads); partners copied; billable late hours"),
+    "utility": _m(volume=0.8, responsiveness=0.8, external=0.8, start_h=-1.0, offhours=0.9, weekend=0.8,
+                  why="regulated, procedure-bound, early-shift office work"),
+    "midstream": _m(volume=0.85, external=1.0, start_h=-0.5, offhours=1.1, weekend=1.2,
+                    why="pipeline scheduling runs every day; nominations by deadline"),
+    "government": _m(volume=0.7, responsiveness=0.6, external=0.9, cc=1.3, recipients=0.15, start_h=-0.5,
+                     offhours=0.5, weekend=0.4, continuation=0.8, forward=1.4, reply=0.8, latency=1.8,
+                     why="formal chains of review: mail is routed onward, answered slowly and formally; fixed "
+                         "office hours"),
+    "vendor_services": _m(volume=0.9, external=1.5, offhours=0.9, weekend=0.7, reply=1.2, latency=0.8,
+                          why="account and support staff whose mail goes to customers and who answer it"),
+    "university": _m(volume=1.0, responsiveness=0.7, external=1.2, cc=0.8, start_h=0.5, offhours=1.5,
+                     weekend=1.6, forward=2.0, reply=0.7, latency=2.0, sd=0.3,
+                     why="self-scheduled academic work; evenings and weekends; next-business-day reply norms "
+                         "(24-48 h windows: UMass Amherst email protocols, Lindenwood and Guelph policies); "
+                         "under load a smaller share of mail is answered (Kooti et al. 2015); calls for papers, "
+                         "seminar notices and grant announcements are routinely forwarded"),
+    "default": _m(sd=0.2, why="an organization of unknown kind"),
+}
+
+# outside-organization kinds in the scenario briefs -> archetype
+KIND_ARCHETYPE = {"counterparty": "energy_trading", "shipping": "vendor_services", "bank": "bank",
+                  "law_firm": "law_firm", "regulator": "government", "vendor": "vendor_services",
+                  "consultant": "consultancy"}
+# fallback for organizations without an archetype: words in the name
+NAME_RULES = [(r"\bbank\b", "bank"), (r"\bcapital\b", "investment_capital"), (r"\b(llp|law)\b", "law_firm"),
+              (r"\b(consulting|advisors|partners)\b", "consultancy"), (r"\butilit", "utility"),
+              (r"\bpipeline\b", "midstream"), (r"\b(commission|board|authority|office|inspectorate|department)\b",
+                                                "government"),
+              (r"\b(university|college|institute)\b", "university"),
+              (r"\b(energy|gas|power|resources|petroleum|marketing|trading)\b", "energy_trading")]
+
+
+def archetype_of(org: dict) -> str:
+    if org.get("archetype"):
+        if org["archetype"] not in ARCHETYPES:
+            raise ValueError(f"organization {org.get('id')}: unknown archetype {org['archetype']!r}")
+        return org["archetype"]
+    if org.get("kind") in KIND_ARCHETYPE:
+        return KIND_ARCHETYPE[org["kind"]]
+    name = (org.get("name") or "").lower()
+    for pat, arch in NAME_RULES:
+        if re.search(pat, name):
+            return arch
+    return "default"
+
+
+def _z(key: str) -> float:
+    h = hashlib.sha256(key.encode()).digest()
+    return float(np.random.default_rng(int.from_bytes(h[:8], "little")).standard_normal())
+
+
+def draw(arch: str, key: str, scale: float = 1.0, centre: dict | None = None) -> dict:
+    """One draw of every setting around `centre` (default: the archetype's centre), on the log scale for
+    multipliers; `scale` shrinks the archetype's spread (departments, people)."""
+    A = ARCHETYPES[arch]
+    c = centre or A["centre"]
+    out = {}
+    for s in SETTINGS:
+        z = _z(f"{key}:{s}")
+        sd = A["spread"][s] * scale
+        out[s] = (c[s] * math.exp(sd * z - 0.5 * sd * sd)) if s in LOG_SETTINGS else (c[s] + sd * z)
+    return out
+
+
+def tilt(dist: list[float] | None, theta: float) -> list[float] | None:
+    if not dist:
+        return dist
+    p = np.asarray(dist, float) * np.exp(theta * np.arange(len(dist)))
+    return [round(float(x), 6) for x in p / p.sum()]
+
+
+def reshape_week(rates: np.ndarray, s: dict) -> np.ndarray:
+    """Shift the working day by start_h, scale weekday off-hours and weekend rates; keep the weekly total."""
+    r = np.asarray(rates, float).copy()
+    total = r.sum()
+    sh = float(s["start_h"])
+    if abs(sh) > 1e-9:  # fractional circular shift of each day's 24 hours
+        lo = math.floor(sh)
+        fr = sh - lo
+        r = (1 - fr) * np.roll(r, lo, axis=1) + fr * np.roll(r, lo + 1, axis=1)
+    off = np.ones(24)
+    off[:WORK_HOURS[0]] = off[WORK_HOURS[1]:] = s["offhours"]
+    r[:5] *= off
+    r[5:] *= s["weekend"]
+    return r * (total / max(r.sum(), 1e-12))
+
+
+def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_activity: bool = False) -> dict:
+    """Draw every organization's settings and apply them to its people (in place). Returns the record."""
+    orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
+    org_draw, dept_draw, arch = {}, {}, {}
+    for oid, o in orgs.items():
+        arch[oid] = archetype_of(o)
+        org_draw[oid] = draw(arch[oid], f"{seed}:org:{oid}")
+    org_of = {a["id"]: a.get("org") for a in humans + lofi}
+
+    def settings_for(a: dict) -> dict | None:
+        oid = a.get("org")
+        if oid not in orgs:
+            return None
+        base = org_draw[oid]
+        d = a.get("department")
+        if d:
+            k = (oid, d)
+            if k not in dept_draw:
+                dept_draw[k] = draw(arch[oid], f"{seed}:dept:{oid}:{d}", DEPT_SCALE, base)
+            base = dept_draw[k]
+        return draw(arch[oid], f"{seed}:person:{a['id']}", PERSON_SCALE, base)
+
+    def scale_external(a: dict, f: float) -> None:
+        own = a.get("org")
+        for r in a.get("relationships", []) or []:
+            other = org_of.get(r.get("to"))
+            if other and own and other != own and r.get("type") not in ("family", "friend"):
+                r["weight"] = round(min(float(r.get("weight") or 0.4) * f, 1.0), 4)
+
+    for a in humans:
+        s = settings_for(a)
+        if s is None:
+            continue
+        t = a.setdefault("traits", {})
+        for k, key in (("initiation_rate", "volume"), ("responsiveness", "responsiveness")):
+            if k in t:
+                t[k] = round(float(t[k]) * s[key], 5)
+        if "cc_rate" in t:
+            t["cc_rate"] = round(min(float(t["cc_rate"]) * s["cc"], 0.9), 5)
+        if "reply_all" in t:
+            t["reply_all"] = round(min(float(t["reply_all"]) * s["reply_all"], 0.95), 5)
+        if "continue_p" in t:
+            t["continue_p"] = round(min(float(t["continue_p"]) * s["continuation"], 0.95), 5)
+        if "forward_rate" in t:
+            t["forward_rate"] = round(min(float(t["forward_rate"]) * s["forward"], 0.95), 5)
+        t["reply_mult"] = round(s["reply"], 5)
+        if "responsiveness" in t:  # a full agent's delay is its check-in rate
+            t["responsiveness"] = round(float(t["responsiveness"]) / s["latency"], 5)
+        t["n_to_dist"] = tilt(t.get("n_to_dist"), s["recipients"])
+        t["n_cc_dist"] = tilt(t.get("n_cc_dist"), s["recipients"])
+        if a.get("weekly_rates") is not None:
+            a["weekly_rates"] = [[round(float(x), 5) for x in row]
+                                 for row in reshape_week(np.asarray(a["weekly_rates"]), s)]
+        act = a.get("activity")
+        if reshape_activity and act and act.get("shape") and len(act["shape"]) == 168:
+            # the shape that decides acting (life.Activity) follows the organization's rhythm too
+            act["shape"] = [round(float(x), 6) for x in
+                            reshape_week(np.asarray(act["shape"], float).reshape(7, 24), s).ravel()]
+        scale_external(a, s["external"])
+    for a in lofi:
+        s = settings_for(a)
+        if s is None:
+            continue
+        r = a.setdefault("reactive", {})
+        if "initiation_per_month" in r:
+            r["initiation_per_month"] = round(float(r["initiation_per_month"]) * s["volume"], 4)
+        r["continue_mult"] = round(s["continuation"], 5)
+        r["forward_mult"] = round(s["forward"], 5)
+        r["reply_mult"] = round(s["reply"], 5)
+        r["latency_mult"] = round(s["latency"] / s["responsiveness"], 5)
+        scale_external(a, s["external"])
+    return {"seed": seed, "organizations": {oid: {"archetype": arch[oid],
+                                                  **{k: round(v, 4) for k, v in org_draw[oid].items()}}
+                                            for oid in orgs}}

@@ -35,6 +35,7 @@ import simpy
 from simulator.agents.profile import OFF_HOURS_INTENT_MIX, AgentProfile
 from simulator.engine.acts import OBLIGATING_ACTS, SemanticAct
 from simulator.engine.calendar import BASE_RATES, WeeklyBaseline
+from simulator.engine.lofi import CLOSING_ACTS, p_continue
 from simulator.engine.priority import (
     PRIORS, clip, deadline_pressure, decay, impact, p_act, priority, relevance,
 )
@@ -47,6 +48,32 @@ DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", 
 CC_INTENTS = {"routine_request", "fyi", "status_update", "coordinate", "question", "inform", "deliver"}
 # new-mail intents whose handler fixes the recipients; a calibrated To distribution tops them up
 TOPUP_INTENTS = {"social", "status_update", "task_done", "inform", "coordinate"}
+
+
+# Engine behavior switches (generation.behavior). Each fixes a defect found in the 2026-11-12 audit
+# (es_sched_runs/reports_2026-11-12/sim_audit.md) and can be switched off alone for ablation.
+#   intent_integrate  new intents accrue over the whole time since the last check-in, weighted by the person's
+#                     activity level (working mix) and its complement (off-hours mix), instead of only the
+#                     last 180 minutes at the check-in's own mode
+#   reply_cc          every reply path (answer, deliver, accept, RSVP, follow-up) keeps the parent's other
+#                     recipients with the calibrated reply-all probability; work Cc candidates include every
+#                     work tie (collaborators, institutions, academic ties), not only manager/colleague/report
+#   activity_reshape  (calibration time) the organization's rhythm settings reshape the activity shape that
+#                     decides acting, not only the check-in clock
+#   vary_people       (generate.py) the run seed seeds the per-person and per-organization draws
+#   recipient_sampling  new mail goes to ties drawn from the whole relevance-weighted network,
+#                     P(tie) proportional to relevance ** traits.recipient_beta (fitted), instead of only the
+#                     decision's top 3k (which sends every new email to the same few people)
+BEHAVIOR_V5 = ("intent_integrate", "reply_cc", "activity_reshape", "vary_people")
+#   sessions          work comes in sessions: a check-in that acts excites further check-ins (Hawkes
+#                     self-excitation on the check-in rate; the cascading-Poisson account of email bursts),
+#                     branching ratio traits.session_alpha, decay traits.session_beta_min (both fitted)
+BEHAVIOR_V6 = BEHAVIOR_V5 + ("recipient_sampling",)
+BEHAVIOR_V7 = BEHAVIOR_V6 + ("sessions",)
+INTEGRATE_STEP_MIN = 30.0
+INTEGRATE_MAX_MIN = 7 * 1440.0
+PERSONAL_TIES = ("family", "friend")
+RECIPIENT_FLOOR = 0.05  # recipient_sampling: ties below this relevance for the category are not written to
 
 
 class Activity:
@@ -132,6 +159,9 @@ class AgentRuntime:
             self.baseline = WeeklyBaseline.from_schedule(profile.schedule, profile.traits.responsiveness)
         self.activity = Activity(profile.activity, f"{sim.run_seed}:activity:{self.id}") if profile.activity else None
         self.hawkes, self.h_alpha, self.h_beta = hawkes, hawkes_alpha, hawkes_beta_min
+        if "sessions" in getattr(sim, "behavior", ()):
+            self.hawkes = True
+            self.h_alpha, self.h_beta = profile.traits.session_alpha, profile.traits.session_beta_min
         self.intents: list[Intent] = []
         self.deferred: dict[str, float] = {}
         self.checkins: list[tuple[float, str, int]] = []
@@ -393,14 +423,40 @@ class AgentRuntime:
                 return n
             n += 1
 
+    def _exposure(self, since: float, t: float) -> tuple[float, float]:
+        """Hours of working and off-hours activity in (t - since, t]: the activity level and its complement
+        integrated in INTEGRATE_STEP_MIN steps (unavailable periods count for neither)."""
+        span = min(since, INTEGRATE_MAX_MIN)
+        n = max(1, math.ceil(span / INTEGRATE_STEP_MIN))
+        dt = span / n / 60.0
+        cal, tz = self.sim.calendar, self.p.schedule.tz
+        w = o = 0.0
+        for i in range(n):
+            ti = t - span + (i + 0.5) * span / n
+            if self.p.schedule.unavailable_reason(ti) is not None:
+                continue
+            lvl = self.activity.level(cal.local(ti, tz))
+            w += lvl * dt
+            o += (1.0 - lvl) * dt
+        return w, o
+
     def _spawn_intents(self, mode: str, since: float, t: float) -> None:
         if mode == "unavailable" or since <= 0:
+            return
+        if "intent_integrate" in getattr(self.sim, "behavior", ()) and self.activity is not None:
+            w, o = self._exposure(since, t)
+            self._draw_intents(self._poisson(self.p.traits.initiation_rate * w), self.p.intent_mix, "working", t)
+            self._draw_intents(self._poisson(self.p.traits.initiation_rate * 0.15 * o), OFF_HOURS_INTENT_MIX,
+                               "off_hours", t)
             return
         hours = min(since, 180.0) / 60.0
         rate = self.p.traits.initiation_rate * (1.0 if mode == "working" else 0.15)
         mix = self.p.intent_mix if mode == "working" else OFF_HOURS_INTENT_MIX
+        self._draw_intents(self._poisson(rate * hours), mix, mode, t)
+
+    def _draw_intents(self, n: int, mix: dict, mode: str, t: float) -> None:
         kinds, weights = list(mix), list(mix.values())
-        for _ in range(self._poisson(rate * hours)):
+        for _ in range(n):
             kind = self.rng.choices(kinds, weights)[0]
             topic = self._pick_topic()
             imp = INTENT_IMPORTANCE.get(kind, 0.4) + (0.15 if kind == "social" and mode == "off_hours" else 0.0)
@@ -479,6 +535,7 @@ class AgentRuntime:
         res = self.sim.read_message(self.id, msg.message_id)
         if res is None:
             return
+        self._maybe_forward(self.sim.acts[msg.act_id], tuple(res.understood))
         if res.perceived_act in OBLIGATING_ACTS or res.perceived_act == "propose":
             new = [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") == msg.message_id]
             if new and getattr(self.decision, "gate", False):
@@ -543,6 +600,16 @@ class AgentRuntime:
                                                                     "social"):
             return  # an acknowledgement or answer that reached me through a mailing list asks nothing of me
         topics, cat = tuple(act.topics), act.category
+        if (act.in_reply_to is not None and perceived in CLOSING_ACTS and (rec is None or rec.role != "list")
+                and self.rng.random() < p_continue(self.sim, act, self.p.traits.continue_p,
+                                                   self.p.traits.fatigue)):
+            # the thread goes on: a closing reply to me draws a follow-up question back
+            cc = []
+            if self.rng.random() < self.p.traits.reply_all:
+                cc = [r for r in (*msg.to, *msg.cc) if r != self.id and r != msg.sender]
+            self.send([msg.sender], "question", cc=cc, topics=topics, category=cat, in_reply_to=act.act_id,
+                      intent="continue", channel=act.channel if act.channel in ("email", "chat") else "email")
+            return
         fwd = [a for a, w in self.shortlist(cat, topics) if a != msg.sender and a not in msg.to and a not in msg.cc
                and not all(a in self.told.get(c, set()) for c in understood)]
         s = self.state(item_kind="mail", speech_act=perceived, sender=msg.sender,
@@ -579,6 +646,15 @@ class AgentRuntime:
         self.send(to, d.speech_act or "acknowledge", cc=cc, claims=claims, topics=topics, category=cat,
                   in_reply_to=act.act_id, intent="reply", channel=channel)
 
+    def _reply_cc(self, ref) -> list:
+        """The parent's other recipients, kept with the calibrated reply-all probability (reply_cc switch)."""
+        if ref is None or "reply_cc" not in getattr(self.sim, "behavior", ()):
+            return []
+        others = [r for r in (*ref.to, *ref.cc) if r != self.id and r != ref.sender]
+        if others and self.rng.random() < self.p.traits.reply_all:
+            return others
+        return []
+
     def _handle_commitment(self, c, t: float, mode: str) -> None:
         sim = self.sim
         if c.resolved_at is not None:
@@ -588,8 +664,8 @@ class AgentRuntime:
         if c.kind == "question":
             claims = self.select_claims(c.topics, t, exclude_source=c.counterpart, k=3)
             if c.counterpart in sim.mailboxes:  # any agent, full or low fidelity, or an automated identity
-                self.send([c.counterpart], "answer", claims=claims, topics=c.topics, in_reply_to=c.ref_act,
-                          intent="answer", channel=reply_channel)
+                self.send([c.counterpart], "answer", cc=self._reply_cc(ref), claims=claims, topics=c.topics,
+                          in_reply_to=c.ref_act, intent="answer", channel=reply_channel)
             if c.resolved_at is None:
                 sim.complete_commitment(c, f"handled.{self.id}")
         elif c.kind == "request":
@@ -598,13 +674,13 @@ class AgentRuntime:
                 noun = c.data.get("noun") or c.description
                 cid = sim.originate(self.id, f"{noun[:1].upper() + noun[1:]} from {self.p.name} is ready",
                                     kind="deliverable", topics=c.topics)
-                self.send([c.counterpart], "answer", claims=(cid,), topics=c.topics, in_reply_to=c.ref_act,
-                          intent="deliver", channel=reply_channel)
+                self.send([c.counterpart], "answer", cc=self._reply_cc(ref), claims=(cid,), topics=c.topics,
+                          in_reply_to=c.ref_act, intent="deliver", channel=reply_channel)
                 if c.resolved_at is None:
                     sim.complete_commitment(c, f"handled.{self.id}")
             elif "accepted" not in c.data:
-                self.send([c.counterpart], "accept", topics=c.topics, in_reply_to=c.ref_act, intent="accept",
-                          channel=reply_channel)
+                self.send([c.counterpart], "accept", cc=self._reply_cc(ref), topics=c.topics, in_reply_to=c.ref_act,
+                          intent="accept", channel=reply_channel)
         elif c.kind == "task":
             c.progress += 1
             if c.progress >= c.effort:
@@ -617,8 +693,8 @@ class AgentRuntime:
             m = c.data.get("meeting") or {}
             start = m.get("start")
             ok = start is not None and self.mode(start) == "working"
-            self.send([c.counterpart], "accept" if ok else "decline", topics=c.topics, in_reply_to=c.ref_act,
-                      intent="rsvp", channel=reply_channel)
+            self.send([c.counterpart], "accept" if ok else "decline", cc=self._reply_cc(ref), topics=c.topics,
+                      in_reply_to=c.ref_act, intent="rsvp", channel=reply_channel)
             if ok and "meeting" in sim.channels:
                 sim.channels["meeting"].rsvp(sim, m.get("meeting_id"), self.id, True)
             if c.resolved_at is None:
@@ -650,7 +726,8 @@ class AgentRuntime:
             return
         c.data["followups"] = n + 1
         c.deadline = t + 2 * 1440.0
-        self.send([c.counterpart], "question", topics=c.topics, in_reply_to=c.ref_act, intent="follow_up")
+        self.send([c.counterpart], "question", cc=self._reply_cc(self.sim.acts.get(c.ref_act) if c.ref_act else None),
+                  topics=c.topics, in_reply_to=c.ref_act, intent="follow_up")
 
     # ------------------------------------------------------------ intents
     def shortlist(self, category: str, topics=(), types: tuple[str, ...] | None = None) -> list[tuple[str, float]]:
@@ -674,17 +751,43 @@ class AgentRuntime:
             return []
         s = self.state(item_kind="intent", speech_act=kind, sender=None, n_recipients=0, is_to=True,
                        status="new", t=t, mode=mode, topics=topics, category=category)
-        ranked = self.decision.recipients(s, sl, max(k * 3, 3))
+        beta = 1.0
+        if "recipient_sampling" in getattr(self.sim, "behavior", ()):
+            ranked, beta = [(a, w) for a, w in sorted(sl) if w >= RECIPIENT_FLOOR], self.p.traits.recipient_beta
+        else:
+            ranked = self.decision.recipients(s, sl, max(k * 3, 3))
         if not ranked:
             return []
-        # sample within the decision's shortlist, weighted by relevance (seeded)
+        # sample within the shortlist, weighted by relevance (seeded)
         chosen: list[str] = []
         pool = list(ranked)
         while pool and len(chosen) < k:
-            a = self.rng.choices([x for x, _ in pool], [max(w, 1e-3) for _, w in pool])[0]
+            a = self.rng.choices([x for x, _ in pool], [max(w, 1e-3) ** beta for _, w in pool])[0]
             chosen.append(a)
             pool = [x for x in pool if x[0] != a]
         return chosen
+
+    def _maybe_forward(self, act, understood: tuple[str, ...]) -> None:
+        """Forward what I understood to one or two contacts who lack it, at my forward rate."""
+        rec = act.receptions.get(self.id)
+        if rec is not None and rec.role == "list":
+            return
+        claims = tuple(c for c in understood if self._shareable(c))
+        if not claims or self.rng.random() >= min(self.p.traits.forward_rate, 0.95):
+            return
+        seen = {act.sender, *act.to, *act.cc}
+        pool = [(a, w) for a, w in self.shortlist(act.category, act.topics)
+                if a not in seen and a in self.sim.mailboxes and w > 0
+                and not all(a in self.told.get(c, set()) for c in claims)]
+        to = []
+        k = self._n_to(1) if self.p.traits.n_to_dist else 1
+        while pool and len(to) < k:
+            a = self.rng.choices([x for x, _ in pool], [w for _, w in pool])[0]
+            to.append(a)
+            pool = [x for x in pool if x[0] != a]
+        if to:
+            self.send(to, "inform", claims=claims, topics=act.topics, category=act.category, forward_of=act.act_id,
+                      intent="forward")
 
     def _shareable(self, cid: str) -> bool:
         c = self.sim.world.claims.get(cid)
@@ -874,7 +977,9 @@ class AgentRuntime:
         cc_ok = intent in CC_INTENTS or (self.p.traits.n_cc_dist is not None and intent not in ("follow_up",))
         if (in_reply_to is None and forward_of is None and channel == "email" and not cc
                 and cc_ok and self.rng.random() < self.p.traits.cc_rate):
-            cands = [o for o, r in self.p.relationships.items() if r.type in ("manager", "colleague", "report")
+            wide = "reply_cc" in getattr(self.sim, "behavior", ())
+            cands = [o for o, r in self.p.relationships.items()
+                     if (r.type not in PERSONAL_TIES if wide else r.type in ("manager", "colleague", "report"))
                      and o not in to and o in self.sim.mailboxes and self.p.relevance(o, category) >= 0.2]
             ncc = self.p.traits.n_cc_dist
             if cands and ncc:  # calibrated Cc count

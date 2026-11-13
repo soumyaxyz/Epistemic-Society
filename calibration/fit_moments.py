@@ -43,7 +43,7 @@ PROFILES = Path("calibration/profiles")
 
 
 def _one(args) -> dict:
-    scenario, profile_path, archetypes, seed, days = args
+    scenario, profile_path, archetypes, seed, days, behavior, threads = args
     from simulator.generate import main as gen
     out = Path(tempfile.mkdtemp(prefix=f"es_mom_{seed}_"))
     try:
@@ -51,8 +51,10 @@ def _one(args) -> dict:
                 "--archetypes", archetypes]
         if days:
             argv += ["--days", str(days)]
+        if behavior:
+            argv += ["--behavior", behavior]
         gen(argv)
-        t = S.load_sim(out)
+        t = S.load_sim(out, threads=threads)
         rp = S.reply_pairs(t)
         return {"rate": rp["rate"], "lat": rp["latency_h"], "per_window": S.volume(t)}
     finally:
@@ -64,11 +66,20 @@ def logit(p: float) -> float:
     return math.log(p / (1 - p))
 
 
+def conv_targets() -> dict:
+    """Reply rate and median latency on D_G-train with the conversation rule (simulator/evaluation/conversations.py),
+    the definition the generated runs are measured with under --threads conv."""
+    rp = S.reply_pairs(S.load_real("enron", "G-train", threads="conv"))
+    return {"rate": rp["rate"], "lat": float(np.median(rp["latency_h"]))}
+
+
 def fit(scenarios: list[str], profile_path: Path, key: str, archetypes: str, seeds: list[int], iters: int,
-        restart: bool = True) -> dict:
+        restart: bool = True, behavior: str = "", threads: str = "auto") -> dict:
     P = json.loads(profile_path.read_text())
     tgt = {"rate": P["targets"]["reply_rate"], "lat": P["targets"]["latency_h"]["p50"],
            "vol": P["pooled"]["volume_per_window"]["actor_windows"]["p50"]}
+    if threads == "conv":
+        tgt.update(conv_targets())
     start = {"volume_scale": 0.5, "responsiveness": 1.0, "intercept_shift": 0.0}
     base = P.get("moments_arch" if key.startswith("moments_arch") else "moments") or {}
     if P.get(key) or base:
@@ -82,8 +93,8 @@ def fit(scenarios: list[str], profile_path: Path, key: str, archetypes: str, see
         P[key] = mom
         profile_path.write_text(json.dumps(P, indent=1))
         with Pool(len(seeds)) as pool:
-            res = pool.map(_one, [(scenarios[i % len(scenarios)], str(profile_path), archetypes, s, None)
-                                  for i, s in enumerate(seeds)])
+            res = pool.map(_one, [(scenarios[i % len(scenarios)], str(profile_path), archetypes, s, None, behavior,
+                                   threads) for i, s in enumerate(seeds)])
         rate = float(np.mean([r["rate"] for r in res]))
         lat = float(np.median([x for r in res for x in r["lat"]])) if any(r["lat"] for r in res) else float("nan")
         vol = float(np.median([x for r in res for x in r["per_window"]]))
@@ -98,7 +109,7 @@ def fit(scenarios: list[str], profile_path: Path, key: str, archetypes: str, see
     out = {k: trace[-1][k] for k in ("volume_scale", "responsiveness", "intercept_shift")}
     out.update({"targets": tgt, "achieved": {"reply_rate": final["sim_rate"], "latency_p50_h": final["sim_lat_p50"],
                                               "volume_p50_per_window": final["sim_vol_p50"]},
-                "scenarios": scenarios, "seeds": seeds, "trace": trace})
+                "scenarios": scenarios, "seeds": seeds, "behavior": behavior, "threads": threads, "trace": trace})
     P[key] = out
     profile_path.write_text(json.dumps(P, indent=1))
     return out
@@ -111,6 +122,9 @@ def main() -> None:
     ap.add_argument("--iters", type=int, default=6)
     ap.add_argument("--seeds", type=int, nargs="+", default=[100, 101, 102, 103])
     ap.add_argument("--only", choices=["moments", "moments_arch"], default=None)
+    ap.add_argument("--behavior", default="", help="engine behavior switches passed to generate (e.g. v5)")
+    ap.add_argument("--threads", choices=("auto", "conv"), default="auto",
+                    help="thread definition for the reply statistics; conv: reconstructed conversations on both sides")
     ap.add_argument("--suffix", default="",
                     help="store as moments<suffix> / moments_arch<suffix> (legacy; the default fit is world-invariant)")
     a = ap.parse_args()
@@ -122,7 +136,8 @@ def main() -> None:
             if a.only and key != a.only:
                 continue
             run.metrics[key + a.suffix] = {k: v for k, v in fit(a.scenario, path, key + a.suffix, arch, a.seeds,
-                                                                 a.iters).items() if k != "trace"}
+                                                                 a.iters, behavior=a.behavior,
+                                                                 threads=a.threads).items() if k != "trace"}
         run.outputs = [path]
     print(json.dumps(run.metrics, indent=1))
 

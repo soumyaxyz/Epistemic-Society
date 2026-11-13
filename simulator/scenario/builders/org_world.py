@@ -384,7 +384,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                     n += 1
                 oid, oname = f"{oid}_{n}", f"{oname} {n}"
             used_oids.add(oid)
-            orgs.append({"id": oid, "name": oname, "domain": oid.replace("_", "") + (".example.gov" if gov else ".example")})
+            orgs.append({"id": oid, "name": oname, "domain": oid.replace("_", "") + (".example.gov" if gov else ".example"),
+                         "kind": kind, **({"archetype": v["archetype"]} if v.get("archetype") else {})})
             org_name_of[oid] = oname
             org_tz[oid] = crng.choice(v["timezones"])
             have[oid] = 0
@@ -516,7 +517,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                         "fidelity": "low", "members": m1}
 
         # ---- low fidelity: external organizations
-        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts,
+                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {})}]
         org_name_of = {org_id: org_name}
         ext: dict[str, list[str]] = {}
         gm: dict[str, list[str]] = {}
@@ -541,7 +543,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                     oid, oname = f"{oid}_{n}", f"{oname} {n}"
                 used_oids.add(oid)
                 dom = oid.replace("_", "") + (".example.gov" if gov else ".example")
-                orgs.append({"id": oid, "name": oname, "domain": dom})
+                orgs.append({"id": oid, "name": oname, "domain": dom, "kind": kind,
+                             **({"archetype": v["archetype"]} if v.get("archetype") else {})})
                 org_name_of[oid] = oname
                 tz = rng.choice(v["timezones"])
                 for _ in range(lognorm_int(rng, staff, 0.4, 3, int(3 * staff))):
@@ -561,7 +564,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     if cast:
         internal = {d: [] for d in depts}
         m1 = []
-        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts,
+                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {})}]
         org_name_of = {org_id: org_name}
         ext, gm, gid_order, used_oids = {}, {}, [], {org_id}
         cast_population(cast)

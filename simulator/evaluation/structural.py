@@ -93,10 +93,23 @@ def _epoch(day: str | None) -> float | None:
     return None if day is None else datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp()
 
 
+def conversation_threads(t: Table) -> Table:
+    """Replace each row's subject-group thread by its reconstructed conversation
+    (simulator/evaluation/conversations.py), the one threading rule applied to
+    real and generated mail alike. The subject key stays in r["subj"]."""
+    from simulator.evaluation.conversations import reconstruct
+    for r in t.rows:
+        r.setdefault("subj", r["thread"])
+    for r, c in zip(t.rows, reconstruct(t.rows)):
+        r["thread"] = c
+    return t
+
+
 def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] | None = None,
-              allow_locked: bool = False) -> Table:
+              allow_locked: bool = False, threads: str = "subject") -> Table:
     """One split of a corpus, restricted to a [start, end) UTC date window
-    (default: the split's dense core in `CORE_WINDOWS`)."""
+    (default: the split's dense core in `CORE_WINDOWS`). `threads`: "subject"
+    (the table's normalized-subject groups) or "conv" (`conversation_threads`)."""
     if split in LOCKED_SPLITS and not allow_locked:
         raise PermissionError(f"split {split!r} is sealed; only the sealed end-to-end protocol may open it")
     if window is None:
@@ -115,7 +128,8 @@ def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] 
     if corpus == "enron":
         obs = set(json.loads((PROC / "enron_custodians.json").read_text()).values())
     rows.sort(key=lambda r: r["t"])
-    return Table(rows, obs, source=f"{corpus}:{split}:{window[0]}..{window[1]}")
+    t = Table(rows, obs, source=f"{corpus}:{split}:{window[0]}..{window[1]}")
+    return conversation_threads(t) if threads == "conv" else t
 
 
 def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None,
@@ -133,7 +147,9 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
     Enron table does (calibration.parse_enron.derive_thread_id), so thread and
     reply statistics are measured the same way on both sides; it needs real
     subject lines, which the writer model writes. "chain" uses the simulator's
-    own reply chains. "auto" (default): "subject" when most of the run's
+    own reply chains. "conv" reconstructs conversations from subject,
+    participants and time (`conversation_threads`), the rule that is also
+    applied to the real table. "auto" (default): "subject" when most of the run's
     emails are written by a writer model, "chain" for template text (whose
     subjects are the certified fallback's, not real)."""
     from calibration.parse_enron import derive_thread_id
@@ -172,12 +188,13 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
             rows.append({"id": f"{run_dir.name}:{m['message_id']}", "sender": m["sender"], "to": list(m["to"]),
                          "cc": list(m["cc"]), "t": dt.timestamp(), "hour": dt.hour, "weekday": dt.weekday(),
                          "thread": f"{run_dir.name}:" + (derive_thread_id(m.get("subject") or "", m["message_id"])
-                                                          if threads == "subject" else m["thread_id"]),
+                                                          if threads in ("subject", "conv") else m["thread_id"]),
                          "status": status,
                          "n_words": len((m.get("body") or "").split()), "custodian": m["sender"] in obs,
                          "body": strip_markers(m.get("body") or ""), "run": run_dir.name})
     rows.sort(key=lambda r: r["t"])
-    return Table(rows, obs, {k: (v or f"self:{k}") for k, v in org_of.items()}, source=f"sim:{run_dir}")
+    t = Table(rows, obs, {k: (v or f"self:{k}") for k, v in org_of.items()}, source=f"sim:{run_dir}")
+    return conversation_threads(t) if threads == "conv" else t
 
 
 def concat(tables: list[Table]) -> Table:

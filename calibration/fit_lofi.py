@@ -109,17 +109,22 @@ def inbound(t: S.Table) -> dict:
 
 
 def main() -> None:
+    import argparse
     from simulator.runlog import Run
-    with Run("fit_lofi", {"split": "G-train", "window": list(S.CORE_WINDOWS[("enron", "G-train")])},
-             manifest_path=OUT.with_suffix(".manifest.json"), index=False) as run:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--name", default="enron_v1_lofi", help="profile name; written to calibration/profiles/<name>.json")
+    a = ap.parse_args()
+    out = OUT.with_name(f"{a.name}.json")
+    with Run("fit_lofi", {"split": "G-train", "window": list(S.CORE_WINDOWS[("enron", "G-train")]), "name": a.name},
+             manifest_path=out.with_suffix(".manifest.json"), index=False) as run:
         t = S.load_real("enron", "G-train")
         rows, lat = reply_rows(t)
-        prof = {"name": "enron_v1_lofi", "version": 1, "source": t.source,
+        prof = {"name": a.name, "version": 1, "source": t.source,
                 "reply": fit_reply(rows),
                 "latency_h_quantiles": [round(float(np.quantile(lat, q)), 4) for q in QS],
                 "quantile_levels": QS, "inbound": inbound(t)}
-        OUT.write_text(json.dumps(prof, indent=1))
-        run.outputs = [OUT]
+        out.write_text(json.dumps(prof, indent=1))
+        run.outputs = [out]
         run.metrics = {"reply_rate": prof["reply"]["rate"], "n": prof["reply"]["n"],
                        "latency_p50_h": float(np.median(lat)),
                        "new_per_custodian_sent": prof["inbound"]["new_per_custodian_sent"]}

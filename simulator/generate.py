@@ -169,12 +169,28 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--calibration", default=None,
                     help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
     ap.add_argument("--archetypes", default="off", choices=["off", "sampled", "by_role"])
+    ap.add_argument("--org-archetypes", default="on", choices=["on", "off"],
+                    help="organizations sample their settings from their archetype (with --calibration)")
+    ap.add_argument("--org-seed", type=int, default=None, help="world seed for the organization draws")
+    ap.add_argument("--behavior", default="", help="engine behavior switches: 'v5' (all of life.BEHAVIOR_V5), "
+                    "a comma list of them, or 'v5,-name' to drop one; empty = sim-v1.2 behavior")
     ap.add_argument("--lofi-reply-rate", type=float, default=None,
                     help="center (median over agents) of the low-fidelity baseline reply rate; default: the fitted rate")
     ap.add_argument("--lofi-reply-spread", type=float, default=None,
                     help="sd of the per-agent logit offset around --lofi-reply-rate (0: one shared rate)")
     ap.add_argument("--lofi-writer", default="template", choices=["template", "same"],
                     help="writer of low-fidelity agents: the cheap template path, or the run's writer")
+    ap.add_argument("--threads", default="on", choices=["on", "off"],
+                    help="thread mechanics from <profile>_threads.json (off: the legacy engine, no continuation "
+                         "or general forwarding)")
+    ap.add_argument("--continue-p", type=float, default=None, help="override the profile's thread continuation")
+    ap.add_argument("--forward-rate", type=float, default=None, help="override the profile's forward rate")
+    ap.add_argument("--reply-odds", type=float, default=None, help="override the profile's reply-odds multiplier")
+    ap.add_argument("--fatigue", type=float, default=None, help="override the profile's thread fatigue")
+    ap.add_argument("--session-alpha", type=float, default=None, help="override session_alpha (behavior sessions)")
+    ap.add_argument("--session-beta-min", type=float, default=None, help="override session_beta_min (minutes)")
+    ap.add_argument("--recipient-beta", type=float, default=None,
+                    help="override the profile's recipient_beta (behavior recipient_sampling)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
@@ -185,6 +201,45 @@ def main(argv: list[str] | None = None) -> dict:
         if a.calibration:
             spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
                                    "archetypes": a.archetypes}
+            spec["calibration"]["org_archetypes"] = a.org_archetypes
+            if a.org_seed is not None:
+                spec["calibration"]["org_seed"] = a.org_seed
+            over = {k: v for k, v in (("continue_p", a.continue_p), ("forward_rate", a.forward_rate),
+                                      ("reply_odds", a.reply_odds), ("fatigue", a.fatigue),
+                                      ("recipient_beta", a.recipient_beta), ("session_alpha", a.session_alpha),
+                                      ("session_beta_min", a.session_beta_min)) if v is not None}
+            if a.threads == "off":
+                spec["calibration"]["threads"] = {"continue_p": 0.0, "forward_rate": 0.0}
+            elif over:
+                spec["calibration"]["threads"] = {**(spec["calibration"].get("threads") or {}), **over}
+        if not a.behavior and a.calibration and not Path(a.calibration).suffix:
+            pf = Path("calibration/profiles") / f"{a.calibration}.json"
+            if pf.exists():  # the engine behavior the profile was fitted with
+                a.behavior = json.loads(pf.read_text()).get("behavior", "")
+        if a.behavior:
+            from simulator.engine.life import BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7
+            want = []
+            for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
+                if tok == "none":
+                    continue
+                if tok == "v5":
+                    want += list(BEHAVIOR_V5)
+                elif tok == "v6":
+                    want += list(BEHAVIOR_V6)
+                elif tok == "v7":
+                    want += list(BEHAVIOR_V7)
+                elif tok.startswith("-"):
+                    want = [w for w in want if w != tok[1:]]
+                elif tok in BEHAVIOR_V7:
+                    want.append(tok)
+                else:
+                    raise SystemExit(f"unknown behavior switch {tok!r}; known: {BEHAVIOR_V7}")
+            spec["generation"] = {**(spec.get("generation") or {}), "behavior": sorted(set(want))}
+            if "vary_people" in want and spec.get("calibration"):
+                # the run seed is the world seed: people and organizations are drawn anew for every run
+                spec["calibration"].setdefault("seed", a.seed)
+                if a.org_seed is None:
+                    spec["calibration"]["org_seed"] = a.seed
         slots = make_slots(a)
         deferred = None
         if a.defer_render:
@@ -242,7 +297,7 @@ def main(argv: list[str] | None = None) -> dict:
         if res.spec.get("calibration"):
             c = res.spec["calibration"]
             run.notes["calibration"] = {k: c.get(k) for k in ("profile", "profile_name", "profile_version",
-                                                              "archetypes", "moments", "applied")}
+                                                              "archetypes", "moments", "applied", "org_settings")}
     print(json.dumps({k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s")},
                      default=str))
     return stats

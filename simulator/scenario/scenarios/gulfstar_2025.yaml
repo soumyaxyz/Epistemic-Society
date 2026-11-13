@@ -135,90 +135,119 @@ organizations:
   - compliance
   - operations
   - executive
+  archetype: refining_marketing
 - id: republic_plains_capital
   name: Republic Plains Capital
   domain: republicplainscapital.example
+  kind: bank
 - id: galveston_bay_bank
   name: Galveston Bay Bank
   domain: galvestonbaybank.example
+  kind: bank
 - id: ship_channel_bank
   name: Ship Channel Bank
   domain: shipchannelbank.example
+  kind: bank
 - id: gulf_federal_bank
   name: Gulf Federal Bank
   domain: gulffederalbank.example
+  kind: bank
 - id: hill_country_capital
   name: Hill Country Capital
   domain: hillcountrycapital.example
+  kind: bank
 - id: galveston_bay_capital
   name: Galveston Bay Capital
   domain: galvestonbaycapital.example
+  kind: bank
 - id: halvorsen_consulting
   name: Halvorsen Consulting
   domain: halvorsenconsulting.example
+  kind: consultant
 - id: larchmont_consulting
   name: Larchmont Consulting
   domain: larchmontconsulting.example
+  kind: consultant
 - id: ostrander_advisors
   name: Ostrander Advisors
   domain: ostranderadvisors.example
+  kind: consultant
 - id: ostrander_consulting
   name: Ostrander Consulting
   domain: ostranderconsulting.example
+  kind: consultant
 - id: wray_pike_consulting
   name: Wray & Pike Consulting
   domain: wraypikeconsulting.example
+  kind: consultant
 - id: pecos_resources
   name: Pecos Resources
   domain: pecosresources.example
+  kind: counterparty
 - id: caddo_lake_resources
   name: Caddo Lake Resources
   domain: caddolakeresources.example
+  kind: counterparty
 - id: big_thicket_resources
   name: Big Thicket Resources
   domain: bigthicketresources.example
+  kind: counterparty
 - id: ashby_rowe_llp
   name: Ashby Rowe LLP
   domain: ashbyrowellp.example
+  kind: law_firm
 - id: sorrell_dade_llp
   name: Sorrell Dade LLP
   domain: sorrelldadellp.example
+  kind: law_firm
 - id: barrow_keene_llp
   name: Barrow Keene LLP
   domain: barrowkeenellp.example
+  kind: law_firm
 - id: foreign_sanctions_office
   name: Foreign Sanctions Office
   domain: foreignsanctionsoffice.example.gov
+  kind: regulator
 - id: federal_energy_commission
   name: Federal Energy Commission
   domain: federalenergycommission.example.gov
+  kind: regulator
 - id: texas_refinery_safety_board
   name: Texas Refinery Safety Board
   domain: texasrefinerysafetyboard.example.gov
+  kind: regulator
 - id: gulf_coast_port_authority
   name: Gulf Coast Port Authority
   domain: gulfcoastportauthority.example.gov
+  kind: regulator
 - id: federal_maritime_inspectorate
   name: Federal Maritime Inspectorate
   domain: federalmaritimeinspectorate.example.gov
+  kind: regulator
 - id: anchorline_chartering
   name: Anchorline Chartering
   domain: anchorlinechartering.example
+  kind: shipping
 - id: aegean_tankers
   name: Aegean Tankers
   domain: aegeantankers.example
+  kind: shipping
 - id: cape_fear_tankers
   name: Cape Fear Tankers
   domain: capefeartankers.example
+  kind: shipping
 - id: windward_chartering
   name: Windward Chartering
   domain: windwardchartering.example
+  kind: shipping
 - id: clearwater_software
   name: Clearwater Software
   domain: clearwatersoftware.example
+  kind: vendor
 - id: catalyst_data
   name: Catalyst Data
   domain: catalystdata.example
+  kind: vendor
 defaults:
   traits:
     initiation_rate: 0.35

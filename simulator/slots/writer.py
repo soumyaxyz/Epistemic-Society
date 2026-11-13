@@ -46,6 +46,7 @@ from __future__ import annotations
 import hashlib
 import math
 import random
+import re
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
@@ -297,6 +298,18 @@ class Writer(Protocol):
 
 def _first(name: str) -> str:
     return name.split()[0] if name else ""
+
+
+_HEAD_STOP = {"a", "an", "the", "on", "of", "in", "to", "for", "and", "at", "by", "with", "this", "that", "across", "from",
+              "is", "are", "as", "its", "their", "our", "my", "into", "over", "after", "before", "or", "but"}
+
+
+def _headline(text: str, words: int = 7) -> str:
+    """A claim's text as a subject line: its first clause, at most `words` words, no dangling function word."""
+    w = re.split(r"[.;:!?\n]", text.strip(), maxsplit=1)[0].split()[:words]
+    while w and w[-1].lower().strip(",") in _HEAD_STOP:
+        w.pop()
+    return " ".join(w).rstrip(",")
 
 
 def _strip_prefix(subject: str) -> str:
@@ -571,6 +584,9 @@ class TemplateWriter:
             return "Re: " + _strip_prefix(ctx.parent.subject)
         sa = act.speech_act
         title = topic[:1].upper() + topic[1:]
+        # A subject names what the email is about: the first authorized claim, shortened. Topic-only subjects
+        # ("Credit", "Deals update") recur between the same people and make conversations inseparable by subject.
+        head = _headline(ctx.claim_text.get(act.claims[0], "")) if act.claims else ""
         if sa == "request":
             noun = (act.task or {}).get("noun") or title
             return rng.choice([f"Request: {noun}", f"{noun[:1].upper() + noun[1:]}", f"Need {noun}"])
@@ -579,7 +595,11 @@ class TemplateWriter:
         if sa == "propose":
             return rng.choice([f"Meeting: {topic}", f"Sync on {topic}", f"{title} discussion"])
         if sa == "social":
+            if head:
+                return rng.choice(["Hi", head, "Hello!", head, f"{title}: {head}"])
             return rng.choice(["Hi", "Catching up", "Hello!", "Quick hello", title])
+        if head:
+            return rng.choice([head, f"FYI: {head}", f"{title}: {head}", f"{title} - {head}"])
         return rng.choice([f"FYI: {topic}", title, f"Update - {topic}", f"{title} update"])
 
 

@@ -184,6 +184,9 @@ class StatisticalDecision(RuleDecision):
 
     def p_reply(self, s: DecisionState) -> float:
         z = self.intercept + sum(self.weights.get(k, 0.0) * v for k, v in self._features(s).items())
+        if s.status == "new":  # reply odds act on starting a conversation; inside a thread people answer as fitted
+            z += math.log(max(float(s.traits.get("reply_odds", 1.0) or 1.0), 1e-6))
+        z += math.log(max(float(s.traits.get("reply_mult", 1.0) or 1.0), 1e-6))  # organization archetype draw
         return _sigmoid(z)
 
     def respond(self, s: DecisionState) -> Decision:

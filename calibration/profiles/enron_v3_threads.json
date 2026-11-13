@@ -1,0 +1,21 @@
+{
+  "name": "enron_v3_threads",
+  "profile": "enron_v3",
+  "continue_p": 0.95,
+  "fatigue": 0.92,
+  "reply_odds": 0.3,
+  "forward_rate": 0.01,
+  "fit": {
+    "method": "grid search on meridian_2001 (rule mode, --archetypes sampled, org archetypes on), calibration seeds 100-101; test seeds 1000+ untouched",
+    "targets_split": "enron G-train core (D_G-train); G-dev never used",
+    "targets": {"thread_len_eq3_given_ge3": 0.349, "thread_len_ge6_given_ge3": 0.379, "thread_len_gt10_given_ge3": 0.114, "reply_rate": 0.0714, "forward_share_custodian_sent": 0.029},
+    "achieved": {"thread_len_eq3_given_ge3": 0.263, "thread_len_ge6_given_ge3": 0.311, "thread_len_gt10_given_ge3": 0.056, "reply_rate": 0.075, "forward_share_custodian_sent": 0.063},
+    "meaning": {
+      "continue_p": "P(a closing reply I receive, answer / acknowledge / accept / decline, draws my follow-up question in the same thread), before fatigue",
+      "fatigue": "continuation falls by this factor per message already in the reply chain",
+      "reply_odds": "odds multiplier on answering NEW mail (starting a conversation); replies inside a thread keep the fitted reply model",
+      "forward_rate": "P(I forward facts I understood to one or more contacts who lack them)"
+    },
+    "date": "2026-11-12"
+  }
+}

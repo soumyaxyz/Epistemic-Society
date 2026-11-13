@@ -12,6 +12,8 @@ scenario runs on the hand-set priors (the "uncalibrated" arm).
     lofi_profile: enron_v1_lofi  # low-fidelity overlay (default: <profile>_lofi)
     role_map: {trader: enron_high-log_per_window_high-reply_share}   # by_role only
     seed: 0                    # archetype sampling seed (a scenario property)
+    org_archetypes: on         # on | off: organizations sample settings from their archetype (org_archetypes.py)
+    org_seed: 0                # world seed for those draws (default: generation.seed)
 
 What the overlay sets per human agent (docs/calibration.md lists the corpus
 statistic behind each):
@@ -63,6 +65,20 @@ def load_profile(ref: str | Path) -> dict:
     elif not p.is_absolute() and not p.exists():
         p = ROOT / p
     return json.loads(p.read_text())
+
+
+def load_threads(cal: dict) -> dict:
+    """Thread mechanics for the profile: calibration/profiles/<profile>_threads.json (continuation and forward
+    rates, calibration/fit_threads.py), then explicit `calibration.threads` values. No file: the legacy
+    engine (0, 0)."""
+    out = {"continue_p": 0.0, "forward_rate": 0.0, "reply_odds": 1.0, "fatigue": 0.85, "recipient_beta": 2.0,
+           "session_alpha": 0.5, "session_beta_min": 45.0}
+    ref = cal.get("profile")
+    if isinstance(ref, str) and not Path(ref).suffix and (PROFILES / f"{ref}_threads.json").exists():
+        f = json.loads((PROFILES / f"{ref}_threads.json").read_text())
+        out.update({k: float(f[k]) for k in out if k in f})
+    out.update({k: float(v) for k, v in (cal.get("threads") or {}).items() if k in out and v is not None})
+    return out
 
 
 def handset_weekly_mean() -> float:
@@ -212,6 +228,7 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     resp = float(mom.get("responsiveness", 1.0))
     # per-person schedules: scenario override, else the profile's fitted population (None: authored schedules)
     spop = cal.get("schedule_population", P.get("schedule_population"))
+    threads = load_threads(cal)
     applied = {}
     for a in humans:
         arch = arch_of[a["id"]]
@@ -224,6 +241,10 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
             "n_to_dist": b["n_to_dist"], "n_cc_dist": b["n_cc_dist"],
             "cc_rate": b["cc_rate"] if b.get("cc_rate") is not None else pooled["cc_rate"],
             "reply_all": pooled.get("reply_all") if pooled.get("reply_all") is not None else Traits().reply_all,
+            "continue_p": threads["continue_p"], "forward_rate": threads["forward_rate"],
+            "reply_odds": threads["reply_odds"], "fatigue": threads["fatigue"],
+            "recipient_beta": threads["recipient_beta"],
+            "session_alpha": threads["session_alpha"], "session_beta_min": threads["session_beta_min"],
         })
         a["traits"] = traits
         rates = np.asarray(b["weekly_rates"], dtype=float)
@@ -252,6 +273,15 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     if lofi:
         cal["lofi"], cal["lofi_profile"] = apply_lofi(lofi, P, cal.get("lofi_profile"),
                                                       [a["id"] for a, _ in entries if a.get("tracked")])
+        cal["lofi"].update(continue_p=threads["continue_p"], forward_rate=threads["forward_rate"],
+                           reply_odds=threads["reply_odds"], fatigue=threads["fatigue"])
+    cal["threads"] = threads
+    if cal.get("org_archetypes", "on") != "off":
+        # every organization samples its own settings from its archetype, seeded by the world seed
+        from simulator.scenario import org_archetypes as OA
+        oseed = int(cal.get("org_seed", (spec.get("generation") or {}).get("seed", 0)))
+        behavior = (spec.get("generation") or {}).get("behavior") or ()
+        cal["org_settings"] = OA.apply(spec, humans, lofi, oseed, reshape_activity="activity_reshape" in behavior)
     cal.update({"applied": applied, "profile_name": P.get("name"), "profile_version": P.get("version"),
                 "moments": mom, "archetypes": mode})
     cal.pop("profile_data", None)

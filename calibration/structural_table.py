@@ -47,7 +47,7 @@ from email.utils import parsedate_tz
 import numpy as np
 
 from calibration._mail_utils import clean_message_id, extract_addresses, extract_body, parse_timestamp
-from calibration.parse_enron import derive_thread_id
+from calibration.parse_enron import derive_thread_id, normalize_subject
 
 PROC = Path("calibration/processed")
 MAILDIR = Path("data/raw/maildir")
@@ -127,28 +127,39 @@ def custodian_addresses(recs) -> dict[str, str]:
     whose first copy sits in one of the owner's sent folders."""
     c: dict[str, Counter] = defaultdict(Counter)
     for r in recs:
-        parts = Path(r["path"]).parts
-        i = parts.index("maildir") if "maildir" in parts else -1
-        if i < 0 or len(parts) < i + 3:
-            continue
-        owner, folder = parts[i + 1], parts[i + 2].lower()
-        if folder in SENT_FOLDERS:
-            c[owner][r["sender"]] += 1
+        for path in r.get("paths") or [r["path"]]:  # every copy's folder counts, so physical dedup keeps owners
+            parts = Path(path).parts
+            i = parts.index("maildir") if "maildir" in parts else -1
+            if i < 0 or len(parts) < i + 3:
+                continue
+            owner, folder = parts[i + 1], parts[i + 2].lower()
+            if folder in SENT_FOLDERS:
+                c[owner][r["sender"]] += 1
     return {o: cnt.most_common(1)[0][0] for o, cnt in c.items() if cnt}
 
 
-def build_enron(workers: int) -> dict:
+def physical_key(sender: str, t: datetime, to, cc, subject: str) -> tuple:
+    """One physical send. Every maildir copy of a message (the sender's sent, sent_items, _sent_mail and
+    all_documents folders, and each recipient's inbox) carries its own Message-ID, so Message-ID alone
+    removes nothing; the copies agree on sender, Date (to the second), recipients and subject."""
+    return (sender, int(t.timestamp()), tuple(sorted(to)), tuple(sorted(cc)), normalize_subject(subject))
+
+
+def build_enron(workers: int, dedup: str = "physical") -> dict:
     split_of = _split_map("enron")
     files = sorted(str(p) for p in MAILDIR.rglob("*") if p.is_file())
-    print(f"enron: {len(files)} raw files, {len(split_of)} manifest ids", flush=True)
+    print(f"enron: {len(files)} raw files, {len(split_of)} manifest ids, dedup {dedup}", flush=True)
     seen: set[str] = set()
+    first: dict[tuple, dict] = {}
     recs = []
+    dup = Counter()
     with Pool(workers) as pool:
         for rec in pool.imap(_parse, files, chunksize=500):  # imap keeps sorted-path order (parse_enron's dedup rule)
             if rec is None:
                 continue
             path, mid, sender, to, cc, ts, subject, nw, sec0, q = rec
             if mid in seen:
+                dup["same_message_id"] += 1
                 continue
             seen.add(mid)
             t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
@@ -156,9 +167,22 @@ def build_enron(workers: int) -> dict:
                 t = t.replace(tzinfo=timezone.utc)
             if not 1998 <= t.year <= 2002:
                 continue
-            recs.append({"id": mid, "split": split_of.get(mid), "sender": sender, "to": to, "cc": cc,
+            if dedup == "physical":
+                k = physical_key(sender, t, to, cc, subject)
+                if k in first:
+                    keep = first[k]
+                    keep["copies"] += 1
+                    keep["paths"].append(path)
+                    dup["physical_copy"] += 1
+                    if split_of.get(mid) != keep["split"]:
+                        dup["copy_split_disagrees"] += 1
+                    continue
+            recs.append({"id": mid, "split": split_of.get(mid), "sender": sender, "to": to, "cc": cc, "copies": 1,
                          "t": t.timestamp(), "thread": derive_thread_id(subject, mid), "status": _status(subject),
-                         "n_words": nw, "q": q, "sec0": sec0, "path": path})
+                         "n_words": nw, "q": q, "sec0": sec0, "path": path, "paths": [path]})
+            if dedup == "physical":
+                first[k] = recs[-1]
+    print(f"enron: duplicates {dict(dup)}", flush=True)
     owners = custodian_addresses(recs)
     custodians = set(owners.values())
     for r in recs:
@@ -173,10 +197,12 @@ def build_enron(workers: int) -> dict:
             loc = datetime.fromtimestamp(r["t"], timezone.utc).astimezone(ENRON_TZ)
             r["hour"], r["weekday"] = loc.hour, loc.weekday()
             del r["path"]
+            r.pop("paths", None)
             out.write(json.dumps(r) + "\n")
     (PROC / "enron_custodians.json").write_text(json.dumps(owners, indent=1, sort_keys=True))
     print(f"enron: wrote {len(recs)} rows", flush=True)
-    return {"rows": len(recs), "custodians": len(custodians), "notes_shift_h": shift}
+    return {"rows": len(recs), "custodians": len(custodians), "notes_shift_h": shift, "dedup": dedup,
+            "duplicates": dict(dup)}
 
 
 def build_apache() -> None:
@@ -212,12 +238,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", default="both", choices=["enron", "apache", "both"])
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--dedup", default="physical", choices=["physical", "message_id"],
+                    help="physical: one row per send (copies across folders and mailboxes merged); "
+                         "message_id: the pre-2026-11-12 table (every maildir copy a row)")
     a = ap.parse_args()
     from simulator.runlog import Run
     with Run("structural_table", vars(a), inputs=[PROC / "partition_manifest.jsonl"],
              manifest_path=Path(f"results/calibration/structural_table_{a.corpus}.manifest.json"), index=False) as run:
         if a.corpus in ("enron", "both"):
-            run.metrics["enron"] = build_enron(a.workers)
+            run.metrics["enron"] = build_enron(a.workers, a.dedup)
         if a.corpus in ("apache", "both"):
             run.metrics["apache"] = build_apache()
         run.outputs = [p for p in (PROC / "structural_enron.jsonl", PROC / "structural_apache.jsonl") if p.exists()]

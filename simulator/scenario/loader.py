@@ -190,6 +190,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     _auto_relationships(profiles, st.get("auto_relationships"))
     gen_decision = decision or gen.get("decision", "rule")
     hawkes = bool(gen.get("hawkes", False) if hawkes is None else hawkes)
+    # engine behavior switches (generation.behavior; simulator/engine/life.py BEHAVIOR_V5); empty = sim-v1.2
+    sim.behavior = frozenset(gen.get("behavior") or ())
     sim.promote_decision = make_decision_model(gen_decision, sim.agents)
     if lofi_reader == "auto":
         lofi_reader = None if _is_llm(reader) else reader

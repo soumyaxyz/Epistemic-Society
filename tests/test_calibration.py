@@ -43,7 +43,7 @@ def _humans(spec):
 
 def test_overlay_sets_calibrated_fields_and_keeps_rank():
     spec = load_spec(SCEN)
-    spec["calibration"] = {"profile": "test", "archetypes": "off"}
+    spec["calibration"] = {"profile": "test", "archetypes": "off", "org_archetypes": "off"}
     hand = {a["id"]: (a.get("traits") or {}).get("initiation_rate", 0.45) for a in _humans(spec)}
     out = apply_calibration(spec, profile())
     hum = _humans(out)
@@ -56,6 +56,17 @@ def test_overlay_sets_calibrated_fields_and_keeps_rank():
     assert all(x[1] <= y[1] for x, y in zip(pairs, pairs[1:]) if x[0] < y[0])
     assert out["generation"]["decision"]["weights"]["intercept_shift"] == -0.1
     assert out["calibration"]["applied"]
+
+
+def test_org_archetypes_perturb_the_overlay_by_organization():
+    spec = load_spec(SCEN)
+    spec["calibration"] = {"profile": "test", "archetypes": "off"}
+    out = apply_calibration(spec, profile())
+    hum = _humans(out)
+    assert out["calibration"]["org_settings"]["organizations"]
+    assert any(a["traits"]["n_to_dist"] != [0.7, 0.2, 0.1] for a in hum)
+    again = apply_calibration(spec, profile())
+    assert [a["traits"] for a in _humans(again)] == [a["traits"] for a in hum]  # seeded by the world seed
 
 
 def test_archetypes_sampled_and_explicit():

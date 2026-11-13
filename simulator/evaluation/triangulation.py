@@ -64,6 +64,8 @@ UNITS = ("mailbox", "group")
 CHANNELS = {"structure": ("structure_logreg", "structure_gbt"), "text": ("text", "text_masked", "style")}
 AUDITORS = CHANNELS["structure"] + CHANNELS["text"]
 REAL = "enron"
+DRIFT = "enron_early"  # real-vs-real yardstick: earlier Enron against the Enron test split
+DRIFT_SPEC = "G-train:2001-02-01..2001-05-01"  # the rehearsal auditors' drift window
 CAP = 400
 FEATURES = {"mailbox": S.MAILBOX_FEATURES, "group": S.THREAD_FEATURES}
 STYLE_FEATURES = ["log_word_count", "questions_per_100words", "has_greeting", "has_signoff", "avg_sentence_len"]
@@ -213,8 +215,8 @@ def profile_distances(ref: dict, other: dict) -> dict:
 # ------------------------------------------------------------------ loading
 def run_payload(args) -> dict:
     """One generated run: a seeded subset of its packets at each scale and its mergeable summary."""
-    run_dir, keep, seed = args
-    t = S.load_sim(run_dir)
+    run_dir, keep, seed, threads = args
+    t = S.load_sim(run_dir, threads=threads)
     out = {"run": str(run_dir), "packets": {u: table_packets(t, u, keep, seed, Path(run_dir).name) for u in UNITS},
            "summary": summary_parts(t), "n_messages": len(t.rows)}
     man = Path(run_dir) / "manifest.json"
@@ -224,9 +226,9 @@ def run_payload(args) -> dict:
     return out
 
 
-def load_world(dirs: list[str], keep: int, seed: int, workers: int) -> dict:
+def load_world(dirs: list[str], keep: int, seed: int, workers: int, threads: str = "conv") -> dict:
     """Generated runs of one world: pooled packets per scale, per-run summaries, run provenance."""
-    jobs = [(d, keep, seed) for d in dirs]
+    jobs = [(d, keep, seed, threads) for d in dirs]
     if workers > 1:
         with Pool(workers, maxtasksperchild=4) as pool:
             pays = pool.map(run_payload, jobs, chunksize=1)
@@ -253,9 +255,9 @@ def parse_split(spec: str) -> tuple[str, tuple | None]:
     return split, (lo or None, hi or None)
 
 
-def load_real(spec: str) -> dict:
+def load_real(spec: str, threads: str = "conv") -> dict:
     """The Enron test split as packets per scale plus its summary (never a locked split)."""
-    t = E.load_real_split(*parse_split(spec), allow_locked=False)
+    t = E.load_real_split(*parse_split(spec), allow_locked=False, threads=threads)
     return {"packets": {u: table_packets(t, u) for u in UNITS}, "summary": summary_parts(t), "source": t.source}
 
 
@@ -580,7 +582,11 @@ def sides(corpora: dict[str, Packs], unit: str, boot: Boot, *, lexicon: dict | N
             basic = kind != "energy"  # plug-in KS/JS are inflated by resampling; energy is a U-statistic
             d = {_side(x, y): boot.est(lambda b, x=x, y=y: agg(x, y, kind, b), basic) for x, y in pairs}
             if REAL in names:  # contrasts of the Enron sides with each other and with the world-world sides
-                worlds = [n for n in names if n != REAL]
+                worlds = [n for n in names if n not in (REAL, DRIFT)]
+                if DRIFT in names:  # each simulated side against the real-vs-real drift side
+                    for w in worlds:
+                        d[f"{_side(REAL, w)} - {_side(REAL, DRIFT)}"] = boot.est(
+                            lambda b, w=w: agg(REAL, w, kind, b) - agg(REAL, DRIFT, kind, b), basic)
                 for w1, w2 in itertools.combinations(worlds, 2):
                     d[f"{_side(REAL, w2)} - {_side(REAL, w1)}"] = boot.est(
                         lambda b, w1=w1, w2=w2: agg(REAL, w2, kind, b) - agg(REAL, w1, kind, b), basic)
@@ -626,16 +632,19 @@ def analyze(corpora: dict[str, Packs], unit: str, *, scorers: list[FrozenScorer]
     return res
 
 
-def corpus_sides(real: dict | None, worlds: dict[str, list[dict]], *, n_boot: int, seed: int) -> dict:
+def corpus_sides(real: dict | None, worlds: dict[str, list[dict]], *, n_boot: int, seed: int,
+                 drift: dict | None = None) -> dict:
     """Corpus-scale structure distances for every pair (Enron fixed, generated runs resampled)."""
     rng = np.random.default_rng(seed)
-    names = ([REAL] if real is not None else []) + list(worlds)
+    names = ([REAL] if real is not None else []) + ([DRIFT] if drift is not None else []) + list(worlds)
     pairs = _pairs(names)
 
     def summaries(pick):
         d = {w: merge_summaries([runs[i] for i in pick(len(runs))]) for w, runs in worlds.items()}
         if real is not None:
             d[REAL] = real
+        if drift is not None:
+            d[DRIFT] = drift
         return d
 
     def all_pairs(d):
@@ -657,6 +666,8 @@ def corpus_sides(real: dict | None, worlds: dict[str, list[dict]], *, n_boot: in
     scal = {w: S.scalars(merge_summaries(r)) for w, r in worlds.items()}
     if real is not None:
         scal[REAL] = S.scalars(real)
+    if drift is not None:
+        scal[DRIFT] = S.scalars(drift)
     return {"metrics": metrics, "scalars": scal}
 
 
@@ -679,6 +690,8 @@ def main(argv=None) -> None:
     ap.add_argument("--corpus", nargs=2, action="append", metavar=("NAME", "GLOB"), required=True,
                     help="a generated world's evaluation runs (repeat per world; the Enron-shaped world first)")
     ap.add_argument("--real-test", default="G-dev", help="the Enron test split (never D_final / D_A-train)")
+    ap.add_argument("--real-drift", default=DRIFT_SPEC,
+                    help="earlier real Enron for the real-vs-real drift side ('' to omit; never D_final / D_A-train)")
     ap.add_argument("--scorer", action="append", type=Path, default=[], help="a FrozenScorer pickle (repeatable)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=0)
@@ -686,9 +699,16 @@ def main(argv=None) -> None:
     ap.add_argument("--n-boot-corpus", type=int, default=300)
     ap.add_argument("--per-run", type=int, default=None, help="packets kept per run and scale")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--threads", choices=("conv", "auto", "subject", "chain"), default="conv",
+                    help="thread definition, the same for Enron and every generated world. conv (default): "
+                         "conversations reconstructed from subject, participants and time "
+                         "(simulator/evaluation/conversations.py). auto/chain: the pre-2026-11-12 tables "
+                         "(Enron by subject, template runs by reply chain)")
     ap.add_argument("--cache", type=Path, default=None, help="pickle of the loaded runs (reused when present)")
     a = ap.parse_args(argv)
     parse_split(a.real_test)
+    if a.real_drift:
+        parse_split(a.real_drift)
     from simulator.runlog import Run
     worlds = {n: expand(g) for n, g in a.corpus}
     frozen = [Path(d[0]) / "scenario.frozen.yaml" for d in worlds.values()]
@@ -696,37 +716,43 @@ def main(argv=None) -> None:
     inputs = frozen + list(a.scorer) + [S.PROC / "structural_enron.jsonl", S.PROC / "partition_manifest.jsonl"]
     with Run("triangulation", {k: str(v) for k, v in vars(a).items()}, inputs=inputs,
              manifest_path=a.out.with_suffix(".manifest.json"), index=False) as run:
-        key = json.dumps([worlds, a.seed, a.per_run])
+        key = json.dumps([worlds, a.seed, a.per_run, a.threads])
         data = None
         if a.cache and a.cache.exists():
             c = pickle.loads(a.cache.read_bytes())
             data = c.get("by_world") if c.get("key") == key else None
         if data is None:
-            data = {n: load_world(d, a.per_run or per_run_keep(len(d)), a.seed, a.workers) for n, d in worlds.items()}
+            data = {n: load_world(d, a.per_run or per_run_keep(len(d)), a.seed, a.workers, a.threads) for n, d in worlds.items()}
             if a.cache:
                 a.cache.write_bytes(pickle.dumps({"key": key, "by_world": data}))
         print("loaded " + ", ".join(f"{n}: {len(d)} runs" for n, d in worlds.items()), flush=True)
-        real = load_real(a.real_test)
+        real_threads = "conv" if a.threads == "conv" else "subject"
+        real = load_real(a.real_test, real_threads)
+        drift = load_real(a.real_drift, real_threads) if a.real_drift else None
         lex = scenario_lexicon(frozen) if len(frozen) == 2 else {}
         res = {"harness": "triangulation, design-independent parts: loaders, features, side lengths, frozen-scorer "
                           "score distributions; nothing is trained on Enron, nothing is trained here",
-               "corpora": {**{n: f"generated: {len(d)} runs" for n, d in worlds.items()}, REAL: real["source"]},
+               "corpora": {**{n: f"generated: {len(d)} runs" for n, d in worlds.items()}, REAL: real["source"],
+                           **({DRIFT: drift["source"]} if drift else {})},
                "reporting": "soft: distances with 95% cluster-bootstrap intervals (generated packets by run, Enron "
                             "packets by sender), basic intervals for plug-in KS/JS/W1, U-statistic energy distance; "
                             "no pass/fail margin",
                "seeds": {"analysis": a.seed, "n_boot": a.n_boot, "n_boot_corpus": a.n_boot_corpus,
                          "per_run_packets": a.per_run or {n: per_run_keep(len(d)) for n, d in worlds.items()}},
+               "threads": a.threads,
                "feature_groups": FEATURE_GROUPS,
                "scenario_lexicon": {"size": len(lex), "by_group": dict(Counter(lex.values()))},
                "inputs": {n: data[n]["runs"] for n in worlds},
                "scorers": [{"auditor": s.auditor, "unit": s.unit, **s.meta} for s in scorers],
                "units": {}}
         for u in UNITS:
-            corpora = {REAL: real["packets"][u], **{n: data[n]["packets"][u] for n in worlds}}
+            corpora = {REAL: real["packets"][u], **({DRIFT: drift["packets"][u]} if drift else {}),
+                       **{n: data[n]["packets"][u] for n in worlds}}
             res["units"][u] = analyze(corpora, u, scorers=scorers, lexicon=lex, seed=a.seed, n_boot=a.n_boot)
             print(f"[{u}] done", flush=True)
         res["corpus"] = {"structure": corpus_sides(real["summary"], {n: data[n]["summaries"] for n in worlds},
-                                                   n_boot=a.n_boot_corpus, seed=a.seed)}
+                                                   n_boot=a.n_boot_corpus, seed=a.seed,
+                                                   drift=drift["summary"] if drift else None)}
         res["headline"] = headline(res)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res, indent=1, default=float))
