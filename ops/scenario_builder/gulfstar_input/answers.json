@@ -1,0 +1,18 @@
+{
+ "setting": "Houston, Texas (America/Chicago), starting Monday 2025-12-08, 40 days. Holidays: 2025-12-25 and 2026-01-01.",
+ "story": "Outside events from the news (they happen in the world; the hospitals only react to them): 2025-12-10 the US seizes an oil tanker carrying Venezuelan oil; 2025-12-16 the US announces a blockade of sanctioned oil tankers to and from Venezuela; 2025-12-20 the US seizes a second tanker; 2026-01-03 US strikes across Venezuela and a raid captures President Maduro and flies him to New York; 2026-01-05 Maduro pleads not guilty in New York. Inside the hospitals: reduced holiday staffing over Christmas and New Year during a winter respiratory-virus surge; after 2026-01-03 two reservist physicians are put on alert by their Army Reserve unit and arrange cover for their shifts.",
+ "facts": "a Bayou City trauma surgeon knows the hospital's plan for mass-casualty transfers; Clinton Park's occupational medicine lead knows the hospital's contract with a local refiner is up for renewal; a Westbury scheduler knows the holiday call schedule has two open shifts; a Bayou City infectious disease physician knows the respiratory-virus case count is rising faster than last year",
+ "org.*.insularity": "medium",
+ "org.bayou.shape": "An academic medical center. Groups: emergency medicine, trauma surgery, infectious disease, and internal medicine.",
+ "org.bayou.background": "department chairs, residents and fellows, nurse managers, research coordinators, and all-staff announcements",
+ "org.bayou.outside": "the other two hospitals, research collaborators at a nearby university, an Army Reserve medical unit; medium",
+ "org.bayou.group": "mostly attending physicians plus a few residents; one emergency physician is an Army Reserve officer; two physicians were born in Venezuela; medium spread; medium disclosure",
+ "org.westbury.shape": "A large private hospital. Groups: emergency medicine, internal medicine, cardiology, and physician scheduling.",
+ "org.westbury.background": "department administrators, nurse managers, and all-staff announcements",
+ "org.westbury.outside": "referring physicians, the other two hospitals, insurers; medium",
+ "org.westbury.group": "mostly attending physicians plus one scheduler; one internist was born in Venezuela; medium spread; medium disclosure",
+ "org.clinton.shape": "A county safety-net hospital. Groups: emergency medicine, trauma surgery, occupational medicine, and pediatrics.",
+ "org.clinton.background": "residents rotating from Bayou City, nurse managers, social workers, and all-staff announcements",
+ "org.clinton.outside": "a local oil refiner (occupational health contract), the county health department, an Army Reserve medical unit, the other two hospitals; medium",
+ "org.clinton.group": "mostly attending physicians; one trauma surgeon is an Army Reserve officer; medium spread; medium disclosure"
+}
