@@ -1,0 +1,4444 @@
+{
+ "harness": "triangulation, design-independent parts: loaders, features, side lengths, frozen-scorer score distributions; nothing is trained on Enron, nothing is trained here",
+ "corpora": {
+  "meridian_2001": "generated: 40 runs",
+  "gulfstar_2025": "generated: 40 runs",
+  "enron": "enron:G-dev:2001-07-01..2001-10-01",
+  "enron_early": "enron:G-train:2001-02-01..2001-05-01"
+ },
+ "reporting": "soft: distances with 95% cluster-bootstrap intervals (generated packets by run, Enron packets by sender), basic intervals for plug-in KS/JS/W1, U-statistic energy distance; no pass/fail margin",
+ "seeds": {
+  "analysis": 0,
+  "n_boot": 2000,
+  "n_boot_corpus": 300,
+  "per_run_packets": {
+   "meridian_2001": 20,
+   "gulfstar_2025": 20
+  }
+ },
+ "feature_groups": {
+  "mailbox": {
+   "era": [
+    "offhours_share",
+    "weekend_share",
+    "hour_entropy"
+   ],
+   "industry": [],
+   "event_schedule": [
+    "log_n",
+    "own_thread_repeat_share"
+   ],
+   "organizational_structure": [
+    "mean_log_rec",
+    "multi_rec_share",
+    "cc_share",
+    "log_distinct_rec",
+    "rec_diversity",
+    "external_share"
+   ],
+   "generic": [
+    "reply_share",
+    "forward_share",
+    "log_median_gap_h",
+    "burstiness"
+   ]
+  },
+  "group": {
+   "era": [
+    "offhours_share"
+   ],
+   "industry": [],
+   "event_schedule": [
+    "log_size",
+    "log_span_h"
+   ],
+   "organizational_structure": [
+    "n_senders",
+    "log_participants",
+    "mean_log_rec",
+    "cc_share"
+   ],
+   "generic": [
+    "log_median_gap_h",
+    "burstiness",
+    "reply_share"
+   ]
+  }
+ },
+ "scenario_lexicon": {
+  "size": 375,
+  "by_group": {
+   "organizational_structure": 223,
+   "era": 7,
+   "industry": 25,
+   "event_schedule": 120
+  }
+ },
+ "inputs": {
+  "meridian_2001": [
+   {
+    "dir": "runs/orgarch/mer/s1000",
+    "messages": 12869,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1000 --out runs/orgarch/mer/s1000 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1001",
+    "messages": 13037,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1001 --out runs/orgarch/mer/s1001 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1002",
+    "messages": 13298,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1002 --out runs/orgarch/mer/s1002 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1003",
+    "messages": 13182,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1003 --out runs/orgarch/mer/s1003 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1004",
+    "messages": 13169,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1004 --out runs/orgarch/mer/s1004 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1005",
+    "messages": 12905,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1005 --out runs/orgarch/mer/s1005 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1006",
+    "messages": 13459,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1006 --out runs/orgarch/mer/s1006 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1007",
+    "messages": 13149,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1007 --out runs/orgarch/mer/s1007 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1008",
+    "messages": 12824,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1008 --out runs/orgarch/mer/s1008 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1009",
+    "messages": 12903,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1009 --out runs/orgarch/mer/s1009 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1010",
+    "messages": 13129,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1010 --out runs/orgarch/mer/s1010 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1011",
+    "messages": 12980,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1011 --out runs/orgarch/mer/s1011 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1012",
+    "messages": 13105,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1012 --out runs/orgarch/mer/s1012 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1013",
+    "messages": 12839,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1013 --out runs/orgarch/mer/s1013 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1014",
+    "messages": 12867,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1014 --out runs/orgarch/mer/s1014 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1015",
+    "messages": 12915,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1015 --out runs/orgarch/mer/s1015 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1016",
+    "messages": 13295,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1016 --out runs/orgarch/mer/s1016 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1017",
+    "messages": 13492,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1017 --out runs/orgarch/mer/s1017 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1018",
+    "messages": 13078,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1018 --out runs/orgarch/mer/s1018 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1019",
+    "messages": 13179,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1019 --out runs/orgarch/mer/s1019 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1020",
+    "messages": 13041,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1020 --out runs/orgarch/mer/s1020 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1021",
+    "messages": 13025,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1021 --out runs/orgarch/mer/s1021 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1022",
+    "messages": 12625,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1022 --out runs/orgarch/mer/s1022 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1023",
+    "messages": 12929,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1023 --out runs/orgarch/mer/s1023 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1024",
+    "messages": 12987,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1024 --out runs/orgarch/mer/s1024 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1025",
+    "messages": 12977,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1025 --out runs/orgarch/mer/s1025 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1026",
+    "messages": 13350,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1026 --out runs/orgarch/mer/s1026 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1027",
+    "messages": 13070,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1027 --out runs/orgarch/mer/s1027 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1028",
+    "messages": 13128,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1028 --out runs/orgarch/mer/s1028 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1029",
+    "messages": 12905,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1029 --out runs/orgarch/mer/s1029 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1030",
+    "messages": 13255,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1030 --out runs/orgarch/mer/s1030 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1031",
+    "messages": 13289,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1031 --out runs/orgarch/mer/s1031 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1032",
+    "messages": 13425,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1032 --out runs/orgarch/mer/s1032 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1033",
+    "messages": 13147,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1033 --out runs/orgarch/mer/s1033 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1034",
+    "messages": 13129,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1034 --out runs/orgarch/mer/s1034 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1035",
+    "messages": 12781,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1035 --out runs/orgarch/mer/s1035 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1036",
+    "messages": 13024,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1036 --out runs/orgarch/mer/s1036 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1037",
+    "messages": 13097,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1037 --out runs/orgarch/mer/s1037 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1038",
+    "messages": 13355,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1038 --out runs/orgarch/mer/s1038 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/mer/s1039",
+    "messages": 12981,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1039 --out runs/orgarch/mer/s1039 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   }
+  ],
+  "gulfstar_2025": [
+   {
+    "dir": "runs/orgarch/gul/s1000",
+    "messages": 13126,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1000 --out runs/orgarch/gul/s1000 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1001",
+    "messages": 12874,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1001 --out runs/orgarch/gul/s1001 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1002",
+    "messages": 13254,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1002 --out runs/orgarch/gul/s1002 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1003",
+    "messages": 13174,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1003 --out runs/orgarch/gul/s1003 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1004",
+    "messages": 13094,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1004 --out runs/orgarch/gul/s1004 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1005",
+    "messages": 13013,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1005 --out runs/orgarch/gul/s1005 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1006",
+    "messages": 12828,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1006 --out runs/orgarch/gul/s1006 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1007",
+    "messages": 13213,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1007 --out runs/orgarch/gul/s1007 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1008",
+    "messages": 13182,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1008 --out runs/orgarch/gul/s1008 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1009",
+    "messages": 12976,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1009 --out runs/orgarch/gul/s1009 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1010",
+    "messages": 13139,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1010 --out runs/orgarch/gul/s1010 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1011",
+    "messages": 13028,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1011 --out runs/orgarch/gul/s1011 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1012",
+    "messages": 13119,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1012 --out runs/orgarch/gul/s1012 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1013",
+    "messages": 13228,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1013 --out runs/orgarch/gul/s1013 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1014",
+    "messages": 12846,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1014 --out runs/orgarch/gul/s1014 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1015",
+    "messages": 13126,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1015 --out runs/orgarch/gul/s1015 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1016",
+    "messages": 13351,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1016 --out runs/orgarch/gul/s1016 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1017",
+    "messages": 13612,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1017 --out runs/orgarch/gul/s1017 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1018",
+    "messages": 12936,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1018 --out runs/orgarch/gul/s1018 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1019",
+    "messages": 12942,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1019 --out runs/orgarch/gul/s1019 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1020",
+    "messages": 13000,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1020 --out runs/orgarch/gul/s1020 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1021",
+    "messages": 12753,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1021 --out runs/orgarch/gul/s1021 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1022",
+    "messages": 13147,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1022 --out runs/orgarch/gul/s1022 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1023",
+    "messages": 12845,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1023 --out runs/orgarch/gul/s1023 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1024",
+    "messages": 12984,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1024 --out runs/orgarch/gul/s1024 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1025",
+    "messages": 13382,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1025 --out runs/orgarch/gul/s1025 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1026",
+    "messages": 12998,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1026 --out runs/orgarch/gul/s1026 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1027",
+    "messages": 13110,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1027 --out runs/orgarch/gul/s1027 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1028",
+    "messages": 12916,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1028 --out runs/orgarch/gul/s1028 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1029",
+    "messages": 13117,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1029 --out runs/orgarch/gul/s1029 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1030",
+    "messages": 13082,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1030 --out runs/orgarch/gul/s1030 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1031",
+    "messages": 13213,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1031 --out runs/orgarch/gul/s1031 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1032",
+    "messages": 12979,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1032 --out runs/orgarch/gul/s1032 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1033",
+    "messages": 13068,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1033 --out runs/orgarch/gul/s1033 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1034",
+    "messages": 13091,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1034 --out runs/orgarch/gul/s1034 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1035",
+    "messages": 13172,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1035 --out runs/orgarch/gul/s1035 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1036",
+    "messages": 13306,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1036 --out runs/orgarch/gul/s1036 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1037",
+    "messages": 12998,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1037 --out runs/orgarch/gul/s1037 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1038",
+    "messages": 13121,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1038 --out runs/orgarch/gul/s1038 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   },
+   {
+    "dir": "runs/orgarch/gul/s1039",
+    "messages": 13193,
+    "generator": {
+     "commit": "f05a0743972c98f8eed3c58b9dbc1497e92f875f",
+     "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1039 --out runs/orgarch/gul/s1039 --no-index --calibration enron_v3 --archetypes sampled"
+    }
+   }
+  ]
+ },
+ "scorers": [],
+ "units": {
+  "mailbox": {
+   "n_per_corpus": 209,
+   "clusters": {
+    "enron": 94,
+    "enron_early": 100,
+    "meridian_2001": 40,
+    "gulfstar_2025": 40
+   },
+   "sides": {
+    "structure": {
+     "energy": {
+      "enron|enron_early": {
+       "value": 1.5428456879158947,
+       "ci95": [
+        1.1421346255167453,
+        2.0623835500716923
+       ]
+      },
+      "enron|meridian_2001": {
+       "value": 1.1906563409693622,
+       "ci95": [
+        0.9830252304101884,
+        1.4742695814796534
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "value": 1.5723247938953673,
+       "ci95": [
+        1.304866937471381,
+        1.914877787802746
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "value": 2.101409952215699,
+       "ci95": [
+        1.8776333443875384,
+        2.404100535430703
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 2.1269041239689432,
+       "ci95": [
+        1.9313132961806891,
+        2.3751616438057304
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.1277811343060189,
+       "ci95": [
+        0.03798296453420306,
+        0.2548911663674099
+       ]
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": -0.3521893469465325,
+       "ci95": [
+        -0.8101668288049662,
+        0.07226163262890867
+       ]
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.029479105979472564,
+       "ci95": [
+        -0.43026437288904673,
+        0.45950749832207866
+       ]
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.38166845292600504,
+       "ci95": [
+        0.1676984162938716,
+        0.6164894207214188
+       ]
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 1.0628752066633433,
+       "ci95": [
+        0.7961713740480224,
+        1.3943827285813477
+       ]
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 1.4445436595893484,
+       "ci95": [
+        1.1907501843580002,
+        1.7685164858298188
+       ]
+      }
+     },
+     "ks_mean": {
+      "enron|enron_early": {
+       "value": 0.32727272727272727,
+       "ci95": [
+        0.2582006668243281,
+        0.35700587713039683
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.312280701754386,
+       "ci95": [
+        0.26595626980035314,
+        0.31804933771627136
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.37192982456140355,
+       "ci95": [
+        0.3215469407197085,
+        0.39121090667429226
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.40318979266347693,
+       "ci95": [
+        0.36405451458875954,
+        0.4180631966522699
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.42360446570972876,
+       "ci95": [
+        0.3815170585009099,
+        0.4391111445420037
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.16555023923444975,
+       "ci95": [
+        0.10555118013826537,
+        0.18194858698844202
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": -0.014992025518341279,
+       "ci95": [
+        -0.06354791923184086,
+        0.034206092110411104
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.044657097288676284,
+       "ci95": [
+        -0.002760786907189061,
+        0.10077685690099027
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.05964912280701756,
+       "ci95": [
+        0.030918063306895907,
+        0.09560929270082084
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.14673046251993624,
+       "ci95": [
+        0.09783449505302766,
+        0.19710068061390393
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.2063795853269538,
+       "ci95": [
+        0.16901515732874584,
+        0.2521714795606553
+       ],
+       "interval": "basic"
+      }
+     },
+     "js_mean": {
+      "enron|enron_early": {
+       "value": 0.165138327639523,
+       "ci95": [
+        0.09272213049863684,
+        0.16630650371583006
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.20573799704485493,
+       "ci95": [
+        0.14216647932485105,
+        0.20504967534485366
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.2575858232358055,
+       "ci95": [
+        0.18910178586923027,
+        0.2629286387184887
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.2885717248587097,
+       "ci95": [
+        0.22690215093097627,
+        0.2878845842745924
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.3134577811908752,
+       "ci95": [
+        0.2528530276765516,
+        0.31157017409287524
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.06279205831844331,
+       "ci95": [
+        0.01594840710635549,
+        0.05102288274999879
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.04059966940533194,
+       "ci95": [
+        -0.0014109620069689133,
+        0.08878341427344497
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.09244749559628249,
+       "ci95": [
+        0.0496600764768792,
+        0.14340188094994807
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.05184782619095055,
+       "ci95": [
+        0.015879426465053567,
+        0.08580508082724125
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.14294593872641162,
+       "ci95": [
+        0.10247508849213427,
+        0.1761772047651613
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.19479376491736217,
+       "ci95": [
+        0.1572280723498261,
+        0.2255224050376886
+       ],
+       "interval": "basic"
+      }
+     },
+     "per_feature": {
+      "enron|enron_early": {
+       "log_n": {
+        "ks": 0.3110047846889953,
+        "js": 0.14410343411321147
+       },
+       "mean_log_rec": {
+        "ks": 0.21052631578947373,
+        "js": 0.0708086019987865
+       },
+       "multi_rec_share": {
+        "ks": 0.18660287081339716,
+        "js": 0.06493747089260776
+       },
+       "cc_share": {
+        "ks": 0.062200956937799035,
+        "js": 0.028470457470625262
+       },
+       "reply_share": {
+        "ks": 0.23923444976076552,
+        "js": 0.058730666266197114
+       },
+       "forward_share": {
+        "ks": 0.569377990430622,
+        "js": 0.29198768381259144
+       },
+       "offhours_share": {
+        "ks": 0.1722488038277512,
+        "js": 0.034892064793576205
+       },
+       "weekend_share": {
+        "ks": 0.1148325358851674,
+        "js": 0.031123992356504707
+       },
+       "log_median_gap_h": {
+        "ks": 0.7751196172248804,
+        "js": 0.5158033339708297
+       },
+       "burstiness": {
+        "ks": 0.5454545454545454,
+        "js": 0.2762034798818296
+       },
+       "log_distinct_rec": {
+        "ks": 0.09090909090909094,
+        "js": 0.04529301043156911
+       },
+       "rec_diversity": {
+        "ks": 0.5645933014354068,
+        "js": 0.3150026386016201
+       },
+       "external_share": {
+        "ks": 0.21052631578947367,
+        "js": 0.07120378307804907
+       },
+       "own_thread_repeat_share": {
+        "ks": 0.722488038277512,
+        "js": 0.47920642153644477
+       },
+       "hour_entropy": {
+        "ks": 0.13397129186602874,
+        "js": 0.04930787538840259
+       }
+      },
+      "enron|meridian_2001": {
+       "log_n": {
+        "ks": 0.3062200956937799,
+        "js": 0.18892183581762012
+       },
+       "mean_log_rec": {
+        "ks": 0.2679425837320574,
+        "js": 0.26423416490352
+       },
+       "multi_rec_share": {
+        "ks": 0.2583732057416268,
+        "js": 0.2089266003704376
+       },
+       "cc_share": {
+        "ks": 0.2966507177033493,
+        "js": 0.244899645854099
+       },
+       "reply_share": {
+        "ks": 0.23444976076555024,
+        "js": 0.19834975313940273
+       },
+       "forward_share": {
+        "ks": 0.4114832535885168,
+        "js": 0.28484605027806986
+       },
+       "offhours_share": {
+        "ks": 0.3732057416267943,
+        "js": 0.21446528164786527
+       },
+       "weekend_share": {
+        "ks": 0.3732057416267942,
+        "js": 0.14657051129718912
+       },
+       "log_median_gap_h": {
+        "ks": 0.17703349282296643,
+        "js": 0.10924392230995122
+       },
+       "burstiness": {
+        "ks": 0.1291866028708134,
+        "js": 0.09902638980851108
+       },
+       "log_distinct_rec": {
+        "ks": 0.1291866028708133,
+        "js": 0.10444722069134676
+       },
+       "rec_diversity": {
+        "ks": 0.39712918660287083,
+        "js": 0.20430520309812475
+       },
+       "external_share": {
+        "ks": 0.5358851674641149,
+        "js": 0.31178686298726443
+       },
+       "own_thread_repeat_share": {
+        "ks": 0.43062200956937796,
+        "js": 0.27917561452736284
+       },
+       "hour_entropy": {
+        "ks": 0.3636363636363637,
+        "js": 0.22687089894205936
+       }
+      },
+      "enron|gulfstar_2025": {
+       "log_n": {
+        "ks": 0.4162679425837321,
+        "js": 0.2625172718209916
+       },
+       "mean_log_rec": {
+        "ks": 0.33014354066985646,
+        "js": 0.3084929676345973
+       },
+       "multi_rec_share": {
+        "ks": 0.34449760765550236,
+        "js": 0.3132635414257743
+       },
+       "cc_share": {
+        "ks": 0.23923444976076558,
+        "js": 0.23937293929102632
+       },
+       "reply_share": {
+        "ks": 0.2583732057416268,
+        "js": 0.27381456279988226
+       },
+       "forward_share": {
+        "ks": 0.5263157894736842,
+        "js": 0.41504458298190205
+       },
+       "offhours_share": {
+        "ks": 0.39712918660287083,
+        "js": 0.2672319772420375
+       },
+       "weekend_share": {
+        "ks": 0.5311004784688995,
+        "js": 0.25184083349616027
+       },
+       "log_median_gap_h": {
+        "ks": 0.20574162679425834,
+        "js": 0.10030662977136744
+       },
+       "burstiness": {
+        "ks": 0.13397129186602874,
+        "js": 0.09038169411173932
+       },
+       "log_distinct_rec": {
+        "ks": 0.1626794258373206,
+        "js": 0.0796705672826919
+       },
+       "rec_diversity": {
+        "ks": 0.5406698564593302,
+        "js": 0.33847840619608627
+       },
+       "external_share": {
+        "ks": 0.5502392344497609,
+        "js": 0.3536028371180453
+       },
+       "own_thread_repeat_share": {
+        "ks": 0.39234449760765555,
+        "js": 0.22159636490486206
+       },
+       "hour_entropy": {
+        "ks": 0.5502392344497609,
+        "js": 0.34817217245991794
+       }
+      },
+      "enron_early|meridian_2001": {
+       "log_n": {
+        "ks": 0.1722488038277512,
+        "js": 0.09695154394812844
+       },
+       "mean_log_rec": {
+        "ks": 0.3779904306220096,
+        "js": 0.321800148854649
+       },
+       "multi_rec_share": {
+        "ks": 0.4210526315789474,
+        "js": 0.33376401171403425
+       },
+       "cc_share": {
+        "ks": 0.3110047846889953,
+        "js": 0.2608614804391949
+       },
+       "reply_share": {
+        "ks": 0.33971291866028713,
+        "js": 0.2495276073372126
+       },
+       "forward_share": {
+        "ks": 0.4449760765550239,
+        "js": 0.19347645900225954
+       },
+       "offhours_share": {
+        "ks": 0.22009569377990432,
+        "js": 0.16251036852397738
+       },
+       "weekend_share": {
+        "ks": 0.2727272727272727,
+        "js": 0.159537633070331
+       },
+       "log_median_gap_h": {
+        "ks": 0.8277511961722488,
+        "js": 0.641615421525769
+       },
+       "burstiness": {
+        "ks": 0.6555023923444976,
+        "js": 0.44009722917925576
+       },
+       "log_distinct_rec": {
+        "ks": 0.18660287081339721,
+        "js": 0.14869204139249034
+       },
+       "rec_diversity": {
+        "ks": 0.2583732057416268,
+        "js": 0.14178320591085405
+       },
+       "external_share": {
+        "ks": 0.39712918660287083,
+        "js": 0.2491445744714939
+       },
+       "own_thread_repeat_share": {
+        "ks": 0.8755980861244019,
+        "js": 0.7693200301934047
+       },
+       "hour_entropy": {
+        "ks": 0.2870813397129187,
+        "js": 0.15949411731759078
+       }
+      },
+      "enron_early|gulfstar_2025": {
+       "log_n": {
+        "ks": 0.15789473684210525,
+        "js": 0.0959247872628647
+       },
+       "mean_log_rec": {
+        "ks": 0.4401913875598086,
+        "js": 0.3576723924641514
+       },
+       "multi_rec_share": {
+        "ks": 0.48803827751196166,
+        "js": 0.43596950725838757
+       },
+       "cc_share": {
+        "ks": 0.2727272727272727,
+        "js": 0.24111186657889358
+       },
+       "reply_share": {
+        "ks": 0.4736842105263158,
+        "js": 0.37005491935108614
+       },
+       "forward_share": {
+        "ks": 0.4736842105263158,
+        "js": 0.2523122258143756
+       },
+       "offhours_share": {
+        "ks": 0.26315789473684215,
+        "js": 0.22816823523589289
+       },
+       "weekend_share": {
+        "ks": 0.430622009569378,
+        "js": 0.2578537765420157
+       },
+       "log_median_gap_h": {
+        "ks": 0.7559808612440191,
+        "js": 0.5113617765025122
+       },
+       "burstiness": {
+        "ks": 0.5885167464114832,
+        "js": 0.39058636407343394
+       },
+       "log_distinct_rec": {
+        "ks": 0.1435406698564593,
+        "js": 0.13065083144144202
+       },
+       "rec_diversity": {
+        "ks": 0.11004784688995216,
+        "js": 0.10595385885105199
+       },
+       "external_share": {
+        "ks": 0.4258373205741627,
+        "js": 0.320675324868523
+       },
+       "own_thread_repeat_share": {
+        "ks": 0.861244019138756,
+        "js": 0.7538925756671856
+       },
+       "hour_entropy": {
+        "ks": 0.4688995215311005,
+        "js": 0.24967827595131148
+       }
+      },
+      "meridian_2001|gulfstar_2025": {
+       "log_n": {
+        "ks": 0.2535885167464115,
+        "js": 0.10999496300490999
+       },
+       "mean_log_rec": {
+        "ks": 0.08612440191387562,
+        "js": 0.047583116977879786
+       },
+       "multi_rec_share": {
+        "ks": 0.13875598086124402,
+        "js": 0.0456669067475621
+       },
+       "cc_share": {
+        "ks": 0.28708133971291866,
+        "js": 0.09046505625910649
+       },
+       "reply_share": {
+        "ks": 0.19138755980861244,
+        "js": 0.04949147688306221
+       },
+       "forward_share": {
+        "ks": 0.16746411483253593,
+        "js": 0.05363662837990234
+       },
+       "offhours_share": {
+        "ks": 0.07655502392344499,
+        "js": 0.03178149028002926
+       },
+       "weekend_share": {
+        "ks": 0.16746411483253593,
+        "js": 0.02666378305323391
+       },
+       "log_median_gap_h": {
+        "ks": 0.1291866028708134,
+        "js": 0.051442019403958344
+       },
+       "burstiness": {
+        "ks": 0.12918660287081343,
+        "js": 0.04135615796609579
+       },
+       "log_distinct_rec": {
+        "ks": 0.19138755980861244,
+        "js": 0.08877719023656278
+       },
+       "rec_diversity": {
+        "ks": 0.24401913875598086,
+        "js": 0.15416947184412885
+       },
+       "external_share": {
+        "ks": 0.0861244019138756,
+        "js": 0.03382572831850139
+       },
+       "own_thread_repeat_share": {
+        "ks": 0.11483253588516751,
+        "js": 0.03504359554778795
+       },
+       "hour_entropy": {
+        "ks": 0.2200956937799043,
+        "js": 0.08198328987392839
+       }
+      }
+     },
+     "group_contribution": {
+      "enron|enron_early": {
+       "energy": {
+        "era": 0.0807557880073193,
+        "event_schedule": 1.4181181900316704,
+        "organizational_structure": 0.5338245461558726,
+        "generic": 1.3394678777382611
+       },
+       "share": {
+        "era": 0.023947747050983414,
+        "event_schedule": 0.4205362431755212,
+        "organizational_structure": 0.15830314478249147,
+        "generic": 0.3972128649910039
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "organizational_structure",
+        "era"
+       ]
+      },
+      "enron|meridian_2001": {
+       "energy": {
+        "era": 0.470299061367335,
+        "event_schedule": 0.3125959696347287,
+        "organizational_structure": 0.9169136740331632,
+        "generic": 0.5340570786663621
+       },
+       "share": {
+        "era": 0.21053147633070152,
+        "event_schedule": 0.13993498262762544,
+        "organizational_structure": 0.4104605033673094,
+        "generic": 0.23907303767436378
+       },
+       "rank": [
+        "organizational_structure",
+        "generic",
+        "era",
+        "event_schedule"
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "energy": {
+        "era": 0.7837285062678232,
+        "event_schedule": 0.518650679136964,
+        "organizational_structure": 1.04329368314151,
+        "generic": 0.7328170424816973
+       },
+       "share": {
+        "era": 0.2545821259508738,
+        "event_schedule": 0.1684756793514298,
+        "organizational_structure": 0.33889787307866304,
+        "generic": 0.23804432161903336
+       },
+       "rank": [
+        "organizational_structure",
+        "era",
+        "generic",
+        "event_schedule"
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "energy": {
+        "era": 0.3184261885604034,
+        "event_schedule": 2.070772007179164,
+        "organizational_structure": 0.5283022315053412,
+        "generic": 1.4148375701897868
+       },
+       "share": {
+        "era": 0.07349984898430198,
+        "event_schedule": 0.47798025186523513,
+        "organizational_structure": 0.1219439092282653,
+        "generic": 0.3265759899221976
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "organizational_structure",
+        "era"
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "energy": {
+        "era": 0.5650084217926845,
+        "event_schedule": 2.070715493962094,
+        "organizational_structure": 0.5018957992939457,
+        "generic": 1.2691320280213076
+       },
+       "share": {
+        "era": 0.12821426182702605,
+        "event_schedule": 0.469896108220405,
+        "organizational_structure": 0.1138924606050742,
+        "generic": 0.28799716934749475
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "era",
+        "organizational_structure"
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "energy": {
+        "era": 0.04802606216067007,
+        "event_schedule": 0.05920075594643559,
+        "organizational_structure": 0.07927774772728635,
+        "generic": 0.06724827311699522
+       },
+       "share": {
+        "era": 0.18926315212524844,
+        "event_schedule": 0.23330086154337368,
+        "organizational_structure": 0.3124211262222529,
+        "generic": 0.265014860109125
+       },
+       "rank": [
+        "organizational_structure",
+        "generic",
+        "event_schedule",
+        "era"
+       ]
+      }
+     }
+    },
+    "text": {
+     "energy": {
+      "enron|enron_early": {
+       "value": 0.3805172768517844,
+       "ci95": [
+        0.25758288437701526,
+        0.550106293303919
+       ]
+      },
+      "enron|meridian_2001": {
+       "value": 2.6136271826378183,
+       "ci95": [
+        2.421122731855394,
+        2.8422431639927095
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "value": 2.2774083276310275,
+       "ci95": [
+        2.099279105305178,
+        2.4894238622376497
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "value": 2.122416897123465,
+       "ci95": [
+        1.886490219314957,
+        2.3737297302744307
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 1.704855175030402,
+       "ci95": [
+        1.5312429424004177,
+        1.9153826792007045
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.17137401192628632,
+       "ci95": [
+        0.07237674964361002,
+        0.30217953132889885
+       ]
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 2.233109905786034,
+       "ci95": [
+        2.0092037054363123,
+        2.432529737803881
+       ]
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 1.8968910507792431,
+       "ci95": [
+        1.7031134250043902,
+        2.0747342282538312
+       ]
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": -0.33621885500679083,
+       "ci95": [
+        -0.4853975112260742,
+        -0.19672962139166694
+       ]
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 2.442253170711532,
+       "ci95": [
+        2.2442567522673516,
+        2.6701560349176057
+       ]
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 2.106034315704741,
+       "ci95": [
+        1.8966649691584887,
+        2.337016743806852
+       ]
+      }
+     },
+     "ks_mean": {
+      "enron|enron_early": {
+       "value": 0.15598086124401916,
+       "ci95": [
+        0.1058751299726752,
+        0.15931663680074257
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.5272727272727274,
+       "ci95": [
+        0.5024624123781583,
+        0.5369590509212172
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.5253588516746411,
+       "ci95": [
+        0.49804883614579354,
+        0.5337701241696965
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.5090909090909091,
+       "ci95": [
+        0.4766424588483412,
+        0.5275536047340071
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.48516746411483264,
+       "ci95": [
+        0.45364879062253527,
+        0.49448790140827137
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.20478468899521532,
+       "ci95": [
+        0.15017652682263444,
+        0.22324500702122366
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.3712918660287083,
+       "ci95": [
+        0.35311328760547156,
+        0.4216558647034325
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.36937799043062197,
+       "ci95": [
+        0.3525759203548067,
+        0.41543068711257747
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": -0.001913875598086312,
+       "ci95": [
+        -0.0226907779146069,
+        0.012831977661100537
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.32248803827751216,
+       "ci95": [
+        0.2930945360634849,
+        0.37139957388296857
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.32057416267942584,
+       "ci95": [
+        0.29113477129737064,
+        0.36557645204415334
+       ],
+       "interval": "basic"
+      }
+     },
+     "js_mean": {
+      "enron|enron_early": {
+       "value": 0.0643969455964298,
+       "ci95": [
+        0.021082268128971307,
+        0.05251521840001537
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.4271182533517472,
+       "ci95": [
+        0.384235188705724,
+        0.4250443695977947
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.43339626401296605,
+       "ci95": [
+        0.38769954996788925,
+        0.4322473355768404
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.3778992719883359,
+       "ci95": [
+        0.32571716574965837,
+        0.3779621551188261
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.3783254946085694,
+       "ci95": [
+        0.3300820017286394,
+        0.37518068445986524
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.07617933790455071,
+       "ci95": [
+        0.03193021886270997,
+        0.07230898524662474
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.3627213077553174,
+       "ci95": [
+        0.3428576633820949,
+        0.39169302277739615
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.3689993184165362,
+       "ci95": [
+        0.34696853922114607,
+        0.3992466936719895
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.006278010661218858,
+       "ci95": [
+        -0.016219219864334455,
+        0.029758627923656862
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.35093891544719646,
+       "ci95": [
+        0.3240794332088786,
+        0.3795335288187328
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.3572169261084153,
+       "ci95": [
+        0.33219677128508146,
+        0.38529447975770803
+       ],
+       "interval": "basic"
+      }
+     },
+     "per_feature": {
+      "enron|enron_early": {
+       "log_word_count": {
+        "ks": 0.11961722488038279,
+        "js": 0.059390862337079
+       },
+       "questions_per_100words": {
+        "ks": 0.11483253588516751,
+        "js": 0.055942330097153284
+       },
+       "has_greeting": {
+        "ks": 0.019138755980861344,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.05741626794258381,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.11004784688995217,
+        "js": 0.0567969997458382
+       },
+       "log_words": {
+        "ks": 0.11961722488038279,
+        "js": 0.059390862337079
+       },
+       "log_lines": {
+        "ks": 0.354066985645933,
+        "js": 0.1404915023967576
+       },
+       "blank_line_share": {
+        "ks": 0.09090909090909094,
+        "js": 0.028975596426343203
+       },
+       "mean_line_chars": {
+        "ks": 0.37799043062200954,
+        "js": 0.17598415536841683
+       },
+       "quoted_line_share": {
+        "ks": 0.12440191387559807,
+        "js": 0.026494932787870948
+       },
+       "upper_letter_share": {
+        "ks": 0.1435406698564594,
+        "js": 0.0589127966106256
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.3827751196172249,
+        "js": 0.1295952761978575
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.11961722488038273,
+        "js": 0.04784438484007947
+       },
+       "period_per_word": {
+        "ks": 0.09569377990430628,
+        "js": 0.05883374500625625
+       },
+       "mean_word_chars": {
+        "ks": 0.11004784688995216,
+        "js": 0.06730073979509016
+       }
+      },
+      "enron|meridian_2001": {
+       "log_word_count": {
+        "ks": 0.2679425837320575,
+        "js": 0.31559814106621653
+       },
+       "questions_per_100words": {
+        "ks": 0.8660287081339713,
+        "js": 0.7329133499538419
+       },
+       "has_greeting": {
+        "ks": 0.0430622009569378,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.23444976076555024,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.19138755980861244,
+        "js": 0.10468054887049758
+       },
+       "log_words": {
+        "ks": 0.2679425837320575,
+        "js": 0.31559814106621653
+       },
+       "log_lines": {
+        "ks": 0.29186602870813394,
+        "js": 0.23770165155852555
+       },
+       "blank_line_share": {
+        "ks": 0.2535885167464115,
+        "js": 0.13321611142867926
+       },
+       "mean_line_chars": {
+        "ks": 0.8660287081339714,
+        "js": 0.7384916375382294
+       },
+       "quoted_line_share": {
+        "ks": 0.8755980861244019,
+        "js": 0.732252565805062
+       },
+       "upper_letter_share": {
+        "ks": 0.44976076555023925,
+        "js": 0.34028474072181586
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.7942583732057417,
+        "js": 0.6107381265780851
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.8373205741626795,
+        "js": 0.7131989927100988
+       },
+       "period_per_word": {
+        "ks": 0.7320574162679426,
+        "js": 0.565876766824073
+       },
+       "mean_word_chars": {
+        "ks": 0.937799043062201,
+        "js": 0.8662230261548665
+       }
+      },
+      "enron|gulfstar_2025": {
+       "log_word_count": {
+        "ks": 0.2583732057416268,
+        "js": 0.28472917948718995
+       },
+       "questions_per_100words": {
+        "ks": 0.8899521531100478,
+        "js": 0.807587683228063
+       },
+       "has_greeting": {
+        "ks": 0.062200956937799146,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.1578947368421052,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.18181818181818188,
+        "js": 0.16664005883323607
+       },
+       "log_words": {
+        "ks": 0.2583732057416268,
+        "js": 0.28472917948718995
+       },
+       "log_lines": {
+        "ks": 0.37799043062200954,
+        "js": 0.26419092679904116
+       },
+       "blank_line_share": {
+        "ks": 0.215311004784689,
+        "js": 0.17086650113116547
+       },
+       "mean_line_chars": {
+        "ks": 0.8995215311004784,
+        "js": 0.777098379477133
+       },
+       "quoted_line_share": {
+        "ks": 0.8708133971291866,
+        "js": 0.7383735530340193
+       },
+       "upper_letter_share": {
+        "ks": 0.48803827751196177,
+        "js": 0.3528384722286614
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.7559808612440192,
+        "js": 0.5957555017354627
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.894736842105263,
+        "js": 0.7881091167376779
+       },
+       "period_per_word": {
+        "ks": 0.6698564593301435,
+        "js": 0.47567873152787243
+       },
+       "mean_word_chars": {
+        "ks": 0.8995215311004784,
+        "js": 0.7943466764877782
+       }
+      },
+      "enron_early|meridian_2001": {
+       "log_word_count": {
+        "ks": 0.3540669856459331,
+        "js": 0.3267924335695527
+       },
+       "questions_per_100words": {
+        "ks": 0.7942583732057417,
+        "js": 0.6367910234973768
+       },
+       "has_greeting": {
+        "ks": 0.023923444976076458,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.29186602870813405,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.2535885167464115,
+        "js": 0.13501440860581404
+       },
+       "log_words": {
+        "ks": 0.3540669856459331,
+        "js": 0.3267924335695527
+       },
+       "log_lines": {
+        "ks": 0.29665071770334933,
+        "js": 0.24507509373269845
+       },
+       "blank_line_share": {
+        "ks": 0.3157894736842105,
+        "js": 0.18362309001461252
+       },
+       "mean_line_chars": {
+        "ks": 0.6315789473684211,
+        "js": 0.4270811994430069
+       },
+       "quoted_line_share": {
+        "ks": 0.9234449760765551,
+        "js": 0.8256653195391401
+       },
+       "upper_letter_share": {
+        "ks": 0.4976076555023924,
+        "js": 0.445556016747141
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.5837320574162679,
+        "js": 0.34751974389049833
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.7799043062200957,
+        "js": 0.5876315354873265
+       },
+       "period_per_word": {
+        "ks": 0.7081339712918661,
+        "js": 0.5130240608132117
+       },
+       "mean_word_chars": {
+        "ks": 0.8277511961722488,
+        "js": 0.667922720915106
+       }
+      },
+      "enron_early|gulfstar_2025": {
+       "log_word_count": {
+        "ks": 0.26315789473684215,
+        "js": 0.266864319944761
+       },
+       "questions_per_100words": {
+        "ks": 0.8373205741626795,
+        "js": 0.6978790892171297
+       },
+       "has_greeting": {
+        "ks": 0.0430622009569378,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.215311004784689,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.215311004784689,
+        "js": 0.1763846405603267
+       },
+       "log_words": {
+        "ks": 0.26315789473684215,
+        "js": 0.266864319944761
+       },
+       "log_lines": {
+        "ks": 0.2679425837320575,
+        "js": 0.24062884369274273
+       },
+       "blank_line_share": {
+        "ks": 0.2870813397129186,
+        "js": 0.21682777408955856
+       },
+       "mean_line_chars": {
+        "ks": 0.7081339712918661,
+        "js": 0.5198805202502093
+       },
+       "quoted_line_share": {
+        "ks": 0.9186602870813397,
+        "js": 0.802960835309056
+       },
+       "upper_letter_share": {
+        "ks": 0.5406698564593302,
+        "js": 0.44297479618448204
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.4162679425837321,
+        "js": 0.3180791012874054
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.8181818181818182,
+        "js": 0.6484828473398143
+       },
+       "period_per_word": {
+        "ks": 0.6698564593301436,
+        "js": 0.45385263322884956
+       },
+       "mean_word_chars": {
+        "ks": 0.8133971291866029,
+        "js": 0.6232026980794441
+       }
+      },
+      "meridian_2001|gulfstar_2025": {
+       "log_word_count": {
+        "ks": 0.1339712918660287,
+        "js": 0.0923498594581352
+       },
+       "questions_per_100words": {
+        "ks": 0.19617224880382778,
+        "js": 0.04782015906189977
+       },
+       "has_greeting": {
+        "ks": 0.019138755980861344,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.07655502392344504,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.23444976076555024,
+        "js": 0.07679759448509202
+       },
+       "log_words": {
+        "ks": 0.1339712918660287,
+        "js": 0.0923498594581352
+       },
+       "log_lines": {
+        "ks": 0.17703349282296652,
+        "js": 0.061830502141175615
+       },
+       "blank_line_share": {
+        "ks": 0.2679425837320574,
+        "js": 0.06968643400392116
+       },
+       "mean_line_chars": {
+        "ks": 0.2009569377990431,
+        "js": 0.04976885114468108
+       },
+       "quoted_line_share": {
+        "ks": 0.24880382775119625,
+        "js": 0.09184215534064916
+       },
+       "upper_letter_share": {
+        "ks": 0.1578947368421053,
+        "js": 0.06315164621225583
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.43540669856459335,
+        "js": 0.23584039244011765
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.21531100478468895,
+        "js": 0.07016944381577572
+       },
+       "period_per_word": {
+        "ks": 0.1626794258373206,
+        "js": 0.04383495019304341
+       },
+       "mean_word_chars": {
+        "ks": 0.41148325358851673,
+        "js": 0.14724822081337868
+       }
+      }
+     },
+     "group_contribution": {
+      "enron|enron_early": {
+       "token_js": {
+        "era": 0.16405196561662228,
+        "industry": 0.05379177383940644,
+        "event_schedule": 0.057618522175503145,
+        "organizational_structure": 0.0433128883912441,
+        "generic": 0.13075353720047314
+       },
+       "rank": [
+        "era",
+        "generic",
+        "event_schedule",
+        "industry",
+        "organizational_structure"
+       ]
+      },
+      "enron|meridian_2001": {
+       "token_js": {
+        "era": 0.2940183953084372,
+        "industry": 0.3020403142852062,
+        "event_schedule": 0.552664740356931,
+        "organizational_structure": 0.4616731845067497,
+        "generic": 0.49805782634145984
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "organizational_structure",
+        "industry",
+        "era"
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "token_js": {
+        "era": 0.29758556477517617,
+        "industry": 0.6470520767739346,
+        "event_schedule": 0.5624530992980724,
+        "organizational_structure": 0.647669065422716,
+        "generic": 0.5042742825747859
+       },
+       "rank": [
+        "organizational_structure",
+        "industry",
+        "event_schedule",
+        "generic",
+        "era"
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "token_js": {
+        "era": 0.366862378743123,
+        "industry": 0.23192180412309973,
+        "event_schedule": 0.5907553875241629,
+        "organizational_structure": 0.4713455521617127,
+        "generic": 0.49312887767330377
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "organizational_structure",
+        "era",
+        "industry"
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "token_js": {
+        "era": 0.3722292553627752,
+        "industry": 0.6713936160841365,
+        "event_schedule": 0.5716851732301282,
+        "organizational_structure": 0.6447975019746877,
+        "generic": 0.4951874086491055
+       },
+       "rank": [
+        "industry",
+        "organizational_structure",
+        "event_schedule",
+        "generic",
+        "era"
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "token_js": {
+        "era": 0.03284892904505707,
+        "industry": 0.9999999994311808,
+        "event_schedule": 0.7759776786850964,
+        "organizational_structure": 0.68130694415737,
+        "generic": 0.08156570959495521
+       },
+       "rank": [
+        "industry",
+        "event_schedule",
+        "organizational_structure",
+        "generic",
+        "era"
+       ]
+      }
+     }
+    }
+   },
+   "scores": {}
+  },
+  "group": {
+   "n_per_corpus": 400,
+   "clusters": {
+    "enron": 232,
+    "enron_early": 210,
+    "meridian_2001": 40,
+    "gulfstar_2025": 40
+   },
+   "sides": {
+    "structure": {
+     "energy": {
+      "enron|enron_early": {
+       "value": 0.41509711187656606,
+       "ci95": [
+        0.30954727993802017,
+        0.6096166567315497
+       ]
+      },
+      "enron|meridian_2001": {
+       "value": 1.2027595809606906,
+       "ci95": [
+        1.0128683191738181,
+        1.436211158906221
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "value": 1.2717494519288093,
+       "ci95": [
+        1.0679296260693911,
+        1.5103672897984362
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "value": 2.2795398340001887,
+       "ci95": [
+        2.0529178510146404,
+        2.6630889224974807
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 2.4234546335575957,
+       "ci95": [
+        2.1984212832454375,
+        2.8000390563469644
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.011467734761410942,
+       "ci95": [
+        -0.007235192156110737,
+        0.039324718949316696
+       ]
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.7876624690841245,
+       "ci95": [
+        0.45618718232006106,
+        1.0762118629148496
+       ]
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.8566523400522432,
+       "ci95": [
+        0.5163030635379806,
+        1.1549068091403032
+       ]
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.0689898709681187,
+       "ci95": [
+        -0.04395905172486716,
+        0.187312447674711
+       ]
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 1.1912918461992796,
+       "ci95": [
+        0.9943678336611466,
+        1.4274760343117128
+       ]
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 1.2602817171673983,
+       "ci95": [
+        1.058141892513805,
+        1.4987410853739638
+       ]
+      }
+     },
+     "ks_mean": {
+      "enron|enron_early": {
+       "value": 0.2425,
+       "ci95": [
+        0.18632243579952174,
+        0.26741390054374725
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.37475,
+       "ci95": [
+        0.33578347666191477,
+        0.4039511062496748
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.38725,
+       "ci95": [
+        0.34915758436062694,
+        0.41488394219320307
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.5237500000000002,
+       "ci95": [
+        0.4631490231850731,
+        0.5640987766183478
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.5282500000000001,
+       "ci95": [
+        0.46919441989639354,
+        0.5618531865297977
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.051750000000000004,
+       "ci95": [
+        0.01267743894256576,
+        0.058296135507639894
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.13225000000000003,
+       "ci95": [
+        0.08220570103557973,
+        0.20511909606291115
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.14475,
+       "ci95": [
+        0.09557099775827257,
+        0.2146195705384067
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.012499999999999956,
+       "ci95": [
+        -0.007319098927225896,
+        0.030661958466998995
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.323,
+       "ci95": [
+        0.2892677654688897,
+        0.3779380843267505
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.33549999999999996,
+       "ci95": [
+        0.3061320870286868,
+        0.38172455980825554
+       ],
+       "interval": "basic"
+      }
+     },
+     "js_mean": {
+      "enron|enron_early": {
+       "value": 0.0930183936905489,
+       "ci95": [
+        0.05790190426609093,
+        0.10551700281670821
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.24540770926725536,
+       "ci95": [
+        0.20667152746401218,
+        0.2662502482087512
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.25360286648653674,
+       "ci95": [
+        0.2157721494140733,
+        0.2729898456361579
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.4106681470225957,
+       "ci95": [
+        0.36444200485868244,
+        0.4357264787284633
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.42175955672538956,
+       "ci95": [
+        0.376464825177133,
+        0.44552663581981955
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.008330476597631874,
+       "ci95": [
+        -0.0038077604474161114,
+        0.006203949127776337
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.15238931557670646,
+       "ci95": [
+        0.10794172388312342,
+        0.20190091168469945
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.16058447279598784,
+       "ci95": [
+        0.11566754765867682,
+        0.21036426110077916
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": 0.00819515721928138,
+       "ci95": [
+        -0.007254148716826798,
+        0.024083189408843846
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.2370772326696235,
+       "ci95": [
+        0.2045120780987238,
+        0.2650311309014308
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.24527238988890487,
+       "ci95": [
+        0.21421904267137065,
+        0.27097132668880247
+       ],
+       "interval": "basic"
+      }
+     },
+     "per_feature": {
+      "enron|enron_early": {
+       "log_size": {
+        "ks": 0.16749999999999998,
+        "js": 0.038191748567350345
+       },
+       "n_senders": {
+        "ks": 0.305,
+        "js": 0.07988979257705517
+       },
+       "log_participants": {
+        "ks": 0.20499999999999996,
+        "js": 0.051804885472989975
+       },
+       "log_span_h": {
+        "ks": 0.37,
+        "js": 0.09427397342277662
+       },
+       "log_median_gap_h": {
+        "ks": 0.605,
+        "js": 0.308803496463137
+       },
+       "burstiness": {
+        "ks": 0.3,
+        "js": 0.19190036854816475
+       },
+       "mean_log_rec": {
+        "ks": 0.16999999999999998,
+        "js": 0.07663433392806483
+       },
+       "cc_share": {
+        "ks": 0.08750000000000002,
+        "js": 0.03448901650978023
+       },
+       "reply_share": {
+        "ks": 0.1225,
+        "js": 0.03128494351738022
+       },
+       "offhours_share": {
+        "ks": 0.09250000000000003,
+        "js": 0.0229113778987899
+       }
+      },
+      "enron|meridian_2001": {
+       "log_size": {
+        "ks": 0.3125,
+        "js": 0.13422310922346942
+       },
+       "n_senders": {
+        "ks": 0.41,
+        "js": 0.27121320796664844
+       },
+       "log_participants": {
+        "ks": 0.3325,
+        "js": 0.21940194992946715
+       },
+       "log_span_h": {
+        "ks": 0.2675,
+        "js": 0.3023046067070828
+       },
+       "log_median_gap_h": {
+        "ks": 0.45999999999999996,
+        "js": 0.30776233709497425
+       },
+       "burstiness": {
+        "ks": 0.5525,
+        "js": 0.29882450045125597
+       },
+       "mean_log_rec": {
+        "ks": 0.36749999999999994,
+        "js": 0.22640395508749794
+       },
+       "cc_share": {
+        "ks": 0.1975,
+        "js": 0.06027309575497101
+       },
+       "reply_share": {
+        "ks": 0.7275,
+        "js": 0.5745558306843344
+       },
+       "offhours_share": {
+        "ks": 0.12,
+        "js": 0.05911449977285201
+       }
+      },
+      "enron|gulfstar_2025": {
+       "log_size": {
+        "ks": 0.33999999999999997,
+        "js": 0.15399456029400535
+       },
+       "n_senders": {
+        "ks": 0.41,
+        "js": 0.2817543630676617
+       },
+       "log_participants": {
+        "ks": 0.345,
+        "js": 0.21354784259081816
+       },
+       "log_span_h": {
+        "ks": 0.31,
+        "js": 0.2857352380416104
+       },
+       "log_median_gap_h": {
+        "ks": 0.4675,
+        "js": 0.33506484303073114
+       },
+       "burstiness": {
+        "ks": 0.595,
+        "js": 0.3418534583631637
+       },
+       "mean_log_rec": {
+        "ks": 0.38749999999999996,
+        "js": 0.22185792770859367
+       },
+       "cc_share": {
+        "ks": 0.1825,
+        "js": 0.06160801990531576
+       },
+       "reply_share": {
+        "ks": 0.7275,
+        "js": 0.5817859023547565
+       },
+       "offhours_share": {
+        "ks": 0.10749999999999993,
+        "js": 0.05882650950871107
+       }
+      },
+      "enron_early|meridian_2001": {
+       "log_size": {
+        "ks": 0.47000000000000003,
+        "js": 0.2513086415836314
+       },
+       "n_senders": {
+        "ks": 0.715,
+        "js": 0.509769527162673
+       },
+       "log_participants": {
+        "ks": 0.2300000000000001,
+        "js": 0.1275118757860147
+       },
+       "log_span_h": {
+        "ks": 0.5725,
+        "js": 0.4535068066159556
+       },
+       "log_median_gap_h": {
+        "ks": 0.9675,
+        "js": 0.9009942837553594
+       },
+       "burstiness": {
+        "ks": 0.8425,
+        "js": 0.7628683272861528
+       },
+       "mean_log_rec": {
+        "ks": 0.2975,
+        "js": 0.18369584748968848
+       },
+       "cc_share": {
+        "ks": 0.22250000000000003,
+        "js": 0.11570671864890024
+       },
+       "reply_share": {
+        "ks": 0.7475,
+        "js": 0.6830953261603656
+       },
+       "offhours_share": {
+        "ks": 0.1725,
+        "js": 0.11822411573721522
+       }
+      },
+      "enron_early|gulfstar_2025": {
+       "log_size": {
+        "ks": 0.4975,
+        "js": 0.2791158277801209
+       },
+       "n_senders": {
+        "ks": 0.715,
+        "js": 0.5110360576093665
+       },
+       "log_participants": {
+        "ks": 0.21499999999999997,
+        "js": 0.10584908479283962
+       },
+       "log_span_h": {
+        "ks": 0.5725,
+        "js": 0.451638170886553
+       },
+       "log_median_gap_h": {
+        "ks": 0.9725,
+        "js": 0.9202079338982825
+       },
+       "burstiness": {
+        "ks": 0.8875000000000001,
+        "js": 0.8238289792821751
+       },
+       "mean_log_rec": {
+        "ks": 0.2899999999999999,
+        "js": 0.180964113358691
+       },
+       "cc_share": {
+        "ks": 0.2250000000000001,
+        "js": 0.13024344005081856
+       },
+       "reply_share": {
+        "ks": 0.7475,
+        "js": 0.6948737776623436
+       },
+       "offhours_share": {
+        "ks": 0.15999999999999992,
+        "js": 0.1198381819327051
+       }
+      },
+      "meridian_2001|gulfstar_2025": {
+       "log_size": {
+        "ks": 0.02749999999999997,
+        "js": 0.0034194994796738418
+       },
+       "n_senders": {
+        "ks": 0.030000000000000027,
+        "js": 0.0011382249460361888
+       },
+       "log_participants": {
+        "ks": 0.034999999999999976,
+        "js": 0.010972606241334847
+       },
+       "log_span_h": {
+        "ks": 0.08250000000000002,
+        "js": 0.01948655254020678
+       },
+       "log_median_gap_h": {
+        "ks": 0.09499999999999997,
+        "js": 0.016499739044363193
+       },
+       "burstiness": {
+        "ks": 0.07000000000000006,
+        "js": 0.014062120538548281
+       },
+       "mean_log_rec": {
+        "ks": 0.06,
+        "js": 0.011353439078135907
+       },
+       "cc_share": {
+        "ks": 0.03500000000000003,
+        "js": 0.0019891969470918077
+       },
+       "reply_share": {
+        "ks": 0.025000000000000022,
+        "js": 0.0006738394152760625
+       },
+       "offhours_share": {
+        "ks": 0.057499999999999996,
+        "js": 0.0037095477456518438
+       }
+      }
+     },
+     "group_contribution": {
+      "enron|enron_early": {
+       "energy": {
+        "era": 0.011970514878601124,
+        "event_schedule": 0.2905612412644416,
+        "organizational_structure": 0.23953004120168764,
+        "generic": 0.336382963231566
+       },
+       "share": {
+        "era": 0.013626940948168405,
+        "event_schedule": 0.33076780044065757,
+        "organizational_structure": 0.2726751321785401,
+        "generic": 0.3829301264326339
+       },
+       "rank": [
+        "generic",
+        "event_schedule",
+        "organizational_structure",
+        "era"
+       ]
+      },
+      "enron|meridian_2001": {
+       "energy": {
+        "era": 0.03858274821101115,
+        "event_schedule": 0.40194071837589307,
+        "organizational_structure": 0.7728446214945135,
+        "generic": 1.1301844138720036
+       },
+       "share": {
+        "era": 0.01646335986876815,
+        "event_schedule": 0.17150915886922244,
+        "organizational_structure": 0.329774827254915,
+        "generic": 0.4822526540070944
+       },
+       "rank": [
+        "generic",
+        "organizational_structure",
+        "event_schedule",
+        "era"
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "energy": {
+        "era": 0.02885750379563312,
+        "event_schedule": 0.47540548616425327,
+        "organizational_structure": 0.786767705166503,
+        "generic": 1.2283663118847292
+       },
+       "share": {
+        "era": 0.011454131173184239,
+        "event_schedule": 0.18869812294023863,
+        "organizational_structure": 0.3122841310746349,
+        "generic": 0.48756361481194227
+       },
+       "rank": [
+        "generic",
+        "organizational_structure",
+        "event_schedule",
+        "era"
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "energy": {
+        "era": 0.08193280802578451,
+        "event_schedule": 1.2778335231701377,
+        "organizational_structure": 1.1031104867301627,
+        "generic": 2.2675112139508324
+       },
+       "share": {
+        "era": 0.017320525815992166,
+        "event_schedule": 0.27013291817904433,
+        "organizational_structure": 0.23319661712666562,
+        "generic": 0.479349938878298
+       },
+       "rank": [
+        "generic",
+        "event_schedule",
+        "organizational_structure",
+        "era"
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "energy": {
+        "era": 0.08287584136070181,
+        "event_schedule": 1.4230415960470282,
+        "organizational_structure": 1.0883048554847405,
+        "generic": 2.458140179949357
+       },
+       "share": {
+        "era": 0.01640338392310285,
+        "event_schedule": 0.28165865052168415,
+        "organizational_structure": 0.21540514191821164,
+        "generic": 0.48653282363700134
+       },
+       "rank": [
+        "generic",
+        "event_schedule",
+        "organizational_structure",
+        "era"
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "energy": {
+        "era": 0.0037497386281925005,
+        "event_schedule": 0.00332396158398085,
+        "organizational_structure": 0.0001745762179949928,
+        "generic": 0.01179341887459473
+       },
+       "share": {
+        "era": 0.1969225201946459,
+        "event_schedule": 0.17456227141442585,
+        "organizational_structure": 0.009168102692585594,
+        "generic": 0.6193471056983426
+       },
+       "rank": [
+        "generic",
+        "era",
+        "event_schedule",
+        "organizational_structure"
+       ]
+      }
+     }
+    },
+    "text": {
+     "energy": {
+      "enron|enron_early": {
+       "value": 0.27449860667223724,
+       "ci95": [
+        0.16829580726840884,
+        0.5605488368200104
+       ]
+      },
+      "enron|meridian_2001": {
+       "value": 3.322341773662979,
+       "ci95": [
+        3.0938170475458615,
+        3.559211616757146
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "value": 3.318205682035768,
+       "ci95": [
+        3.100554825305382,
+        3.5411738742828947
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "value": 2.8264362767752473,
+       "ci95": [
+        2.6189606068759375,
+        3.1124802491530663
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 2.8399664437141867,
+       "ci95": [
+        2.6427993187196965,
+        3.115729860006996
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": -0.003381032934183459,
+       "ci95": [
+        -0.011240648179028655,
+        0.016416661239446725
+       ]
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 3.0478431669907415,
+       "ci95": [
+        2.746241872253272,
+        3.2447209234206733
+       ]
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 3.043707075363531,
+       "ci95": [
+        2.754247906853289,
+        3.230337334864464
+       ]
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": -0.004136091627210625,
+       "ci95": [
+        -0.12270918714678156,
+        0.11252256883283963
+       ]
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 3.3257228065971622,
+       "ci95": [
+        3.0941828586324673,
+        3.563117203559843
+       ]
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 3.3215867149699516,
+       "ci95": [
+        3.10417822612546,
+        3.5421637698227375
+       ]
+      }
+     },
+     "ks_mean": {
+      "enron|enron_early": {
+       "value": 0.13300000000000003,
+       "ci95": [
+        0.06773141200770785,
+        0.1507222293723377
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.536,
+       "ci95": [
+        0.5143990829745042,
+        0.5457583255410994
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.5348333333333334,
+       "ci95": [
+        0.5128209260636356,
+        0.5420671832103324
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.48983333333333334,
+       "ci95": [
+        0.4595124802370443,
+        0.5021843172565632
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.4871666666666667,
+       "ci95": [
+        0.45559096755855044,
+        0.4965845904401376
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.05066666666666665,
+       "ci95": [
+        0.010254079243363134,
+        0.03983979855691809
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.403,
+       "ci95": [
+        0.37719358310632944,
+        0.4623607293856053
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.4018333333333334,
+       "ci95": [
+        0.3745319074243977,
+        0.459872822948588
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": -0.0011666666666666492,
+       "ci95": [
+        -0.016992648379927654,
+        0.0123855194125855
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.4853333333333334,
+       "ci95": [
+        0.4829100269473678,
+        0.5250690376955911
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.48416666666666675,
+       "ci95": [
+        0.48223776733604135,
+        0.5203987206337638
+       ],
+       "interval": "basic"
+      }
+     },
+     "js_mean": {
+      "enron|enron_early": {
+       "value": 0.03878667828587591,
+       "ci95": [
+        0.004338868110399463,
+        0.03585317416423237
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001": {
+       "value": 0.38679524212989447,
+       "ci95": [
+        0.35526268231243485,
+        0.3936211663507279
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025": {
+       "value": 0.3836759908303174,
+       "ci95": [
+        0.3527879351736885,
+        0.3892519446494182
+       ],
+       "interval": "basic"
+      },
+      "enron_early|meridian_2001": {
+       "value": 0.34291292752738395,
+       "ci95": [
+        0.3071857860392757,
+        0.35022713005792694
+       ],
+       "interval": "basic"
+      },
+      "enron_early|gulfstar_2025": {
+       "value": 0.3383352720870516,
+       "ci95": [
+        0.3019796020822601,
+        0.34530319573395585
+       ],
+       "interval": "basic"
+      },
+      "meridian_2001|gulfstar_2025": {
+       "value": 0.012489851270782908,
+       "ci95": [
+        -0.005909710227124616,
+        0.006084839944221314
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - enron|enron_early": {
+       "value": 0.34800856384401857,
+       "ci95": [
+        0.33077300436462087,
+        0.3746180599344545
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|enron_early": {
+       "value": 0.3448893125444415,
+       "ci95": [
+        0.3262088681019251,
+        0.37009997689444735
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - enron|meridian_2001": {
+       "value": -0.003119251299577075,
+       "ci95": [
+        -0.02248318485878848,
+        0.013788987140387222
+       ],
+       "interval": "basic"
+      },
+      "enron|meridian_2001 - meridian_2001|gulfstar_2025": {
+       "value": 0.3743053908591116,
+       "ci95": [
+        0.35441519972228064,
+        0.39278968732540426
+       ],
+       "interval": "basic"
+      },
+      "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": {
+       "value": 0.3711861395595345,
+       "ci95": [
+        0.3526765660031358,
+        0.3894708871382549
+       ],
+       "interval": "basic"
+      }
+     },
+     "per_feature": {
+      "enron|enron_early": {
+       "log_word_count": {
+        "ks": 0.18249999999999994,
+        "js": 0.04184111590250694
+       },
+       "questions_per_100words": {
+        "ks": 0.15750000000000003,
+        "js": 0.02527831731961107
+       },
+       "has_greeting": {
+        "ks": 0.0,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.06000000000000005,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.14500000000000002,
+        "js": 0.03125369342490619
+       },
+       "log_words": {
+        "ks": 0.18249999999999994,
+        "js": 0.04184111590250694
+       },
+       "log_lines": {
+        "ks": 0.08000000000000007,
+        "js": 0.015936636932928787
+       },
+       "blank_line_share": {
+        "ks": 0.050000000000000044,
+        "js": 0.018261839661483738
+       },
+       "mean_line_chars": {
+        "ks": 0.35250000000000004,
+        "js": 0.15167569778666518
+       },
+       "quoted_line_share": {
+        "ks": 0.050000000000000044,
+        "js": 0.018513732590833193
+       },
+       "upper_letter_share": {
+        "ks": 0.2025,
+        "js": 0.06591748909056745
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.14499999999999996,
+        "js": 0.03558866733305158
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.14249999999999996,
+        "js": 0.03700442316226045
+       },
+       "period_per_word": {
+        "ks": 0.135,
+        "js": 0.04949867876703881
+       },
+       "mean_word_chars": {
+        "ks": 0.10999999999999999,
+        "js": 0.0491887664137783
+       }
+      },
+      "enron|meridian_2001": {
+       "log_word_count": {
+        "ks": 0.7775,
+        "js": 0.6000700688080629
+       },
+       "questions_per_100words": {
+        "ks": 0.6225,
+        "js": 0.3762102752030193
+       },
+       "has_greeting": {
+        "ks": 0.007499999999999951,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.07250000000000001,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.12,
+        "js": 0.04418486266933428
+       },
+       "log_words": {
+        "ks": 0.7775,
+        "js": 0.6000700688080629
+       },
+       "log_lines": {
+        "ks": 0.745,
+        "js": 0.5698899200228114
+       },
+       "blank_line_share": {
+        "ks": 0.5050000000000001,
+        "js": 0.3688548816092385
+       },
+       "mean_line_chars": {
+        "ks": 0.64,
+        "js": 0.4538252608764411
+       },
+       "quoted_line_share": {
+        "ks": 0.9175,
+        "js": 0.7041103246678504
+       },
+       "upper_letter_share": {
+        "ks": 0.375,
+        "js": 0.2658679974604188
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.33499999999999996,
+        "js": 0.23710445309739123
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.655,
+        "js": 0.39551242642398826
+       },
+       "period_per_word": {
+        "ks": 0.5825,
+        "js": 0.3806520005390226
+       },
+       "mean_word_chars": {
+        "ks": 0.9075,
+        "js": 0.8055760917627757
+       }
+      },
+      "enron|gulfstar_2025": {
+       "log_word_count": {
+        "ks": 0.7699999999999999,
+        "js": 0.5918323022704478
+       },
+       "questions_per_100words": {
+        "ks": 0.67,
+        "js": 0.4133881238153171
+       },
+       "has_greeting": {
+        "ks": 0.007499999999999951,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.08999999999999997,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.11500000000000005,
+        "js": 0.05592601371038368
+       },
+       "log_words": {
+        "ks": 0.7699999999999999,
+        "js": 0.5918323022704478
+       },
+       "log_lines": {
+        "ks": 0.7475,
+        "js": 0.5779257913744339
+       },
+       "blank_line_share": {
+        "ks": 0.49750000000000005,
+        "js": 0.3529567134025011
+       },
+       "mean_line_chars": {
+        "ks": 0.5925,
+        "js": 0.3985866474485775
+       },
+       "quoted_line_share": {
+        "ks": 0.9175000000000001,
+        "js": 0.7176633036762828
+       },
+       "upper_letter_share": {
+        "ks": 0.3625,
+        "js": 0.24108997142195773
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.33000000000000007,
+        "js": 0.2539192982496688
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.6725,
+        "js": 0.4178050300684045
+       },
+       "period_per_word": {
+        "ks": 0.5925,
+        "js": 0.37122320425306515
+       },
+       "mean_word_chars": {
+        "ks": 0.8875,
+        "js": 0.7709911604932744
+       }
+      },
+      "enron_early|meridian_2001": {
+       "log_word_count": {
+        "ks": 0.66,
+        "js": 0.4967590441026841
+       },
+       "questions_per_100words": {
+        "ks": 0.5875,
+        "js": 0.3107193565825867
+       },
+       "has_greeting": {
+        "ks": 0.007499999999999951,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.13250000000000006,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.2425,
+        "js": 0.08833774840676374
+       },
+       "log_words": {
+        "ks": 0.66,
+        "js": 0.4967590441026841
+       },
+       "log_lines": {
+        "ks": 0.71,
+        "js": 0.5538502192218038
+       },
+       "blank_line_share": {
+        "ks": 0.48000000000000004,
+        "js": 0.36134352576485734
+       },
+       "mean_line_chars": {
+        "ks": 0.36500000000000005,
+        "js": 0.1820761662794511
+       },
+       "quoted_line_share": {
+        "ks": 0.9625,
+        "js": 0.7505411629941199
+       },
+       "upper_letter_share": {
+        "ks": 0.31000000000000005,
+        "js": 0.35916504624949525
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.255,
+        "js": 0.23317738135764735
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.6,
+        "js": 0.3297380893479932
+       },
+       "period_per_word": {
+        "ks": 0.5425,
+        "js": 0.31771568014655904
+       },
+       "mean_word_chars": {
+        "ks": 0.8325,
+        "js": 0.663511448354114
+       }
+      },
+      "enron_early|gulfstar_2025": {
+       "log_word_count": {
+        "ks": 0.6575,
+        "js": 0.4889997192485153
+       },
+       "questions_per_100words": {
+        "ks": 0.6300000000000001,
+        "js": 0.3449520374669407
+       },
+       "has_greeting": {
+        "ks": 0.007499999999999951,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.15000000000000002,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.21750000000000003,
+        "js": 0.08936837272281964
+       },
+       "log_words": {
+        "ks": 0.6575,
+        "js": 0.4889997192485153
+       },
+       "log_lines": {
+        "ks": 0.72,
+        "js": 0.5599875415665738
+       },
+       "blank_line_share": {
+        "ks": 0.47250000000000003,
+        "js": 0.3443810161029016
+       },
+       "mean_line_chars": {
+        "ks": 0.3225,
+        "js": 0.13174621158909094
+       },
+       "quoted_line_share": {
+        "ks": 0.9625,
+        "js": 0.7623647606660138
+       },
+       "upper_letter_share": {
+        "ks": 0.29,
+        "js": 0.3348655898151285
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.245,
+        "js": 0.2473142140085057
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.6224999999999999,
+        "js": 0.34514981183772586
+       },
+       "period_per_word": {
+        "ks": 0.55,
+        "js": 0.3075320347482976
+       },
+       "mean_word_chars": {
+        "ks": 0.8025,
+        "js": 0.6293680522847446
+       }
+      },
+      "meridian_2001|gulfstar_2025": {
+       "log_word_count": {
+        "ks": 0.047500000000000014,
+        "js": 0.010726353221002086
+       },
+       "questions_per_100words": {
+        "ks": 0.05499999999999999,
+        "js": 0.009488379282912619
+       },
+       "has_greeting": {
+        "ks": 0.014999999999999902,
+        "js": 0.0
+       },
+       "has_signoff": {
+        "ks": 0.01749999999999996,
+        "js": 0.0
+       },
+       "avg_sentence_len": {
+        "ks": 0.06250000000000003,
+        "js": 0.016177367838877493
+       },
+       "log_words": {
+        "ks": 0.047500000000000014,
+        "js": 0.010726353221002086
+       },
+       "log_lines": {
+        "ks": 0.04249999999999998,
+        "js": 0.007765990825828538
+       },
+       "blank_line_share": {
+        "ks": 0.025000000000000022,
+        "js": 0.01133168780853604
+       },
+       "mean_line_chars": {
+        "ks": 0.05999999999999994,
+        "js": 0.018518014160943466
+       },
+       "quoted_line_share": {
+        "ks": 0.07,
+        "js": 0.011185697570909033
+       },
+       "upper_letter_share": {
+        "ks": 0.04749999999999999,
+        "js": 0.01703743018384045
+       },
+       "comma_semicolon_per_word": {
+        "ks": 0.11250000000000002,
+        "js": 0.03506916633596734
+       },
+       "exclaim_question_per_word": {
+        "ks": 0.05499999999999999,
+        "js": 0.019169101823609626
+       },
+       "period_per_word": {
+        "ks": 0.04249999999999998,
+        "js": 0.01131156012644038
+       },
+       "mean_word_chars": {
+        "ks": 0.06000000000000005,
+        "js": 0.008840666661874455
+       }
+      }
+     },
+     "group_contribution": {
+      "enron|enron_early": {
+       "token_js": {
+        "era": 0.1967768017584665,
+        "industry": 0.07108786352354765,
+        "event_schedule": 0.06571284487073314,
+        "organizational_structure": 0.07961309221545701,
+        "generic": 0.16042767525805426
+       },
+       "rank": [
+        "era",
+        "generic",
+        "organizational_structure",
+        "industry",
+        "event_schedule"
+       ]
+      },
+      "enron|meridian_2001": {
+       "token_js": {
+        "era": 0.29013627176427764,
+        "industry": 0.35326581407268187,
+        "event_schedule": 0.6487092214633146,
+        "organizational_structure": 0.5406965725294618,
+        "generic": 0.5587225882403157
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "organizational_structure",
+        "industry",
+        "era"
+       ]
+      },
+      "enron|gulfstar_2025": {
+       "token_js": {
+        "era": 0.2821359768751176,
+        "industry": 0.6256868428255049,
+        "event_schedule": 0.6339611262717015,
+        "organizational_structure": 0.7061108725806156,
+        "generic": 0.5534764675253444
+       },
+       "rank": [
+        "organizational_structure",
+        "event_schedule",
+        "industry",
+        "generic",
+        "era"
+       ]
+      },
+      "enron_early|meridian_2001": {
+       "token_js": {
+        "era": 0.3223038208294645,
+        "industry": 0.37412890877024313,
+        "event_schedule": 0.673084008274973,
+        "organizational_structure": 0.5259429532172104,
+        "generic": 0.5524230449394634
+       },
+       "rank": [
+        "event_schedule",
+        "generic",
+        "organizational_structure",
+        "industry",
+        "era"
+       ]
+      },
+      "enron_early|gulfstar_2025": {
+       "token_js": {
+        "era": 0.3228593775055095,
+        "industry": 0.6194938282246782,
+        "event_schedule": 0.6567716700925704,
+        "organizational_structure": 0.712358872709789,
+        "generic": 0.5463846971109947
+       },
+       "rank": [
+        "organizational_structure",
+        "event_schedule",
+        "industry",
+        "generic",
+        "era"
+       ]
+      },
+      "meridian_2001|gulfstar_2025": {
+       "token_js": {
+        "era": 0.021854679343502915,
+        "industry": 0.9999999981592603,
+        "event_schedule": 0.8484293373628538,
+        "organizational_structure": 0.759759427020595,
+        "generic": 0.11009111908172561
+       },
+       "rank": [
+        "industry",
+        "event_schedule",
+        "organizational_structure",
+        "generic",
+        "era"
+       ]
+      }
+     }
+    }
+   },
+   "scores": {}
+  }
+ },
+ "corpus": {
+  "structure": {
+   "metrics": {
+    "rhythm_js": {
+     "enron|enron_early": {
+      "value": 0.025977338692879624,
+      "ci95": [
+       0.025977338692879624,
+       0.025977338692879624
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.037082201940096524,
+      "ci95": [
+       0.036229292237614265,
+       0.038350655489451164
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.04573146037547873,
+      "ci95": [
+       0.04505350732193745,
+       0.04682009176553584
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.02036638343505517,
+      "ci95": [
+       0.019986073055094797,
+       0.021377564149145836
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.023524618477711784,
+      "ci95": [
+       0.023134956398913754,
+       0.024463104636521016
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.008184821328425372,
+      "ci95": [
+       0.008187517454346068,
+       0.009507687597732663
+      ]
+     }
+    },
+    "latency_ks": {
+     "enron|enron_early": {
+      "value": 0.10577746071653997,
+      "ci95": [
+       0.10577746071653997,
+       0.10577746071653997
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.05598935787596593,
+      "ci95": [
+       0.05192519903323841,
+       0.059959717477676165
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.10027653399129166,
+      "ci95": [
+       0.09505845466737703,
+       0.10478533219472237
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.059608917256138705,
+      "ci95": [
+       0.055986582411446335,
+       0.0644246309743238
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.07555037214474813,
+      "ci95": [
+       0.07243991598501714,
+       0.07905195351967106
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.06866936246817368,
+      "ci95": [
+       0.06405147734892626,
+       0.07729710863698334
+      ]
+     }
+    },
+    "to_new_ks": {
+     "enron|enron_early": {
+      "value": 0.174837193306848,
+      "ci95": [
+       0.174837193306848,
+       0.174837193306848
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.10778774482853593,
+      "ci95": [
+       0.10570272572449926,
+       0.1099311199829241
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.14977788650798862,
+      "ci95": [
+       0.14827859052817502,
+       0.15125222775148336
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.07825296132356463,
+      "ci95": [
+       0.07549568684581086,
+       0.08091746722375347
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.05440734220634602,
+      "ci95": [
+       0.05231905259262074,
+       0.05648151590099227
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.0419901416794527,
+      "ci95": [
+       0.03954136366519255,
+       0.04485653381166338
+      ]
+     }
+    },
+    "thread_length_ks": {
+     "enron|enron_early": {
+      "value": 0.39291849697937925,
+      "ci95": [
+       0.39291849697937925,
+       0.39291849697937925
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.14594086545081342,
+      "ci95": [
+       0.14518423417610862,
+       0.14684601287964277
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.14696012277875548,
+      "ci95": [
+       0.14565512843119305,
+       0.1482505223277144
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.5388593624301927,
+      "ci95": [
+       0.5381027311554879,
+       0.539764509859022
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.5398786197581347,
+      "ci95": [
+       0.5385736254105723,
+       0.5411690193070936
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.0013601367406590459,
+      "ci95": [
+       0.0010598483921154395,
+       0.0023193120464857745
+      ]
+     }
+    },
+    "volume_ks": {
+     "enron|enron_early": {
+      "value": 0.31425792647344875,
+      "ci95": [
+       0.31425792647344875,
+       0.31425792647344875
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.447501440840506,
+      "ci95": [
+       0.44055290617006615,
+       0.45501358899452254
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.5111037735849057,
+      "ci95": [
+       0.5053412735849057,
+       0.5161037735849057
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.2043580835170281,
+      "ci95": [
+       0.19835948398449788,
+       0.21187023167104463
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.2226426116838488,
+      "ci95": [
+       0.2178237972508591,
+       0.2295862972508591
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.1715160240360541,
+      "ci95": [
+       0.1597061122244489,
+       0.18428849936715536
+      ]
+     }
+    },
+    "degree_ks": {
+     "enron|enron_early": {
+      "value": 0.1786743515850144,
+      "ci95": [
+       0.1786743515850144,
+       0.1786743515850144
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.5457662142488142,
+      "ci95": [
+       0.53128384755073,
+       0.5620363491114783
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.47086325248973687,
+      "ci95": [
+       0.4587719694384838,
+       0.48364568960128806
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.47867579974801966,
+      "ci95": [
+       0.4648698457659603,
+       0.4957021660006779
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.40377283798894237,
+      "ci95": [
+       0.3922235274826484,
+       0.41882804995196926
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.08242854456804782,
+      "ci95": [
+       0.06397567215383862,
+       0.1094088907899956
+      ]
+     }
+    },
+    "correspondents_ks": {
+     "enron|enron_early": {
+      "value": 0.12327044025157233,
+      "ci95": [
+       0.12327044025157233,
+       0.12327044025157233
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.29194357574096996,
+      "ci95": [
+       0.2879171697714097,
+       0.2998667813040315
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.33310377358490567,
+      "ci95": [
+       0.32454716981132076,
+       0.3438365566037736
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.20176656737683846,
+      "ci95": [
+       0.1967511534744217,
+       0.20727996134165955
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.22590549828178694,
+      "ci95": [
+       0.22040549828178693,
+       0.23540549828178695
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.12401677516274412,
+      "ci95": [
+       0.11299557955354084,
+       0.13953967200801198
+      ]
+     }
+    },
+    "reply_rate_absdiff": {
+     "enron|enron_early": {
+      "value": 0.008981883792511663,
+      "ci95": [
+       0.008981883792511663,
+       0.008981883792511663
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.008033170580004537,
+      "ci95": [
+       0.0072430978047053314,
+       0.008741863171546575
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.009599265395509801,
+      "ci95": [
+       0.008783547274238772,
+       0.010367334270054153
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.0170150543725162,
+      "ci95": [
+       0.016224981597216994,
+       0.017723746964058238
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.018581149188021465,
+      "ci95": [
+       0.017765431066750437,
+       0.019349218062565815
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.0015660948155052645,
+      "ci95": [
+       0.0005075530922304804,
+       0.0027367654650005744
+      ]
+     }
+    },
+    "cc_share_absdiff": {
+     "enron|enron_early": {
+      "value": 0.011372392828382122,
+      "ci95": [
+       0.011372392828382122,
+       0.011372392828382122
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.06383402129673987,
+      "ci95": [
+       0.062469033508161104,
+       0.06499666114320966
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.026259296053940784,
+      "ci95": [
+       0.02489783966256411,
+       0.027775881076911237
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.05246162846835775,
+      "ci95": [
+       0.05109664067977898,
+       0.053624268314827535
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.014886903225558662,
+      "ci95": [
+       0.013525446834181989,
+       0.016403488248529115
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.03757472524279909,
+      "ci95": [
+       0.03527015715585837,
+       0.039433613235067916
+      ]
+     }
+    },
+    "external_share_absdiff": {
+     "enron|enron_early": {
+      "value": 0.08953731020880276,
+      "ci95": [
+       0.08953731020880276,
+       0.08953731020880276
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.09693162206199948,
+      "ci95": [
+       0.09502723539009787,
+       0.09896552627320969
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.11138759283320565,
+      "ci95": [
+       0.10955055251308374,
+       0.11337769312556496
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.007394311853196722,
+      "ci95": [
+       0.005489925181295117,
+       0.009428216064406924
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.02185028262440289,
+      "ci95": [
+       0.020013242304280976,
+       0.023840382916762208
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.014455970771206167,
+      "ci95": [
+       0.011455899275625374,
+       0.017041627632651678
+      ]
+     }
+    },
+    "reciprocity_absdiff": {
+     "enron|enron_early": {
+      "value": 0.16808767848187084,
+      "ci95": [
+       0.16808767848187084,
+       0.16808767848187084
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.11446380313988824,
+      "ci95": [
+       0.1021661144289069,
+       0.12669433490685778
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.02139710975300868,
+      "ci95": [
+       0.0044238788455748055,
+       0.03405800712086874
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.053623875341982596,
+      "ci95": [
+       0.04139334357501306,
+       0.06592156405296391
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.14669056872886216,
+      "ci95": [
+       0.1340296713610021,
+       0.16366379963629604
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.09306669338687956,
+      "ci95": [
+       0.07349489524973347,
+       0.11218981188627523
+      ]
+     }
+    },
+    "clustering_absdiff": {
+     "enron|enron_early": {
+      "value": 0.010171401466951002,
+      "ci95": [
+       0.010171401466951002,
+       0.010171401466951002
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.13777431376140772,
+      "ci95": [
+       0.12177571564442202,
+       0.15611650353928147
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.115838017663276,
+      "ci95": [
+       0.09756883711870834,
+       0.13287366456272984
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.12760291229445672,
+      "ci95": [
+       0.11160431417747102,
+       0.14594510207233047
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.105666616196325,
+      "ci95": [
+       0.08739743565175734,
+       0.12270226309577882
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.02193629609813172,
+      "ci95": [
+       0.0027199412954531555,
+       0.047457786090739945
+      ]
+     }
+    },
+    "path_length_absdiff": {
+     "enron|enron_early": {
+      "value": 0.2302781817460171,
+      "ci95": [
+       0.2302781817460171,
+       0.2302781817460171
+      ]
+     },
+     "enron|meridian_2001": {
+      "value": 0.5804352031155808,
+      "ci95": [
+       0.5391489804743503,
+       0.6284184393992246
+      ]
+     },
+     "enron|gulfstar_2025": {
+      "value": 0.5173183423190739,
+      "ci95": [
+       0.47328237600219975,
+       0.5736952461362899
+      ]
+     },
+     "enron_early|meridian_2001": {
+      "value": 0.8107133848615979,
+      "ci95": [
+       0.7694271622203674,
+       0.8586966211452417
+      ]
+     },
+     "enron_early|gulfstar_2025": {
+      "value": 0.747596524065091,
+      "ci95": [
+       0.7035605577482169,
+       0.803973427882307
+      ]
+     },
+     "meridian_2001|gulfstar_2025": {
+      "value": 0.06311686079650691,
+      "ci95": [
+       0.0034128351183495666,
+       0.12954933547558015
+      ]
+     }
+    }
+   },
+   "scalars": {
+    "meridian_2001": {
+     "messages": 523194,
+     "reply_rate": 0.07146070961729967,
+     "reply_n": 468957,
+     "latency_p50_h": 2.178980942500962,
+     "to_new_mean": 2.5675957322303185,
+     "cc_share": 0.1065136964515895,
+     "thread_len_mean": 1.1913245440262312,
+     "external_share": 0.2412461566791476,
+     "volume_median": 41.0,
+     "weekend_share": 0.033581277517061275,
+     "reciprocity": 0.395786641759862,
+     "clustering": 0.23415379687131263,
+     "path_length": 2.8055325347530315,
+     "graph_nodes": 49.75,
+     "density": 0.05660340678824721,
+     "degree_norm_p50": 0.08163265306122448,
+     "correspondents_p50": 22.0,
+     "correspondents_mean": 28.755633450175264,
+     "correspondents_observable_mean": 2.7501251877816726
+    },
+    "gulfstar_2025": {
+     "messages": 523536,
+     "reply_rate": 0.07302680443280493,
+     "reply_n": 440263,
+     "latency_p50_h": 3.1599475677808124,
+     "to_new_mean": 2.2849355193035272,
+     "cc_share": 0.1440884216943886,
+     "thread_len_mean": 1.18719145915866,
+     "external_share": 0.25570212745035376,
+     "volume_median": 50.0,
+     "weekend_share": 0.03742581948876291,
+     "reciprocity": 0.30271994837298244,
+     "clustering": 0.25609009296944435,
+     "path_length": 2.8686493955495385,
+     "graph_nodes": 48.775,
+     "density": 0.04916255013414555,
+     "degree_norm_p50": 0.06382978723404255,
+     "correspondents_p50": 25.0,
+     "correspondents_mean": 32.994,
+     "correspondents_observable_mean": 2.294
+    },
+    "enron": {
+     "messages": 26318,
+     "reply_rate": 0.06342753903729513,
+     "reply_n": 15498,
+     "latency_p50_h": 2.316666666666667,
+     "to_new_mean": 3.46071315872515,
+     "cc_share": 0.17034771774832938,
+     "thread_len_mean": 1.7066338110368977,
+     "external_share": 0.1443145346171481,
+     "volume_median": 10.0,
+     "weekend_share": 0.03862272057990712,
+     "reciprocity": 0.28132283861997376,
+     "clustering": 0.37192811063272035,
+     "path_length": 3.3859677378686124,
+     "graph_nodes": 80.25,
+     "density": 0.04595186109992638,
+     "degree_norm_p50": 0.03,
+     "correspondents_p50": 14.0,
+     "correspondents_mean": 27.841509433962266,
+     "correspondents_observable_mean": 3.1622641509433964
+    },
+    "enron_early": {
+     "messages": 87283,
+     "reply_rate": 0.05444565524478347,
+     "reply_n": 74331,
+     "latency_p50_h": 2.466666666666667,
+     "to_new_mean": 2.235810709088172,
+     "cc_share": 0.15897532491994726,
+     "thread_len_mean": 3.9804359722728933,
+     "external_share": 0.23385184482595087,
+     "volume_median": 50.0,
+     "weekend_share": 0.02851290261819552,
+     "reciprocity": 0.4494105171018446,
+     "clustering": 0.36175670916576935,
+     "path_length": 3.6162459196146295,
+     "graph_nodes": 115.66666666666667,
+     "density": 0.02910997572122892,
+     "degree_norm_p50": 0.034782608695652174,
+     "correspondents_p50": 20.0,
+     "correspondents_mean": 37.23024054982818,
+     "correspondents_observable_mean": 3.9896907216494846
+    }
+   }
+  }
+ },
+ "headline": {
+  "mailbox": {
+   "structure": {
+    "energy": {
+     "enron|enron_early": 1.5428,
+     "enron|meridian_2001": 1.1907,
+     "enron|gulfstar_2025": 1.5723,
+     "enron_early|meridian_2001": 2.1014,
+     "enron_early|gulfstar_2025": 2.1269,
+     "meridian_2001|gulfstar_2025": 0.1278,
+     "enron|meridian_2001 - enron|enron_early": -0.3522,
+     "enron|gulfstar_2025 - enron|enron_early": 0.0295,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.3817,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 1.0629,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 1.4445
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.3273,
+     "enron|meridian_2001": 0.3123,
+     "enron|gulfstar_2025": 0.3719,
+     "enron_early|meridian_2001": 0.4032,
+     "enron_early|gulfstar_2025": 0.4236,
+     "meridian_2001|gulfstar_2025": 0.1656,
+     "enron|meridian_2001 - enron|enron_early": -0.015,
+     "enron|gulfstar_2025 - enron|enron_early": 0.0447,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0596,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.1467,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.2064
+    },
+    "js_mean": {
+     "enron|enron_early": 0.1651,
+     "enron|meridian_2001": 0.2057,
+     "enron|gulfstar_2025": 0.2576,
+     "enron_early|meridian_2001": 0.2886,
+     "enron_early|gulfstar_2025": 0.3135,
+     "meridian_2001|gulfstar_2025": 0.0628,
+     "enron|meridian_2001 - enron|enron_early": 0.0406,
+     "enron|gulfstar_2025 - enron|enron_early": 0.0924,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0518,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.1429,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.1948
+    }
+   },
+   "text": {
+    "energy": {
+     "enron|enron_early": 0.3805,
+     "enron|meridian_2001": 2.6136,
+     "enron|gulfstar_2025": 2.2774,
+     "enron_early|meridian_2001": 2.1224,
+     "enron_early|gulfstar_2025": 1.7049,
+     "meridian_2001|gulfstar_2025": 0.1714,
+     "enron|meridian_2001 - enron|enron_early": 2.2331,
+     "enron|gulfstar_2025 - enron|enron_early": 1.8969,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.3362,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 2.4423,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 2.106
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.156,
+     "enron|meridian_2001": 0.5273,
+     "enron|gulfstar_2025": 0.5254,
+     "enron_early|meridian_2001": 0.5091,
+     "enron_early|gulfstar_2025": 0.4852,
+     "meridian_2001|gulfstar_2025": 0.2048,
+     "enron|meridian_2001 - enron|enron_early": 0.3713,
+     "enron|gulfstar_2025 - enron|enron_early": 0.3694,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0019,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.3225,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3206
+    },
+    "js_mean": {
+     "enron|enron_early": 0.0644,
+     "enron|meridian_2001": 0.4271,
+     "enron|gulfstar_2025": 0.4334,
+     "enron_early|meridian_2001": 0.3779,
+     "enron_early|gulfstar_2025": 0.3783,
+     "meridian_2001|gulfstar_2025": 0.0762,
+     "enron|meridian_2001 - enron|enron_early": 0.3627,
+     "enron|gulfstar_2025 - enron|enron_early": 0.369,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0063,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.3509,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3572
+    }
+   }
+  },
+  "group": {
+   "structure": {
+    "energy": {
+     "enron|enron_early": 0.4151,
+     "enron|meridian_2001": 1.2028,
+     "enron|gulfstar_2025": 1.2717,
+     "enron_early|meridian_2001": 2.2795,
+     "enron_early|gulfstar_2025": 2.4235,
+     "meridian_2001|gulfstar_2025": 0.0115,
+     "enron|meridian_2001 - enron|enron_early": 0.7877,
+     "enron|gulfstar_2025 - enron|enron_early": 0.8567,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.069,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 1.1913,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 1.2603
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.2425,
+     "enron|meridian_2001": 0.3748,
+     "enron|gulfstar_2025": 0.3872,
+     "enron_early|meridian_2001": 0.5238,
+     "enron_early|gulfstar_2025": 0.5283,
+     "meridian_2001|gulfstar_2025": 0.0518,
+     "enron|meridian_2001 - enron|enron_early": 0.1323,
+     "enron|gulfstar_2025 - enron|enron_early": 0.1447,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0125,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.323,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3355
+    },
+    "js_mean": {
+     "enron|enron_early": 0.093,
+     "enron|meridian_2001": 0.2454,
+     "enron|gulfstar_2025": 0.2536,
+     "enron_early|meridian_2001": 0.4107,
+     "enron_early|gulfstar_2025": 0.4218,
+     "meridian_2001|gulfstar_2025": 0.0083,
+     "enron|meridian_2001 - enron|enron_early": 0.1524,
+     "enron|gulfstar_2025 - enron|enron_early": 0.1606,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0082,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.2371,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.2453
+    }
+   },
+   "text": {
+    "energy": {
+     "enron|enron_early": 0.2745,
+     "enron|meridian_2001": 3.3223,
+     "enron|gulfstar_2025": 3.3182,
+     "enron_early|meridian_2001": 2.8264,
+     "enron_early|gulfstar_2025": 2.84,
+     "meridian_2001|gulfstar_2025": -0.0034,
+     "enron|meridian_2001 - enron|enron_early": 3.0478,
+     "enron|gulfstar_2025 - enron|enron_early": 3.0437,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0041,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 3.3257,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 3.3216
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.133,
+     "enron|meridian_2001": 0.536,
+     "enron|gulfstar_2025": 0.5348,
+     "enron_early|meridian_2001": 0.4898,
+     "enron_early|gulfstar_2025": 0.4872,
+     "meridian_2001|gulfstar_2025": 0.0507,
+     "enron|meridian_2001 - enron|enron_early": 0.403,
+     "enron|gulfstar_2025 - enron|enron_early": 0.4018,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0012,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.4853,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.4842
+    },
+    "js_mean": {
+     "enron|enron_early": 0.0388,
+     "enron|meridian_2001": 0.3868,
+     "enron|gulfstar_2025": 0.3837,
+     "enron_early|meridian_2001": 0.3429,
+     "enron_early|gulfstar_2025": 0.3383,
+     "meridian_2001|gulfstar_2025": 0.0125,
+     "enron|meridian_2001 - enron|enron_early": 0.348,
+     "enron|gulfstar_2025 - enron|enron_early": 0.3449,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0031,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.3743,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3712
+    }
+   }
+  }
+ }
+}
