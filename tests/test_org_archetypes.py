@@ -57,3 +57,33 @@ def test_apply_changes_people_by_org():
     assert wk["a"] > wk["b"]  # tech works more weekends than government
     ext = [h["relationships"][0]["weight"] for h in humans]
     assert any(w != 0.4 for w in ext)
+
+
+def test_lofi_archetype_shapes_low_fidelity_rhythm_and_recipients():
+    """behavior lofi_archetype: a low-fidelity person's weekly shape, Cc share and recipient counts follow the
+    organization's archetype around the shared profile (before, every world had the one shared rhythm)."""
+    import numpy as np
+    from simulator.scenario import org_archetypes as OA
+    shape = [[1.0 if d < 5 and 8 <= h < 18 else 0.2 for h in range(24)] for d in range(7)]
+    shared = {"weekly_shape": shape, "cc_share": 0.1, "n_to_dist": [0.7, 0.2, 0.1], "n_cc_dist": [0.8, 0.2]}
+    spec = {"organizations": [{"id": "h", "name": "Bayou City Hospital"}, {"id": "e", "name": "Acme Energy Trading"}]}
+    lofi = [{"id": f"{o}{i}", "org": o, "reactive": {"initiation_per_month": 1.0}} for o in "he" for i in range(30)]
+    OA.apply(spec, [], lofi, seed=1, lofi_shared=shared)
+
+    def weekend(o):
+        return np.mean([np.asarray(a["reactive"]["weekly_shape"])[5:].sum() / np.asarray(a["reactive"]["weekly_shape"]).sum()
+                        for a in lofi if a["org"] == o])
+    assert weekend("h") > weekend("e")
+    assert all(abs(np.asarray(a["reactive"]["weekly_shape"]).mean() - np.asarray(shape).mean()) < 1e-3 for a in lofi)
+    assert all("cc_share" in a["reactive"] and len(a["reactive"]["n_to_dist"]) == 3 for a in lofi)
+    # without the switch the low-fidelity person keeps the shared profile
+    lofi2 = [{"id": "x", "org": "h", "reactive": {"initiation_per_month": 1.0}}]
+    OA.apply(spec, [], lofi2, seed=1)
+    assert "weekly_shape" not in lofi2[0]["reactive"]
+
+
+def test_lofi_reactive_wins_over_shared_profile_only_with_switch():
+    from simulator.engine.lofi import LofiParams
+    shared, own = {"cc_share": 0.1}, {"cc_share": 0.3}
+    assert LofiParams.from_layers({}, own, shared, {}).cc_share == 0.1  # v6 order: shared profile wins
+    assert LofiParams.from_layers({}, shared, own, {}).cc_share == 0.3  # lofi_archetype order: the person's own

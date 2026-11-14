@@ -118,6 +118,72 @@ NAME_RULES = [(r"\b(hospital|medical center|health system|clinic)\b", "hospital"
               (r"\b(energy|gas|power|resources|petroleum|marketing|trading)\b", "energy_trading")]
 
 
+# Network structure each archetype implies, used by the scenario builder when it drafts an organization (the
+# behaviour settings above act later, at generation). Per tracked person: close colleagues, staff dealt with
+# occasionally, outside contacts (split over the organization's outside kinds), family and friends; per
+# department: untracked staff (dept_size); insularity: own-department share of internal ties and the within /
+# between department tie probabilities. "default" is the template the builder used before archetypes reached
+# it, so an organization of unknown kind builds as before. Author priors from how each kind of organization
+# works (evidence E3 unless a source is named); the interview's low / medium / high shift around them.
+STRUCTURE: dict[str, dict] = {
+    "default": dict(colleagues=2, occasional=6, outside=10.0, family=3, dept_size=20,
+                    own_dept_share=0.7, p_in=0.25, p_out=0.05,
+                    why="the scenario builder's original template"),
+    "hospital": dict(colleagues=3, occasional=8, outside=4.0, dept_size=40, own_dept_share=0.85, p_in=0.35, p_out=0.02,
+                     why="care teams and departments are large and run on shifts, so each physician works with many "
+                         "colleagues inside the unit; clinical work stays in the hospital, so outside contacts are few "
+                         "(referrals, transfers, public health)"),
+    "university": dict(colleagues=2, occasional=4, outside=14.0, dept_size=15, own_dept_share=0.5, p_in=0.15,
+                       p_out=0.08,
+                       why="small research groups in loosely coupled departments; collaborators, students and "
+                           "funders sit in other institutions, so outside contacts are many"),
+    "government": dict(colleagues=2, occasional=6, outside=6.0, dept_size=30, own_dept_share=0.85, p_in=0.3, p_out=0.02,
+                       why="units in a chain of command; mail goes up and down the unit more than across it"),
+    "energy_trading": dict(outside=12.0, why="desks deal with many counterparties, brokers and schedulers"),
+    "refining_marketing": dict(outside=10.0, dept_size=30, own_dept_share=0.8,
+                               why="plant departments are large and shift-based; trading desks face counterparties"),
+    "bank": dict(outside=10.0, own_dept_share=0.8, why="clients outside, compliance and approval chains inside"),
+    "investment_capital": dict(outside=14.0, dept_size=12, why="small deal teams, clients and counterparties outside"),
+    "consultancy": dict(outside=16.0, dept_size=15, own_dept_share=0.6, why="client-facing project teams"),
+    "law_firm": dict(outside=14.0, dept_size=15, why="matters run with clients and opposing counsel"),
+    "utility": dict(outside=6.0, dept_size=30, own_dept_share=0.8, why="regulated, procedure-bound units"),
+    "midstream": dict(outside=10.0, dept_size=25, why="shippers and schedulers outside, operations inside"),
+    "tech_software": dict(outside=10.0, dept_size=15, own_dept_share=0.6, why="product teams, customers and vendors"),
+    "vendor_services": dict(outside=14.0, dept_size=15, why="account and support staff whose contacts are customers"),
+}
+
+
+def structure_of(arch: str) -> dict:
+    """The archetype's network structure, missing entries from the builder's default template."""
+    s = {**STRUCTURE["default"], **STRUCTURE.get(arch, {})}
+    s.pop("why", None)
+    return s
+
+
+# words in a builder-drafted organization's name or outside-contact kind -> archetype (the builder's kinds are
+# free text such as "army reserve units" or "health insurers"; NAME_RULES cover the remaining words)
+TEXT_RULES = [(r"\b(army|reserve|military|national guard|guard unit|navy|air force|veteran)", "government"),
+              (r"\b(universit|college|academic|school of|research (center|institute|group))", "university"),
+              (r"\b(hospital|medical|clinic|physician|health system|nurs)", "hospital"),
+              (r"\b(journal|conference|publisher|venue)", "vendor_services"),
+              (r"\b(county|city of|state|federal|department of|agency|ministry|public health|health department|"
+               r"regulator|commission|embassy|consulate)", "government"),
+              (r"\b(insur|payer|health plan)", "vendor_services"),
+              (r"\b(refiner|refinery)", "refining_marketing"),
+              (r"\b(oil|gas|energy|petroleum|crude)\b", "energy_trading"),
+              (r"\b(vendor|supplier|staffing|agency nurse|contractor)", "vendor_services"),
+              (r"\b(bank|lender)", "bank"), (r"\b(law|counsel|attorney)", "law_firm"),
+              (r"\b(consult|advis)", "consultancy"), (r"\b(software|tech)", "tech_software")]
+
+
+def archetype_for_text(text: str) -> str | None:
+    t = (text or "").lower()
+    for pat, arch in TEXT_RULES:
+        if re.search(pat, t):
+            return arch
+    return None
+
+
 def archetype_of(org: dict) -> str:
     if org.get("archetype"):
         if org["archetype"] not in ARCHETYPES:
@@ -173,8 +239,11 @@ def reshape_week(rates: np.ndarray, s: dict) -> np.ndarray:
     return r * (total / max(r.sum(), 1e-12))
 
 
-def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_activity: bool = False) -> dict:
-    """Draw every organization's settings and apply them to its people (in place). Returns the record."""
+def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_activity: bool = False,
+          lofi_shared: dict | None = None) -> dict:
+    """Draw every organization's settings and apply them to its people (in place). Returns the record.
+    lofi_shared (behavior lofi_archetype): the shared low-fidelity profile (calibration.lofi); each low-fidelity
+    person then gets its own weekly shape, Cc share and To/Cc counts from it under the person's settings."""
     orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
     org_draw, dept_draw, arch = {}, {}, {}
     for oid, o in orgs.items():
@@ -243,6 +312,16 @@ def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_a
         r["forward_mult"] = round(s["forward"], 5)
         r["reply_mult"] = round(s["reply"], 5)
         r["latency_mult"] = round(s["latency"] / s["responsiveness"], 5)
+        if lofi_shared:
+            ws = lofi_shared.get("weekly_shape")
+            if ws is not None and np.asarray(ws).shape == (7, 24):
+                r["weekly_shape"] = [[round(float(x), 5) for x in row]
+                                     for row in reshape_week(np.asarray(ws, float), s)]
+            if lofi_shared.get("cc_share") is not None:
+                r["cc_share"] = round(min(float(lofi_shared["cc_share"]) * s["cc"], 0.9), 5)
+            for k in ("n_to_dist", "n_cc_dist"):
+                if lofi_shared.get(k):
+                    r[k] = tilt(lofi_shared[k], s["recipients"])
         scale_external(a, s["external"])
     return {"seed": seed, "organizations": {oid: {"archetype": arch[oid],
                                                   **{k: round(v, 4) for k, v in org_draw[oid].items()}}

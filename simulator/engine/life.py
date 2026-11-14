@@ -68,8 +68,14 @@ BEHAVIOR_V5 = ("intent_integrate", "reply_cc", "activity_reshape", "vary_people"
 #   sessions          work comes in sessions: a check-in that acts excites further check-ins (Hawkes
 #                     self-excitation on the check-in rate; the cascading-Poisson account of email bursts),
 #                     branching ratio traits.session_alpha, decay traits.session_beta_min (both fitted)
+#   lofi_archetype    (calibration time and loader) the organization's archetype also shapes its low-fidelity
+#                     people: weekly rhythm (start_h, off-hours, weekend), Cc share and To/Cc counts, around the
+#                     shared low-fidelity profile; a person's own `reactive` settings win over that shared
+#                     profile (before, every low-fidelity person in every world had the one Enron rhythm)
 BEHAVIOR_V6 = BEHAVIOR_V5 + ("recipient_sampling",)
 BEHAVIOR_V7 = BEHAVIOR_V6 + ("sessions",)
+BEHAVIOR_V8 = BEHAVIOR_V6 + ("lofi_archetype",)
+BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V8))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")

@@ -51,14 +51,14 @@
    "description": "Fictional Houston hospital in a geopolitical and health crisis: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
    "scale": {
     "k": 17,
-    "internal_per_dept": 20,
-    "p_in": 0.25,
-    "p_out": 0.05,
+    "internal_per_dept": 40,
+    "p_in": 0.35,
+    "p_out": 0.02,
     "p_head": 0.6,
     "hubs": 2,
     "hub_out": 8,
     "sociability_sigma": 1.0,
-    "own_dept_share": 0.7,
+    "own_dept_share": 0.85,
     "disclosure_mean": 1.0,
     "disclosure_sigma": 0.5
    },
@@ -230,7 +230,8 @@
      "rel_type": "vendor",
      "timezones": [
       "America/Chicago"
-     ]
+     ],
+     "archetype": "university"
     },
     "hospital": {
      "group": "M3",
@@ -260,7 +261,8 @@
      "rel_type": "client",
      "timezones": [
       "America/Chicago"
-     ]
+     ],
+     "archetype": "hospital"
     },
     "army_reserve": {
      "group": "M4",
@@ -290,7 +292,8 @@
      "timezones": [
       "America/Chicago"
      ],
-     "gov": true
+     "gov": true,
+     "archetype": "government"
     }
    },
    "topics": [
@@ -467,7 +470,7 @@
      "role": "close colleague",
      "kind": "internal",
      "scope": "person",
-     "count": 2,
+     "count": 3,
      "regular": true,
      "new_rate": 1.0
     },
@@ -483,7 +486,7 @@
      "role": "staff member dealt with occasionally",
      "kind": "internal",
      "scope": "person",
-     "count": 6,
+     "count": 8,
      "regular": false,
      "new_rate": 3.0
     },
@@ -491,21 +494,21 @@
      "role": "contact at Army Reserve medical units",
      "kind": "army_reserve",
      "scope": "person",
-     "count": 1.25,
+     "count": 0.5,
      "regular": false
     },
     {
      "role": "contact at partner hospitals",
      "kind": "hospital",
      "scope": "person",
-     "count": 3.75,
+     "count": 1.5,
      "regular": false
     },
     {
      "role": "contact at academic medical partners",
      "kind": "university",
      "scope": "person",
-     "count": 5.0,
+     "count": 2.0,
      "regular": false
     },
     {
@@ -525,14 +528,14 @@
    "description": "Fictional Houston hospital in a strained healthcare environment: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
    "scale": {
     "k": 17,
-    "internal_per_dept": 20,
-    "p_in": 0.25,
-    "p_out": 0.05,
+    "internal_per_dept": 40,
+    "p_in": 0.35,
+    "p_out": 0.02,
     "p_head": 0.6,
     "hubs": 2,
     "hub_out": 8,
     "sociability_sigma": 1.0,
-    "own_dept_share": 0.7,
+    "own_dept_share": 0.85,
     "disclosure_mean": 1.0,
     "disclosure_sigma": 0.5
    },
@@ -689,7 +692,8 @@
      "rel_type": "client",
      "timezones": [
       "America/Chicago"
-     ]
+     ],
+     "archetype": "hospital"
     },
     "insurer": {
      "group": "M3",
@@ -722,7 +726,8 @@
      "timezones": [
       "America/New_York",
       "America/Chicago"
-     ]
+     ],
+     "archetype": "vendor_services"
     },
     "army_reserve": {
      "group": "M4",
@@ -751,7 +756,8 @@
      "timezones": [
       "America/Chicago"
      ],
-     "gov": true
+     "gov": true,
+     "archetype": "government"
     }
    },
    "topics": [
@@ -921,7 +927,7 @@
      "role": "close colleague",
      "kind": "internal",
      "scope": "person",
-     "count": 2,
+     "count": 3,
      "regular": true,
      "new_rate": 1.0
     },
@@ -937,7 +943,7 @@
      "role": "staff member dealt with occasionally",
      "kind": "internal",
      "scope": "person",
-     "count": 6,
+     "count": 8,
      "regular": false,
      "new_rate": 3.0
     },
@@ -945,21 +951,21 @@
      "role": "contact at army reserve units",
      "kind": "army_reserve",
      "scope": "person",
-     "count": 0.23,
+     "count": 0.09,
      "regular": false
     },
     {
      "role": "contact at health insurers",
      "kind": "insurer",
      "scope": "person",
-     "count": 1.63,
+     "count": 0.65,
      "regular": false
     },
     {
      "role": "contact at referring physicians",
      "kind": "referring_physician",
      "scope": "person",
-     "count": 8.14,
+     "count": 3.26,
      "regular": false
     },
     {
@@ -979,14 +985,14 @@
    "description": "Fictional Houston hospital in a tense geopolitical climate: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
    "scale": {
     "k": 16,
-    "internal_per_dept": 20,
-    "p_in": 0.25,
-    "p_out": 0.05,
+    "internal_per_dept": 40,
+    "p_in": 0.35,
+    "p_out": 0.02,
     "p_head": 0.6,
     "hubs": 2,
     "hub_out": 8,
     "sociability_sigma": 1.0,
-    "own_dept_share": 0.7,
+    "own_dept_share": 0.85,
     "disclosure_mean": 1.0,
     "disclosure_sigma": 0.5
    },
@@ -1132,7 +1138,8 @@
      "timezones": [
       "America/Chicago"
      ],
-     "gov": true
+     "gov": true,
+     "archetype": "government"
     },
     "oil_refiner": {
      "group": "M3",
@@ -1160,7 +1167,8 @@
      "rel_type": "client",
      "timezones": [
       "America/Chicago"
-     ]
+     ],
+     "archetype": "refining_marketing"
     },
     "army_reserve": {
      "group": "M4",
@@ -1189,7 +1197,8 @@
      "timezones": [
       "America/Chicago"
      ],
-     "gov": true
+     "gov": true,
+     "archetype": "government"
     },
     "hospital": {
      "group": "M5",
@@ -1218,7 +1227,8 @@
      "rel_type": "vendor",
      "timezones": [
       "America/Chicago"
-     ]
+     ],
+     "archetype": "hospital"
     }
    },
    "topics": [
@@ -1393,7 +1403,7 @@
      "role": "close colleague",
      "kind": "internal",
      "scope": "person",
-     "count": 2,
+     "count": 3,
      "regular": true,
      "new_rate": 1.0
     },
@@ -1409,7 +1419,7 @@
      "role": "staff member dealt with occasionally",
      "kind": "internal",
      "scope": "person",
-     "count": 6,
+     "count": 8,
      "regular": false,
      "new_rate": 3.0
     },
@@ -1417,28 +1427,28 @@
      "role": "contact at Army Reserve medical units",
      "kind": "army_reserve",
      "scope": "person",
-     "count": 1.25,
+     "count": 0.5,
      "regular": false
     },
     {
      "role": "contact at county health departments",
      "kind": "county_health",
      "scope": "person",
-     "count": 2.5,
+     "count": 1.0,
      "regular": false
     },
     {
      "role": "contact at other hospitals",
      "kind": "hospital",
      "scope": "person",
-     "count": 5.0,
+     "count": 2.0,
      "regular": false
     },
     {
      "role": "contact at local oil refiners",
      "kind": "oil_refiner",
      "scope": "person",
-     "count": 1.25,
+     "count": 0.5,
      "regular": false
     },
     {

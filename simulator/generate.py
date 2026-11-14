@@ -227,7 +227,7 @@ def main(argv: list[str] | None = None) -> dict:
             if pf.exists():  # the engine behavior the profile was fitted with
                 a.behavior = json.loads(pf.read_text()).get("behavior", "")
         if a.behavior:
-            from simulator.engine.life import BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8
             want = []
             for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
                 if tok == "none":
@@ -238,12 +238,14 @@ def main(argv: list[str] | None = None) -> dict:
                     want += list(BEHAVIOR_V6)
                 elif tok == "v7":
                     want += list(BEHAVIOR_V7)
+                elif tok == "v8":
+                    want += list(BEHAVIOR_V8)
                 elif tok.startswith("-"):
                     want = [w for w in want if w != tok[1:]]
-                elif tok in BEHAVIOR_V7:
+                elif tok in BEHAVIOR_ALL:
                     want.append(tok)
                 else:
-                    raise SystemExit(f"unknown behavior switch {tok!r}; known: {BEHAVIOR_V7}")
+                    raise SystemExit(f"unknown behavior switch {tok!r}; known: {BEHAVIOR_ALL}")
             spec["generation"] = {**(spec.get("generation") or {}), "behavior": sorted(set(want))}
             if "vary_people" in want and spec.get("calibration"):
                 # the run seed is the world seed: people and organizations are drawn anew for every run

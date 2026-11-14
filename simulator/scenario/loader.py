@@ -207,7 +207,11 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
             reactive = dict(a.get("reactive") or {})
             reactive["schedule"] = [dict(r, weekdays=parse_days(r.get("weekdays", r.get("weekday", "Mon"))))
                                     for r in reactive.get("schedule", []) or []]
-            params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal, lofi_params)
+            if "lofi_archetype" in ((spec.get("generation") or {}).get("behavior") or ()):
+                # the person's own settings (organization archetype draws) win over the shared profile
+                params = LofiParams.from_layers(lofi_defaults, lofi_cal, reactive, lofi_params)
+            else:
+                params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal, lofi_params)
             sim.add_lofi_agent(p, params, decision=LofiDecision(params.reply), writer=lofi_writer,
                                reader=lofi_reader, domain=dom)
             continue

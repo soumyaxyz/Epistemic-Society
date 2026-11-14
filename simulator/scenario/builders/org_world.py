@@ -778,10 +778,16 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     return spec
 
 
-def default_cast(b: dict, outward: float = 1.0) -> list[dict]:
+CAST_DEFAULT = {"colleagues": 2, "occasional": 6, "outside": 10.0, "family": 3}
+
+
+def default_cast(b: dict, outward: float = 1.0, counts: dict | None = None) -> list[dict]:
     """The cast template a brief gets when it names none (D12): the roles around each tracked person. Counts are
     per tracked person (scope person) or per unit (department, organization); outside contacts split over the
-    brief's outside kinds by the departments' relative external weights, scaled by the outward level."""
+    brief's outside kinds by the departments' relative external weights, scaled by the outward level. `counts`
+    (colleagues, occasional, outside, family) come from the organization's archetype (org_archetypes.STRUCTURE);
+    without them the template is CAST_DEFAULT."""
+    c = {**CAST_DEFAULT, **(counts or {})}
     w: dict[str, float] = {}
     for v in (b.get("departments") or {}).values():
         for kd, x in (v.get("external") or {}).items():
@@ -789,18 +795,19 @@ def default_cast(b: dict, outward: float = 1.0) -> list[dict]:
     tot = sum(w.values()) or 1.0
     kinds = b.get("external_kinds") or {}
     cast = [
-        {"role": "close colleague", "kind": "internal", "scope": "person", "count": 2, "regular": True, "new_rate": 1.0},
+        {"role": "close colleague", "kind": "internal", "scope": "person", "count": c["colleagues"], "regular": True,
+         "new_rate": 1.0},
         {"role": "department administrator", "kind": "internal", "scope": "department", "count": 1, "sigma": 0,
          "regular": True},
-        {"role": "staff member dealt with occasionally", "kind": "internal", "scope": "person", "count": 6,
+        {"role": "staff member dealt with occasionally", "kind": "internal", "scope": "person", "count": c["occasional"],
          "regular": False, "new_rate": 3.0},
     ]
     for kd, x in sorted(w.items()):
         if kd in kinds and x > 0:
             cast.append({"role": f"contact at {kinds[kd].get('name', kd)}", "kind": kd, "scope": "person",
-                         "count": round(10.0 * outward * x / tot, 2), "regular": False})
-    cast.append({"role": "family member or friend", "kind": "family", "scope": "person", "count": 3, "regular": True,
-                 "fidelity": "low", "shared": False})
+                         "count": round(float(c["outside"]) * outward * x / tot, 2), "regular": False})
+    cast.append({"role": "family member or friend", "kind": "family", "scope": "person", "count": c["family"],
+                 "regular": True, "fidelity": "low", "shared": False})
     return cast
 
 
