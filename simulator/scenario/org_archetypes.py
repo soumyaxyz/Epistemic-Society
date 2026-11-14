@@ -239,11 +239,29 @@ def reshape_week(rates: np.ndarray, s: dict) -> np.ndarray:
     return r * (total / max(r.sum(), 1e-12))
 
 
+def longer_chains(fatigue: float, c: float) -> float:
+    """Fatigue under continuation multiplier c: the per-message drop (1 - fatigue) divides by c."""
+    return round(min(max(1.0 - (1.0 - fatigue) / max(c, 1e-6), 0.05), 0.99), 5)
+
+
+def thread_knobs(t: dict, s: dict) -> None:
+    """Behavior archetype_threads on one full agent's traits (in place)."""
+    if "forward_propensity" in t:
+        t["forward_propensity"] = round(min(float(t["forward_propensity"]) * s["forward"], 0.95), 5)
+    if "fatigue" in t:
+        t["fatigue"] = longer_chains(float(t["fatigue"]), s["continuation"])
+    if "recipient_beta" in t:
+        t["recipient_beta"] = round(float(t["recipient_beta"]) * math.exp(-2.0 * s["recipients"]), 5)
+
+
 def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_activity: bool = False,
-          lofi_shared: dict | None = None) -> dict:
+          lofi_shared: dict | None = None, threads: bool = False) -> dict:
     """Draw every organization's settings and apply them to its people (in place). Returns the record.
     lofi_shared (behavior lofi_archetype): the shared low-fidelity profile (calibration.lofi); each low-fidelity
-    person then gets its own weekly shape, Cc share and To/Cc counts from it under the person's settings."""
+    person then gets its own weekly shape, Cc share and To/Cc counts from it under the person's settings.
+    threads (behavior archetype_threads): the settings also reach the thread knobs they describe: forward scales
+    forward_propensity (passing news on), continuation moves fatigue toward 1 (longer chains), recipients lowers
+    recipient_beta (mail spread over more ties)."""
     orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
     org_draw, dept_draw, arch = {}, {}, {}
     for oid, o in orgs.items():
@@ -288,6 +306,8 @@ def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_a
         if "forward_rate" in t:
             t["forward_rate"] = round(min(float(t["forward_rate"]) * s["forward"], 0.95), 5)
         t["reply_mult"] = round(s["reply"], 5)
+        if threads:
+            thread_knobs(t, s)
         if "responsiveness" in t:  # a full agent's delay is its check-in rate
             t["responsiveness"] = round(float(t["responsiveness"]) / s["latency"], 5)
         t["n_to_dist"] = tilt(t.get("n_to_dist"), s["recipients"])
@@ -312,6 +332,8 @@ def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_a
         r["forward_mult"] = round(s["forward"], 5)
         r["reply_mult"] = round(s["reply"], 5)
         r["latency_mult"] = round(s["latency"] / s["responsiveness"], 5)
+        if threads and lofi_shared and lofi_shared.get("fatigue") is not None:
+            r["fatigue"] = longer_chains(float(lofi_shared["fatigue"]), s["continuation"])
         if lofi_shared:
             ws = lofi_shared.get("weekly_shape")
             if ws is not None and np.asarray(ws).shape == (7, 24):

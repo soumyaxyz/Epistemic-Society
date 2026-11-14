@@ -283,7 +283,8 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
         oseed = int(cal.get("org_seed", (spec.get("generation") or {}).get("seed", 0)))
         behavior = (spec.get("generation") or {}).get("behavior") or ()
         cal["org_settings"] = OA.apply(spec, humans, lofi, oseed, reshape_activity="activity_reshape" in behavior,
-                                       lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None)
+                                       lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
+                                       threads="archetype_threads" in behavior)
     cal.update({"applied": applied, "profile_name": P.get("name"), "profile_version": P.get("version"),
                 "moments": mom, "archetypes": mode})
     cal.pop("profile_data", None)

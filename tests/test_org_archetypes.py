@@ -87,3 +87,30 @@ def test_lofi_reactive_wins_over_shared_profile_only_with_switch():
     shared, own = {"cc_share": 0.1}, {"cc_share": 0.3}
     assert LofiParams.from_layers({}, own, shared, {}).cc_share == 0.1  # v6 order: shared profile wins
     assert LofiParams.from_layers({}, shared, own, {}).cc_share == 0.3  # lofi_archetype order: the person's own
+
+
+def test_archetype_threads_reach_forwarding_fatigue_and_recipient_spread():
+    """behavior archetype_threads: forward, continuation and recipients also move the thread knobs they describe
+    (forward_propensity, fatigue, recipient_beta); without the switch those knobs keep the fitted profile values."""
+    import copy
+    from simulator.scenario import org_archetypes as OA
+    traits = {"forward_propensity": 0.3, "fatigue": 0.85, "recipient_beta": 2.0, "forward_rate": 0.01}
+    spec = {"organizations": [{"id": "u", "name": "Example University", "archetype": "university"}]}
+    humans = [{"id": f"p{i}", "org": "u", "traits": dict(traits)} for i in range(40)]
+    lofi = [{"id": f"l{i}", "org": "u", "reactive": {}} for i in range(10)]
+    plain = copy.deepcopy(humans)
+    OA.apply(spec, humans, lofi, seed=3, lofi_shared={"fatigue": 0.85}, threads=True)
+    OA.apply(spec, plain, [], seed=3)
+    rec = OA.apply(spec, [], [], seed=3)["organizations"]["u"]
+    assert all(p["traits"][k] == traits[k] for p in plain for k in ("forward_propensity", "fatigue", "recipient_beta"))
+    fwd = sum(p["traits"]["forward_propensity"] for p in humans) / len(humans)
+    assert (fwd > 0.3) == (rec["forward"] > 1.0)
+    assert all(0.05 <= p["traits"]["fatigue"] <= 0.99 for p in humans)
+    assert all("fatigue" in a["reactive"] for a in lofi)
+    assert OA.longer_chains(0.85, 2.0) == 0.925 and OA.longer_chains(0.85, 1.0) == 0.85
+
+
+def test_behavior_v9_is_v8_plus_archetype_threads():
+    from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V8, BEHAVIOR_V9
+    assert BEHAVIOR_V9 == BEHAVIOR_V8 + ("archetype_threads",)
+    assert set(BEHAVIOR_V9) <= set(BEHAVIOR_ALL)
