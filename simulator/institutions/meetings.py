@@ -20,6 +20,10 @@ One instance per scope (a department or an organization) per configured series. 
               comes from the obligation (the life loop's task handling; low fidelity: the process completes
               the item at the agent's own reply rate)
 
+Broadcast steps (invitation, agenda, minutes, cancellation) of a series with at least LIST_MIN members go to the
+series' distribution list (config `distribution: list | direct | auto`), as department and committee mail does;
+list mail is read and answered with the engine's list semantics (nothing on a list obligates its members).
+
 The topics of an occurrence are the present members' own main concerns, so what is discussed is whatever the
 people in the room actually work on.
 """
@@ -35,6 +39,7 @@ from simulator.institutions import duties as DU
 from simulator.institutions import engine as E
 from simulator.institutions import participation as P
 
+LIST_MIN = 10  # members from which a series' notices go to its distribution list [E3]
 WEEKDAYS = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
 
@@ -83,6 +88,7 @@ class Series:
         self.duration = float(proc.get("duration", 60))
         self.rng = random.Random(f"{sim.run_seed}:process:{self.id}")
         self.actions: list = []  # (commitment or lofi record) of open action items
+        self.list_id: str | None = None
         self.last_held: float | None = None
 
     # ---------------------------------------------------------------- helpers
@@ -97,6 +103,12 @@ class Series:
     def _send(self, who, to, speech_act, medium, claims=(), **kw):
         return E.send(self.sim, who, to, speech_act, medium=medium, claims=claims, topics=kw.pop("topics", ()),
                       category=kw.pop("category", "routine"), **kw)
+
+    def audience(self, extra=()) -> list[str]:
+        """Recipients of a broadcast step: the series' list (plus anyone not on it), else everyone."""
+        if self.list_id:
+            return [self.list_id, *sorted(set(extra) - set(self.invitees))]
+        return sorted(set(self.invitees) | set(extra))
 
     def _originate(self, who: str, text: str, topics=()) -> str:
         return self.sim.originate(who, text, kind="meeting", topics=tuple(topics))
@@ -134,7 +146,7 @@ class Series:
     def invite(self, occ: dict) -> None:
         cid = self._originate(self.chair, f"{self.sim.profiles[self.chair].name} invited you to {self.name(occ['T'])}")
         occ["invite_claim"] = cid
-        act = self._send(self.chair, sorted(self.invitees), "inform", self.media["calendar"], claims=(cid,),
+        act = self._send(self.chair, self.audience(), "inform", self.media["calendar"], claims=(cid,),
                          intent="proc_invite", meeting={"meeting_id": occ["id"], "start": occ["T"], "duration": self.duration})
         occ["invite_act"] = act.act_id if act is not None else None
         E.log(self.sim, process=self.id, occurrence=occ["id"], step="invite", agent=self.chair,
@@ -145,7 +157,7 @@ class Series:
             return
         n_open = sum(1 for c in self.actions if _open(c))
         cid = self._originate(self.chair, f"Agenda for {self.name(occ['T'])}: {1 + n_open} items")
-        self._send(self.chair, sorted(self.invitees), "inform", self.media["agenda"], claims=(cid,))
+        self._send(self.chair, self.audience(), "inform", self.media["agenda"], claims=(cid,), intent="proc_agenda")
         E.log(self.sim, process=self.id, occurrence=occ["id"], step="agenda", agent=self.chair,
               medium=self.media["agenda"], t=self.sim.env.now)
 
@@ -231,8 +243,8 @@ class Series:
             return
         occ["cancelled"] = True
         cid = self._originate(self.chair, f"{self.name(T)} is cancelled")
-        to = sorted(set(self.invitees) | set(occ["deputies"]))
-        self._send(self.chair, to, "inform", self.media["calendar"], claims=(cid,), intent="proc_cancel")
+        self._send(self.chair, self.audience(occ["deputies"]), "inform", self.media["calendar"], claims=(cid,),
+                   intent="proc_cancel")
         E.log(sim, process=self.id, occurrence=occ["id"], step="cancel", agent=self.chair, reason=reason,
               planned=len(occ["planned"]), t=sim.env.now)
 
@@ -302,9 +314,8 @@ class Series:
 
     def minutes(self, occ: dict, topics, discussed) -> None:
         cid = self._originate(self.chair, f"Minutes of {self.name(occ['T'])}", topics)
-        to = sorted(set(self.invitees) | set(occ["deputies"]))
         medium = self.media["minutes"]
-        self._send(self.chair, to, "inform", medium, claims=(cid, *discussed[:4]), topics=topics,
+        self._send(self.chair, self.audience(occ["deputies"]), "inform", medium, claims=(cid, *discussed[:4]), topics=topics,
                    intent="proc_minutes")
         if medium != "email" and occ["notes"]:
             self._send(self.chair, sorted(occ["notes"]), "inform", "email", claims=(cid, *discussed[:4]),
@@ -346,7 +357,7 @@ def _open(c) -> bool:
 
 
 def install_series(sim, cfg: dict, proc: dict, oid: str, members: list[str], positions: dict[str, str],
-                   start: float, end: float, dept_names: dict | None = None) -> int:
+                   start: float, end: float, dept_names: dict | None = None, domain: str | None = None) -> int:
     """Instances of one configured series for one organization; returns how many."""
     scope = proc.get("scope", "department")
     groups: dict[str, list[str]] = {}
@@ -380,6 +391,11 @@ def install_series(sim, cfg: dict, proc: dict, oid: str, members: list[str], pos
             continue
         label = proc.get("name", proc["id"]).format(scope=(dept_names or {}).get(gid, gid.replace("_", " ")))
         s = Series(sim, cfg, proc, oid, gid, label, invitees, chair, people, positions)
+        dist = proc.get("distribution", "auto")
+        if dist == "list" or (dist == "auto" and len(invitees) + 1 >= LIST_MIN):
+            s.list_id = f"list_{proc['id']}_{gid}"
+            sim.add_list(s.list_id, f"{label} members", subscribers=sorted({chair, *invitees}),
+                         domain=(domain or None), org=oid)
         times = occurrences(sim, proc.get("cadence") or {}, start, end, sim.profiles[chair].schedule.tz)
         for T in times:
             s.schedule(T)

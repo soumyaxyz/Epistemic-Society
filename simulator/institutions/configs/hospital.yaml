@@ -24,9 +24,10 @@ processes:
     cadence: {freq: daily, hour: 7.25}
     duration: 15
     invite: series
+    media: {regrets: none}  # a shift stand-up is for whoever is on: absence is not announced [evidence: huddle]
     parts:
       chair: {select: {positions: [nurse_lead, leader], n: 1}}
-      member: {select: {positions: [nurse, nurse_lead, physician, trainee]}, obligation: expected}
+      member: {select: {positions: [nurse, nurse_lead, physician, trainee, support]}, obligation: expected}
     decide_lead_h: [0.5, 12]
     cancel_lead_h: 1
     quorum: 0.0
@@ -79,3 +80,32 @@ processes:
       member: {select: {positions: [physician]}, obligation: optional}
     quorum: 0.0
     cancel_empty: 0.0
+
+# ---- staffing (simulator/institutions/staffing.py) [evidence: staffing_hospital]
+# Department type from the department title (first match); composition of the people a department's
+# relational cast does not already name. Clinical shares: BLS OEWS May 2023, NAICS 622100 (general medical and
+# surgical hospitals), percent of industry employment, renormalized over the occupations of a clinical
+# department: registered nurses 30.6 + licensed practical nurses 1.5 -> nurse; physicians 3.3 + surgeons 0.2 +
+# nurse practitioners 1.1 -> physician; nursing assistants 7.2 -> support; medical secretaries 3.0 + office
+# supervisors 0.7 -> admin; health services managers 2.6 -> leader. Nurse leads are one in ten nurses and
+# residents one per attending in an academic medical center [E3].
+department_types:
+  - {type: administrative, title: "schedul|executive|administration|finance|human resources|billing"}
+  - {type: clinical, title: "."}
+staffing:
+  clinical: {nurse: 32.1, nurse_lead: 3.2, physician: 4.6, trainee: 4.6, support: 7.2, admin: 3.7, leader: 2.6}
+  administrative: {admin: 70, leader: 10, safety: 10, research: 10}
+titles:
+  nurse: [registered nurse, staff nurse, licensed practical nurse]
+  nurse_lead: [charge nurse, nurse manager]
+  physician: [attending physician, hospitalist, nurse practitioner]
+  trainee: [resident physician]
+  support: [nursing assistant, patient care technician]
+  admin: [unit secretary, administrative assistant, medical secretary]
+  leader: [medical director, clinical operations manager]
+  safety: [quality and safety specialist]
+  research: [research coordinator]
+reports_to:  # position -> positions of the supervisor inside the department (else the department head)
+  nurse: [nurse_lead]
+  support: [nurse_lead]
+  trainee: [physician]

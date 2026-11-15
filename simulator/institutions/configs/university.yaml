@@ -1,6 +1,6 @@
 # University: process configuration (simulator/institutions). Evidence keys refer to docs/evidence/processes.yaml.
 positions:
-  - {position: leader, title: "\\b(head|chair|dean|provost|director)\\b"}
+  - {position: leader, title: "\\b(head|chair|dean|provost|director|president)\\b"}
   - {position: faculty, title: "professor|lecturer|instructor"}
   - {position: trainee, title: "graduate|student|junior"}
   - {position: researcher, title: "postdoc|research scientist|research associate|data scientist|scientist|researcher"}
@@ -78,3 +78,20 @@ processes:
     quorum: 0.5
     cancel_empty: 0.2
     action_items: {per_meeting: [0, 2], due_days: 30}
+
+# ---- staffing (simulator/institutions/staffing.py) [evidence: staffing_university]
+department_types:
+  - {type: administrative, title: "administration|provost|dean's office|finance|registrar"}
+  - {type: academic, title: "."}
+staffing:
+  academic: {faculty: 30, trainee: 45, researcher: 12, admin: 8, leader: 5}
+  administrative: {admin: 80, leader: 20}
+titles:
+  faculty: [assistant professor, associate professor, professor, lecturer]
+  trainee: [graduate student, PhD student, master's student]
+  researcher: [postdoctoral researcher, research scientist]
+  admin: [department administrator, program coordinator, administrative assistant]
+  leader: [associate chair, director of graduate studies]
+reports_to:
+  trainee: [faculty]
+  researcher: [faculty]

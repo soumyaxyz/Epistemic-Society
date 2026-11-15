@@ -7,7 +7,7 @@ positions:
   - {position: trader, title: "trader|originator|structuring|scheduler"}
   - {position: analyst, title: "analyst|quantitative|associate"}
   - {position: legal, title: "counsel|attorney|paralegal|legal"}
-  - {position: admin, title: "assistant|coordinator|clerk"}
+  - {position: admin, title: "assistant|coordinator|clerk|administrator|specialist"}
 media:  # [evidence: media_energy]
   calendar: email
   agenda: email
@@ -24,6 +24,7 @@ processes:
     cadence: {freq: daily, hour: 7.5}
     duration: 15
     invite: series
+    media: {regrets: none}  # a shift stand-up is for whoever is on: absence is not announced [evidence: huddle]
     parts:
       chair: {select: {positions: [leader, manager], n: 1}}
       member: {select: {positions: [trader, analyst, manager]}, obligation: expected}
@@ -64,3 +65,21 @@ processes:
     quorum: 0.5
     cancel_empty: 0.05
     action_items: {per_meeting: [1, 3], due_days: 7}
+
+# ---- staffing (simulator/institutions/staffing.py) [evidence: staffing_energy]
+department_types:
+  - {type: support, title: "operations|risk|credit|legal|regulatory|research|executive|settlement"}
+  - {type: trading, title: "."}
+staffing:
+  trading: {trader: 50, analyst: 25, manager: 10, admin: 10, leader: 5}
+  support: {analyst: 55, manager: 15, legal: 0, admin: 20, leader: 10}
+titles:
+  trader: [trader, scheduler, originator]
+  analyst: [analyst, senior analyst, associate]
+  manager: [manager]
+  admin: [administrative assistant, coordinator]
+  leader: [director]
+  legal: [counsel]
+reports_to:
+  trader: [manager]
+  analyst: [manager]

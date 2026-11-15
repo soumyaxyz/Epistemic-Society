@@ -145,7 +145,10 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
     if "workspace" not in sim.channels:
         sim.channels["workspace"] = WorkspaceChannel()
     members: dict[str, list[str]] = {}
+    given: dict[str, str] = {}  # positions the staffing model wrote (staffing.py)
     for a, g in all_agent_entries(spec):
+        if a.get("position"):
+            given[a["id"]] = a["position"]
         oid = a.get("org") or (g or {}).get("org")
         if oid in orgs and a["id"] in sim.profiles and sim.actor_types.get(a["id"], "human") == "human" \
                 and a["id"] not in sim.lists:
@@ -157,7 +160,7 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
         if cfg is None or not members.get(oid):
             continue
         rules = cfg.get("positions") or []
-        pos = {a: position_of(sim.profiles[a].role, rules) for a in members[oid]}
+        pos = {a: given.get(a) or position_of(sim.profiles[a].role, rules) for a in members[oid]}
         ws = sim.channels["workspace"]
         for a in members[oid]:
             ws.read_p[a] = float(cfg.get("read_workspace", 0.5))
@@ -165,7 +168,7 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
         n = 0
         for proc in cfg.get("processes") or []:
             if proc.get("type") == "meeting_series":
-                n += M.install_series(sim, cfg, proc, oid, members[oid], pos, start, end, depts)
+                n += M.install_series(sim, cfg, proc, oid, members[oid], pos, start, end, depts, o.get("domain"))
         record["organizations"][oid] = {"archetype": arch, "instances": n,
                                         "positions": dict(sorted(_count(pos.values()).items()))}
     sim.__dict__["process_record"] = record
