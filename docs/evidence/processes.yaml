@@ -102,3 +102,40 @@ media_energy:
   claim: Trading floors coordinate in person and by phone; calendars run by email.
   level: E3
   status: prior
+staffing_hospital:
+  claim: >-
+    Clinical-department composition follows national hospital staffing: share of general medical and surgical
+    hospital employment, registered nurses 30.61%, licensed practical nurses 1.49%, physicians 3.32%, surgeons
+    0.18%, nurse practitioners 1.08%, nursing assistants 7.19%, medical secretaries 3.04%, office supervisors
+    0.74%, health services managers 2.58%. These are renormalized over a clinical department's occupations.
+  sources: [BLS OEWS May 2023, NAICS 622100 national industry-specific estimates (bls.gov/oes/2023/may/naics4_622100.htm)]
+  level: E2
+  status: verified
+  caveats: >-
+    OEWS counts hospital employees, so physicians who practice in a hospital without being employed by it are
+    missing; the physician share is a lower bound. Nurse leads (one per ten nurses) and residents (one per
+    attending in an academic medical center) are E3. Department sizes are the builder's (org_archetypes
+    STRUCTURE, E3).
+staffing_university:
+  claim: An academic department has more graduate students than faculty, plus postdocs, researchers and a few staff
+    (faculty 30, graduate students 45, researchers 12, staff 8, leaders 5).
+  sources: [CRA Taulbee Survey (computing departments; ratios not yet extracted)]
+  level: E3
+  status: to_verify
+staffing_energy:
+  claim: A trading desk is mostly traders and schedulers with analysts and a desk manager; support functions
+    (risk, credit, operations, legal, regulatory) are mostly analysts.
+  level: E3
+  status: prior
+  note: No public staffing table for energy trading floors; never derived from the Enron corpus.
+distribution_lists:
+  claim: Department and committee notices go to a distribution list once a series has at least 10 members
+    (meetings.LIST_MIN); list mail obligates no one.
+  level: E3
+  status: prior
+  sensitivity: LIST_MIN 5 and 20
+standup_regrets:
+  claim: Nobody announces absence from a shift stand-up (huddle, desk morning meeting); it is for whoever is on.
+  sources: [AHRQ PSNet huddle primer (huddles at the start of each major shift, for the team on shift)]
+  level: E2 (structure), E3 (no notice)
+  status: verified (structure)
