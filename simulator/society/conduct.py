@@ -349,7 +349,8 @@ def _preference(sim, agent_id: str, p, rec, soc: dict, personal: bool, importanc
 def route(sim, agent_id: str, recipients, intent: str | None = None, *, claims=(),
           forward_of: str | None = None, importance: float = 0.5) -> str:
     """'direct' (off-channel) or 'email' for a message agent_id is about to send by email."""
-    if "offchannel" not in getattr(sim, "behavior", ()) or "direct" not in sim.channels or intent in NO_ROUTE_INTENTS:
+    if ("offchannel" not in getattr(sim, "behavior", ()) or "direct" not in sim.channels or intent in NO_ROUTE_INTENTS
+            or (intent or "").startswith("proc_")):  # a process step's medium is the institution's (v11)
         return "email"
     soc = tendencies(sim, agent_id)
     if not soc:

@@ -1,0 +1,81 @@
+# Hospital: process configuration (simulator/institutions). Evidence keys refer to docs/evidence/processes.yaml.
+positions:  # ordered title rules (first match wins); the staffing model replaces these (docs/process_spec.md 1)
+  - {position: leader, title: "\\b(head|director|chief|executive|chair)\\b"}
+  - {position: nurse_lead, title: "nurse (manager|supervisor|coordinator)|charge nurse"}
+  - {position: trainee, title: "\\b(resident|fellow|intern)\\b"}
+  - {position: physician, title: "physician|surgeon|cardiolog|attending|hospitalist|intensivist|occupational medicine"}
+  - {position: nurse, title: "\\bnurse\\b"}
+  - {position: admin, title: "assistant|scheduler|staffing|coordinator|administrator|secretary|clerk"}
+  - {position: safety, title: "safety|quality"}
+  - {position: research, title: "research"}
+media:  # medium of each kind of step [evidence: media_hospital]
+  calendar: email      # invitations, responses and cancellations arrive as mail (Outlook/Exchange)
+  agenda: email
+  minutes: workspace   # committee minutes live in the document system; email to anyone who asked for notes
+  regrets: email
+  report_back: direct  # a deputy tells the principal on the unit
+responses_as_email: 0.15  # share of accepted invitations answered with a response mail [E3]
+read_workspace: 0.5       # P(opening an item in the document system) [E3]
+processes:
+  - id: unit_huddle  # [evidence: huddle]
+    type: meeting_series
+    name: "{scope} safety huddle"
+    scope: department
+    cadence: {freq: daily, hour: 7.25}
+    duration: 15
+    invite: series
+    parts:
+      chair: {select: {positions: [nurse_lead, leader], n: 1}}
+      member: {select: {positions: [nurse, nurse_lead, physician, trainee]}, obligation: expected}
+    decide_lead_h: [0.5, 12]
+    cancel_lead_h: 1
+    quorum: 0.0
+    cancel_empty: 0.0
+    action_items: {per_meeting: [0, 1], due_days: 1}
+  - id: department_meeting  # [evidence: department_meeting_hospital, bylaws_attendance]
+    type: meeting_series
+    name: "{scope} department meeting"
+    scope: department
+    cadence: {freq: monthly, weekday: Tue, week_of_month: 2, hour: 7.5}
+    duration: 60
+    invite: series
+    parts:
+      chair: {select: {positions: [leader], n: 1}}
+      member: {select: {positions: [physician, trainee, nurse_lead]}, obligation: expected}
+      staff: {select: {positions: [admin, nurse, safety, research]}, obligation: optional}
+    agenda: {p: 0.8, lead_days: 3}
+    minutes: {p: 0.6, lag_days: 3}
+    quorum: 0.0
+    cancel_empty: 0.1
+    action_items: {per_meeting: [0, 3], due_days: 14}
+  - id: quality_committee  # [evidence: committee_hospital]
+    type: meeting_series
+    name: "Quality and patient safety committee"
+    scope: organization
+    min_members: 6
+    cadence: {freq: monthly, weekday: Thu, week_of_month: 3, hour: 12.0}
+    duration: 60
+    invite: series
+    parts:
+      chair: {select: {positions: [leader], tracked: true, n: 1}}
+      member: {select: {positions: [leader, nurse_lead, safety]}, obligation: expected, delegation: true}
+    agenda: {p: 0.9, lead_days: 5}
+    minutes: {p: 0.9, lag_days: 5}
+    quorum: 0.5
+    cancel_empty: 0.05
+    action_items: {per_meeting: [1, 3], due_days: 30}
+  - id: grand_rounds  # [evidence: grand_rounds]
+    type: meeting_series
+    name: "Medical grand rounds"
+    scope: organization
+    cadence: {freq: weekly, weekday: Wed, hour: 8.0}
+    duration: 60
+    invite: per_occurrence
+    invite_lead_days: 5
+    presenter: 0.3
+    parts:
+      chair: {select: {positions: [leader], n: 1}}
+      trainee: {select: {positions: [trainee]}, obligation: expected}
+      member: {select: {positions: [physician]}, obligation: optional}
+    quorum: 0.0
+    cancel_empty: 0.0

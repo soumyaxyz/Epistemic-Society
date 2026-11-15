@@ -89,11 +89,13 @@ BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "
 #                 institution's channel policy (neutral until evidence) to style and era
 BEHAVIOR_DIAGNOSTIC = ("channel_fit", "channel_pref")
 # v11 (in progress): institutional processes, staffing and communication capacity (docs/process_spec.md)
-BEHAVIOR_V11 = BEHAVIOR_V10
+#   processes     institutional processes (simulator/institutions): meeting series so far
+BEHAVIOR_V11 = BEHAVIOR_V10 + ("processes",)
 BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10 + BEHAVIOR_DIAGNOSTIC))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
+_CALENDAR_INTENTS = frozenset({"proc_invite", "proc_accept", "proc_decline", "proc_delegate", "proc_cancel"})
 RECIPIENT_FLOOR = 0.05  # recipient_sampling: ties below this relevance for the category are not written to
 
 
@@ -629,6 +631,8 @@ class AgentRuntime:
     def _respond_act(self, act, item: Item, t: float, mode: str) -> None:
         """Decide what to do with a read (non-obligating) message on any
         channel: reply, forward, defer or ignore."""
+        if (act.intent or "") in _CALENDAR_INTENTS:  # v11: the process decides responses to calendar items
+            return
         msg = act  # topics, category, recipients and thread refs live on the act as received
         rec = act.receptions.get(self.id)
         understood = tuple(rec.understood) if rec else ()
@@ -1027,6 +1031,7 @@ class AgentRuntime:
         # Calibrated Cc (n_cc_dist set) applies P(Cc | new) to every new email, as it was measured;
         # the hand-set rule only to the work intents in CC_INTENTS.
         cc_ok = intent in CC_INTENTS or (self.p.traits.n_cc_dist is not None and intent not in ("follow_up",))
+        cc_ok = cc_ok and not (intent or "").startswith("proc_")  # a process names its own recipients (v11)
         if (in_reply_to is None and forward_of is None and channel == "email" and not cc
                 and cc_ok and self.rng.random() < self.p.traits.cc_rate):
             wide = "reply_cc" in getattr(self.sim, "behavior", ())

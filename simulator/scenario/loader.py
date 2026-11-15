@@ -229,6 +229,9 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
         from simulator.society import conduct as SC
         sim.era_year = int(start_d.year)
         sim.era_shift = SC.era_shift(sim.era_year, st.get("era_offchannel"))
+    if "processes" in sim.behavior:  # v11: institutional processes (simulator/institutions)
+        from simulator.institutions import engine as PE
+        res.processes = PE.install(sim, spec, sim.warmup_end - warm * 1440.0, end)
     if "graymail" in sim.behavior:
         from simulator.society import graymail as GM
         srcs = GM.plan(spec, seed, int(start_d.year))

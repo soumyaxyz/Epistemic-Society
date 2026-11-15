@@ -1,0 +1,80 @@
+# University: process configuration (simulator/institutions). Evidence keys refer to docs/evidence/processes.yaml.
+positions:
+  - {position: leader, title: "\\b(head|chair|dean|provost|director)\\b"}
+  - {position: faculty, title: "professor|lecturer|instructor"}
+  - {position: trainee, title: "graduate|student|junior"}
+  - {position: researcher, title: "postdoc|research scientist|research associate|data scientist|scientist|researcher"}
+  - {position: admin, title: "administrator|assistant|coordinator|manager|specialist"}
+media:  # [evidence: media_university]
+  calendar: email
+  agenda: email
+  minutes: email
+  regrets: email
+  report_back: email
+responses_as_email: 0.15  # [E3]
+read_workspace: 0.5       # [E3]
+processes:
+  - id: faculty_meeting  # [evidence: faculty_meeting]
+    type: meeting_series
+    name: "{scope} faculty meeting"
+    scope: department
+    cadence: {freq: monthly, weekday: Wed, week_of_month: 1, hour: 15.0}
+    duration: 90
+    invite: series
+    parts:
+      chair: {select: {positions: [leader], n: 1}}
+      member: {select: {positions: [faculty]}, obligation: expected}
+      staff: {select: {positions: [researcher, admin]}, obligation: optional}
+    agenda: {p: 0.9, lead_days: 3}
+    minutes: {p: 0.7, lag_days: 5}
+    quorum: 0.5
+    cancel_empty: 0.15
+    action_items: {per_meeting: [0, 2], due_days: 21}
+  - id: research_group  # [evidence: research_group]
+    type: meeting_series
+    name: "{scope} research group meeting"
+    scope: department
+    cadence: {freq: weekly, weekday: Tue, hour: 10.0}
+    duration: 60
+    invite: series
+    presenter: 0.8
+    parts:
+      chair: {select: {title: "lab director|professor and|professor", n: 1}}
+      member: {select: {positions: [trainee, researcher]}, obligation: expected}
+      faculty: {select: {positions: [faculty]}, obligation: optional}
+    minutes: {p: 0.2, lag_days: 2}
+    media: {minutes: workspace}
+    quorum: 0.0
+    cancel_empty: 0.1
+    action_items: {per_meeting: [1, 3], due_days: 7}
+  - id: seminar  # [evidence: seminar]
+    type: meeting_series
+    name: "Department seminar"
+    scope: organization
+    cadence: {freq: weekly, weekday: Thu, hour: 16.0}
+    duration: 60
+    invite: per_occurrence
+    invite_lead_days: 6
+    parts:
+      chair: {select: {positions: [admin, leader], n: 1}}
+      trainee: {select: {positions: [trainee]}, obligation: expected}
+      member: {select: {positions: [faculty, researcher]}, obligation: optional}
+    quorum: 0.0
+    cancel_empty: 0.0
+  - id: graduate_committee  # [evidence: committee_university]
+    type: meeting_series
+    name: "Graduate studies committee"
+    scope: organization
+    min_members: 6
+    cadence: {freq: monthly, weekday: Mon, week_of_month: 2, hour: 13.0}
+    duration: 60
+    invite: series
+    parts:
+      chair: {select: {positions: [faculty, leader], tracked: true, n: 1}}
+      member: {select: {positions: [faculty], n: 6}, obligation: expected}
+    agenda: {p: 0.8, lead_days: 3}
+    minutes: {p: 0.8, lag_days: 7}
+    media: {minutes: workspace}
+    quorum: 0.5
+    cancel_empty: 0.2
+    action_items: {per_meeting: [0, 2], due_days: 30}

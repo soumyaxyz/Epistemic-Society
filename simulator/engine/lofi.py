@@ -198,6 +198,8 @@ class LofiParams:
         return cls(**{k: v for k, v in d.items() if k in keys})
 
 
+_CALENDAR_INTENTS = frozenset({"proc_invite", "proc_accept", "proc_decline", "proc_delegate", "proc_cancel"})
+
 class ReactiveAgent:
     """A low-fidelity agent's whole behavior (no SimPy process of its own)."""
 
@@ -309,6 +311,8 @@ class ReactiveAgent:
 
     def _react(self, act, role: str, perceived: str, understood: tuple, new: list, t: float) -> None:
         sim = self.sim
+        if (act.intent or "") in _CALENDAR_INTENTS:  # v11: the process decides responses to calendar items
+            return
         if role != "list":
             self.maybe_forward(act, understood, t)
         if (role != "list" and not new and act.in_reply_to is not None and perceived in CLOSING_ACTS

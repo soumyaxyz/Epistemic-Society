@@ -147,6 +147,10 @@ def write_answer_key(sim, res, out: Path) -> dict:
          "subscribers": sim.lists.get(a), "promoted": promoted.get(a),
          "lofi_counters": dict(sim.lofi[a].counters) if a in sim.lofi else None} for a in agents], indent=0))
     (ak / "missed.json").write_text(json.dumps(sim.missed, indent=1, default=str))
+    if getattr(sim, "process_log", None):  # v11: every process step (simulator/institutions)
+        with (ak / "processes.jsonl").open("w", encoding="utf-8") as f:
+            for row in sim.process_log:
+                f.write(json.dumps(row, default=str) + "\n")
     (ak / "bounces.json").write_text(json.dumps([{**b, "time": _iso(sim, b["t"])} for b in sim.bounces], indent=1))
     g = sim.provenance
     (ak / "provenance.json").write_text(json.dumps({
