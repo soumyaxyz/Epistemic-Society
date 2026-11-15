@@ -90,13 +90,15 @@ BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "
 BEHAVIOR_DIAGNOSTIC = ("channel_fit", "channel_pref")
 # v11 (in progress): institutional processes, staffing and communication capacity (docs/process_spec.md)
 #   processes     institutional processes (simulator/institutions): meeting series so far
-BEHAVIOR_V11 = BEHAVIOR_V10 + ("processes",)
+#   engagement    thread engagement fitted on D_G-train: continuation and reply-all by depth, audience,
+#                 participation and exposure; list mail answered like any mail; storm protection by era
+BEHAVIOR_V11 = BEHAVIOR_V10 + ("processes", "engagement")
 BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10 + BEHAVIOR_DIAGNOSTIC))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
 from simulator.institutions import duties as _DU  # noqa: E402
-_CALENDAR_INTENTS = frozenset({"proc_invite", "proc_accept", "proc_decline", "proc_delegate", "proc_cancel"})
+from simulator.society import engagement as _EN  # noqa: E402
 RECIPIENT_FLOOR = 0.05  # recipient_sampling: ties below this relevance for the category are not written to
 
 
@@ -641,22 +643,22 @@ class AgentRuntime:
     def _respond_act(self, act, item: Item, t: float, mode: str) -> None:
         """Decide what to do with a read (non-obligating) message on any
         channel: reply, forward, defer or ignore."""
-        if (act.intent or "") in _CALENDAR_INTENTS:  # v11: the process decides responses to calendar items
-            return
+        eng = _EN.on(self.sim)  # v11 thread engagement (simulator/society/engagement.py)
         msg = act  # topics, category, recipients and thread refs live on the act as received
         rec = act.receptions.get(self.id)
         understood = tuple(rec.understood) if rec else ()
         perceived = (rec.perceived_act if rec else None) or act.speech_act
-        if rec is not None and rec.role == "list" and perceived in ("acknowledge", "answer", "accept", "decline",
-                                                                    "social"):
+        if not eng and rec is not None and rec.role == "list" and perceived in ("acknowledge", "answer", "accept",
+                                                                               "decline", "social"):
             return  # an acknowledgement or answer that reached me through a mailing list asks nothing of me
         topics, cat = tuple(act.topics), act.category
-        if (act.in_reply_to is not None and perceived in CLOSING_ACTS and (rec is None or rec.role != "list")
-                and self.rng.random() < p_continue(self.sim, act, self.p.traits.continue_p,
-                                                   self.p.traits.fatigue)):
+        if (act.in_reply_to is not None and perceived in CLOSING_ACTS and (eng or rec is None or rec.role != "list")
+                and self.rng.random() < (_EN.p_continue(self.sim, act, self.id, self.p.traits.continue_p) if eng else
+                                         p_continue(self.sim, act, self.p.traits.continue_p, self.p.traits.fatigue))):
             # the thread goes on: a closing reply to me draws a follow-up question back
             cc = []
-            if self.rng.random() < self.p.traits.reply_all:
+            if self.rng.random() < (_EN.p_reply_all(self.sim, act, self.id, self.p.traits.reply_all) if eng
+                                    else self.p.traits.reply_all):
                 cc = [r for r in (*msg.to, *msg.cc) if r != self.id and r != msg.sender]
             self.send([msg.sender], "question", cc=cc, topics=topics, category=cat, in_reply_to=act.act_id,
                       intent="continue", channel=act.channel if act.channel in ("email", "chat") else "email")
@@ -671,6 +673,8 @@ class AgentRuntime:
                        sent_at=act.t)
         d = self.decision.respond(s)
         p_act_ = d.p
+        if eng and d.action == "reply" and 0.0 < p_act_ < 1.0:  # a list mail reaches its whole audience
+            p_act_ = 1.0 / (1.0 + math.exp(-(math.log(p_act_ / (1.0 - p_act_)) + _EN.reply_odds_shift(self.sim, act))))
         if "inbox_triage" in getattr(self.sim, "behavior", ()) and d.action == "reply":
             from simulator.society import inbox as IB
             p_act_ *= 1.0 - IB.bulk_of(self.sim, self.id, act.message_id)
@@ -692,7 +696,8 @@ class AgentRuntime:
             return
         to = [msg.sender]
         cc = []
-        if self.rng.random() < self.p.traits.reply_all:
+        if self.rng.random() < (_EN.p_reply_all(self.sim, act, self.id, self.p.traits.reply_all) if eng
+                                else self.p.traits.reply_all):
             cc = [r for r in (*msg.to, *msg.cc) if r != self.id and r != msg.sender]
         claims: tuple[str, ...] = ()
         if d.speech_act == "social" and self.rng.random() < 0.2:
@@ -706,7 +711,9 @@ class AgentRuntime:
         if ref is None or "reply_cc" not in getattr(self.sim, "behavior", ()):
             return []
         others = [r for r in (*ref.to, *ref.cc) if r != self.id and r != ref.sender]
-        if others and self.rng.random() < self.p.traits.reply_all:
+        p_ra = (_EN.p_reply_all(self.sim, ref, self.id, self.p.traits.reply_all) if _EN.on(self.sim)
+                else self.p.traits.reply_all)
+        if others and self.rng.random() < p_ra:
             return others
         return []
 

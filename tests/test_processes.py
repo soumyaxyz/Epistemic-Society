@@ -61,11 +61,12 @@ def test_silence_is_for_optional_and_regrets_for_required(run):
         assert req_regrets / (req_regrets + req_silent) > opt_regrets / (opt_regrets + opt_silent)
 
 
-def test_calendar_items_are_not_conversations(run):
+def test_rsvps_follow_calendar_semantics(run):
+    """Only the process answers an invitation with an RSVP; people may still write ordinary replies to it."""
     sim = run.sim
     cal = {a.act_id for a in sim.acts.values() if (a.intent or "") in E.CALENDAR_INTENTS}
     for a in sim.acts.values():
-        if a.in_reply_to in cal:  # only the process answers a calendar item, with a calendar response
+        if a.in_reply_to in cal and a.speech_act in ("accept", "decline"):
             assert a.intent in ("proc_accept", "proc_decline"), (a.intent, a.speech_act)
 
 

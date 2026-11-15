@@ -1,0 +1,61 @@
+{
+ "name": "engagement_enron_gtrain",
+ "split": "G-train (core window, physically de-duplicated)",
+ "unit": "message x custodian recipient in reconstructed conversations",
+ "n_events": 101436,
+ "reply_rate": 0.05802,
+ "reply": {
+  "intercept": -2.03705,
+  "coef": {
+   "depth": -0.06246,
+   "log_rec": -0.72085,
+   "participated": 1.19105,
+   "log_exposure": 0.52845,
+   "is_to": 0.44181
+  }
+ },
+ "reply_all": {
+  "intercept": 0.1749,
+  "coef": {
+   "log_rec": -0.73337
+  },
+  "n": 3151
+ },
+ "descriptives": {
+  "reply_rate_by_depth": {
+   "0": 0.0424,
+   "1": 0.1439,
+   "2": 0.1785,
+   "3": 0.1763,
+   "4": 0.2291,
+   "5": 0.2121,
+   "6": 0.2245,
+   "7": 0.2903
+  },
+  "reply_rate_by_recipients": {
+   "0-1": 0.1406,
+   "2-3": 0.0962,
+   "4-9": 0.0586,
+   "10-29": 0.0188,
+   "30-1000000": 0.0082
+  },
+  "reply_all_share_by_recipients": {
+   "2-3": 0.2999,
+   "4-9": 0.2893,
+   "10-29": 0.1075,
+   "30-1000000": 0.0305
+  },
+  "thread_size_ccdf": {
+   "2": 0.14831,
+   "3": 0.05378,
+   "5": 0.01172,
+   "10": 0.00114,
+   "20": 0.00015,
+   "50": 0.0,
+   "100": 0.0
+  },
+  "thread_size_max": 32,
+  "n_threads": 102394
+ },
+ "observation_caveat": "received mail partly deleted by custodians: exposure counts retained messages"
+}

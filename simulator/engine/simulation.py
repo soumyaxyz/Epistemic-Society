@@ -586,6 +586,9 @@ class Simulation(DiscreteEventScheduler):
                 raise NotImplementedError(f"channel {act.channel!r} is not installed")
             self._commit_act(act)
             channel.transmit(self, act)
+            if "engagement" in self.behavior and act.channel == "email":  # v11: who has joined it
+                from simulator.society import engagement as _EN
+                _EN.note_send(self, act)
         return act
 
     def _commit_act(self, act: SemanticAct) -> None:
@@ -833,6 +836,9 @@ class Simulation(DiscreteEventScheduler):
             if box is None or r in done or (via is not None and (r == msg.sender or r in act.recipients)):
                 continue
             done.add(r)
+            if "engagement" in self.behavior:  # v11: what each person has seen of a conversation
+                from simulator.society import engagement as _EN
+                _EN.note_delivery(self, r, act)
             if not self.is_active(r, t):
                 if via is None:
                     self._bounce(msg, r)

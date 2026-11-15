@@ -199,7 +199,7 @@ class LofiParams:
 
 
 from simulator.institutions import duties as _DU  # noqa: E402
-_CALENDAR_INTENTS = frozenset({"proc_invite", "proc_accept", "proc_decline", "proc_delegate", "proc_cancel"})
+from simulator.society import engagement as _EN  # noqa: E402
 
 class ReactiveAgent:
     """A low-fidelity agent's whole behavior (no SimPy process of its own)."""
@@ -324,13 +324,13 @@ class ReactiveAgent:
 
     def _react(self, act, role: str, perceived: str, understood: tuple, new: list, t: float) -> None:
         sim = self.sim
-        if (act.intent or "") in _CALENDAR_INTENTS:  # v11: the process decides responses to calendar items
-            return
-        if role != "list":
+        eng = _EN.on(sim)  # v11 thread engagement: list mail is answered and passed on like any mail
+        if eng or role != "list":
             self.maybe_forward(act, understood, t)
-        if (role != "list" and not new and act.in_reply_to is not None and perceived in CLOSING_ACTS
-                and self.rng.random() < p_continue(sim, act, self.params.continue_p * self.params.continue_mult,
-                                                   self.params.fatigue)):
+        cp = self.params.continue_p * self.params.continue_mult
+        if ((eng or role != "list") and not new and act.in_reply_to is not None and perceived in CLOSING_ACTS
+                and self.rng.random() < (_EN.p_continue(sim, act, self.id, cp) if eng else
+                                         p_continue(sim, act, cp, self.params.fatigue))):
             # the thread goes on: a closing reply to me draws a follow-up question back
             self.counters["continuations"] += 1
             self.send([act.sender], "question", cc=self._reply_cc(act), topics=act.topics, category=act.category,
@@ -339,7 +339,11 @@ class ReactiveAgent:
         # reply odds act on starting a conversation (answering new mail); inside a thread people answer as fitted
         odds = math.log(max(float(self.params.reply_odds or 1.0), 1e-6)) if act.in_reply_to is None else 0.0
         odds += math.log(max(float(self.params.reply_mult or 1.0), 1e-6))  # organization archetype draw
-        p = self.decision.p_reply(self.features(act, role), self.reply_offset + odds) if role != "list" else 0.0
+        if eng:  # a list mail reaches its whole audience (engagement.reply_odds_shift)
+            p = self.decision.p_reply(self.features(act, role), self.reply_offset + odds
+                                      + _EN.reply_odds_shift(sim, act))
+        else:
+            p = self.decision.p_reply(self.features(act, role), self.reply_offset + odds) if role != "list" else 0.0
         if "inbox_triage" in getattr(sim, "behavior", ()) and act.channel == "email":
             from simulator.society import inbox as IB
             p *= 1.0 - IB.bulk_of(sim, self.id, act.message_id)
@@ -353,10 +357,12 @@ class ReactiveAgent:
 
     def _reply_cc(self, act) -> list[str]:
         sim = self.sim
-        if self.rng.random() >= self.params.reply_all:
+        eng = _EN.on(sim)
+        if self.rng.random() >= (_EN.p_reply_all(sim, act, self.id, self.params.reply_all) if eng
+                                 else self.params.reply_all):
             return []
         return [r for r in (*act.to, *act.cc) if r not in (self.id, act.sender) and r in sim.mailboxes
-                and r not in sim.lists]
+                and (eng or r not in sim.lists)]  # v11: answering all of a list mail reaches the list
 
     def maybe_forward(self, act, understood: tuple[str, ...], t: float) -> None:
         """Forward what I understood to one or two contacts who lack it, at my forward rate."""
