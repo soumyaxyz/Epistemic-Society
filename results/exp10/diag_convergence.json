@@ -1,0 +1,900 @@
+{
+ "A_composition": {
+  "gul": {
+   "tracked_style": {
+    "steady": 32,
+    "minimal_offchannel": 21,
+    "lurker": 17,
+    "offchannel_responder": 14,
+    "event_driven": 14,
+    "batch_processor": 13,
+    "heavy_hub": 10,
+    "broadcaster": 7,
+    "persistent": 7,
+    "delegator": 7,
+    "reply_all": 4,
+    "always_on": 4
+   },
+   "all_style": {
+    "steady": 374,
+    "minimal_offchannel": 301,
+    "offchannel_responder": 222,
+    "event_driven": 221,
+    "lurker": 198,
+    "batch_processor": 152,
+    "broadcaster": 140,
+    "heavy_hub": 128,
+    "delegator": 92,
+    "persistent": 79,
+    "always_on": 78,
+    "reply_all": 76
+   },
+   "all_context": {
+    "hospital": 1503,
+    "default": 118,
+    "retired": 91,
+    "field_shift": 54,
+    "government": 42,
+    "university": 39,
+    "school_student": 39,
+    "service_shift": 37,
+    "college": 31,
+    "household": 31,
+    "self_employed": 28,
+    "vendor_services": 18,
+    "job_seeking": 11,
+    "school": 10,
+    "refining_marketing": 9
+   },
+   "relation": {
+    "org_member": 1563,
+    "sibling": 128,
+    "parent": 117,
+    "spouse": 91,
+    "cousin_or_in_law": 62,
+    "adult_child": 61,
+    "teen_child": 39
+   },
+   "n_tracked_person_seeds": 150
+  },
+  "aca": {
+   "tracked_style": {
+    "steady": 12,
+    "minimal_offchannel": 5,
+    "broadcaster": 4,
+    "reply_all": 4,
+    "offchannel_responder": 3,
+    "event_driven": 3,
+    "batch_processor": 3,
+    "heavy_hub": 2,
+    "lurker": 2,
+    "always_on": 2,
+    "persistent": 1,
+    "delegator": 1
+   },
+   "all_style": {
+    "steady": 153,
+    "minimal_offchannel": 123,
+    "offchannel_responder": 95,
+    "event_driven": 82,
+    "lurker": 78,
+    "batch_processor": 67,
+    "broadcaster": 52,
+    "heavy_hub": 44,
+    "reply_all": 39,
+    "delegator": 38,
+    "always_on": 35,
+    "persistent": 31
+   },
+   "all_context": {
+    "university": 612,
+    "default": 112,
+    "government": 21,
+    "retired": 17,
+    "field_shift": 16,
+    "school_student": 11,
+    "self_employed": 9,
+    "college": 8,
+    "household": 8,
+    "school": 7,
+    "service_shift": 6,
+    "job_seeking": 5,
+    "hospital": 5
+   },
+   "relation": {
+    "org_member": 717,
+    "sibling": 34,
+    "parent": 25,
+    "spouse": 23,
+    "adult_child": 15,
+    "cousin_or_in_law": 12,
+    "teen_child": 11
+   },
+   "n_tracked_person_seeds": 42
+  },
+  "mer": {
+   "tracked_style": {
+    "steady": 26,
+    "minimal_offchannel": 24,
+    "batch_processor": 16,
+    "heavy_hub": 15,
+    "offchannel_responder": 15,
+    "event_driven": 14,
+    "lurker": 13,
+    "persistent": 9,
+    "delegator": 8,
+    "reply_all": 4,
+    "broadcaster": 3,
+    "always_on": 3
+   },
+   "all_style": {
+    "steady": 445,
+    "minimal_offchannel": 305,
+    "event_driven": 272,
+    "lurker": 236,
+    "offchannel_responder": 222,
+    "batch_processor": 191,
+    "heavy_hub": 159,
+    "broadcaster": 118,
+    "delegator": 101,
+    "persistent": 96,
+    "reply_all": 83,
+    "always_on": 82
+   },
+   "all_context": {
+    "energy_trading": 1647,
+    "default": 112,
+    "retired": 84,
+    "vendor_services": 60,
+    "law_firm": 54,
+    "government": 51,
+    "field_shift": 40,
+    "college": 37,
+    "bank": 36,
+    "consultancy": 36,
+    "school_student": 36,
+    "service_shift": 27,
+    "household": 27,
+    "hospital": 22,
+    "job_seeking": 18,
+    "self_employed": 16,
+    "school": 7
+   },
+   "relation": {
+    "org_member": 1884,
+    "parent": 109,
+    "sibling": 99,
+    "spouse": 85,
+    "cousin_or_in_law": 50,
+    "adult_child": 47,
+    "teen_child": 36
+   },
+   "n_tracked_person_seeds": 150
+  },
+  "setting_gap_tracked_log_scale": {
+   "volume": {
+    "gul_mean": -0.173,
+    "aca_mean": 0.348,
+    "within_sd": 0.799,
+    "d": -0.65
+   },
+   "reply": {
+    "gul_mean": 0.251,
+    "aca_mean": 0.018,
+    "within_sd": 0.537,
+    "d": 0.44
+   },
+   "latency": {
+    "gul_mean": 0.291,
+    "aca_mean": 0.345,
+    "within_sd": 0.673,
+    "d": -0.08
+   },
+   "offhours": {
+    "gul_mean": 0.43,
+    "aca_mean": -0.013,
+    "within_sd": 0.467,
+    "d": 0.95
+   },
+   "weekend": {
+    "gul_mean": 0.558,
+    "aca_mean": 0.326,
+    "within_sd": 0.289,
+    "d": 0.8
+   },
+   "forward": {
+    "gul_mean": -0.008,
+    "aca_mean": 0.736,
+    "within_sd": 0.621,
+    "d": -1.2
+   },
+   "cc": {
+    "gul_mean": -0.037,
+    "aca_mean": -0.423,
+    "within_sd": 0.534,
+    "d": 0.72
+   },
+   "recipients": {
+    "gul_mean": -0.01,
+    "aca_mean": 0.146,
+    "within_sd": 0.275,
+    "d": -0.56
+   },
+   "external": {
+    "gul_mean": -0.387,
+    "aca_mean": 0.269,
+    "within_sd": 0.219,
+    "d": -3.0
+   },
+   "responsiveness": {
+    "gul_mean": -0.364,
+    "aca_mean": -0.464,
+    "within_sd": 0.312,
+    "d": 0.32
+   },
+   "start_h": {
+    "gul_mean": -0.862,
+    "aca_mean": 0.453,
+    "within_sd": 0.538,
+    "d": -2.44
+   },
+   "continuation": {
+    "gul_mean": -0.091,
+    "aca_mean": -0.083,
+    "within_sd": 0.428,
+    "d": -0.02
+   },
+   "reply_all": {
+    "gul_mean": -0.298,
+    "aca_mean": -0.293,
+    "within_sd": 0.56,
+    "d": -0.01
+   }
+  }
+ },
+ "BC_conversion_channel": {
+  "v10_gul": {
+   "tracked_acts_rate_relative": 0.014,
+   "email_h2h_rate_relative": 0.008,
+   "intent_share": {
+    "social": 0.1782,
+    "word_of_mouth": 0.1412,
+    "answer": 0.1155,
+    "fyi": 0.1015,
+    "task_done": 0.1009,
+    "deliver": 0.0749,
+    "reply": 0.0605,
+    "status_update": 0.0498,
+    "follow_up": 0.0352,
+    "question": 0.0253,
+    "continue": 0.021,
+    "forward": 0.0195,
+    "routine_request": 0.0192,
+    "meeting": 0.0139,
+    "handoff": 0.012,
+    "accept": 0.0061,
+    "schedule_meeting": 0.0056,
+    "rsvp": 0.005,
+    "event_mail": 0.0046,
+    "chat_ping": 0.0042
+   },
+   "category_share": {
+    "routine": 0.7297,
+    "social": 0.2066,
+    "personal": 0.0255,
+    "crisis": 0.0216,
+    "medical": 0.0118,
+    "operations": 0.0028,
+    "staffing": 0.0017,
+    "academic": 0.0003
+   },
+   "speech_act_share": {
+    "inform": 0.4305,
+    "social": 0.2091,
+    "answer": 0.1904,
+    "question": 0.0927,
+    "acknowledge": 0.0366,
+    "request": 0.0241,
+    "accept": 0.0107,
+    "propose": 0.0056,
+    "decline": 0.0004
+   },
+   "direct_share_by_intent": {
+    "social": 0.409,
+    "word_of_mouth": 0.0,
+    "answer": 0.823,
+    "fyi": 0.387,
+    "task_done": 0.408,
+    "deliver": 0.869,
+    "reply": 0.311,
+    "status_update": 0.368,
+    "follow_up": 0.311,
+    "question": 0.364,
+    "continue": 0.213,
+    "forward": 0.476,
+    "routine_request": 0.387,
+    "meeting": 0.0,
+    "handoff": 0.872
+   },
+   "direct_share_all": 0.42,
+   "mean_recipients_email_h2h": 2.412
+  },
+  "v10_aca": {
+   "tracked_acts_rate_relative": 0.016,
+   "email_h2h_rate_relative": 0.008,
+   "intent_share": {
+    "social": 0.2323,
+    "fyi": 0.1337,
+    "task_done": 0.1229,
+    "answer": 0.1009,
+    "deliver": 0.0804,
+    "status_update": 0.0718,
+    "reply": 0.0435,
+    "follow_up": 0.0423,
+    "forward": 0.0303,
+    "question": 0.0297,
+    "routine_request": 0.026,
+    "continue": 0.0159,
+    "meeting": 0.0155,
+    "word_of_mouth": 0.0122,
+    "handoff": 0.0098,
+    "schedule_meeting": 0.0087,
+    "chat_ping": 0.0063,
+    "accept": 0.0057,
+    "in_call": 0.0028,
+    "rsvp": 0.0024
+   },
+   "category_share": {
+    "routine": 0.6741,
+    "social": 0.2537,
+    "academic": 0.0407,
+    "personal": 0.0222,
+    "operations": 0.0092
+   },
+   "speech_act_share": {
+    "inform": 0.3876,
+    "social": 0.2566,
+    "answer": 0.1813,
+    "question": 0.0995,
+    "request": 0.0324,
+    "acknowledge": 0.0258,
+    "propose": 0.0087,
+    "accept": 0.0081
+   },
+   "direct_share_by_intent": {
+    "social": 0.414,
+    "fyi": 0.357,
+    "task_done": 0.416,
+    "answer": 0.901,
+    "deliver": 0.932,
+    "status_update": 0.384,
+    "reply": 0.367,
+    "follow_up": 0.353,
+    "forward": 0.39,
+    "question": 0.318,
+    "routine_request": 0.417,
+    "continue": 0.247,
+    "meeting": 0.0,
+    "word_of_mouth": 0.0,
+    "handoff": 0.94
+   },
+   "direct_share_all": 0.48,
+   "mean_recipients_email_h2h": 3.453
+  },
+  "v9_gul": {
+   "tracked_acts_rate_relative": 0.009,
+   "email_h2h_rate_relative": 0.009,
+   "intent_share": {
+    "word_of_mouth": 0.2264,
+    "task_done": 0.1603,
+    "social": 0.1535,
+    "reply": 0.0986,
+    "fyi": 0.0885,
+    "follow_up": 0.0598,
+    "status_update": 0.049,
+    "answer": 0.0335,
+    "continue": 0.028,
+    "question": 0.0239,
+    "routine_request": 0.0198,
+    "forward": 0.0153,
+    "meeting": 0.0145,
+    "deliver": 0.0121,
+    "schedule_meeting": 0.0051,
+    "in_call": 0.0039,
+    "chat_ping": 0.0033,
+    "fyi:after_missed_call": 0.002,
+    "reply:after_missed_call": 0.0016,
+    "accept": 0.0008
+   },
+   "category_share": {
+    "routine": 0.7208,
+    "social": 0.2063,
+    "medical": 0.0339,
+    "personal": 0.0184,
+    "crisis": 0.0097,
+    "staffing": 0.0064,
+    "operations": 0.0035,
+    "academic": 0.001
+   },
+   "speech_act_share": {
+    "inform": 0.5513,
+    "social": 0.2093,
+    "question": 0.1151,
+    "acknowledge": 0.0529,
+    "answer": 0.0455,
+    "request": 0.0198,
+    "propose": 0.0051,
+    "accept": 0.001
+   },
+   "direct_share_by_intent": {
+    "word_of_mouth": 0.0,
+    "task_done": 0.0,
+    "social": 0.0,
+    "reply": 0.0,
+    "fyi": 0.0,
+    "follow_up": 0.0,
+    "status_update": 0.0,
+    "answer": 0.0,
+    "continue": 0.0,
+    "question": 0.0,
+    "routine_request": 0.0,
+    "forward": 0.0,
+    "meeting": 0.0,
+    "deliver": 0.0,
+    "schedule_meeting": 0.0
+   },
+   "direct_share_all": 0.0,
+   "mean_recipients_email_h2h": 1.955
+  },
+  "v9_aca": {
+   "tracked_acts_rate_relative": 0.01,
+   "email_h2h_rate_relative": 0.01,
+   "intent_share": {
+    "social": 0.2173,
+    "task_done": 0.1906,
+    "forward": 0.1296,
+    "fyi": 0.1114,
+    "follow_up": 0.0674,
+    "status_update": 0.0613,
+    "reply": 0.0483,
+    "routine_request": 0.0294,
+    "question": 0.0258,
+    "answer": 0.0231,
+    "continue": 0.0191,
+    "word_of_mouth": 0.0188,
+    "meeting": 0.0158,
+    "deliver": 0.014,
+    "schedule_meeting": 0.0091,
+    "chat_ping": 0.0058,
+    "scripted": 0.003,
+    "in_call": 0.003,
+    "inform": 0.0024,
+    "fyi:after_missed_call": 0.0021
+   },
+   "category_share": {
+    "routine": 0.6765,
+    "social": 0.2367,
+    "academic": 0.0473,
+    "operations": 0.02,
+    "personal": 0.0194
+   },
+   "speech_act_share": {
+    "inform": 0.5269,
+    "social": 0.2407,
+    "question": 0.1181,
+    "answer": 0.037,
+    "acknowledge": 0.0349,
+    "request": 0.0325,
+    "propose": 0.0091,
+    "accept": 0.0009
+   },
+   "direct_share_by_intent": {
+    "social": 0.0,
+    "task_done": 0.0,
+    "forward": 0.0,
+    "fyi": 0.0,
+    "follow_up": 0.0,
+    "status_update": 0.0,
+    "reply": 0.0,
+    "routine_request": 0.0,
+    "question": 0.0,
+    "answer": 0.0,
+    "continue": 0.0,
+    "word_of_mouth": 0.0,
+    "meeting": 0.0,
+    "deliver": 0.0,
+    "schedule_meeting": 0.0
+   },
+   "direct_share_all": 0.0,
+   "mean_recipients_email_h2h": 2.765
+  }
+ },
+ "D_features": {
+  "v10_mailbox": {
+   "n": {
+    "gul": 800,
+    "aca": 571,
+    "mer": 800
+   },
+   "features": {
+    "log_n": {
+     "gul": 2.197,
+     "aca": 2.398,
+     "mer": 2.89,
+     "d_GA": -0.32,
+     "ks_GA": 0.135
+    },
+    "mean_log_rec": {
+     "gul": 1.024,
+     "aca": 1.02,
+     "mer": 0.995,
+     "d_GA": 0.04,
+     "ks_GA": 0.053
+    },
+    "multi_rec_share": {
+     "gul": 0.408,
+     "aca": 0.415,
+     "mer": 0.429,
+     "d_GA": 0.02,
+     "ks_GA": 0.036
+    },
+    "cc_share": {
+     "gul": 0.182,
+     "aca": 0.143,
+     "mer": 0.167,
+     "d_GA": 0.14,
+     "ks_GA": 0.106
+    },
+    "reply_share": {
+     "gul": 0.222,
+     "aca": 0.158,
+     "mer": 0.286,
+     "d_GA": 0.4,
+     "ks_GA": 0.209
+    },
+    "forward_share": {
+     "gul": 0.0,
+     "aca": 0.0,
+     "mer": 0.06,
+     "d_GA": -0.09,
+     "ks_GA": 0.09
+    },
+    "offhours_share": {
+     "gul": 0.4,
+     "aca": 0.25,
+     "mer": 0.25,
+     "d_GA": 0.55,
+     "ks_GA": 0.275
+    },
+    "weekend_share": {
+     "gul": 0.0,
+     "aca": 0.0,
+     "mer": 0.0,
+     "d_GA": -0.03,
+     "ks_GA": 0.048
+    },
+    "log_median_gap_h": {
+     "gul": 3.833,
+     "aca": 3.418,
+     "mer": 2.795,
+     "d_GA": 0.32,
+     "ks_GA": 0.13
+    },
+    "burstiness": {
+     "gul": -0.068,
+     "aca": -0.021,
+     "mer": 0.107,
+     "d_GA": -0.31,
+     "ks_GA": 0.135
+    },
+    "log_distinct_rec": {
+     "gul": 2.485,
+     "aca": 2.708,
+     "mer": 2.773,
+     "d_GA": -0.3,
+     "ks_GA": 0.153
+    },
+    "rec_diversity": {
+     "gul": 0.583,
+     "aca": 0.567,
+     "mer": 0.434,
+     "d_GA": 0.06,
+     "ks_GA": 0.046
+    },
+    "external_share": {
+     "gul": 0.0,
+     "aca": 0.125,
+     "mer": 0.174,
+     "d_GA": -0.48,
+     "ks_GA": 0.257
+    },
+    "own_thread_repeat_share": {
+     "gul": 0.0,
+     "aca": 0.062,
+     "mer": 0.286,
+     "d_GA": 0.09,
+     "ks_GA": 0.057
+    },
+    "hour_entropy": {
+     "gul": 2.322,
+     "aca": 2.585,
+     "mer": 3.025,
+     "d_GA": -0.22,
+     "ks_GA": 0.113
+    }
+   }
+  },
+  "v10_group": {
+   "n": {
+    "gul": 800,
+    "aca": 522,
+    "mer": 800
+   },
+   "features": {
+    "log_size": {
+     "gul": 1.099,
+     "aca": 1.099,
+     "mer": 1.386,
+     "d_GA": -0.04,
+     "ks_GA": 0.038
+    },
+    "n_senders": {
+     "gul": 2.0,
+     "aca": 2.0,
+     "mer": 2.0,
+     "d_GA": -0.07,
+     "ks_GA": 0.031
+    },
+    "log_participants": {
+     "gul": 1.609,
+     "aca": 1.609,
+     "mer": 1.609,
+     "d_GA": -0.11,
+     "ks_GA": 0.056
+    },
+    "log_span_h": {
+     "gul": 4.029,
+     "aca": 4.159,
+     "mer": 3.723,
+     "d_GA": -0.08,
+     "ks_GA": 0.057
+    },
+    "log_median_gap_h": {
+     "gul": 2.6,
+     "aca": 2.651,
+     "mer": 1.615,
+     "d_GA": -0.06,
+     "ks_GA": 0.042
+    },
+    "burstiness": {
+     "gul": -0.059,
+     "aca": -0.068,
+     "mer": -0.043,
+     "d_GA": 0.01,
+     "ks_GA": 0.037
+    },
+    "mean_log_rec": {
+     "gul": 1.018,
+     "aca": 1.085,
+     "mer": 0.963,
+     "d_GA": -0.08,
+     "ks_GA": 0.046
+    },
+    "cc_share": {
+     "gul": 0.268,
+     "aca": 0.25,
+     "mer": 0.0,
+     "d_GA": 0.01,
+     "ks_GA": 0.046
+    },
+    "reply_share": {
+     "gul": 0.667,
+     "aca": 0.667,
+     "mer": 0.667,
+     "d_GA": 0.15,
+     "ks_GA": 0.057
+    },
+    "offhours_share": {
+     "gul": 0.333,
+     "aca": 0.333,
+     "mer": 0.2,
+     "d_GA": 0.27,
+     "ks_GA": 0.129
+    }
+   }
+  },
+  "v9_mailbox": {
+   "n": {
+    "gul": 800,
+    "aca": 679,
+    "mer": 800
+   },
+   "features": {
+    "log_n": {
+     "gul": 2.197,
+     "aca": 2.639,
+     "mer": 2.944,
+     "d_GA": -0.46,
+     "ks_GA": 0.223
+    },
+    "mean_log_rec": {
+     "gul": 0.944,
+     "aca": 0.963,
+     "mer": 0.995,
+     "d_GA": -0.16,
+     "ks_GA": 0.082
+    },
+    "multi_rec_share": {
+     "gul": 0.333,
+     "aca": 0.4,
+     "mer": 0.455,
+     "d_GA": -0.34,
+     "ks_GA": 0.165
+    },
+    "cc_share": {
+     "gul": 0.152,
+     "aca": 0.1,
+     "mer": 0.154,
+     "d_GA": 0.28,
+     "ks_GA": 0.142
+    },
+    "reply_share": {
+     "gul": 0.271,
+     "aca": 0.158,
+     "mer": 0.3,
+     "d_GA": 0.61,
+     "ks_GA": 0.323
+    },
+    "forward_share": {
+     "gul": 0.0,
+     "aca": 0.0,
+     "mer": 0.1,
+     "d_GA": -0.65,
+     "ks_GA": 0.343
+    },
+    "offhours_share": {
+     "gul": 0.414,
+     "aca": 0.27,
+     "mer": 0.268,
+     "d_GA": 0.63,
+     "ks_GA": 0.286
+    },
+    "weekend_share": {
+     "gul": 0.0,
+     "aca": 0.0,
+     "mer": 0.0,
+     "d_GA": -0.23,
+     "ks_GA": 0.174
+    },
+    "log_median_gap_h": {
+     "gul": 3.741,
+     "aca": 3.239,
+     "mer": 2.7,
+     "d_GA": 0.48,
+     "ks_GA": 0.198
+    },
+    "burstiness": {
+     "gul": -0.073,
+     "aca": 0.0,
+     "mer": 0.121,
+     "d_GA": -0.48,
+     "ks_GA": 0.202
+    },
+    "log_distinct_rec": {
+     "gul": 2.398,
+     "aca": 2.708,
+     "mer": 2.773,
+     "d_GA": -0.5,
+     "ks_GA": 0.212
+    },
+    "rec_diversity": {
+     "gul": 0.571,
+     "aca": 0.531,
+     "mer": 0.412,
+     "d_GA": 0.15,
+     "ks_GA": 0.096
+    },
+    "external_share": {
+     "gul": 0.1,
+     "aca": 0.158,
+     "mer": 0.188,
+     "d_GA": -0.27,
+     "ks_GA": 0.195
+    },
+    "own_thread_repeat_share": {
+     "gul": 0.1,
+     "aca": 0.182,
+     "mer": 0.333,
+     "d_GA": -0.18,
+     "ks_GA": 0.137
+    },
+    "hour_entropy": {
+     "gul": 2.522,
+     "aca": 2.752,
+     "mer": 3.032,
+     "d_GA": -0.29,
+     "ks_GA": 0.166
+    }
+   }
+  },
+  "v9_group": {
+   "n": {
+    "gul": 800,
+    "aca": 669,
+    "mer": 800
+   },
+   "features": {
+    "log_size": {
+     "gul": 1.099,
+     "aca": 1.386,
+     "mer": 1.386,
+     "d_GA": -0.28,
+     "ks_GA": 0.089
+    },
+    "n_senders": {
+     "gul": 2.0,
+     "aca": 2.0,
+     "mer": 2.0,
+     "d_GA": -0.32,
+     "ks_GA": 0.086
+    },
+    "log_participants": {
+     "gul": 1.386,
+     "aca": 1.609,
+     "mer": 1.609,
+     "d_GA": -0.39,
+     "ks_GA": 0.172
+    },
+    "log_span_h": {
+     "gul": 4.266,
+     "aca": 4.306,
+     "mer": 3.785,
+     "d_GA": -0.16,
+     "ks_GA": 0.091
+    },
+    "log_median_gap_h": {
+     "gul": 2.829,
+     "aca": 2.676,
+     "mer": 1.568,
+     "d_GA": 0.04,
+     "ks_GA": 0.078
+    },
+    "burstiness": {
+     "gul": -0.082,
+     "aca": -0.053,
+     "mer": -0.041,
+     "d_GA": -0.18,
+     "ks_GA": 0.082
+    },
+    "mean_log_rec": {
+     "gul": 0.828,
+     "aca": 0.983,
+     "mer": 0.966,
+     "d_GA": -0.18,
+     "ks_GA": 0.178
+    },
+    "cc_share": {
+     "gul": 0.0,
+     "aca": 0.0,
+     "mer": 0.0,
+     "d_GA": 0.11,
+     "ks_GA": 0.076
+    },
+    "reply_share": {
+     "gul": 0.667,
+     "aca": 0.667,
+     "mer": 0.667,
+     "d_GA": 0.54,
+     "ks_GA": 0.189
+    },
+    "offhours_share": {
+     "gul": 0.333,
+     "aca": 0.333,
+     "mer": 0.2,
+     "d_GA": 0.34,
+     "ks_GA": 0.159
+    }
+   }
+  }
+ }
+}
