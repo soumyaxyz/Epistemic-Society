@@ -95,6 +95,7 @@ BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10 + BEHAVIOR_DIAGNOS
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
+from simulator.institutions import duties as _DU  # noqa: E402
 _CALENDAR_INTENTS = frozenset({"proc_invite", "proc_accept", "proc_decline", "proc_delegate", "proc_cancel"})
 RECIPIENT_FLOOR = 0.05  # recipient_sampling: ties below this relevance for the category are not written to
 
@@ -203,6 +204,8 @@ class AgentRuntime:
 
     # ------------------------------------------------------------- timing
     def mode(self, t: float) -> str:
+        if self.sim.__dict__.get("duties") and _DU.busy_until(self.sim, self.id, t) is not None:
+            return "unavailable"  # v11: on a duty
         return self.p.schedule.mode(self.sim.calendar, t)
 
     def act_mode(self, t: float) -> str:
@@ -210,6 +213,8 @@ class AgentRuntime:
         with probability equal to the activity level, otherwise off hours;
         unavailable periods (vacation, travel) are scenario facts and stay.
         Without one: the schedule's mode."""
+        if self.sim.__dict__.get("duties") and _DU.busy_until(self.sim, self.id, t) is not None:
+            return "unavailable"  # v11: on a duty (simulator/institutions/duties.py)
         if self.activity is None or self.p.schedule.unavailable_reason(t) is not None:
             return self.mode(t)
         lvl = self.activity.level(self.sim.calendar.local(t, self.p.schedule.tz))
@@ -222,7 +227,8 @@ class AgentRuntime:
         cal = self.sim.calendar
         local = cal.local(t, self.p.schedule.tz)
         r = self.baseline.rate(local)
-        if self.p.schedule.unavailable_reason(t) is not None:
+        if self.p.schedule.unavailable_reason(t) is not None or (
+                self.sim.__dict__.get("duties") and _DU.busy_until(self.sim, self.id, t) is not None):
             r = BASE_RATES["unavailable"] * self.p.traits.responsiveness
         elif local.date() in cal.holidays and self.p.weekly_rates is not None:
             r = self.baseline.rates[6][local.hour]  # a holiday runs at the Sunday rate
@@ -242,6 +248,10 @@ class AgentRuntime:
         t = t0
         for _ in range(24 * 60):
             seg_end = (math.floor(t / 60.0) + 1) * 60.0
+            if self.sim.__dict__.get("duties"):  # v11: a duty starts or ends inside the hour
+                b = _DU.next_boundary(self.sim, self.id, t)
+                if b is not None and b < seg_end:
+                    seg_end = b
             r = self.rate(t) / 60.0
             if r * (seg_end - t) >= e:
                 return t + e / r - t0

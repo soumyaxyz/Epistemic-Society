@@ -198,6 +198,7 @@ class LofiParams:
         return cls(**{k: v for k, v in d.items() if k in keys})
 
 
+from simulator.institutions import duties as _DU  # noqa: E402
 _CALENDAR_INTENTS = frozenset({"proc_invite", "proc_accept", "proc_decline", "proc_delegate", "proc_cancel"})
 
 class ReactiveAgent:
@@ -220,6 +221,16 @@ class ReactiveAgent:
         self._planned = False
 
     # ------------------------------------------------------------ wake-up
+    def _on_duty(self, again, what: str) -> bool:
+        """v11: on a duty, the step waits until it ends (simulator/institutions/duties.py)."""
+        if not self.sim.__dict__.get("duties"):
+            return False
+        end = _DU.busy_until(self.sim, self.id, self.sim.env.now)
+        if end is None:
+            return False
+        self.sim.at(_DU.resume_at(self.sim, self.id, end, what), again)
+        return True
+
     def on_mail(self, msg, via: str | None = None) -> None:
         if self.promoted_at is not None:
             return
@@ -277,7 +288,7 @@ class ReactiveAgent:
         self.sim.at(self.sim.env.now + delay, lambda: self.wake_direct(act.act_id))
 
     def wake_direct(self, act_id: str) -> None:
-        if self.promoted_at is not None:
+        if self.promoted_at is not None or self._on_duty(lambda: self.wake_direct(act_id), "direct"):
             return
         sim, t = self.sim, self.sim.env.now
         act = sim.acts.get(act_id)
@@ -291,6 +302,8 @@ class ReactiveAgent:
     def wake(self, message_id: str) -> None:
         if self.promoted_at is not None:
             return  # the life loop reads it now
+        if self._on_duty(lambda: self.wake(message_id), "read"):
+            return
         sim, t = self.sim, self.sim.env.now
         self.counters["wakeups"] += 1
         if "inbox_triage" in getattr(sim, "behavior", ()):
@@ -465,7 +478,7 @@ class ReactiveAgent:
         return out
 
     def scheduled(self, rule: dict, n: int) -> None:
-        if self.promoted_at is not None:
+        if self.promoted_at is not None or self._on_duty(lambda: self.scheduled(rule, n), "scheduled"):
             return
         sim = self.sim
         to = [a for a in rule.get("to", []) if a in sim.mailboxes]
@@ -483,7 +496,7 @@ class ReactiveAgent:
         return self.rng.choices(range(1, len(dist) + 1), dist)[0] if dist else 1
 
     def initiate(self) -> None:
-        if self.promoted_at is not None:
+        if self.promoted_at is not None or self._on_duty(self.initiate, "initiate"):
             return
         sim, t = self.sim, self.sim.env.now
         cs = self.contacts()

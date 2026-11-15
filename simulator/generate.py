@@ -309,6 +309,12 @@ def main(argv: list[str] | None = None) -> dict:
                               "total": round(time.time() - t0, 2)}
         if rstats is not None:
             stats["deferred_render"] = rstats
+        if getattr(res.sim, "duty_log", None):  # v11: duty-driven availability (simulator/institutions/duties.py)
+            dl = res.sim.duty_log
+            stats["duties"] = {"n": len(dl), "by_kind": dict(sorted({k: sum(1 for d in dl if d["kind"] == k)
+                                                                   for k in {d["kind"] for d in dl}}.items())),
+                               "unread_arrived_during": sum(d["unread_arrived_during"] for d in dl),
+                               "low_fidelity_deferrals": dict(sorted((res.sim.__dict__.get("duty_deferrals") or {}).items()))}
         if getattr(res.sim, "channel_fit_log", None):  # v11: acts whose channel could not carry them
             stats["channel_fit"] = dict(sorted(res.sim.channel_fit_log.items()))
         if a.reader == "llm":

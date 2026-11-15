@@ -147,6 +147,10 @@ def write_answer_key(sim, res, out: Path) -> dict:
          "subscribers": sim.lists.get(a), "promoted": promoted.get(a),
          "lofi_counters": dict(sim.lofi[a].counters) if a in sim.lofi else None} for a in agents], indent=0))
     (ak / "missed.json").write_text(json.dumps(sim.missed, indent=1, default=str))
+    if getattr(sim, "duty_log", None):  # v11: every duty with the demand that waited (institutions/duties.py)
+        with (ak / "duties.jsonl").open("w", encoding="utf-8") as f:
+            for row in sim.duty_log:
+                f.write(json.dumps(row, default=str) + "\n")
     if getattr(sim, "process_log", None):  # v11: every process step (simulator/institutions)
         with (ak / "processes.jsonl").open("w", encoding="utf-8") as f:
             for row in sim.process_log:

@@ -31,6 +31,7 @@ import random
 from datetime import datetime, timedelta
 
 from simulator.engine.events import Event
+from simulator.institutions import duties as DU
 from simulator.institutions import engine as E
 from simulator.institutions import participation as P
 
@@ -264,6 +265,8 @@ class Series:
               invited=len(self.invitees), deputies=dict(occ["deputies"]), t=T)
         if not held:
             return
+        for a in present:  # attending is a duty: unavailable for communication meanwhile (duties.py)
+            DU.add(sim, a, T, T + self.duration, "meeting", occ["id"])
         topics = self._topics(present)
         discussed: list[str] = []
         for a in present:
