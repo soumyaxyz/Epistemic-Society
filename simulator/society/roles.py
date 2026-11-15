@@ -128,3 +128,28 @@ def draw_role(rng: random.Random, relation: str, anchor_occupation: str | None =
     occ = _pick(rng, shares)
     _, ctx, hand = OCCUPATIONS[occ]
     return employed_role(ctx, rng.choice(OCCUPATION_TITLE[occ]), occ, hand)
+
+
+# The role's side of living with bulk mail: context archetype -> (odds multiplier on opening a message that
+# looks like bulk mail, multiplier on looks into the mail client's Other folder). What bulk-looking mail is
+# worth depends on where a person sits: an academic's calls for papers, journal alerts and listservs are part
+# of the job; a job seeker's leads arrive as alerts and recruiter mailings; a small business hears from
+# customers and vendors through unknown and bulk addresses; shift work (clinical, field, service) leaves little
+# desk time for any of it; teenagers barely use email (Pew Research Center, Teens and Technology 2022).
+# Direction from those observations, sizes author priors [E3]. Contexts not listed: (1, 1).
+INBOX: dict[str, tuple[float, float]] = {
+    "university": (1.5, 1.3),
+    "hospital": (0.7, 0.7),
+    "field_shift": (0.7, 0.6),
+    "service_shift": (0.7, 0.6),
+    "retired": (1.4, 1.5),
+    "household": (1.2, 1.3),
+    "job_seeking": (1.8, 2.0),
+    "self_employed": (1.3, 1.4),
+    "college": (0.8, 0.7),
+    "school_student": (0.6, 0.5),
+}
+
+
+def inbox_effect(context: str | None) -> tuple[float, float]:
+    return INBOX.get(context or "", (1.0, 1.0))

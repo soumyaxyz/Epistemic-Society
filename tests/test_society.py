@@ -324,6 +324,62 @@ def test_priority_inbox_ablation_leaves_per_message_triage(gul):
     assert sim.glances
 
 
+def test_inbox_tendencies_are_the_role_x_style_cross(gul):
+    """How readily a person opens bulk-looking mail, how often they look into Other and how much they sign up
+    for are role x style at any fidelity; the run reads exactly what the scenario entry says."""
+    from simulator.society import graymail as GM
+    from simulator.society import inbox as IB
+    by_ctx = collections.defaultdict(list)
+    for a, g in people(gul):
+        soc = a["society"]
+        sty, box = soc["style_draw"], soc["inbox"]
+        odds, visits = R.inbox_effect(soc["role"]["context"])
+        o = sty["bulk_open"] / (1 - sty["bulk_open"]) * odds
+        assert math.isclose(box["bulk_open"], o / (1 + o), abs_tol=1e-4), a["id"]
+        assert math.isclose(box["other_visits"], sty["other_visits"] * visits, abs_tol=1e-4), a["id"]
+    planned = copy.deepcopy(gul)
+    GM.plan(planned, 3, 2026)
+    for a, g in people(planned):  # sign-ups: role load x the person's style, nothing else
+        soc = a["society"]
+        by_ctx[soc["role"]["context"]].append(soc["graymail"]["rate_per_weekday"] / soc["style_draw"]["subscriptions"])
+    assert by_ctx
+    for ctx, v in by_ctx.items():
+        assert max(v) / min(v) < 1.01, ctx
+    assert len({a["society"]["inbox"]["bulk_open"] for a, _ in people(gul)}) > 100  # people differ
+    sim = build(gul, seed=3, days=1).sim
+    seen = 0
+    for a, g in people(gul):
+        if a["id"] in sim.profiles:
+            seen += 1
+            assert IB.curiosity(sim, a["id"]) == a["society"]["inbox"]["bulk_open"]
+            assert math.isclose(IB.visit_rate(sim, a["id"]),
+                                IB.OTHER_VISITS_PER_DAY * a["society"]["inbox"]["other_visits"])
+    assert seen > 100
+    assert IB.curiosity(sim, "nobody") == S.BASE["bulk_open"] and IB.visit_rate(sim, "nobody") == 0.25
+
+
+def test_style_and_role_interventions_move_inbox_behavior():
+    fam = {"kind": "family"}
+    hi = calibrated(override=[{"select": fam, "role": "unemployed", "style": "always_on"}])
+    lo = calibrated(override=[{"select": fam, "role": "unemployed", "style": "minimal_offchannel"}])
+    st = calibrated(override=[{"select": fam, "role": "school_student", "style": "always_on"}])
+    f = lambda spec: {a["id"]: a["society"] for a, _ in people(spec) if a["society"]["relation"] is not None}
+    fh, fl, fs = f(hi), f(lo), f(st)
+    ids = sorted(fh)
+    assert ids
+    # style moves it, role held
+    assert all(fh[i]["role"] == fl[i]["role"] for i in ids)
+    assert np.mean([fh[i]["inbox"]["bulk_open"] for i in ids]) > \
+        np.mean([fl[i]["inbox"]["bulk_open"] for i in ids]) + 0.1
+    assert np.median([fh[i]["inbox"]["other_visits"] / fl[i]["inbox"]["other_visits"] for i in ids]) > 3
+    assert np.median([fl[i]["style_draw"]["subscriptions"] for i in ids]) < \
+        np.median([fh[i]["style_draw"]["subscriptions"] for i in ids])
+    # role moves it, style held
+    assert all(fh[i]["style_draw"] == fs[i]["style_draw"] for i in ids)
+    assert all(fh[i]["inbox"]["bulk_open"] > fs[i]["inbox"]["bulk_open"] for i in ids)
+    assert all(fh[i]["inbox"]["other_visits"] > fs[i]["inbox"]["other_visits"] for i in ids)
+
+
 def test_handoff_respects_role_affordances():
     spec = calibrated(override=[{"select": {"kind": "family"}, "role": "retiree", "style": "delegator"}])
     for a, _ in people(spec):

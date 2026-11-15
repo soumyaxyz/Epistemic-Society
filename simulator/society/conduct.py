@@ -11,6 +11,8 @@ apply()    draws the context settings (an organization's archetype through its o
            holds and the society layer redistributes it between people.
 route()    channel of an outgoing message: email, or off-channel (`direct`: call, text, in person) with
            P = 1 - (1 - style offchannel) x (1 - era shift for that tie); both executors call it in send().
+inbox_cross() the person's inbox tendencies (opening bulk-looking mail, looks into the Other folder): the
+           role's side times the style draw, written on the entry (`society.inbox`) by assign().
 handoff()  a request or question passed to someone the role allows (staff, colleague, family), else None.
 on_event() news reaching a person may make them write to their contacts (style event_gain x severity).
 
@@ -114,6 +116,7 @@ def assign(spec: dict, entries: list[tuple[dict, dict | None]], seed: int, *, ro
                     style = o["style"]
         soc["style"] = style
         soc["style_draw"] = S.draw(style, f"{seed}:style-draw:{a['id']}") if styles_on else dict(S.NEUTRAL)
+        soc["inbox"] = inbox_cross(soc["role"], soc["style_draw"], role_on=roles_on or oid in orgs)
         soc["roles_on"] = roles_on
         soc["role"]["handoff"] = list(soc["role"]["handoff"])
         soc["role"]["accounts"] = list(soc["role"]["accounts"])
@@ -122,6 +125,17 @@ def assign(spec: dict, entries: list[tuple[dict, dict | None]], seed: int, *, ro
                        ("relation", soc["relation"] or "org_member")):
             counts[key][v] = counts[key].get(v, 0) + 1
     return counts
+
+
+def inbox_cross(role: dict, sty: dict, role_on: bool = True) -> dict:
+    """One person's inbox tendencies: the role's side (roles.INBOX) times the person's style draw.
+    bulk_open     P(opening a message that looks like bulk mail): style probability, role on the odds
+    other_visits  multiplier on the base rate of looks into the Other folder (inbox.OTHER_VISITS_PER_DAY)"""
+    odds, visits = R.inbox_effect(role.get("context")) if role_on else (1.0, 1.0)
+    p = min(max(float(sty.get("bulk_open", S.BASE["bulk_open"])), 1e-4), 1 - 1e-4)
+    o = p / (1.0 - p) * odds
+    return {"bulk_open": round(o / (1.0 + o), 5),
+            "other_visits": round(float(sty.get("other_visits", 1.0)) * visits, 5)}
 
 
 def combine(ctx: dict, sty: dict) -> dict:
@@ -306,5 +320,5 @@ def on_event(sim, agent_id: str, event_id: str, claims, severity: float) -> None
     sim.at(sim.env.now + delay, go)
 
 
-__all__ = ["assign", "apply", "combine", "route", "handoff", "on_event", "era_shift", "ERA_SHIFT"]
+__all__ = ["assign", "apply", "combine", "inbox_cross", "route", "handoff", "on_event", "era_shift", "ERA_SHIFT"]
 _ = np

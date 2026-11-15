@@ -19,6 +19,12 @@ Dimensions (multipliers unless noted)
   continuation  chasing and continuing threads
   handoff       P(passing a request or question to someone else) [probability; realized by the role]
   offhours      writing outside working hours
+  bulk_open     P(opening a message that looks like bulk mail) [probability]
+  other_visits  how often the person looks into the mail client's Other folder
+  subscriptions how much the person signs up for (newsletters, alerts, notifications)
+
+The last three are the person's side of living with bulk mail (simulator/society/inbox.py, graymail.py). The
+role's side is roles.INBOX and graymail.ROLE_LOAD; conduct.inbox_cross multiplies the two.
 
 Normalization. The calibration profile was fitted on email from 2001, whose rates already contain the average
 person's off-channel use. Styles must not move the fitted email moments: over the base prevalence, the
@@ -30,7 +36,9 @@ Evidence: the style typology follows the email-use literature: filers and pilers
 (Whittaker & Sidner 1996, CHI; Fisher et al. 2006, CHI; Dabbish et al. 2005, CHI), who answers and how fast
 (Kooti et al. 2015, WWW: Yahoo mail), checking and batching (Mark et al. 2016, CHI; Kushlev & Dunn 2015, Computers
 in Human Behavior), age and channel preference (Pew Research Center, Teens and Technology 2022; Mobile Fact Sheet
-2024). Prevalences and centres are author priors (E3) shaped by those findings.
+2024). Prevalences and centres are author priors (E3) shaped by those findings. bulk_open is centred on 0.21
+(Mailchimp email marketing benchmarks: bulk marketing mail is opened about 21% of the time) [E2 centre, E3 per
+style]; other_visits and subscriptions are E3.
 """
 
 from __future__ import annotations
@@ -41,11 +49,11 @@ import math
 import numpy as np
 
 DIMS = ("volume", "reply", "latency", "offchannel", "event_gain", "forward", "recipients", "cc", "reply_all",
-        "continuation", "handoff", "offhours")
-PROB_DIMS = {"offchannel", "event_gain", "handoff"}
+        "continuation", "handoff", "offhours", "bulk_open", "other_visits", "subscriptions")
+PROB_DIMS = {"offchannel", "event_gain", "handoff", "bulk_open"}
 ADD_DIMS = {"recipients"}
 BASE = {d: (0.0 if d in PROB_DIMS | ADD_DIMS else 1.0) for d in DIMS}
-BASE.update(offchannel=0.10, event_gain=0.05, handoff=0.02)
+BASE.update(offchannel=0.10, event_gain=0.05, handoff=0.02, bulk_open=0.21)
 SPREAD = 0.3  # log-scale sd of a person's multipliers around the style centre
 SPREAD_P = 0.6  # logit-scale sd of a person's probabilities
 SPREAD_ADD = 0.1
@@ -59,25 +67,30 @@ def _s(prevalence: float, why: str, **kw) -> dict:
 
 STYLES: dict[str, dict] = {
     "minimal_offchannel": _s(0.14, "barely writes; answers by phone, text or in person, rarely by email",
-                             volume=0.25, reply=0.9, latency=2.5, offchannel=0.7, forward=0.4, cc=0.5),
+                             volume=0.25, reply=0.9, latency=2.5, offchannel=0.7, forward=0.4, cc=0.5,
+                             bulk_open=0.10, other_visits=0.4, subscriptions=0.6),
     "event_driven": _s(0.12, "quiet until something happens; then writes to the people it concerns",
-                       volume=0.3, event_gain=0.6, latency=1.5),
+                       volume=0.3, event_gain=0.6, latency=1.5, bulk_open=0.15, other_visits=0.7),
     "offchannel_responder": _s(0.10, "reads everything, acts on it, answers by call, text or in the hallway",
-                               volume=0.8, offchannel=0.6),
+                               volume=0.8, offchannel=0.6, bulk_open=0.35, other_visits=1.3),
     "lurker": _s(0.10, "reads and keeps up, seldom answers, seldom starts anything",
-                 volume=0.4, reply=0.3, forward=0.5, latency=1.5),
+                 volume=0.4, reply=0.3, forward=0.5, latency=1.5, bulk_open=0.40, other_visits=1.8,
+                 subscriptions=1.4),
     "steady": _s(0.20, "regular volume, answers most mail, short threads"),
     "heavy_hub": _s(0.07, "high volume, many recipients and copies, starts many threads",
-                    volume=2.2, reply=1.3, recipients=0.3, cc=1.5, offchannel=0.05),
+                    volume=2.2, reply=1.3, recipients=0.3, cc=1.5, offchannel=0.05,
+                    bulk_open=0.10, other_visits=0.5, subscriptions=1.3),
     "broadcaster": _s(0.06, "passes things on to everyone who might care",
-                      forward=3.0, recipients=0.3, event_gain=0.4, volume=1.3),
+                      forward=3.0, recipients=0.3, event_gain=0.4, volume=1.3,
+                      bulk_open=0.35, other_visits=1.3, subscriptions=1.5),
     "reply_all": _s(0.04, "answers to the whole recipient list and copies freely", reply_all=3.0, cc=1.3),
     "batch_processor": _s(0.08, "checks two or three times a day and answers in clumps",
-                          latency=2.2, reply=1.1, offhours=0.7),
+                          latency=2.2, reply=1.1, offhours=0.7, bulk_open=0.15, other_visits=1.3),
     "always_on": _s(0.04, "answers within minutes, at any hour", latency=0.35, reply=1.3, offhours=1.8,
-                    offchannel=0.05),
+                    offchannel=0.05, bulk_open=0.30, other_visits=2.5),
     "persistent": _s(0.04, "chases unanswered mail and keeps threads going", continuation=2.2, reply=1.1),
-    "delegator": _s(0.05, "hands requests and questions to someone else when it can", handoff=0.45, reply=0.9),
+    "delegator": _s(0.05, "hands requests and questions to someone else when it can", handoff=0.45, reply=0.9,
+                    bulk_open=0.12, other_visits=0.6),
 }
 
 # role family -> multiplier on a style's prevalence [E2 direction from Pew age and channel data; E3 size]
@@ -157,4 +170,6 @@ def draw(style: str, key: str) -> dict[str, float]:
     return out
 
 
+# styles off: no personal shift. bulk_open has no fitted baseline to fall back on, so its neutral is the base.
 NEUTRAL = {d: (0.0 if d in PROB_DIMS | ADD_DIMS else 1.0) for d in DIMS}
+NEUTRAL["bulk_open"] = BASE["bulk_open"]

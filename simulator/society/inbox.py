@@ -31,10 +31,13 @@ mail can be passed over, a promotion that looks personal can be opened.
                   intercept                                               -3.0
   client          Other when sigmoid(z + its own error) > 0.5; error normal, sd 1 on the logit scale [E3]
   perceived bulk  b = sigmoid(z): the person's own impression at the glance
-  P(open)         1 - b x (1 - curiosity); curiosity per person, logit-normal around 0.21 (Mailchimp email
-                  marketing benchmarks: average open rate of bulk marketing mail about 21%) [E2 centre, E3 spread]
-  folder visits   per person, log-normal around one visit every four days (sd 1 on the log scale) [E3];
-                  a visit glances over at most 40 messages [E3]
+  P(open)         1 - b x (1 - o); o = the person's readiness to open bulk-looking mail
+  folder visits   a Poisson process at the person's rate: one visit every four days [E3] times the person's
+                  multiplier; a visit glances over at most 40 messages [E3]
+  the person      o and the visit multiplier are the person's role x style (conduct.inbox_cross: style
+                  dimensions bulk_open and other_visits, role side roles.INBOX), written on the scenario entry
+                  (`society.inbox`). Nothing personal is drawn here. A mailbox with no society entry reads the
+                  base values.
   after reading   the reply decision is discounted by (1 - b): people rarely answer what looks like a mailer.
 """
 
@@ -45,6 +48,8 @@ import random
 import re
 from collections import Counter
 
+from simulator.society import styles as S
+
 BULK_LOCALS = ("noreply", "no-reply", "donotreply", "news", "newsletter", "notifications", "notification", "alerts",
                "alert", "info", "digest", "updates", "mailer", "marketing", "offers", "cfp", "toc-alerts",
                "announcements", "bulletins", "servicedesk", "hr-benefits", "exchangeinfo", "calendar")
@@ -53,12 +58,9 @@ CUES = re.compile(r"(newsletter|digest|webinar|% off|\bsale\b|offer|unsubscribe|
                   r"ticket|password|security|statement|receipt|bulletin|now available|register)", re.I)
 W = {"local": 2.2, "list": 2.0, "words": 1.0, "unknown": 1.2, "known": -2.5, "reply_to_me": -2.0, "to_me": -0.5,
      "intercept": -3.0}
-CURIOSITY = 0.21
-CURIOSITY_SD = 0.6
 PRIORITY_INBOX_FROM = 2016
 CLIENT_SD = 1.0
 OTHER_VISITS_PER_DAY = 0.25
-OTHER_VISITS_SD = 1.0
 OTHER_SCAN = 40
 
 
@@ -97,13 +99,15 @@ def perceived_bulk(sim, agent_id: str, msg) -> float:
     return _sig(score(sim, agent_id, msg))
 
 
+def person(sim, agent_id: str) -> dict:
+    """The person's inbox tendencies: their role x style (society.inbox on the profile)."""
+    soc = getattr(sim.profiles.get(agent_id), "society", None)
+    return (soc or {}).get("inbox") or {}
+
+
 def curiosity(sim, agent_id: str) -> float:
-    cache = sim.__dict__.setdefault("_curiosity", {})
-    if agent_id not in cache:
-        z = random.Random(f"{sim.run_seed}:curiosity:{agent_id}").gauss(0, 1)
-        lo = math.log(CURIOSITY / (1 - CURIOSITY))
-        cache[agent_id] = _sig(lo + CURIOSITY_SD * z)
-    return cache[agent_id]
+    """P(this person opens a message that looks like bulk mail)."""
+    return float(person(sim, agent_id).get("bulk_open", S.BASE["bulk_open"]))
 
 
 # ---------------------------------------------------------------- 1. the mail client files at delivery
@@ -146,11 +150,7 @@ def bulk_of(sim, agent_id: str, message_id: str | None) -> float:
 # ---------------------------------------------------------------- 4. the Other folder
 def visit_rate(sim, agent_id: str) -> float:
     """How often this person looks into the Other folder, per day."""
-    cache = sim.__dict__.setdefault("_other_rate", {})
-    if agent_id not in cache:
-        z = random.Random(f"{sim.run_seed}:other-rate:{agent_id}").gauss(0, 1)
-        cache[agent_id] = OTHER_VISITS_PER_DAY * math.exp(OTHER_VISITS_SD * z)
-    return cache[agent_id]
+    return OTHER_VISITS_PER_DAY * float(person(sim, agent_id).get("other_visits", 1.0))
 
 
 def filed_other(sim, agent_id: str) -> None:

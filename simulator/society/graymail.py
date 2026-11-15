@@ -44,7 +44,6 @@ BASE_2001 = 0.5
 ERA_GROWTH = {2001: 1.0, 2026: 8.0}
 ROLE_LOAD = {"university": 1.5, "hospital": 1.2, "energy_trading": 1.0, "government": 0.9, "default": 1.0,
              "school": 1.0, "tech_software": 1.3}
-SUBS_SD = 0.5  # log-scale spread of a person's sign-up habit
 # source kinds per context: (name pattern, kind, share of the person's graymail, local hour or None)
 SOURCES = {
     "common": [("{org} IT service desk", "notification", 0.15, None),
@@ -161,8 +160,7 @@ def plan(spec: dict, seed: int, year: int) -> dict:
             continue
         role = soc["role"]
         oid = a.get("org") or (grp or {}).get("org")
-        rng = random.Random(f"{seed}:graymail:{a['id']}")
-        habit = math.exp(SUBS_SD * rng.gauss(0, 1) - 0.5 * SUBS_SD ** 2)
+        habit = float((soc.get("style_draw") or {}).get("subscriptions", 1.0))  # the person's style
         ctx = role["context"]
         rate = BASE_2001 * g * ROLE_LOAD.get(ctx, 1.0) * habit
         work = "work_email" in role.get("accounts", ()) and oid in orgs
