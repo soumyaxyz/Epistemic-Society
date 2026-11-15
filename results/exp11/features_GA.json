@@ -1,0 +1,524 @@
+{
+ "v10|mailbox": {
+  "worlds": [
+   "gulfstar_2026",
+   "academic_va_2026"
+  ],
+  "n": [
+   800,
+   571
+  ],
+  "features": {
+   "log_n": {
+    "median_a": 2.197,
+    "median_b": 2.398,
+    "d": -0.32,
+    "ks": 0.135
+   },
+   "mean_log_rec": {
+    "median_a": 1.024,
+    "median_b": 1.02,
+    "d": 0.04,
+    "ks": 0.053
+   },
+   "multi_rec_share": {
+    "median_a": 0.408,
+    "median_b": 0.415,
+    "d": 0.02,
+    "ks": 0.036
+   },
+   "cc_share": {
+    "median_a": 0.182,
+    "median_b": 0.143,
+    "d": 0.14,
+    "ks": 0.106
+   },
+   "reply_share": {
+    "median_a": 0.222,
+    "median_b": 0.158,
+    "d": 0.4,
+    "ks": 0.209
+   },
+   "forward_share": {
+    "median_a": 0.0,
+    "median_b": 0.0,
+    "d": -0.09,
+    "ks": 0.09
+   },
+   "offhours_share": {
+    "median_a": 0.4,
+    "median_b": 0.25,
+    "d": 0.55,
+    "ks": 0.275
+   },
+   "weekend_share": {
+    "median_a": 0.0,
+    "median_b": 0.0,
+    "d": -0.03,
+    "ks": 0.048
+   },
+   "log_median_gap_h": {
+    "median_a": 3.833,
+    "median_b": 3.418,
+    "d": 0.32,
+    "ks": 0.13
+   },
+   "burstiness": {
+    "median_a": -0.068,
+    "median_b": -0.021,
+    "d": -0.31,
+    "ks": 0.135
+   },
+   "log_distinct_rec": {
+    "median_a": 2.485,
+    "median_b": 2.708,
+    "d": -0.3,
+    "ks": 0.153
+   },
+   "rec_diversity": {
+    "median_a": 0.583,
+    "median_b": 0.567,
+    "d": 0.06,
+    "ks": 0.046
+   },
+   "external_share": {
+    "median_a": 0.0,
+    "median_b": 0.125,
+    "d": -0.48,
+    "ks": 0.257
+   },
+   "own_thread_repeat_share": {
+    "median_a": 0.0,
+    "median_b": 0.062,
+    "d": 0.09,
+    "ks": 0.057
+   },
+   "hour_entropy": {
+    "median_a": 2.322,
+    "median_b": 2.585,
+    "d": -0.22,
+    "ks": 0.113
+   }
+  }
+ },
+ "v10|group": {
+  "worlds": [
+   "gulfstar_2026",
+   "academic_va_2026"
+  ],
+  "n": [
+   800,
+   522
+  ],
+  "features": {
+   "log_size": {
+    "median_a": 1.099,
+    "median_b": 1.099,
+    "d": -0.04,
+    "ks": 0.038
+   },
+   "n_senders": {
+    "median_a": 2.0,
+    "median_b": 2.0,
+    "d": -0.07,
+    "ks": 0.031
+   },
+   "log_participants": {
+    "median_a": 1.609,
+    "median_b": 1.609,
+    "d": -0.11,
+    "ks": 0.056
+   },
+   "log_span_h": {
+    "median_a": 4.029,
+    "median_b": 4.159,
+    "d": -0.08,
+    "ks": 0.057
+   },
+   "log_median_gap_h": {
+    "median_a": 2.6,
+    "median_b": 2.651,
+    "d": -0.06,
+    "ks": 0.042
+   },
+   "burstiness": {
+    "median_a": -0.059,
+    "median_b": -0.068,
+    "d": 0.01,
+    "ks": 0.037
+   },
+   "mean_log_rec": {
+    "median_a": 1.018,
+    "median_b": 1.085,
+    "d": -0.08,
+    "ks": 0.046
+   },
+   "cc_share": {
+    "median_a": 0.268,
+    "median_b": 0.25,
+    "d": 0.01,
+    "ks": 0.046
+   },
+   "reply_share": {
+    "median_a": 0.667,
+    "median_b": 0.667,
+    "d": 0.15,
+    "ks": 0.057
+   },
+   "offhours_share": {
+    "median_a": 0.333,
+    "median_b": 0.333,
+    "d": 0.27,
+    "ks": 0.129
+   }
+  }
+ },
+ "fit|mailbox": {
+  "worlds": [
+   "gulfstar_2026",
+   "academic_va_2026"
+  ],
+  "n": [
+   800,
+   700
+  ],
+  "features": {
+   "log_n": {
+    "median_a": 2.303,
+    "median_b": 2.708,
+    "d": -0.37,
+    "ks": 0.189
+   },
+   "mean_log_rec": {
+    "median_a": 1.009,
+    "median_b": 0.979,
+    "d": 0.01,
+    "ks": 0.05
+   },
+   "multi_rec_share": {
+    "median_a": 0.4,
+    "median_b": 0.4,
+    "d": -0.0,
+    "ks": 0.038
+   },
+   "cc_share": {
+    "median_a": 0.181,
+    "median_b": 0.16,
+    "d": 0.18,
+    "ks": 0.104
+   },
+   "reply_share": {
+    "median_a": 0.182,
+    "median_b": 0.143,
+    "d": 0.3,
+    "ks": 0.158
+   },
+   "forward_share": {
+    "median_a": 0.0,
+    "median_b": 0.0,
+    "d": -0.18,
+    "ks": 0.147
+   },
+   "offhours_share": {
+    "median_a": 0.408,
+    "median_b": 0.265,
+    "d": 0.49,
+    "ks": 0.233
+   },
+   "weekend_share": {
+    "median_a": 0.0,
+    "median_b": 0.034,
+    "d": -0.2,
+    "ks": 0.135
+   },
+   "log_median_gap_h": {
+    "median_a": 3.415,
+    "median_b": 3.061,
+    "d": 0.37,
+    "ks": 0.168
+   },
+   "burstiness": {
+    "median_a": -0.018,
+    "median_b": 0.018,
+    "d": -0.3,
+    "ks": 0.127
+   },
+   "log_distinct_rec": {
+    "median_a": 2.565,
+    "median_b": 2.833,
+    "d": -0.37,
+    "ks": 0.171
+   },
+   "rec_diversity": {
+    "median_a": 0.538,
+    "median_b": 0.5,
+    "d": 0.05,
+    "ks": 0.068
+   },
+   "external_share": {
+    "median_a": 0.077,
+    "median_b": 0.154,
+    "d": -0.4,
+    "ks": 0.231
+   },
+   "own_thread_repeat_share": {
+    "median_a": 0.055,
+    "median_b": 0.111,
+    "d": 0.06,
+    "ks": 0.075
+   },
+   "hour_entropy": {
+    "median_a": 2.522,
+    "median_b": 2.835,
+    "d": -0.23,
+    "ks": 0.179
+   }
+  }
+ },
+ "fit|group": {
+  "worlds": [
+   "gulfstar_2026",
+   "academic_va_2026"
+  ],
+  "n": [
+   800,
+   725
+  ],
+  "features": {
+   "log_size": {
+    "median_a": 1.099,
+    "median_b": 1.099,
+    "d": -0.11,
+    "ks": 0.048
+   },
+   "n_senders": {
+    "median_a": 2.0,
+    "median_b": 3.0,
+    "d": -0.18,
+    "ks": 0.066
+   },
+   "log_participants": {
+    "median_a": 1.609,
+    "median_b": 1.792,
+    "d": -0.23,
+    "ks": 0.093
+   },
+   "log_span_h": {
+    "median_a": 4.231,
+    "median_b": 4.152,
+    "d": 0.02,
+    "ks": 0.045
+   },
+   "log_median_gap_h": {
+    "median_a": 2.63,
+    "median_b": 2.533,
+    "d": 0.09,
+    "ks": 0.069
+   },
+   "burstiness": {
+    "median_a": -0.051,
+    "median_b": -0.046,
+    "d": 0.02,
+    "ks": 0.057
+   },
+   "mean_log_rec": {
+    "median_a": 1.018,
+    "median_b": 1.099,
+    "d": -0.08,
+    "ks": 0.102
+   },
+   "cc_share": {
+    "median_a": 0.333,
+    "median_b": 0.25,
+    "d": 0.05,
+    "ks": 0.041
+   },
+   "reply_share": {
+    "median_a": 0.667,
+    "median_b": 0.667,
+    "d": 0.3,
+    "ks": 0.11
+   },
+   "offhours_share": {
+    "median_a": 0.333,
+    "median_b": 0.333,
+    "d": 0.32,
+    "ks": 0.142
+   }
+  }
+ },
+ "v11|mailbox": {
+  "worlds": [
+   "gulfstar_2026",
+   "academic_va_2026"
+  ],
+  "n": [
+   800,
+   696
+  ],
+  "features": {
+   "log_n": {
+    "median_a": 2.303,
+    "median_b": 2.708,
+    "d": -0.39,
+    "ks": 0.183
+   },
+   "mean_log_rec": {
+    "median_a": 1.024,
+    "median_b": 0.995,
+    "d": 0.03,
+    "ks": 0.058
+   },
+   "multi_rec_share": {
+    "median_a": 0.412,
+    "median_b": 0.4,
+    "d": 0.02,
+    "ks": 0.037
+   },
+   "cc_share": {
+    "median_a": 0.2,
+    "median_b": 0.158,
+    "d": 0.16,
+    "ks": 0.114
+   },
+   "reply_share": {
+    "median_a": 0.176,
+    "median_b": 0.135,
+    "d": 0.34,
+    "ks": 0.185
+   },
+   "forward_share": {
+    "median_a": 0.0,
+    "median_b": 0.0,
+    "d": -0.23,
+    "ks": 0.138
+   },
+   "offhours_share": {
+    "median_a": 0.406,
+    "median_b": 0.273,
+    "d": 0.57,
+    "ks": 0.288
+   },
+   "weekend_share": {
+    "median_a": 0.0,
+    "median_b": 0.019,
+    "d": -0.07,
+    "ks": 0.07
+   },
+   "log_median_gap_h": {
+    "median_a": 3.501,
+    "median_b": 3.034,
+    "d": 0.45,
+    "ks": 0.206
+   },
+   "burstiness": {
+    "median_a": -0.05,
+    "median_b": 0.019,
+    "d": -0.4,
+    "ks": 0.192
+   },
+   "log_distinct_rec": {
+    "median_a": 2.565,
+    "median_b": 2.833,
+    "d": -0.39,
+    "ks": 0.182
+   },
+   "rec_diversity": {
+    "median_a": 0.519,
+    "median_b": 0.5,
+    "d": 0.02,
+    "ks": 0.042
+   },
+   "external_share": {
+    "median_a": 0.062,
+    "median_b": 0.154,
+    "d": -0.49,
+    "ks": 0.274
+   },
+   "own_thread_repeat_share": {
+    "median_a": 0.0,
+    "median_b": 0.1,
+    "d": 0.01,
+    "ks": 0.088
+   },
+   "hour_entropy": {
+    "median_a": 2.585,
+    "median_b": 2.816,
+    "d": -0.23,
+    "ks": 0.153
+   }
+  }
+ },
+ "v11|group": {
+  "worlds": [
+   "gulfstar_2026",
+   "academic_va_2026"
+  ],
+  "n": [
+   800,
+   721
+  ],
+  "features": {
+   "log_size": {
+    "median_a": 1.099,
+    "median_b": 1.099,
+    "d": -0.1,
+    "ks": 0.034
+   },
+   "n_senders": {
+    "median_a": 2.0,
+    "median_b": 3.0,
+    "d": -0.12,
+    "ks": 0.041
+   },
+   "log_participants": {
+    "median_a": 1.609,
+    "median_b": 1.609,
+    "d": -0.09,
+    "ks": 0.074
+   },
+   "log_span_h": {
+    "median_a": 4.112,
+    "median_b": 4.264,
+    "d": -0.11,
+    "ks": 0.073
+   },
+   "log_median_gap_h": {
+    "median_a": 2.495,
+    "median_b": 2.596,
+    "d": -0.07,
+    "ks": 0.051
+   },
+   "burstiness": {
+    "median_a": -0.064,
+    "median_b": -0.067,
+    "d": -0.04,
+    "ks": 0.035
+   },
+   "mean_log_rec": {
+    "median_a": 1.099,
+    "median_b": 1.099,
+    "d": 0.03,
+    "ks": 0.072
+   },
+   "cc_share": {
+    "median_a": 0.333,
+    "median_b": 0.333,
+    "d": 0.11,
+    "ks": 0.06
+   },
+   "reply_share": {
+    "median_a": 0.667,
+    "median_b": 0.667,
+    "d": 0.25,
+    "ks": 0.089
+   },
+   "offhours_share": {
+    "median_a": 0.333,
+    "median_b": 0.333,
+    "d": 0.24,
+    "ks": 0.119
+   }
+  }
+ }
+}

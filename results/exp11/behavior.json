@@ -1,0 +1,1064 @@
+{
+ "v10_mer": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.2446,
+   "p2.5": 0.1829,
+   "p97.5": 0.3258
+  },
+  "direct_share:answer": {
+   "mean": 0.5729,
+   "p2.5": 0.3994,
+   "p97.5": 0.7174
+  },
+  "direct_share:deliver": {
+   "mean": 0.6934,
+   "p2.5": 0.5841,
+   "p97.5": 0.8139
+  },
+  "direct_share:task_done": {
+   "mean": 0.2211,
+   "p2.5": 0.113,
+   "p97.5": 0.3059
+  },
+  "direct_share:fyi": {
+   "mean": 0.1641,
+   "p2.5": 0.1127,
+   "p97.5": 0.227
+  },
+  "direct_share:status_update": {
+   "mean": 0.1676,
+   "p2.5": 0.0946,
+   "p97.5": 0.2768
+  },
+  "direct_share:social": {
+   "mean": 0.172,
+   "p2.5": 0.0873,
+   "p97.5": 0.3207
+  },
+  "direct_share:reply": {
+   "mean": 0.1529,
+   "p2.5": 0.066,
+   "p97.5": 0.2623
+  },
+  "direct_share:forward": {
+   "mean": 0.187,
+   "p2.5": 0.1035,
+   "p97.5": 0.2795
+  },
+  "direct_share:question": {
+   "mean": 0.1625,
+   "p2.5": 0.09,
+   "p97.5": 0.3029
+  },
+  "direct_share:routine_request": {
+   "mean": 0.183,
+   "p2.5": 0.0939,
+   "p97.5": 0.335
+  },
+  "direct_share:handoff": {
+   "mean": 0.6816,
+   "p2.5": 0.4991,
+   "p97.5": 0.8949
+  },
+  "direct_share:follow_up": {
+   "mean": 0.1222,
+   "p2.5": 0.0759,
+   "p97.5": 0.1763
+  },
+  "forwards_per_100_acts": {
+   "mean": 3.5276,
+   "p2.5": 1.4568,
+   "p97.5": 6.6917
+  },
+  "forward_of_written_share": {
+   "mean": 0.9958,
+   "p2.5": 0.9853,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.2893,
+   "p2.5": 0.2077,
+   "p97.5": 0.3771
+  },
+  "task_done_share": {
+   "mean": 0.2233,
+   "p2.5": 0.1761,
+   "p97.5": 0.2794
+  },
+  "task_handed_off_share": {
+   "mean": 0.0099,
+   "p2.5": 0.0047,
+   "p97.5": 0.0162
+  },
+  "task_unanswered_share": {
+   "mean": 0.764,
+   "p2.5": 0.7079,
+   "p97.5": 0.8054
+  },
+  "task_open_share": {
+   "mean": 0.0028,
+   "p2.5": 0.0008,
+   "p97.5": 0.0055
+  },
+  "task_hours_to_done_median": {
+   "mean": 0.4199,
+   "p2.5": 0.053,
+   "p97.5": 1.342
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "fit_mer": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.1345,
+   "p2.5": 0.094,
+   "p97.5": 0.1806
+  },
+  "direct_share:answer": {
+   "mean": 0.3512,
+   "p2.5": 0.2072,
+   "p97.5": 0.4715
+  },
+  "direct_share:deliver": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:task_done": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:fyi": {
+   "mean": 0.1063,
+   "p2.5": 0.0431,
+   "p97.5": 0.19
+  },
+  "direct_share:status_update": {
+   "mean": 0.1353,
+   "p2.5": 0.0634,
+   "p97.5": 0.3018
+  },
+  "direct_share:social": {
+   "mean": 0.1375,
+   "p2.5": 0.0602,
+   "p97.5": 0.2491
+  },
+  "direct_share:reply": {
+   "mean": 0.1588,
+   "p2.5": 0.0793,
+   "p97.5": 0.2387
+  },
+  "direct_share:forward": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:question": {
+   "mean": 0.1307,
+   "p2.5": 0.0418,
+   "p97.5": 0.2315
+  },
+  "direct_share:routine_request": {
+   "mean": 0.1363,
+   "p2.5": 0.038,
+   "p97.5": 0.2718
+  },
+  "direct_share:handoff": {
+   "mean": 0.6437,
+   "p2.5": 0.3325,
+   "p97.5": 0.8607
+  },
+  "direct_share:follow_up": {
+   "mean": 0.1145,
+   "p2.5": 0.053,
+   "p97.5": 0.1679
+  },
+  "forwards_per_100_acts": {
+   "mean": 4.2647,
+   "p2.5": 1.5351,
+   "p97.5": 11.2234
+  },
+  "forward_of_written_share": {
+   "mean": 0.9987,
+   "p2.5": 0.9933,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.3435,
+   "p2.5": 0.2692,
+   "p97.5": 0.4283
+  },
+  "task_done_share": {
+   "mean": 0.2126,
+   "p2.5": 0.1564,
+   "p97.5": 0.2661
+  },
+  "task_handed_off_share": {
+   "mean": 0.009,
+   "p2.5": 0.005,
+   "p97.5": 0.0148
+  },
+  "task_unanswered_share": {
+   "mean": 0.7761,
+   "p2.5": 0.7201,
+   "p97.5": 0.8327
+  },
+  "task_open_share": {
+   "mean": 0.0023,
+   "p2.5": 0.0,
+   "p97.5": 0.0073
+  },
+  "task_hours_to_done_median": {
+   "mean": 0.2754,
+   "p2.5": 0.0,
+   "p97.5": 0.8323
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 47.3954,
+   "p2.5": 35.489,
+   "p97.5": 57.5751
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "v11_mer": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.1606,
+   "p2.5": 0.106,
+   "p97.5": 0.2032
+  },
+  "direct_share:answer": {
+   "mean": 0.3729,
+   "p2.5": 0.2552,
+   "p97.5": 0.5107
+  },
+  "direct_share:deliver": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:task_done": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:fyi": {
+   "mean": 0.1057,
+   "p2.5": 0.042,
+   "p97.5": 0.1797
+  },
+  "direct_share:status_update": {
+   "mean": 0.1975,
+   "p2.5": 0.0724,
+   "p97.5": 0.3251
+  },
+  "direct_share:social": {
+   "mean": 0.1746,
+   "p2.5": 0.0844,
+   "p97.5": 0.2879
+  },
+  "direct_share:reply": {
+   "mean": 0.1893,
+   "p2.5": 0.1086,
+   "p97.5": 0.2937
+  },
+  "direct_share:forward": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:question": {
+   "mean": 0.1449,
+   "p2.5": 0.0472,
+   "p97.5": 0.2687
+  },
+  "direct_share:routine_request": {
+   "mean": 0.1351,
+   "p2.5": 0.0465,
+   "p97.5": 0.2405
+  },
+  "direct_share:handoff": {
+   "mean": 0.7226,
+   "p2.5": 0.5325,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.137,
+   "p2.5": 0.0737,
+   "p97.5": 0.2002
+  },
+  "forwards_per_100_acts": {
+   "mean": 4.2042,
+   "p2.5": 1.4365,
+   "p97.5": 8.3716
+  },
+  "forward_of_written_share": {
+   "mean": 0.9983,
+   "p2.5": 0.9915,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.3531,
+   "p2.5": 0.2833,
+   "p97.5": 0.4505
+  },
+  "task_done_share": {
+   "mean": 0.2359,
+   "p2.5": 0.1871,
+   "p97.5": 0.2884
+  },
+  "task_handed_off_share": {
+   "mean": 0.0098,
+   "p2.5": 0.0047,
+   "p97.5": 0.0163
+  },
+  "task_unanswered_share": {
+   "mean": 0.7516,
+   "p2.5": 0.6968,
+   "p97.5": 0.8047
+  },
+  "task_open_share": {
+   "mean": 0.0027,
+   "p2.5": 0.0004,
+   "p97.5": 0.0054
+  },
+  "task_hours_to_done_median": {
+   "mean": 0.4617,
+   "p2.5": 0.0442,
+   "p97.5": 1.3588
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 56.3743,
+   "p2.5": 44.6526,
+   "p97.5": 71.3369
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "v10_gul": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.5015,
+   "p2.5": 0.4569,
+   "p97.5": 0.5503
+  },
+  "direct_share:answer": {
+   "mean": 0.8302,
+   "p2.5": 0.7415,
+   "p97.5": 0.9056
+  },
+  "direct_share:deliver": {
+   "mean": 0.8824,
+   "p2.5": 0.7854,
+   "p97.5": 0.9545
+  },
+  "direct_share:task_done": {
+   "mean": 0.417,
+   "p2.5": 0.3559,
+   "p97.5": 0.4921
+  },
+  "direct_share:fyi": {
+   "mean": 0.3804,
+   "p2.5": 0.2935,
+   "p97.5": 0.4864
+  },
+  "direct_share:status_update": {
+   "mean": 0.3718,
+   "p2.5": 0.2947,
+   "p97.5": 0.4637
+  },
+  "direct_share:social": {
+   "mean": 0.4072,
+   "p2.5": 0.3382,
+   "p97.5": 0.4853
+  },
+  "direct_share:reply": {
+   "mean": 0.3246,
+   "p2.5": 0.2431,
+   "p97.5": 0.4343
+  },
+  "direct_share:forward": {
+   "mean": 0.4977,
+   "p2.5": 0.3232,
+   "p97.5": 0.707
+  },
+  "direct_share:question": {
+   "mean": 0.3795,
+   "p2.5": 0.2783,
+   "p97.5": 0.5527
+  },
+  "direct_share:routine_request": {
+   "mean": 0.397,
+   "p2.5": 0.2658,
+   "p97.5": 0.5434
+  },
+  "direct_share:handoff": {
+   "mean": 0.9024,
+   "p2.5": 0.75,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.3244,
+   "p2.5": 0.2106,
+   "p97.5": 0.4405
+  },
+  "forwards_per_100_acts": {
+   "mean": 0.9539,
+   "p2.5": 0.4286,
+   "p97.5": 2.2816
+  },
+  "forward_of_written_share": {
+   "mean": 0.9551,
+   "p2.5": 0.8818,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.2435,
+   "p2.5": 0.1747,
+   "p97.5": 0.3466
+  },
+  "task_done_share": {
+   "mean": 0.323,
+   "p2.5": 0.2811,
+   "p97.5": 0.3727
+  },
+  "task_handed_off_share": {
+   "mean": 0.0135,
+   "p2.5": 0.0058,
+   "p97.5": 0.029
+  },
+  "task_unanswered_share": {
+   "mean": 0.6559,
+   "p2.5": 0.6067,
+   "p97.5": 0.6969
+  },
+  "task_open_share": {
+   "mean": 0.0075,
+   "p2.5": 0.0022,
+   "p97.5": 0.0143
+  },
+  "task_hours_to_done_median": {
+   "mean": 6.5035,
+   "p2.5": 2.7228,
+   "p97.5": 14.3177
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "fit_gul": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.2626,
+   "p2.5": 0.2137,
+   "p97.5": 0.3025
+  },
+  "direct_share:answer": {
+   "mean": 0.5377,
+   "p2.5": 0.4144,
+   "p97.5": 0.6729
+  },
+  "direct_share:deliver": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:task_done": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:fyi": {
+   "mean": 0.2294,
+   "p2.5": 0.1497,
+   "p97.5": 0.353
+  },
+  "direct_share:status_update": {
+   "mean": 0.2828,
+   "p2.5": 0.1874,
+   "p97.5": 0.4063
+  },
+  "direct_share:social": {
+   "mean": 0.3123,
+   "p2.5": 0.2219,
+   "p97.5": 0.4199
+  },
+  "direct_share:reply": {
+   "mean": 0.3061,
+   "p2.5": 0.2171,
+   "p97.5": 0.3812
+  },
+  "direct_share:forward": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:question": {
+   "mean": 0.2918,
+   "p2.5": 0.1627,
+   "p97.5": 0.43
+  },
+  "direct_share:routine_request": {
+   "mean": 0.2852,
+   "p2.5": 0.155,
+   "p97.5": 0.4287
+  },
+  "direct_share:handoff": {
+   "mean": 0.8548,
+   "p2.5": 0.66,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.2647,
+   "p2.5": 0.1874,
+   "p97.5": 0.3438
+  },
+  "forwards_per_100_acts": {
+   "mean": 1.2772,
+   "p2.5": 0.6495,
+   "p97.5": 2.8524
+  },
+  "forward_of_written_share": {
+   "mean": 0.987,
+   "p2.5": 0.9664,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.3536,
+   "p2.5": 0.2785,
+   "p97.5": 0.4187
+  },
+  "task_done_share": {
+   "mean": 0.2826,
+   "p2.5": 0.2381,
+   "p97.5": 0.3466
+  },
+  "task_handed_off_share": {
+   "mean": 0.012,
+   "p2.5": 0.0035,
+   "p97.5": 0.0256
+  },
+  "task_unanswered_share": {
+   "mean": 0.6988,
+   "p2.5": 0.6388,
+   "p97.5": 0.7461
+  },
+  "task_open_share": {
+   "mean": 0.0066,
+   "p2.5": 0.002,
+   "p97.5": 0.0177
+  },
+  "task_hours_to_done_median": {
+   "mean": 4.413,
+   "p2.5": 1.1836,
+   "p97.5": 7.8861
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 78.5843,
+   "p2.5": 68.4741,
+   "p97.5": 91.67
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "v11_gul": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.31,
+   "p2.5": 0.2521,
+   "p97.5": 0.3569
+  },
+  "direct_share:answer": {
+   "mean": 0.5561,
+   "p2.5": 0.4674,
+   "p97.5": 0.6196
+  },
+  "direct_share:deliver": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:task_done": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:fyi": {
+   "mean": 0.2689,
+   "p2.5": 0.179,
+   "p97.5": 0.3511
+  },
+  "direct_share:status_update": {
+   "mean": 0.392,
+   "p2.5": 0.2553,
+   "p97.5": 0.5005
+  },
+  "direct_share:social": {
+   "mean": 0.3835,
+   "p2.5": 0.2518,
+   "p97.5": 0.4962
+  },
+  "direct_share:reply": {
+   "mean": 0.3638,
+   "p2.5": 0.2706,
+   "p97.5": 0.4833
+  },
+  "direct_share:forward": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:question": {
+   "mean": 0.3413,
+   "p2.5": 0.2084,
+   "p97.5": 0.501
+  },
+  "direct_share:routine_request": {
+   "mean": 0.3498,
+   "p2.5": 0.1834,
+   "p97.5": 0.5131
+  },
+  "direct_share:handoff": {
+   "mean": 0.9056,
+   "p2.5": 0.7039,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.3094,
+   "p2.5": 0.1993,
+   "p97.5": 0.4019
+  },
+  "forwards_per_100_acts": {
+   "mean": 1.115,
+   "p2.5": 0.4855,
+   "p97.5": 2.5772
+  },
+  "forward_of_written_share": {
+   "mean": 0.9795,
+   "p2.5": 0.9125,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.372,
+   "p2.5": 0.3015,
+   "p97.5": 0.4597
+  },
+  "task_done_share": {
+   "mean": 0.3144,
+   "p2.5": 0.2569,
+   "p97.5": 0.3686
+  },
+  "task_handed_off_share": {
+   "mean": 0.0137,
+   "p2.5": 0.0043,
+   "p97.5": 0.0332
+  },
+  "task_unanswered_share": {
+   "mean": 0.665,
+   "p2.5": 0.6058,
+   "p97.5": 0.7222
+  },
+  "task_open_share": {
+   "mean": 0.0069,
+   "p2.5": 0.0026,
+   "p97.5": 0.0134
+  },
+  "task_hours_to_done_median": {
+   "mean": 5.9709,
+   "p2.5": 1.8532,
+   "p97.5": 11.6535
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 89.1543,
+   "p2.5": 77.1737,
+   "p97.5": 100.5832
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "v10_aca": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.5081,
+   "p2.5": 0.3971,
+   "p97.5": 0.6036
+  },
+  "direct_share:answer": {
+   "mean": 0.8874,
+   "p2.5": 0.7883,
+   "p97.5": 0.9744
+  },
+  "direct_share:deliver": {
+   "mean": 0.9177,
+   "p2.5": 0.7992,
+   "p97.5": 0.9843
+  },
+  "direct_share:task_done": {
+   "mean": 0.4053,
+   "p2.5": 0.2577,
+   "p97.5": 0.5412
+  },
+  "direct_share:fyi": {
+   "mean": 0.4142,
+   "p2.5": 0.2848,
+   "p97.5": 0.582
+  },
+  "direct_share:status_update": {
+   "mean": 0.3991,
+   "p2.5": 0.2067,
+   "p97.5": 0.6063
+  },
+  "direct_share:social": {
+   "mean": 0.42,
+   "p2.5": 0.3112,
+   "p97.5": 0.524
+  },
+  "direct_share:reply": {
+   "mean": 0.3531,
+   "p2.5": 0.1528,
+   "p97.5": 0.6095
+  },
+  "direct_share:forward": {
+   "mean": 0.4339,
+   "p2.5": 0.1661,
+   "p97.5": 0.675
+  },
+  "direct_share:question": {
+   "mean": 0.3933,
+   "p2.5": 0.15,
+   "p97.5": 0.667
+  },
+  "direct_share:routine_request": {
+   "mean": 0.4056,
+   "p2.5": 0.2,
+   "p97.5": 0.7063
+  },
+  "direct_share:handoff": {
+   "mean": 0.9196,
+   "p2.5": 0.6583,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.3649,
+   "p2.5": 0.2131,
+   "p97.5": 0.5316
+  },
+  "forwards_per_100_acts": {
+   "mean": 1.6084,
+   "p2.5": 0.4598,
+   "p97.5": 3.5279
+  },
+  "forward_of_written_share": {
+   "mean": 0.9339,
+   "p2.5": 0.7851,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.1676,
+   "p2.5": 0.1074,
+   "p97.5": 0.2387
+  },
+  "task_done_share": {
+   "mean": 0.2986,
+   "p2.5": 0.2399,
+   "p97.5": 0.358
+  },
+  "task_handed_off_share": {
+   "mean": 0.0141,
+   "p2.5": 0.004,
+   "p97.5": 0.0441
+  },
+  "task_unanswered_share": {
+   "mean": 0.6779,
+   "p2.5": 0.6203,
+   "p97.5": 0.7421
+  },
+  "task_open_share": {
+   "mean": 0.0094,
+   "p2.5": 0.0,
+   "p97.5": 0.025
+  },
+  "task_hours_to_done_median": {
+   "mean": 11.0062,
+   "p2.5": 3.6759,
+   "p97.5": 20.0825
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "fit_aca": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.2616,
+   "p2.5": 0.1781,
+   "p97.5": 0.3612
+  },
+  "direct_share:answer": {
+   "mean": 0.5696,
+   "p2.5": 0.4446,
+   "p97.5": 0.6687
+  },
+  "direct_share:deliver": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:task_done": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:fyi": {
+   "mean": 0.2281,
+   "p2.5": 0.0644,
+   "p97.5": 0.4187
+  },
+  "direct_share:status_update": {
+   "mean": 0.3069,
+   "p2.5": 0.1444,
+   "p97.5": 0.4841
+  },
+  "direct_share:social": {
+   "mean": 0.323,
+   "p2.5": 0.1458,
+   "p97.5": 0.5176
+  },
+  "direct_share:reply": {
+   "mean": 0.3623,
+   "p2.5": 0.1806,
+   "p97.5": 0.6025
+  },
+  "direct_share:forward": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:question": {
+   "mean": 0.3182,
+   "p2.5": 0.0513,
+   "p97.5": 0.6022
+  },
+  "direct_share:routine_request": {
+   "mean": 0.3345,
+   "p2.5": 0.0,
+   "p97.5": 0.6182
+  },
+  "direct_share:handoff": {
+   "mean": 0.8723,
+   "p2.5": 0.4875,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.2726,
+   "p2.5": 0.1396,
+   "p97.5": 0.4304
+  },
+  "forwards_per_100_acts": {
+   "mean": 2.62,
+   "p2.5": 0.6562,
+   "p97.5": 5.4297
+  },
+  "forward_of_written_share": {
+   "mean": 0.9899,
+   "p2.5": 0.9179,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.295,
+   "p2.5": 0.2099,
+   "p97.5": 0.3991
+  },
+  "task_done_share": {
+   "mean": 0.2702,
+   "p2.5": 0.2024,
+   "p97.5": 0.3389
+  },
+  "task_handed_off_share": {
+   "mean": 0.0131,
+   "p2.5": 0.0,
+   "p97.5": 0.0405
+  },
+  "task_unanswered_share": {
+   "mean": 0.7074,
+   "p2.5": 0.6441,
+   "p97.5": 0.777
+  },
+  "task_open_share": {
+   "mean": 0.0093,
+   "p2.5": 0.0,
+   "p97.5": 0.0328
+  },
+  "task_hours_to_done_median": {
+   "mean": 9.2756,
+   "p2.5": 2.7993,
+   "p97.5": 18.4584
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 96.3912,
+   "p2.5": 73.3623,
+   "p97.5": 131.2593
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ },
+ "v11_aca": {
+  "n_runs": 40,
+  "direct_share": {
+   "mean": 0.2941,
+   "p2.5": 0.1839,
+   "p97.5": 0.3951
+  },
+  "direct_share:answer": {
+   "mean": 0.5524,
+   "p2.5": 0.4052,
+   "p97.5": 0.7655
+  },
+  "direct_share:deliver": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:task_done": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:fyi": {
+   "mean": 0.2233,
+   "p2.5": 0.0877,
+   "p97.5": 0.4297
+  },
+  "direct_share:status_update": {
+   "mean": 0.4155,
+   "p2.5": 0.1392,
+   "p97.5": 0.6674
+  },
+  "direct_share:social": {
+   "mean": 0.4016,
+   "p2.5": 0.129,
+   "p97.5": 0.5948
+  },
+  "direct_share:reply": {
+   "mean": 0.3785,
+   "p2.5": 0.1779,
+   "p97.5": 0.6219
+  },
+  "direct_share:forward": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  },
+  "direct_share:question": {
+   "mean": 0.3017,
+   "p2.5": 0.075,
+   "p97.5": 0.5567
+  },
+  "direct_share:routine_request": {
+   "mean": 0.3774,
+   "p2.5": 0.0,
+   "p97.5": 0.6717
+  },
+  "direct_share:handoff": {
+   "mean": 0.9821,
+   "p2.5": 0.8629,
+   "p97.5": 1.0
+  },
+  "direct_share:follow_up": {
+   "mean": 0.3183,
+   "p2.5": 0.1305,
+   "p97.5": 0.5625
+  },
+  "forwards_per_100_acts": {
+   "mean": 2.5085,
+   "p2.5": 0.4678,
+   "p97.5": 5.498
+  },
+  "forward_of_written_share": {
+   "mean": 0.9773,
+   "p2.5": 0.8571,
+   "p97.5": 1.0
+  },
+  "reply_share_tracked_email": {
+   "mean": 0.3085,
+   "p2.5": 0.2195,
+   "p97.5": 0.3887
+  },
+  "task_done_share": {
+   "mean": 0.2925,
+   "p2.5": 0.2286,
+   "p97.5": 0.3458
+  },
+  "task_handed_off_share": {
+   "mean": 0.0143,
+   "p2.5": 0.0018,
+   "p97.5": 0.0379
+  },
+  "task_unanswered_share": {
+   "mean": 0.6837,
+   "p2.5": 0.6305,
+   "p97.5": 0.7516
+  },
+  "task_open_share": {
+   "mean": 0.0095,
+   "p2.5": 0.0012,
+   "p97.5": 0.0255
+  },
+  "task_hours_to_done_median": {
+   "mean": 9.4686,
+   "p2.5": 2.4108,
+   "p97.5": 15.2726
+  },
+  "fit_excluded_per_1000_acts": {
+   "mean": 102.9667,
+   "p2.5": 78.5404,
+   "p97.5": 127.0614
+  },
+  "uar_unsupported": {
+   "mean": 0.0,
+   "p2.5": 0.0,
+   "p97.5": 0.0
+  }
+ }
+}
