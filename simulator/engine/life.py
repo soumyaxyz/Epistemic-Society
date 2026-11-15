@@ -80,7 +80,13 @@ BEHAVIOR_V9 = BEHAVIOR_V8 + ("archetype_threads",)  # archetype settings reach f
 # graymail at both fidelities
 BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "handoff", "event_mail",
                               "graymail", "inbox_triage", "priority_inbox")
-BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10))
+# v11: channel choice from the act (simulator/society/conduct.py)
+#   channel_fit   a channel must be able to carry the act (a forwarded original or a work product needs a
+#                 written channel, more than a few recipients a group channel); excluded before preference
+#   channel_pref  preference among feasible channels adds the recipient's proximity, the act's urgency and the
+#                 institution's channel policy (neutral until evidence) to style and era
+BEHAVIOR_V11 = BEHAVIOR_V10 + ("channel_fit", "channel_pref")
+BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V11))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
@@ -1034,9 +1040,13 @@ class AgentRuntime:
                 else:
                     cc = (self.rng.choice(sorted(cands)),)
         cc = tuple(a for a in cc if a != self.id and a not in to)
-        if channel == "email" and "offchannel" in getattr(self.sim, "behavior", ()):
+        if "offchannel" in getattr(self.sim, "behavior", ()):
             from simulator.society import conduct as SC  # off-channel by the same rule as low fidelity
-            channel = SC.route(self.sim, self.id, (*to, *cc), intent)
+            if channel == "email":
+                channel = SC.route(self.sim, self.id, (*to, *cc), intent, claims=claims, forward_of=forward_of,
+                                   importance=importance)
+            else:  # a channel carried over or chosen by the caller must still be able to carry the act (v11)
+                channel = SC.fit(self.sim, self.id, channel, (*to, *cc), intent, claims, forward_of)
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
                           cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),

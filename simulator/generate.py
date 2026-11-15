@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> dict:
             if pf.exists():  # the engine behavior the profile was fitted with
                 a.behavior = json.loads(pf.read_text()).get("behavior", "")
         if a.behavior:
-            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11
             want = []
             for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
                 if tok == "none":
@@ -254,6 +254,8 @@ def main(argv: list[str] | None = None) -> dict:
                     want += list(BEHAVIOR_V9)
                 elif tok == "v10":
                     want += list(BEHAVIOR_V10)
+                elif tok == "v11":
+                    want += list(BEHAVIOR_V11)
                 elif tok.startswith("-"):
                     want = [w for w in want if w != tok[1:]]
                 elif tok in BEHAVIOR_ALL:
@@ -307,6 +309,8 @@ def main(argv: list[str] | None = None) -> dict:
                               "total": round(time.time() - t0, 2)}
         if rstats is not None:
             stats["deferred_render"] = rstats
+        if getattr(res.sim, "channel_fit_log", None):  # v11: acts whose channel could not carry them
+            stats["channel_fit"] = dict(sorted(res.sim.channel_fit_log.items()))
         if a.reader == "llm":
             r = slots["reader"]
             stats["reader_model"] = {"url": r.url, "model": r.model, "source": getattr(r, "source", None)}

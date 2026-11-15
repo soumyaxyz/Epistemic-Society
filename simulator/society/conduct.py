@@ -15,6 +15,15 @@ inbox_cross() the person's inbox tendencies (opening bulk-looking mail, looks in
            role's side times the style draw, written on the entry (`society.inbox`) by assign().
 handoff()  a request or question passed to someone the role allows (staff, colleague, family), else None.
 on_event() news reaching a person may make them write to their contacts (style event_gain x severity).
+fit()      v11 (switch channel_fit): the channel must be able to carry the act. requirements() reads what the
+           act needs from the act itself; a channel that lacks a needed capability (CAPABILITIES) is excluded
+           before any preference is sampled, whether the channel was drawn by route() or carried over from
+           the parent of a reply. Feasibility is a property of the act and the channel, never of the
+           institution or the person.
+           Preference among feasible channels (switch channel_pref) keeps style and era and adds the
+           recipient's proximity and the act's urgency (route()), plus the institution's channel policy
+           (CHANNEL_POLICY), a reusable slot per context archetype whose values must come from evidence;
+           every archetype is neutral until then.
 
 Era. The profile's email rates are 2001 rates and already contain 2001 off-channel use, so the era enters as a
 shift relative to 2001 (ERA_SHIFT): zero for a 2001 world; for 2026 the share of exchanges that leave email for
@@ -40,6 +49,32 @@ ERA_SHIFT = {2001: (0.0, 0.0), 2026: (0.6, 0.25)}
 NO_ROUTE_INTENTS = {"scheduled", "periodic", "relay"}
 EVENT_DELAY_MEDIAN_MIN = 45.0
 DIRECT_LATENCY = 0.3  # off-channel messages are seen sooner than mail (E3)
+
+# ---- v11 channel fit. What a channel can carry. `direct` is a call, a text or a word in person: it conveys
+# what someone says, to one person or a few at once; it cannot hand over a written original (a forwarded
+# message, a file, a work product) and it does not reach a larger group (that is a meeting, its own channel).
+# Media synchronicity theory separates conveying information (documents, asynchronous, reprocessable) from
+# converging on meaning (synchronous talk) (Dennis, Fuller & Valacich 2008, MIS Quarterly 32:575) [E2].
+CAPABILITIES = {"email": frozenset({"document", "group", "verbal"}),
+                "chat": frozenset({"document", "group", "verbal"}),
+                "direct": frozenset({"verbal"})}
+WRITTEN_CHANNELS = ("email", "chat")
+DIRECT_MAX_RECIPIENTS = 3  # a call reaches one person, a word in person or a group text a few [E3]
+DOCUMENT_CLAIM_KINDS = ("deliverable",)  # its author hands a work product over as the product itself
+# acts that report on work rather than hand it over: the life loop records a status line ("X is on track") as a
+# claim of kind deliverable (life.py status_update); a status line can be said, so it needs no document channel
+REPORT_INTENTS = ("status_update",)
+# ---- v11 channel preference (switch channel_pref), odds multipliers on going off-channel
+# proximity: face-to-face contact falls steeply with distance (Allen 1977, Managing the Flow of Technology; Kraut
+# et al. 2002, in Distributed Work) [E2 direction, E3 size]
+PROX_SAME_DEPT = 2.0  # same organization and department: a word in person is at hand
+PROX_OTHER_ORG = 0.5  # a work tie in another organization: no hallway, only a call or a text
+# urgency: urgent coordination favors synchronous channels (Dennis et al. 2008) [E2 direction, E3 size];
+# odds x exp(URGENCY_SLOPE x (importance - 0.5)), neutral at the default importance
+URGENCY_SLOPE = 2.0
+# institution's channel policy: context archetype -> odds multiplier on off-channel for work ties. Reusable
+# across institutions; values only from evidence (none entered yet, so every institution is neutral).
+CHANNEL_POLICY: dict[str, dict] = {}
 
 
 def era_shift(year: int, override=None) -> tuple[float, float]:
@@ -243,7 +278,76 @@ def _rng(sim, agent_id: str) -> random.Random:
     return rs[agent_id]
 
 
-def route(sim, agent_id: str, recipients, intent: str | None = None) -> str:
+def requirements(sim, agent_id: str, recipients, intent: str | None = None, claims=(),
+                 forward_of: str | None = None) -> frozenset:
+    """What the act needs from its channel, read from the act alone.
+    document  it passes on a written original (a forward of an email or chat message) or hands over the
+              sender's own work product (a claim of a DOCUMENT_CLAIM_KINDS kind the sender originated);
+              saying that something exists or is ready is verbal, and so is retelling something heard by voice
+              and a handoff (it passes the request on, which a word can do)
+    group     it addresses more than DIRECT_MAX_RECIPIENTS people
+    verbal    always (any channel can say something)"""
+    need = {"verbal"}
+    if forward_of is not None and intent != "handoff":
+        parent = sim.acts.get(forward_of)
+        if parent is None or parent.channel in WRITTEN_CHANNELS:
+            need.add("document")
+    for c in (claims if intent not in REPORT_INTENTS else ()):
+        cl = sim.world.claims.get(c)
+        if (cl is not None and getattr(cl, "kind", None) in DOCUMENT_CLAIM_KINDS
+                and getattr(cl, "origin_agent", None) == agent_id):
+            need.add("document")
+            break
+    if len([r for r in recipients if r != agent_id]) > DIRECT_MAX_RECIPIENTS:
+        need.add("group")
+    return frozenset(need)
+
+
+def feasible(channel: str, need) -> bool:
+    caps = CAPABILITIES.get(channel)
+    return caps is None or set(need) <= caps
+
+
+def _log_fit(sim, intent, outcome: str) -> None:
+    log = sim.__dict__.setdefault("channel_fit_log", {})
+    k = f"{intent}|{outcome}"
+    log[k] = log.get(k, 0) + 1
+
+
+def fit(sim, agent_id: str, channel: str, recipients, intent: str | None = None, claims=(),
+        forward_of: str | None = None) -> str:
+    """The channel a requested channel becomes once the act's requirements are checked (switch channel_fit):
+    unchanged when it can carry the act, else email, which carries everything."""
+    if "channel_fit" not in getattr(sim, "behavior", ()) or channel == "email":
+        return channel
+    if feasible(channel, requirements(sim, agent_id, recipients, intent, claims, forward_of)):
+        return channel
+    _log_fit(sim, intent, f"{channel}->email")
+    return "email"
+
+
+def _preference(sim, agent_id: str, p, rec, soc: dict, personal: bool, importance: float) -> float:
+    """Odds multiplier on going off-channel (switch channel_pref): proximity, urgency, institution."""
+    k = math.exp(URGENCY_SLOPE * (float(importance) - 0.5))
+    if not personal:
+        own_org, own_dept = getattr(p, "org", None), getattr(p, "department", None)
+        prox = []
+        for r in rec:
+            q = sim.profiles.get(r)
+            if q is None or own_org is None or q.org != own_org:
+                prox.append(PROX_OTHER_ORG)
+            elif own_dept is not None and q.department == own_dept:
+                prox.append(PROX_SAME_DEPT)
+            else:
+                prox.append(1.0)
+        k *= min(prox) if prox else 1.0  # the least reachable recipient decides
+        pol = CHANNEL_POLICY.get(((soc.get("role") or {}).get("context")) or "", {})
+        k *= float(pol.get("offchannel_odds", 1.0))
+    return k
+
+
+def route(sim, agent_id: str, recipients, intent: str | None = None, *, claims=(),
+          forward_of: str | None = None, importance: float = 0.5) -> str:
     """'direct' (off-channel) or 'email' for a message agent_id is about to send by email."""
     if "offchannel" not in getattr(sim, "behavior", ()) or "direct" not in sim.channels or intent in NO_ROUTE_INTENTS:
         return "email"
@@ -258,7 +362,18 @@ def route(sim, agent_id: str, recipients, intent: str | None = None) -> str:
     shift = sim.__dict__.get("era_shift", (0.0, 0.0))[0 if personal else 1]
     off = float(soc["style_draw"].get("offchannel", 0.0))
     q = 1.0 - (1.0 - off) * (1.0 - shift)
-    return "direct" if _rng(sim, agent_id).random() < q else "email"
+    behavior = getattr(sim, "behavior", ())
+    if "channel_pref" in behavior and 0.0 < q < 1.0:
+        o = q / (1.0 - q) * _preference(sim, agent_id, p, rec, soc, personal, importance)
+        q = o / (1.0 + o)
+    u = _rng(sim, agent_id).random()  # drawn exactly where v10 draws it: matched seeds share random numbers
+    if u >= q:
+        return "email"
+    if "channel_fit" in behavior and not feasible("direct", requirements(sim, agent_id, rec, intent, claims,
+                                                                        forward_of)):
+        _log_fit(sim, intent, "route_excluded")
+        return "email"
+    return "direct"
 
 
 def handoff(sim, agent_id: str, act) -> str | None:
@@ -320,5 +435,6 @@ def on_event(sim, agent_id: str, event_id: str, claims, severity: float) -> None
     sim.at(sim.env.now + delay, go)
 
 
-__all__ = ["assign", "apply", "combine", "inbox_cross", "route", "handoff", "on_event", "era_shift", "ERA_SHIFT"]
+__all__ = ["assign", "apply", "combine", "inbox_cross", "route", "fit", "requirements", "feasible", "handoff",
+           "on_event", "era_shift", "ERA_SHIFT", "CAPABILITIES", "CHANNEL_POLICY"]
 _ = np

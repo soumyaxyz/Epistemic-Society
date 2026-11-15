@@ -543,9 +543,12 @@ class ReactiveAgent:
         if not to or not self.sim.is_active(self.id):
             return None
         cc = tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to)
-        if channel == "email" and "offchannel" in getattr(self.sim, "behavior", ()):
+        if "offchannel" in getattr(self.sim, "behavior", ()):
             from simulator.society import conduct as SC
-            channel = SC.route(self.sim, self.id, (*to, *cc), intent)
+            if channel == "email":
+                channel = SC.route(self.sim, self.id, (*to, *cc), intent, claims=claims, forward_of=forward_of)
+            else:  # carried over from the parent (v11: only if it can carry the act)
+                channel = SC.fit(self.sim, self.id, channel, (*to, *cc), intent, claims, forward_of)
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to, cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
                           category=category, in_reply_to=in_reply_to, forward_of=forward_of, task=task,
