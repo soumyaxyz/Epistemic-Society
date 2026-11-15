@@ -80,13 +80,17 @@ BEHAVIOR_V9 = BEHAVIOR_V8 + ("archetype_threads",)  # archetype settings reach f
 # graymail at both fidelities
 BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "handoff", "event_mail",
                               "graymail", "inbox_triage", "priority_inbox")
-# v11: channel choice from the act (simulator/society/conduct.py)
+# Diagnostic switches only (exp11), retired from every engine version: they forced acts onto email because the
+# medium they would really use (record system, chat, shared drive, meeting) is not modeled. The email corpus is
+# an observation; which activities appear in it belongs to the institution's processes (docs/process_spec.md).
 #   channel_fit   a channel must be able to carry the act (a forwarded original or a work product needs a
 #                 written channel, more than a few recipients a group channel); excluded before preference
 #   channel_pref  preference among feasible channels adds the recipient's proximity, the act's urgency and the
 #                 institution's channel policy (neutral until evidence) to style and era
-BEHAVIOR_V11 = BEHAVIOR_V10 + ("channel_fit", "channel_pref")
-BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V11))
+BEHAVIOR_DIAGNOSTIC = ("channel_fit", "channel_pref")
+# v11 (in progress): institutional processes, staffing and communication capacity (docs/process_spec.md)
+BEHAVIOR_V11 = BEHAVIOR_V10
+BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10 + BEHAVIOR_DIAGNOSTIC))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")

@@ -1,9 +1,12 @@
-"""v11 channel fit: a channel must be able to carry the act (simulator/society/conduct.py)."""
+"""Diagnostic channel-fit switches (exp11; retired from every engine version): what they do, and that v10
+is untouched."""
 from __future__ import annotations
 
 import pytest
 
-from simulator.engine.life import BEHAVIOR_V10, BEHAVIOR_V11
+from simulator.engine.life import BEHAVIOR_DIAGNOSTIC, BEHAVIOR_V10
+
+DIAG = BEHAVIOR_V10 + BEHAVIOR_DIAGNOSTIC
 from simulator.scenario.calibration import apply_calibration
 from simulator.scenario.loader import build, load_spec
 from simulator.society import conduct as SC
@@ -12,7 +15,7 @@ GUL = "simulator/scenario/scenarios/gulfstar_2026.yaml"
 ACA = "simulator/scenario/scenarios/academic_va_2026.yaml"
 
 
-def calibrated(path=GUL, behavior=BEHAVIOR_V11, seed=1000):
+def calibrated(path=GUL, behavior=DIAG, seed=1000):
     spec = load_spec(path)
     spec["calibration"] = {**(spec.get("calibration") or {}), "profile": "enron_v6", "archetypes": "sampled"}
     spec["generation"] = {**(spec.get("generation") or {}), "behavior": sorted(behavior), "seed": seed}
@@ -27,7 +30,7 @@ def run(path, behavior, days=6, seed=3):
 
 @pytest.fixture(scope="module", params=[GUL, ACA], ids=["gulfstar", "academia"])
 def v11(request):
-    return run(request.param, BEHAVIOR_V11)
+    return run(request.param, DIAG)
 
 
 def test_capabilities():
