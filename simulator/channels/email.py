@@ -51,7 +51,8 @@ class MailboxEntry:
     read_at: float | None = None
     tab: str = "primary"  # the mail client's own filing at delivery (simulator/society/inbox.py): primary | other
     dismissed: bool = False  # passed over in the list view, or buried in Other: never read
-    surfaced_at: float | None = None  # an Other message its owner opened on a look into that folder
+    surfaced_at: float | None = None  # an Other message its owner chose to open on a look into that folder
+    opened_at: float | None = None  # clicked; read_at is set only if it was then read through
 
 
 class Mailbox:

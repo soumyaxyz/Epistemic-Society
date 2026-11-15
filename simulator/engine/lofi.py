@@ -291,6 +291,11 @@ class ReactiveAgent:
             return  # the life loop reads it now
         sim, t = self.sim, self.sim.env.now
         self.counters["wakeups"] += 1
+        if "inbox_triage" in getattr(sim, "behavior", ()):
+            from simulator.society import inbox as IB
+            if not IB.open_message(sim, self.id, message_id):
+                self.counters["skimmed"] += 1
+                return
         res = sim.read_message(self.id, message_id)
         if res is None:
             return

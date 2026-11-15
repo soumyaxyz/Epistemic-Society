@@ -296,6 +296,53 @@ def test_unopened_mail_is_never_acquired(gul_run):
     assert n
 
 
+def test_scanning_opening_and_reading_are_separate_stages(gul_run):
+    """Scanned (subject seen) -> opened (clicked) -> read through (acquisition) -> replied. A skimmed message
+    was opened and closed: nothing learned from it, never answered."""
+    sim = gul_run.sim
+    gl = sim.__dict__.get("glances", {})
+    replied = {(x.sender, sim.acts[x.in_reply_to].message_id) for x in sim.acts.values()
+               if x.channel == "email" and x.in_reply_to and x.in_reply_to in sim.acts}
+    skimmed = 0
+    for a, e, msg in _inbox(gul_run):
+        g = gl.get((a, e.message_id))
+        if e.read_at is not None:
+            assert e.opened_at is not None and g is not None and g["open"]
+        if e.opened_at is not None:
+            assert g is not None and g["open"]
+        if e.opened_at is not None and e.read_at is None:
+            skimmed += 1
+            assert (a, e.message_id) not in replied
+            for c in msg.meta.get("claims", []):
+                p = sim.ledger.provenance(a, c)
+                assert p is None or (p.source_artifact != e.message_id and msg.act_id not in p.parents)
+    assert skimmed
+
+
+def test_the_inbox_shows_history_and_folder():
+    """Two visible cues: a sender that keeps writing to me and that I never answered looks like a mailer, and a
+    message seen inside Other looks like bulk mail to the person."""
+    from simulator.society import inbox as IB
+    res = build(calibrated(), seed=3, days=4)
+    sim = res.sim
+    sim.run(until=res.end)
+    rep = [(a, mid) for (a, mid), n in sim._prior_n.items() if n >= IB.REPEAT_MIN
+           and not IB.knows(sim, a, sim.messages[mid].sender)]
+    assert rep
+    a, mid = rep[0]
+    assert IB.cues(sim, a, sim.messages[mid])["repeat"]
+    m = sim.messages[mid]
+    assert IB.perceived_bulk(sim, a, m, folder=True) > IB.perceived_bulk(sim, a, m)
+
+
+def test_some_people_open_almost_no_graymail_and_not_everyone(gul):
+    """A 1-2% opener is in the population, without being imposed on it."""
+    o = [a["society"]["inbox"]["bulk_open"] for a, _ in people(gul)]
+    low = np.mean([x <= 0.02 for x in o])
+    assert 0.1 < low < 0.9, low
+    assert max(o) > 0.2
+
+
 def test_no_client_filter_in_2001():
     """A 2001 inbox has no priority inbox: nothing is filed under Other and every message is glanced at."""
     from simulator.society import inbox as IB
@@ -355,7 +402,7 @@ def test_inbox_tendencies_are_the_role_x_style_cross(gul):
             assert math.isclose(IB.visit_rate(sim, a["id"]),
                                 IB.OTHER_VISITS_PER_DAY * a["society"]["inbox"]["other_visits"])
     assert seen > 100
-    assert IB.curiosity(sim, "nobody") == S.BASE["bulk_open"] and IB.visit_rate(sim, "nobody") == 0.25
+    assert IB.curiosity(sim, "nobody") == S.BASE["bulk_open"] == 0.05 and IB.visit_rate(sim, "nobody") == 0.25
 
 
 def test_style_and_role_interventions_move_inbox_behavior():

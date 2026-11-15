@@ -10,8 +10,9 @@ mailbox's own history of whom its owner knows and writes to. Both can be wrong.
    triages it message by message. A 2001 inbox has no filter: everything is Primary.
 2. The list view (inbox_triage, pass 1). At a check-in the person glances over each new Primary message and
    decides whether to open it. A message passed over is never read.
-3. Reading (pass 2). Only an opened message is read (Simulation.read_message: acquisition), and only a read
-   message can be answered.
+3. Opening and reading (pass 2). Opening is a click: the person sees the body. They read it through
+   (Simulation.read_message: acquisition) or close it after the first lines (a skim: nothing learned, no reply).
+   Only a message read through can be answered.
 4. The Other folder. A person looks into it when they choose to, at a personal rate. A visit is one batch
    glance over the newest OTHER_SCAN messages there; what they open is read like any mail, the rest stays
    unread, and anything older is buried.
@@ -29,9 +30,13 @@ mail can be passed over, a promotion that looks personal can be opened.
                   a reply to my own message                               -2.0
                   addressed to me among at most three                     -0.5
                   intercept                                               -3.0
+                  the person's own history: an unknown sender that has written
+                  to me REPEAT_MIN or more times before, never answered   +1.5
+                  (the person only) the message sits in the Other folder  +1.5
   client          Other when sigmoid(z + its own error) > 0.5; error normal, sd 1 on the logit scale [E3]
   perceived bulk  b = sigmoid(z): the person's own impression at the glance
-  P(open)         1 - b x (1 - o); o = the person's readiness to open bulk-looking mail
+  P(open)         1 - b x (1 - o); o = the person's readiness to open bulk-looking mail (base 0.05)
+  P(read through) 1 - b x SKIM once opened: what looks like a mailer is mostly skimmed and closed
   folder visits   a Poisson process at the person's rate: one visit every four days [E3] times the person's
                   multiplier; a visit glances over at most 40 messages [E3]
   the person      o and the visit multiplier are the person's role x style (conduct.inbox_cross: style
@@ -39,6 +44,11 @@ mail can be passed over, a promotion that looks personal can be opened.
                   (`society.inbox`). Nothing personal is drawn here. A mailbox with no society entry reads the
                   base values.
   after reading   the reply decision is discounted by (1 - b): people rarely answer what looks like a mailer.
+  evidence        o: measured marketing open rates (Mailchimp benchmarks, about 21%) count preview-pane and
+                  image loads and cover only lists people chose to join, so they bound deliberate opening from
+                  above; click rates (about 2-3%) bound it from below; base 0.05 between them [E2 bounds, E3
+                  value]. SKIM: email engagement trackers (Litmus) classify a large share of opens as glances or
+                  skims under eight seconds [E2 direction, E3 size]. Habituation and folder cues [E3].
 """
 
 from __future__ import annotations
@@ -57,7 +67,10 @@ CUES = re.compile(r"(newsletter|digest|webinar|% off|\bsale\b|offer|unsubscribe|
                   r"invitation|weekly|daily|update|announcement|call for papers|new issue|table of contents|"
                   r"ticket|password|security|statement|receipt|bulletin|now available|register)", re.I)
 W = {"local": 2.2, "list": 2.0, "words": 1.0, "unknown": 1.2, "known": -2.5, "reply_to_me": -2.0, "to_me": -0.5,
-     "intercept": -3.0}
+     "repeat": 1.5, "intercept": -3.0}
+W_PERSON = {"in_other": 1.5}  # cues only the person has (where the message sits)
+REPEAT_MIN = 3
+SKIM = 0.5
 PRIORITY_INBOX_FROM = 2016
 CLIENT_SD = 1.0
 OTHER_VISITS_PER_DAY = 0.25
@@ -77,6 +90,13 @@ def knows(sim, agent_id: str, sender: str) -> bool:
     return bool(ex is not None and ex.sent_to.get(sender))
 
 
+def note_delivery(sim, agent_id: str, msg) -> None:
+    """The mailbox's own history: how many messages this sender has delivered here before this one."""
+    n = sim.__dict__.setdefault("_from_n", Counter())
+    sim.__dict__.setdefault("_prior_n", {})[(agent_id, msg.message_id)] = n[(agent_id, msg.sender)]
+    n[(agent_id, msg.sender)] += 1
+
+
 def cues(sim, agent_id: str, msg) -> dict:
     local = sim.address(msg.sender).split("@", 1)[0].lower()
     head = (msg.meta or {}).get("headers") or {}
@@ -87,16 +107,19 @@ def cues(sim, agent_id: str, msg) -> dict:
             "list": bool(head.get("List-Unsubscribe")),
             "words": bool(CUES.search(msg.subject or "") or CUES.search(" ".join(preview))),
             "known": k, "unknown": not k,
+            "repeat": not k and sim.__dict__.get("_prior_n", {}).get((agent_id, msg.message_id), 0) >= REPEAT_MIN,
             "reply_to_me": parent is not None and parent.sender == agent_id,
             "to_me": agent_id in msg.to and len(msg.to) <= 3}
 
 
-def score(sim, agent_id: str, msg) -> float:
-    return W["intercept"] + sum(W[k] for k, v in cues(sim, agent_id, msg).items() if v)
+def score(sim, agent_id: str, msg, folder: bool = False) -> float:
+    z = W["intercept"] + sum(W[k] for k, v in cues(sim, agent_id, msg).items() if v)
+    return z + (W_PERSON["in_other"] if folder else 0.0)
 
 
-def perceived_bulk(sim, agent_id: str, msg) -> float:
-    return _sig(score(sim, agent_id, msg))
+def perceived_bulk(sim, agent_id: str, msg, folder: bool = False) -> float:
+    """The person's impression that a message is bulk mail; folder=True when they see it inside Other."""
+    return _sig(score(sim, agent_id, msg, folder))
 
 
 def person(sim, agent_id: str) -> dict:
@@ -135,11 +158,30 @@ def glance(sim, agent_id: str, msg, how: str = "list") -> bool:
     key = (agent_id, msg.message_id)
     if key in seen:
         return seen[key]["open"]
-    b = perceived_bulk(sim, agent_id, msg)
+    b = perceived_bulk(sim, agent_id, msg, folder=(how == "folder"))
     p = 1.0 - b * (1.0 - curiosity(sim, agent_id))
     opened = random.Random(f"{sim.run_seed}:glance:{agent_id}:{msg.message_id}").random() < p
     seen[key] = {"open": opened, "bulk": round(b, 4), "how": how, "t": sim.env.now}
     return opened
+
+
+# ---------------------------------------------------------------- 3. opening and reading
+def open_message(sim, agent_id: str, message_id: str) -> bool:
+    """The person clicks the message. True: they read it through (the caller then reads it: acquisition).
+    False: they skim the first lines and close it; nothing is learned and nothing is answered."""
+    box = sim.mailboxes.get(agent_id)
+    e = box.entry(message_id, "inbox") if box else None
+    if e is None or e.read_at is not None or e.opened_at is not None:
+        return True
+    e.opened_at = sim.env.now
+    b = bulk_of(sim, agent_id, message_id)
+    through = random.Random(f"{sim.run_seed}:through:{agent_id}:{message_id}").random() >= b * SKIM
+    g = sim.__dict__.get("glances", {}).get((agent_id, message_id))
+    if g is not None:
+        g["through"] = through
+    if not through:
+        e.dismissed = True
+    return through
 
 
 def bulk_of(sim, agent_id: str, message_id: str | None) -> float:

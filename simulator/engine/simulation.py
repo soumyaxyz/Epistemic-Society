@@ -838,9 +838,11 @@ class Simulation(DiscreteEventScheduler):
                     self._bounce(msg, r)
                 continue  # a list silently skips inactive members
             tab = "primary"
-            if "priority_inbox" in getattr(self, "behavior", ()):  # the recipient's mail client files it
+            if "inbox_triage" in getattr(self, "behavior", ()):
                 from simulator.society import inbox as IB
-                tab = IB.client_folder(self, r, msg)
+                IB.note_delivery(self, r, msg)  # the mailbox's own history of this sender
+                if "priority_inbox" in self.behavior:  # the recipient's mail client files it
+                    tab = IB.client_folder(self, r, msg)
             box.add(msg.message_id, "inbox", t, tab=tab)
             if via is not None:
                 act.receptions[r] = Reception(r, role="list")

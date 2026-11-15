@@ -555,6 +555,10 @@ class AgentRuntime:
 
     def _handle_mail(self, item: Item, t: float, mode: str, thr: float) -> None:
         msg = item.ref
+        if "inbox_triage" in getattr(self.sim, "behavior", ()):
+            from simulator.society import inbox as IB
+            if not IB.open_message(self.sim, self.id, msg.message_id):
+                return  # opened, skimmed, closed
         res = self.sim.read_message(self.id, msg.message_id)
         if res is None:
             return

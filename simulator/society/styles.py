@@ -36,9 +36,11 @@ Evidence: the style typology follows the email-use literature: filers and pilers
 (Whittaker & Sidner 1996, CHI; Fisher et al. 2006, CHI; Dabbish et al. 2005, CHI), who answers and how fast
 (Kooti et al. 2015, WWW: Yahoo mail), checking and batching (Mark et al. 2016, CHI; Kushlev & Dunn 2015, Computers
 in Human Behavior), age and channel preference (Pew Research Center, Teens and Technology 2022; Mobile Fact Sheet
-2024). Prevalences and centres are author priors (E3) shaped by those findings. bulk_open is centred on 0.21
-(Mailchimp email marketing benchmarks: bulk marketing mail is opened about 21% of the time) [E2 centre, E3 per
-style]; other_visits and subscriptions are E3.
+2024). Prevalences and centres are author priors (E3) shaped by those findings. bulk_open: base 0.05,
+between measured marketing open rates (Mailchimp benchmarks, about 21%, inflated by preview-pane and image loads
+and limited to lists people joined) and click rates (about 2-3%) [E2 bounds, E3 value and per-style centres, from
+0.01 for the minimal, delegating and heavy-hub styles to 0.12 for lurkers]; other_visits and subscriptions are
+E3.
 """
 
 from __future__ import annotations
@@ -53,9 +55,10 @@ DIMS = ("volume", "reply", "latency", "offchannel", "event_gain", "forward", "re
 PROB_DIMS = {"offchannel", "event_gain", "handoff", "bulk_open"}
 ADD_DIMS = {"recipients"}
 BASE = {d: (0.0 if d in PROB_DIMS | ADD_DIMS else 1.0) for d in DIMS}
-BASE.update(offchannel=0.10, event_gain=0.05, handoff=0.02, bulk_open=0.21)
+BASE.update(offchannel=0.10, event_gain=0.05, handoff=0.02, bulk_open=0.05)
 SPREAD = 0.3  # log-scale sd of a person's multipliers around the style centre
 SPREAD_P = 0.6  # logit-scale sd of a person's probabilities
+SPREAD_P_DIM = {"bulk_open": 1.0}  # people differ more in what they open than in the other odds [E3]
 SPREAD_ADD = 0.1
 
 
@@ -68,29 +71,29 @@ def _s(prevalence: float, why: str, **kw) -> dict:
 STYLES: dict[str, dict] = {
     "minimal_offchannel": _s(0.14, "barely writes; answers by phone, text or in person, rarely by email",
                              volume=0.25, reply=0.9, latency=2.5, offchannel=0.7, forward=0.4, cc=0.5,
-                             bulk_open=0.10, other_visits=0.4, subscriptions=0.6),
+                             bulk_open=0.01, other_visits=0.4, subscriptions=0.6),
     "event_driven": _s(0.12, "quiet until something happens; then writes to the people it concerns",
-                       volume=0.3, event_gain=0.6, latency=1.5, bulk_open=0.15, other_visits=0.7),
+                       volume=0.3, event_gain=0.6, latency=1.5, bulk_open=0.02, other_visits=0.7),
     "offchannel_responder": _s(0.10, "reads everything, acts on it, answers by call, text or in the hallway",
-                               volume=0.8, offchannel=0.6, bulk_open=0.35, other_visits=1.3),
+                               volume=0.8, offchannel=0.6, bulk_open=0.08, other_visits=1.3),
     "lurker": _s(0.10, "reads and keeps up, seldom answers, seldom starts anything",
-                 volume=0.4, reply=0.3, forward=0.5, latency=1.5, bulk_open=0.40, other_visits=1.8,
+                 volume=0.4, reply=0.3, forward=0.5, latency=1.5, bulk_open=0.12, other_visits=1.8,
                  subscriptions=1.4),
     "steady": _s(0.20, "regular volume, answers most mail, short threads"),
     "heavy_hub": _s(0.07, "high volume, many recipients and copies, starts many threads",
                     volume=2.2, reply=1.3, recipients=0.3, cc=1.5, offchannel=0.05,
-                    bulk_open=0.10, other_visits=0.5, subscriptions=1.3),
+                    bulk_open=0.015, other_visits=0.5, subscriptions=1.3),
     "broadcaster": _s(0.06, "passes things on to everyone who might care",
                       forward=3.0, recipients=0.3, event_gain=0.4, volume=1.3,
-                      bulk_open=0.35, other_visits=1.3, subscriptions=1.5),
+                      bulk_open=0.1, other_visits=1.3, subscriptions=1.5),
     "reply_all": _s(0.04, "answers to the whole recipient list and copies freely", reply_all=3.0, cc=1.3),
     "batch_processor": _s(0.08, "checks two or three times a day and answers in clumps",
-                          latency=2.2, reply=1.1, offhours=0.7, bulk_open=0.15, other_visits=1.3),
+                          latency=2.2, reply=1.1, offhours=0.7, bulk_open=0.02, other_visits=1.3),
     "always_on": _s(0.04, "answers within minutes, at any hour", latency=0.35, reply=1.3, offhours=1.8,
-                    offchannel=0.05, bulk_open=0.30, other_visits=2.5),
+                    offchannel=0.05, bulk_open=0.06, other_visits=2.5),
     "persistent": _s(0.04, "chases unanswered mail and keeps threads going", continuation=2.2, reply=1.1),
     "delegator": _s(0.05, "hands requests and questions to someone else when it can", handoff=0.45, reply=0.9,
-                    bulk_open=0.12, other_visits=0.6),
+                    bulk_open=0.01, other_visits=0.6),
 }
 
 # role family -> multiplier on a style's prevalence [E2 direction from Pew age and channel data; E3 size]
@@ -162,7 +165,7 @@ def draw(style: str, key: str) -> dict[str, float]:
         z = _z(f"{key}:{d}")
         if d in PROB_DIMS:
             p = min(max(c[d], 1e-4), 1 - 1e-4)
-            out[d] = round(1.0 / (1.0 + math.exp(-(math.log(p / (1 - p)) + SPREAD_P * z))), 5)
+            out[d] = round(1.0 / (1.0 + math.exp(-(math.log(p / (1 - p)) + SPREAD_P_DIM.get(d, SPREAD_P) * z))), 5)
         elif d in ADD_DIMS:
             out[d] = round(c[d] - NORM[d] + SPREAD_ADD * z, 5)
         else:
