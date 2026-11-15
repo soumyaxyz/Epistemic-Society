@@ -277,6 +277,9 @@ class MeetingChannel(_Channel):
                     recurring_id=recurring_id)
         self.meetings[mid] = m
         sim.at(start, lambda: self._hold(sim, mid))
+        hook = sim.__dict__.get("gm_meeting_hook")
+        if hook is not None:  # graymail: the calendar system's reminder (simulator/society/graymail.py)
+            hook(m)
         return m
 
     def rsvp(self, sim, meeting_id: str | None, agent_id: str, ok: bool) -> None:

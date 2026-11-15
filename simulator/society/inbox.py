@@ -1,0 +1,199 @@
+"""Reading an inbox, from the email alone (behaviors inbox_triage and priority_inbox).
+
+Nothing here looks at who really sent a message or what it really is. The mail client and the person both work
+from what an inbox shows: the sender's address, the subject, the first lines, the visible headers, and the
+mailbox's own history of whom its owner knows and writes to. Both can be wrong.
+
+1. The mail client files (priority_inbox; clients from 2016 on: Gmail tabs 2013, Outlook Focused Inbox 2016).
+   At delivery the client scores the message from the visible cues plus its own error and files it under
+   Primary or Other. Mail under Other raises no notification and never enters the person's check-in: nobody
+   triages it message by message. A 2001 inbox has no filter: everything is Primary.
+2. The list view (inbox_triage, pass 1). At a check-in the person glances over each new Primary message and
+   decides whether to open it. A message passed over is never read.
+3. Reading (pass 2). Only an opened message is read (Simulation.read_message: acquisition), and only a read
+   message can be answered.
+4. The Other folder. A person looks into it when they choose to, at a personal rate. A visit is one batch
+   glance over the newest OTHER_SCAN messages there; what they open is read like any mail, the rest stays
+   unread, and anything older is buried.
+
+Consequences: a real message the client files under Other is missed until its recipient visits the folder; a
+mailer the client leaves in Primary costs a glance like any mail; an HR deadline notice that looks like bulk
+mail can be passed over, a promotion that looks personal can be opened.
+
+  cue score       z from visible cues (weights E3):
+                  bulk-style sender address (noreply, news, alerts, ...)  +2.2
+                  List-Unsubscribe header                                 +2.0
+                  notification or promotion words in subject or preview   +1.0
+                  sender unknown to me                                    +1.2
+                  sender I know (a tie, or someone I wrote to)            -2.5
+                  a reply to my own message                               -2.0
+                  addressed to me among at most three                     -0.5
+                  intercept                                               -3.0
+  client          Other when sigmoid(z + its own error) > 0.5; error normal, sd 1 on the logit scale [E3]
+  perceived bulk  b = sigmoid(z): the person's own impression at the glance
+  P(open)         1 - b x (1 - curiosity); curiosity per person, logit-normal around 0.21 (Mailchimp email
+                  marketing benchmarks: average open rate of bulk marketing mail about 21%) [E2 centre, E3 spread]
+  folder visits   per person, log-normal around one visit every four days (sd 1 on the log scale) [E3];
+                  a visit glances over at most 40 messages [E3]
+  after reading   the reply decision is discounted by (1 - b): people rarely answer what looks like a mailer.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import re
+from collections import Counter
+
+BULK_LOCALS = ("noreply", "no-reply", "donotreply", "news", "newsletter", "notifications", "notification", "alerts",
+               "alert", "info", "digest", "updates", "mailer", "marketing", "offers", "cfp", "toc-alerts",
+               "announcements", "bulletins", "servicedesk", "hr-benefits", "exchangeinfo", "calendar")
+CUES = re.compile(r"(newsletter|digest|webinar|% off|\bsale\b|offer|unsubscribe|alert|notification|reminder|"
+                  r"invitation|weekly|daily|update|announcement|call for papers|new issue|table of contents|"
+                  r"ticket|password|security|statement|receipt|bulletin|now available|register)", re.I)
+W = {"local": 2.2, "list": 2.0, "words": 1.0, "unknown": 1.2, "known": -2.5, "reply_to_me": -2.0, "to_me": -0.5,
+     "intercept": -3.0}
+CURIOSITY = 0.21
+CURIOSITY_SD = 0.6
+PRIORITY_INBOX_FROM = 2016
+CLIENT_SD = 1.0
+OTHER_VISITS_PER_DAY = 0.25
+OTHER_VISITS_SD = 1.0
+OTHER_SCAN = 40
+
+
+def _sig(z: float) -> float:
+    return 1.0 / (1.0 + math.exp(-max(min(z, 40.0), -40.0)))
+
+
+def knows(sim, agent_id: str, sender: str) -> bool:
+    """The mailbox owner's own history: a tie, or someone they have written to."""
+    p = sim.profiles.get(agent_id)
+    if p is not None and sender in p.relationships:
+        return True
+    ex = sim.runtimes.get(agent_id) or sim.lofi.get(agent_id)
+    return bool(ex is not None and ex.sent_to.get(sender))
+
+
+def cues(sim, agent_id: str, msg) -> dict:
+    local = sim.address(msg.sender).split("@", 1)[0].lower()
+    head = (msg.meta or {}).get("headers") or {}
+    preview = (msg.body or "").strip().splitlines()[:2]
+    parent = sim.messages.get(msg.in_reply_to) if msg.in_reply_to else None
+    k = knows(sim, agent_id, msg.sender)
+    return {"local": any(local == x or local.startswith(x + "-") or local.startswith(x + ".") for x in BULK_LOCALS),
+            "list": bool(head.get("List-Unsubscribe")),
+            "words": bool(CUES.search(msg.subject or "") or CUES.search(" ".join(preview))),
+            "known": k, "unknown": not k,
+            "reply_to_me": parent is not None and parent.sender == agent_id,
+            "to_me": agent_id in msg.to and len(msg.to) <= 3}
+
+
+def score(sim, agent_id: str, msg) -> float:
+    return W["intercept"] + sum(W[k] for k, v in cues(sim, agent_id, msg).items() if v)
+
+
+def perceived_bulk(sim, agent_id: str, msg) -> float:
+    return _sig(score(sim, agent_id, msg))
+
+
+def curiosity(sim, agent_id: str) -> float:
+    cache = sim.__dict__.setdefault("_curiosity", {})
+    if agent_id not in cache:
+        z = random.Random(f"{sim.run_seed}:curiosity:{agent_id}").gauss(0, 1)
+        lo = math.log(CURIOSITY / (1 - CURIOSITY))
+        cache[agent_id] = _sig(lo + CURIOSITY_SD * z)
+    return cache[agent_id]
+
+
+# ---------------------------------------------------------------- 1. the mail client files at delivery
+def filing_on(sim) -> bool:
+    b = getattr(sim, "behavior", ())
+    return "priority_inbox" in b and "inbox_triage" in b and \
+        int(sim.__dict__.get("era_year", 2001)) >= PRIORITY_INBOX_FROM
+
+
+def client_folder(sim, agent_id: str, msg) -> str:
+    """The mail client's own sorting at delivery: 'primary' or 'other', from the visible cues plus its own
+    error. It never sees what the message is."""
+    if not filing_on(sim):
+        return "primary"
+    z = score(sim, agent_id, msg)
+    z += CLIENT_SD * random.Random(f"{sim.run_seed}:client:{agent_id}:{msg.message_id}").gauss(0, 1)
+    return "other" if z > 0.0 else "primary"
+
+
+# ---------------------------------------------------------------- 2. the list view
+def glance(sim, agent_id: str, msg, how: str = "list") -> bool:
+    """Pass 1 for one message: does the person open it? Decided once, at the first glance; recorded.
+    how = 'list' (a new Primary message at a check-in) or 'folder' (a batch look into Other)."""
+    seen = sim.__dict__.setdefault("glances", {})
+    key = (agent_id, msg.message_id)
+    if key in seen:
+        return seen[key]["open"]
+    b = perceived_bulk(sim, agent_id, msg)
+    p = 1.0 - b * (1.0 - curiosity(sim, agent_id))
+    opened = random.Random(f"{sim.run_seed}:glance:{agent_id}:{msg.message_id}").random() < p
+    seen[key] = {"open": opened, "bulk": round(b, 4), "how": how, "t": sim.env.now}
+    return opened
+
+
+def bulk_of(sim, agent_id: str, message_id: str | None) -> float:
+    g = sim.__dict__.get("glances", {}).get((agent_id, message_id)) if message_id else None
+    return float(g["bulk"]) if g else 0.0
+
+
+# ---------------------------------------------------------------- 4. the Other folder
+def visit_rate(sim, agent_id: str) -> float:
+    """How often this person looks into the Other folder, per day."""
+    cache = sim.__dict__.setdefault("_other_rate", {})
+    if agent_id not in cache:
+        z = random.Random(f"{sim.run_seed}:other-rate:{agent_id}").gauss(0, 1)
+        cache[agent_id] = OTHER_VISITS_PER_DAY * math.exp(OTHER_VISITS_SD * z)
+    return cache[agent_id]
+
+
+def filed_other(sim, agent_id: str) -> None:
+    """A message went under Other. The person's next look into that folder is theirs to choose: a Poisson
+    process at their personal rate, started when there is something there to find."""
+    pending = sim.__dict__.setdefault("_other_pending", set())
+    if agent_id in pending:
+        return
+    pending.add(agent_id)
+    rngs = sim.__dict__.setdefault("_other_rng", {})
+    rng = rngs.get(agent_id)
+    if rng is None:
+        rng = rngs[agent_id] = random.Random(f"{sim.run_seed}:other-visit:{agent_id}")
+    gap = rng.expovariate(visit_rate(sim, agent_id) / 1440.0)
+    sim.at(sim.env.now + gap, lambda: _visit(sim, agent_id))
+
+
+def _visit(sim, agent_id: str) -> None:
+    sim.__dict__.setdefault("_other_pending", set()).discard(agent_id)
+    if not sim.mailboxes[agent_id].other_unseen():
+        return
+    if sim.runtimes.get(agent_id) is not None:
+        sim.__dict__.setdefault("other_due", set()).add(agent_id)  # looked into at the next check-in
+    elif agent_id in sim.lofi:
+        sim.lofi[agent_id].visit_other()
+
+
+def inspect_other(sim, agent_id: str) -> list:
+    """One look into the Other folder: a batch glance over its newest messages. Returns the entries the person
+    opens (now in view like Primary mail); the rest is passed over, and anything older is buried unseen."""
+    sim.__dict__.setdefault("other_due", set()).discard(agent_id)
+    box = sim.mailboxes[agent_id]
+    unseen = box.other_unseen()
+    if not unseen:
+        return []
+    sim.__dict__.setdefault("other_visits", Counter())[agent_id] += 1
+    opened = []
+    for e in unseen[:-OTHER_SCAN]:
+        e.dismissed = True
+    for e in unseen[-OTHER_SCAN:]:
+        if glance(sim, agent_id, sim.messages[e.message_id], how="folder"):
+            box.surface(e, sim.env.now)
+            opened.append(e)
+        else:
+            e.dismissed = True
+    return opened

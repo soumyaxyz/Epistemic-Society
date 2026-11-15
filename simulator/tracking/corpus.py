@@ -88,7 +88,8 @@ def write_mailboxes(sim, tracked, out: Path, *, include_warmup: bool = False, st
                          "cc": [sim.address(x) for x in msg.cc], "subject": msg.subject,
                          "in_reply_to": msg.in_reply_to, "references": list(msg.references),
                          "body": strip_markers(msg.body) if strip else msg.body,
-                         "read_at": _iso(sim, e.read_at) if e.read_at is not None else None})
+                         "read_at": _iso(sim, e.read_at) if e.read_at is not None else None,
+                         **({"tab": e.tab} if e.tab != "primary" else {})})
         _jsonl(base / "messages.jsonl", rows)
         counts[a] = dict(n)
     return counts
@@ -262,11 +263,43 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
                  for k in ("wakeups", "reads", "replies", "never_read", "initiations", "scheduled", "sent",
                            "rejected_or_dropped")},
         "promotions": len(sim.promotions),
+        **({"inbox": inbox_summary(sim, res.tracked)} if "inbox_triage" in getattr(sim, "behavior", ()) else {}),
         "bounces": len(sim.bounces),
         "tracked_mailbox_messages": sum(1 for m in msgs if any(
             sim.mailboxes[a].entry(m.message_id, "inbox") or sim.mailboxes[a].entry(m.message_id, "sent")
             for a in res.tracked if a in sim.mailboxes)),
     }
+
+
+def inbox_summary(sim, tracked) -> dict:
+    """Answer key for inbox reading (simulator/society/inbox.py): what the mail client and the tracked people
+    did with graymail and with mail from people. This side knows the true sender kind; they did not."""
+    gl = sim.__dict__.get("glances", {})
+    out = {"graymail": Counter(), "human": Counter()}
+    boxes = [a for a in tracked if a in sim.mailboxes]
+    for a in boxes:
+        for e in sim.mailboxes[a].folder("inbox"):
+            msg = sim.messages[e.message_id]
+            if msg.warmup:
+                continue
+            c = out["human" if sim.actor_types.get(msg.sender, "human") == "human" else "graymail"]
+            g = gl.get((a, e.message_id))
+            other = e.tab == "other"
+            c["delivered"] += 1
+            c["filed_other"] += other
+            c["glanced_list"] += bool(g and g["how"] == "list")
+            c["glanced_folder"] += bool(g and g["how"] == "folder")
+            c["opened"] += bool(g and g["open"])
+            c["read"] += e.read_at is not None
+            c["other_never_seen"] += other and g is None
+            c["other_read"] += other and e.read_at is not None
+    auto = {m.message_id for m in sim.messages.values() if sim.actor_types.get(m.sender, "human") != "human"}
+    replies = sum(1 for x in sim.acts.values() if x.channel == "email" and x.in_reply_to
+                  and x.in_reply_to in sim.acts and sim.acts[x.in_reply_to].message_id in auto)
+    visits = sim.__dict__.get("other_visits", {})
+    return {**{k: dict(v) for k, v in out.items()}, "replies_to_graymail": replies,
+            "other_visits": sum(visits.get(a, 0) for a in boxes),
+            "boxes_visiting_other": sum(1 for a in boxes if visits.get(a, 0)), "boxes": len(boxes)}
 
 
 def _shingles(text: str, n: int = 5) -> frozenset:

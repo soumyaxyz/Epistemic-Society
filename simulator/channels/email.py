@@ -49,6 +49,9 @@ class MailboxEntry:
     folder: str  # inbox | sent
     delivered_at: float
     read_at: float | None = None
+    tab: str = "primary"  # the mail client's own filing at delivery (simulator/society/inbox.py): primary | other
+    dismissed: bool = False  # passed over in the list view, or buried in Other: never read
+    surfaced_at: float | None = None  # an Other message its owner opened on a look into that folder
 
 
 class Mailbox:
@@ -58,12 +61,31 @@ class Mailbox:
         self.agent_id = agent_id
         self.entries: list[MailboxEntry] = []
         self._index: dict[tuple[str, str], MailboxEntry] = {}
+        self._view: list[MailboxEntry] = []  # inbox mail the owner's check-in shows
+        self._other: list[MailboxEntry] = []  # inbox mail the client filed under Other
 
-    def add(self, message_id: str, folder: str, at_time: float) -> MailboxEntry:
-        entry = MailboxEntry(message_id, folder, at_time)
+    def add(self, message_id: str, folder: str, at_time: float, tab: str = "primary") -> MailboxEntry:
+        entry = MailboxEntry(message_id, folder, at_time, tab=tab)
         self.entries.append(entry)
         self._index[(message_id, folder)] = entry
+        if folder == "inbox":
+            (self._other if tab == "other" else self._view).append(entry)
         return entry
+
+    def in_view(self) -> list[MailboxEntry]:
+        """Unread mail the owner's check-in shows: Primary, plus what they opened from Other; less what they
+        passed over."""
+        self._view = [e for e in self._view if e.read_at is None and not e.dismissed]
+        return list(self._view)
+
+    def other_unseen(self) -> list[MailboxEntry]:
+        """Mail under Other the owner has not looked at, oldest first."""
+        self._other = [e for e in self._other if e.read_at is None and not e.dismissed and e.surfaced_at is None]
+        return list(self._other)
+
+    def surface(self, entry: MailboxEntry, at_time: float) -> None:
+        entry.surfaced_at = at_time
+        self._view.append(entry)
 
     def entry(self, message_id: str, folder: str = "inbox") -> MailboxEntry | None:
         return self._index.get((message_id, folder))

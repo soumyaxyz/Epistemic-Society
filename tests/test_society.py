@@ -199,16 +199,129 @@ def test_v10_run_has_no_unsupported_assertions_and_offchannel_carries_provenance
     assert all(all(r in sim.phone_book[a.sender] for r in a.recipients) for a in direct)
 
 
-def test_nobody_answers_graymail(gul):
-    res = build(gul, seed=3, days=4)
+def test_inbox_reading_sees_only_the_email(gul):
+    """The mail client and the glance decide from the rendered message and the mailbox's own history; the
+    sender's true kind is never read: relabelling every automated sender as a human changes neither."""
+    from simulator.society import inbox as IB
+    res = build(gul, seed=3, days=3)
     sim = res.sim
     sim.run(until=res.end)
-    auto = {a for a, t in sim.actor_types.items() if t == "automated"}
-    gm = [a for a in sim.acts.values() if a.sender in auto and (a.intent or "").startswith("graymail")]
-    assert gm
-    replies = [a for a in sim.acts.values() if a.in_reply_to and sim.acts.get(a.in_reply_to) is not None
-               and sim.acts[a.in_reply_to].sender in auto]
-    assert not replies
+    trk = [a for a in res.tracked if a in sim.runtimes]
+    msgs = [(a, sim.messages[e.message_id]) for a in trk for e in sim.mailboxes[a].folder("inbox")][:400]
+    before = [(IB.perceived_bulk(sim, a, m), IB.client_folder(sim, a, m)) for a, m in msgs]
+    assert {f for _, f in before} == {"primary", "other"}
+    sim.actor_types = {k: "human" for k in sim.actor_types}
+    assert [(IB.perceived_bulk(sim, a, m), IB.client_folder(sim, a, m)) for a, m in msgs] == before
+
+
+@pytest.fixture(scope="module")
+def gul_run(gul):
+    res = build(gul, seed=3, days=5)
+    res.sim.run(until=res.end)
+    return res
+
+
+def _inbox(res):
+    sim = res.sim
+    return [(a, e, sim.messages[e.message_id]) for a in res.tracked if a in sim.runtimes
+            for e in sim.mailboxes[a].folder("inbox")]
+
+
+def test_client_files_at_delivery_and_other_is_never_triaged(gul_run):
+    """Priority inbox (2026): the client files each message when it arrives; mail under Other is not glanced at
+    message by message. It is seen only on a look into that folder, and read only if opened there."""
+    sim = gul_run.sim
+    rows = _inbox(gul_run)
+    gl = sim.__dict__.get("glances", {})
+    gm = [e for a, e, m in rows if m.sender.startswith("gm_")]
+    hu = [e for a, e, m in rows if m.sender in sim.profiles]
+    assert sum(e.tab == "other" for e in gm) / len(gm) > 0.5  # most graymail is filed away
+    assert sum(e.tab == "other" for e in hu) / len(hu) < 0.2  # most mail from people is not
+    assert any(e.tab == "primary" for e in gm)  # the client makes mistakes
+    other = [(a, e) for a, e, m in rows if e.tab == "other"]
+    never_seen = [1 for a, e in other if (a, e.message_id) not in gl]
+    assert len(never_seen) > 0.3 * len(other)  # the shortcut: no per-message triage of Other
+    for a, e, m in rows:
+        g = gl.get((a, e.message_id))
+        if g is not None:
+            assert g["how"] == ("folder" if e.tab == "other" else "list")
+        if e.tab == "other" and e.read_at is not None:
+            assert g is not None and g["open"] and e.surfaced_at is not None and e.read_at >= e.surfaced_at
+    assert sim.__dict__.get("other_visits")  # some people looked into the folder
+
+
+def test_a_look_into_other_is_one_batch_glance(gul_run):
+    from simulator.society import inbox as IB
+    sim = gul_run.sim
+    a = max((x for x in gul_run.tracked if x in sim.runtimes), key=lambda x: len(sim.mailboxes[x].other_unseen()))
+    unseen = sim.mailboxes[a].other_unseen()
+    assert unseen
+    n0 = len(sim.glances)
+    opened = IB.inspect_other(sim, a)
+    assert len(sim.glances) - n0 == min(len(unseen), IB.OTHER_SCAN)
+    assert not sim.mailboxes[a].other_unseen()
+    assert all(e.dismissed or e in opened for e in unseen)
+    assert all(e.surfaced_at is not None and e in sim.mailboxes[a].in_view() for e in opened)
+
+
+def test_graymail_is_mostly_unread_and_rarely_answered(gul_run):
+    sim = gul_run.sim
+    rows = _inbox(gul_run)
+    cut = sim.env.now - 2 * 1440.0  # mail that had two days to be read
+    gm = [e for a, e, m in rows if m.sender.startswith("gm_") and e.delivered_at < cut]
+    hu = [e for a, e, m in rows if m.sender in sim.profiles and e.delivered_at < cut]
+    assert gm and hu
+    read_gm = sum(e.read_at is not None for e in gm) / len(gm)
+    read_hu = sum(e.read_at is not None for e in hu) / len(hu)
+    assert read_gm < 0.35 and read_gm < read_hu, (read_gm, read_hu)
+    auto = {k for k in sim.messages if sim.messages[k].sender.startswith("gm_")}
+    replies = [a for a in sim.acts.values() if a.channel == "email" and a.in_reply_to
+               and sim.acts.get(a.in_reply_to) is not None and sim.acts[a.in_reply_to].message_id in auto]
+    assert len(replies) <= 0.01 * len(gm)  # people judge from the email; a mistaken reply stays possible
+
+
+def test_unopened_mail_is_never_acquired(gul_run):
+    sim = gul_run.sim
+    gl = sim.__dict__.get("glances", {})
+    n = 0
+    for a, e, msg in _inbox(gul_run)[:6000]:
+        g = gl.get((a, e.message_id))
+        if g is not None and g["open"]:
+            continue
+        n += 1
+        assert e.read_at is None
+        for c in msg.meta.get("claims", []):
+            p = sim.ledger.provenance(a, c)
+            assert p is None or (p.source_artifact != e.message_id and msg.act_id not in p.parents)  # nothing learned from it
+    assert n
+
+
+def test_no_client_filter_in_2001():
+    """A 2001 inbox has no priority inbox: nothing is filed under Other and every message is glanced at."""
+    from simulator.society import inbox as IB
+
+    class Fake:
+        behavior = frozenset({"priority_inbox", "inbox_triage"})
+        run_seed = 1
+    s = Fake()
+    s.era_year = 2001
+    assert IB.client_folder(s, "a", None) == "primary"
+    res = build(calibrated(MER), seed=3, days=3)
+    sim = res.sim
+    sim.run(until=res.end)
+    rows = _inbox(res)
+    assert rows and all(e.tab == "primary" for a, e, m in rows)
+    assert sim.glances and all(g["how"] == "list" for g in sim.glances.values())
+    assert not sim.__dict__.get("other_visits")
+
+
+def test_priority_inbox_ablation_leaves_per_message_triage(gul):
+    spec = calibrated(behavior=tuple(b for b in BEHAVIOR_V10 if b != "priority_inbox"))
+    res = build(spec, seed=3, days=3)
+    sim = res.sim
+    sim.run(until=res.end)
+    assert all(e.tab == "primary" for a, e, m in _inbox(res))
+    assert sim.glances
 
 
 def test_handoff_respects_role_affordances():

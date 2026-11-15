@@ -225,7 +225,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                                  "lead_days": r.get("lead_days", 1)})
     # colleagues find each other in the company directory: Simulation._channel_policy checks sim.org_of
     sim.open_addressing = False
-    if sim.behavior & {"offchannel", "graymail"}:  # simulator/society: era of the world
+    if sim.behavior & {"offchannel", "graymail", "inbox_triage"}:  # simulator/society: era of the world
         from simulator.society import conduct as SC
         sim.era_year = int(start_d.year)
         sim.era_shift = SC.era_shift(sim.era_year, st.get("era_offchannel"))

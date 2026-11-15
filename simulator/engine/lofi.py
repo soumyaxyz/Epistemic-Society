@@ -225,9 +225,24 @@ class ReactiveAgent:
         if self.rng.random() >= p_read:
             self.counters["never_read"] += 1
             return
+        if "inbox_triage" in getattr(self.sim, "behavior", ()):
+            from simulator.society import inbox as IB
+            if not IB.glance(self.sim, self.id, msg):  # seen in the list view, not opened
+                self.counters["unopened"] += 1
+                self.sim.mailboxes[self.id].entry(msg.message_id).dismissed = True
+                return
         delay = self.sample_latency_h() * 60.0
         mid = msg.message_id
         self.sim.at(self.sim.env.now + delay, lambda: self.wake(mid))
+
+    def visit_other(self) -> None:
+        """The person looks into the Other folder (simulator/society/inbox.py) and reads what they open there."""
+        if self.promoted_at is not None:
+            return
+        from simulator.society import inbox as IB
+        for e in IB.inspect_other(self.sim, self.id):
+            self.counters["other_opened"] += 1
+            self.wake(e.message_id)
 
     def sample_latency_h(self) -> float:
         qs = self.params.latency_h_quantiles
@@ -289,12 +304,6 @@ class ReactiveAgent:
 
     def _react(self, act, role: str, perceived: str, understood: tuple, new: list, t: float) -> None:
         sim = self.sim
-        if "graymail" in getattr(sim, "behavior", ()) and sim.actor_types.get(act.sender, "human") != "human":
-            if role != "list":  # nobody answers an automated sender; its content can still be passed on
-                self.maybe_forward(act, understood, t)
-            for c in new:
-                sim.complete_commitment(c, f"unanswered.{self.id}", outcome="unanswered")
-            return
         if role != "list":
             self.maybe_forward(act, understood, t)
         if (role != "list" and not new and act.in_reply_to is not None and perceived in CLOSING_ACTS
@@ -309,6 +318,9 @@ class ReactiveAgent:
         odds = math.log(max(float(self.params.reply_odds or 1.0), 1e-6)) if act.in_reply_to is None else 0.0
         odds += math.log(max(float(self.params.reply_mult or 1.0), 1e-6))  # organization archetype draw
         p = self.decision.p_reply(self.features(act, role), self.reply_offset + odds) if role != "list" else 0.0
+        if "inbox_triage" in getattr(sim, "behavior", ()) and act.channel == "email":
+            from simulator.society import inbox as IB
+            p *= 1.0 - IB.bulk_of(sim, self.id, act.message_id)
         if self.rng.random() >= p:
             for c in new:
                 sim.complete_commitment(c, f"unanswered.{self.id}",

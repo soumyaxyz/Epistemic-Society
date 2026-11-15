@@ -79,7 +79,7 @@ BEHAVIOR_V9 = BEHAVIOR_V8 + ("archetype_threads",)  # archetype settings reach f
 # v10: the society layer (simulator/society): every actor a role x style; off-channel, handoff, event mail and
 # graymail at both fidelities
 BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "handoff", "event_mail",
-                              "graymail")
+                              "graymail", "inbox_triage", "priority_inbox")
 BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
@@ -365,8 +365,20 @@ class AgentRuntime:
     def items(self, t: float) -> list[Item]:
         out: list[Item] = []
         box = self.sim.mailboxes[self.id]
-        for e in box.unread():
-            out.append(self._mail_item(self.sim.messages[e.message_id], t, e.delivered_at))
+        if "inbox_triage" in getattr(self.sim, "behavior", ()):
+            from simulator.society import inbox as IB
+            if self.id in self.sim.__dict__.get("other_due", ()):  # a look into the Other folder, chosen earlier
+                for e in IB.inspect_other(self.sim, self.id):
+                    self.on_mail(self.sim.messages[e.message_id])
+            for e in box.in_view():  # Primary only: the client keeps Other out of the check-in
+                msg = self.sim.messages[e.message_id]
+                if not IB.glance(self.sim, self.id, msg):
+                    e.dismissed = True  # seen in the list view, not opened: never read
+                    continue
+                out.append(self._mail_item(msg, t, e.delivered_at))
+        else:
+            for e in box.unread():
+                out.append(self._mail_item(self.sim.messages[e.message_id], t, e.delivered_at))
         for act_id, t_del in self.sim.chat_unread.get(self.id, {}).items():
             act = self.sim.acts[act_id]
             imp = 0.5 * decay(t - t_del, PRIORS["mail_half_life_min"])
@@ -547,11 +559,6 @@ class AgentRuntime:
         if res is None:
             return
         self._maybe_forward(self.sim.acts[msg.act_id], tuple(res.understood))
-        if "graymail" in getattr(self.sim, "behavior", ()) and self.sim.actor_types.get(msg.sender, "human") != "human":
-            for c in self.sim.commitments.C(self.id, t):  # nobody answers an automated sender
-                if c.data.get("message_id") == msg.message_id and c.resolved_at is None:
-                    self.sim.complete_commitment(c, f"unanswered.{self.id}", outcome="unanswered")
-            return
         if res.perceived_act in OBLIGATING_ACTS or res.perceived_act == "propose":
             new = [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") == msg.message_id]
             if new and getattr(self.decision, "gate", False):
@@ -635,7 +642,11 @@ class AgentRuntime:
                        severity=self._severity(understood), n_claims=len(understood), forward_candidates=len(fwd),
                        sent_at=act.t)
         d = self.decision.respond(s)
-        if d.action == "ignore" or self.rng.random() >= d.p:
+        p_act_ = d.p
+        if "inbox_triage" in getattr(self.sim, "behavior", ()) and d.action == "reply":
+            from simulator.society import inbox as IB
+            p_act_ *= 1.0 - IB.bulk_of(self.sim, self.id, act.message_id)
+        if d.action == "ignore" or self.rng.random() >= p_act_:
             return
         if d.action == "defer":
             if act.message_id:

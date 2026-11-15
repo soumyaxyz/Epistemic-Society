@@ -429,7 +429,7 @@ class Simulation(DiscreteEventScheduler):
         self.env.run(until=until)
 
     def address(self, agent_id: str) -> str:
-        local = agent_id.replace("_", ".")
+        local = self.__dict__.get("address_local", {}).get(agent_id) or agent_id.replace("_", ".")
         return f"{local}@{self.domains.get(agent_id, self.domain)}"
 
     def _channel_policy(self, agent_id: str, channel: str | None, recipients: tuple, at_time: float) -> bool:
@@ -800,7 +800,8 @@ class Simulation(DiscreteEventScheduler):
             meta={"speech_act": act.speech_act, "task": act.task, "meeting": act.meeting, "topics": list(act.topics),
                   "category": act.category, "forward": act.forward_of is not None,
                   # the harness record of what the message conveys (D1): never in the text
-                  "claims": list(act.claims), "refs": list(act.refs)},
+                  "claims": list(act.claims), "refs": list(act.refs),
+                  **({"headers": rendered.meta["headers"]} if (rendered.meta or {}).get("headers") else {})},
             warmup=t < self.warmup_end)
         self.messages[mid] = msg
         self.sent_by[act.sender].append(act.act_id)
@@ -836,12 +837,19 @@ class Simulation(DiscreteEventScheduler):
                 if via is None:
                     self._bounce(msg, r)
                 continue  # a list silently skips inactive members
-            box.add(msg.message_id, "inbox", t)
+            tab = "primary"
+            if "priority_inbox" in getattr(self, "behavior", ()):  # the recipient's mail client files it
+                from simulator.society import inbox as IB
+                tab = IB.client_folder(self, r, msg)
+            box.add(msg.message_id, "inbox", t, tab=tab)
             if via is not None:
                 act.receptions[r] = Reception(r, role="list")
             act.receptions[r].t_received = t
             self.world.record(Event(f"deliver.{msg.message_id}.{r}", t, "EMAIL_DELIVERED", (msg.sender,), (r,), (),
                                     (r,), causal_parent=f"act.{act.act_id}", channel="email", act_id=act.act_id))
+            if tab == "other":  # out of sight: no notification, no triage, until its owner looks into Other
+                IB.filed_other(self, r)
+                continue
             rt = self.runtimes.get(r)
             if rt is not None:
                 rt.on_mail(msg)
