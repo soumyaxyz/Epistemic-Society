@@ -153,6 +153,7 @@ class AgentProfile:
     weekly_rates: list[list[float]] | None = None  # calibrated 7x24 check-in rates (local time); None = from schedule
     archetype: str | None = None  # behavioral archetype (calibration profile); decision feature ra=<archetype>
     activity: dict | None = None  # sampled personal activity (calibration.sample_activity); None = schedule modes
+    society: dict | None = None  # role, style and tendencies (simulator/society); the same at any fidelity
 
     def __post_init__(self) -> None:
         if not self.name:

@@ -215,6 +215,23 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
     return conversation_threads(t) if threads == "conv" else t
 
 
+def drop_one_way(t: Table, k: int) -> Table:
+    """The table without one-way bulk senders: a sender outside the observed mailboxes with k or more messages
+    into them that no observed mailbox ever wrote to (newsletters, notices, list servers, unanswered one-way
+    correspondents). The same rule for a real and a generated table (graymail twin check)."""
+    from collections import Counter
+    wrote, into = Counter(), Counter()
+    for r in t.rows:
+        if r["sender"] in t.observable:
+            for x in (*r["to"], *r["cc"]):
+                wrote[x] += 1
+        else:
+            into[r["sender"]] += 1
+    bulk = {s for s, n in into.items() if n >= k and wrote[s] == 0}
+    return Table([r for r in t.rows if r["sender"] not in bulk], t.observable, t.org_of,
+                 source=f"{t.source} (one-way senders with {k}+ messages dropped: {len(bulk)})")
+
+
 def concat(tables: list[Table]) -> Table:
     rows = [r for t in tables for r in t.rows]
     rows.sort(key=lambda r: r["t"])

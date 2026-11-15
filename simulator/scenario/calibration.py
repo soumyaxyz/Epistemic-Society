@@ -198,6 +198,29 @@ def apply_lofi(lofi: list[dict], P: dict, ref: str | None, tracked_ids) -> tuple
     return shared, name
 
 
+def _lofi_full_base(P: dict, pooled: dict, mom: dict, threads: dict, lofi: list[dict], wmean: float):
+    """Full-agent traits for a low-fidelity person, from the pooled people-level profile at the person's own
+    volume (initiation_per_month over about 190 working hours a month), so that promotion runs the same
+    person: the society layer then realizes the same role x style on top (simulator/society/conduct.py)."""
+    rates = np.asarray(pooled["weekly_rates"], dtype=float)
+    week = [[round(float(x) * wmean, 5) for x in row] for row in rates]
+    resp = float(mom.get("responsiveness", 1.0))
+
+    def base(a: dict) -> dict:
+        r = a.get("reactive") or {}
+        per_month = float(r.get("initiation_per_month") or 1.0)
+        t = dict(a.get("traits") or {})
+        t.update({"initiation_rate": round(per_month / 190.0, 5), "responsiveness": round(resp, 4),
+                  "n_to_dist": pooled.get("n_to_dist"), "n_cc_dist": pooled.get("n_cc_dist"),
+                  "cc_rate": pooled.get("cc_rate", 0.25),
+                  "reply_all": pooled.get("reply_all") if pooled.get("reply_all") is not None else 0.2,
+                  "continue_p": threads["continue_p"], "forward_rate": threads["forward_rate"],
+                  "reply_odds": threads["reply_odds"], "fatigue": threads["fatigue"],
+                  "recipient_beta": threads["recipient_beta"], "forward_propensity": threads["forward_propensity"]})
+        return {"traits": {k: v for k, v in t.items() if v is not None}, "weekly_rates": week}
+    return base
+
+
 def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     spec = copy.deepcopy(spec)
     cal = dict(spec.get("calibration") or {})
@@ -282,9 +305,22 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
         from simulator.scenario import org_archetypes as OA
         oseed = int(cal.get("org_seed", (spec.get("generation") or {}).get("seed", 0)))
         behavior = (spec.get("generation") or {}).get("behavior") or ()
-        cal["org_settings"] = OA.apply(spec, humans, lofi, oseed, reshape_activity="activity_reshape" in behavior,
-                                       lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
-                                       threads="archetype_threads" in behavior)
+        if {"society_roles", "society_styles"} & set(behavior):
+            # every actor a role x style (simulator/society); both executors realize the same tendencies
+            from simulator.society import conduct as SC
+            cal["society"] = {"counts": SC.assign(spec, entries, oseed, roles_on="society_roles" in behavior,
+                                                  styles_on="society_styles" in behavior,
+                                                  override=cal.get("society_override"))}
+            base = _lofi_full_base(P, pooled, mom, threads, lofi, wmean)
+            cal["society"].update(SC.apply(spec, humans, lofi, oseed,
+                                           reshape_activity="activity_reshape" in behavior,
+                                           lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
+                                           threads="archetype_threads" in behavior, lofi_traits=base))
+        else:
+            cal["org_settings"] = OA.apply(spec, humans, lofi, oseed,
+                                           reshape_activity="activity_reshape" in behavior,
+                                           lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
+                                           threads="archetype_threads" in behavior)
     cal.update({"applied": applied, "profile_name": P.get("name"), "profile_version": P.get("version"),
                 "moments": mom, "archetypes": mode})
     cal.pop("profile_data", None)

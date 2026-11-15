@@ -444,8 +444,8 @@ class Simulation(DiscreteEventScheduler):
             return p is not None and all(r in p.relationships for r in recipients)
         if self.open_addressing:
             return True
-        book = self.phone_book[agent_id] if channel == "call" else self.address_book[agent_id]
-        org = self.org_of.get(agent_id) if channel != "call" else None
+        book = self.phone_book[agent_id] if channel in ("call", "direct") else self.address_book[agent_id]
+        org = self.org_of.get(agent_id) if channel not in ("call", "direct") else None
         # colleagues in the same organization find each other's address in the company directory
         return all(r in book or (org is not None and self.org_of.get(r) == org and r not in self.lists)
                    for r in recipients)

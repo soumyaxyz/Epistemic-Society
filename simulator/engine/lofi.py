@@ -251,6 +251,26 @@ class ReactiveAgent:
                 "status_reply": float(act.in_reply_to is not None and act.forward_of is None),
                 "status_forward": float(act.forward_of is not None)}
 
+    def on_direct(self, act, role: str) -> None:
+        """An off-channel message reached me (already heard: channels.DirectChannel): react after a short delay."""
+        if self.promoted_at is not None or role == "list":
+            return
+        from simulator.society.conduct import DIRECT_LATENCY
+        delay = self.sample_latency_h() * 60.0 * DIRECT_LATENCY
+        self.sim.at(self.sim.env.now + delay, lambda: self.wake_direct(act.act_id))
+
+    def wake_direct(self, act_id: str) -> None:
+        if self.promoted_at is not None:
+            return
+        sim, t = self.sim, self.sim.env.now
+        act = sim.acts.get(act_id)
+        rec = act.receptions.get(self.id) if act is not None else None
+        if rec is None:
+            return
+        self.counters["direct_reads"] += 1
+        new = [c for c in sim.commitments.C(self.id, t) if c.data.get("message_id") == act_id]
+        self._react(act, rec.role, rec.perceived_act or act.speech_act, tuple(rec.understood), new, t)
+
     def wake(self, message_id: str) -> None:
         if self.promoted_at is not None:
             return  # the life loop reads it now
@@ -265,8 +285,18 @@ class ReactiveAgent:
         role = rec.role if rec is not None else "to"
         new = [c for c in sim.commitments.C(self.id, t) if c.data.get("message_id") == message_id]
         perceived = res.perceived_act or act.speech_act
+        self._react(act, role, perceived, tuple(res.understood), new, t)
+
+    def _react(self, act, role: str, perceived: str, understood: tuple, new: list, t: float) -> None:
+        sim = self.sim
+        if "graymail" in getattr(sim, "behavior", ()) and sim.actor_types.get(act.sender, "human") != "human":
+            if role != "list":  # nobody answers an automated sender; its content can still be passed on
+                self.maybe_forward(act, understood, t)
+            for c in new:
+                sim.complete_commitment(c, f"unanswered.{self.id}", outcome="unanswered")
+            return
         if role != "list":
-            self.maybe_forward(act, tuple(res.understood), t)
+            self.maybe_forward(act, understood, t)
         if (role != "list" and not new and act.in_reply_to is not None and perceived in CLOSING_ACTS
                 and self.rng.random() < p_continue(sim, act, self.params.continue_p * self.params.continue_mult,
                                                    self.params.fatigue)):
@@ -313,8 +343,21 @@ class ReactiveAgent:
     # ------------------------------------------------------------ replies
     def reply(self, act, perceived: str, new, t: float) -> None:
         sim = self.sim
+        if perceived in ("question", "request") and "handoff" in getattr(sim, "behavior", ()):
+            from simulator.society import conduct as SC
+            target = SC.handoff(sim, self.id, act)
+            if target is not None:  # passed to someone the role allows (staff, colleague, family)
+                self.counters["handoffs"] += 1
+                self.send([target], perceived, topics=act.topics, category=act.category, forward_of=act.act_id,
+                          task=dict(act.task) if act.task else None, intent="handoff",
+                          channel="direct" if act.channel == "direct" else "email")
+                for c in new:
+                    if c.resolved_at is None:
+                        sim.complete_commitment(c, f"handoff.{self.id}", outcome="handed_off")
+                return
         cc = self._reply_cc(act)
-        kw = dict(topics=act.topics, category=act.category, in_reply_to=act.act_id, intent="reply", cc=cc)
+        kw = dict(topics=act.topics, category=act.category, in_reply_to=act.act_id, intent="reply", cc=cc,
+                  channel="direct" if act.channel == "direct" else "email")
         if perceived == "question":
             self.send([act.sender], "answer", claims=self.select_claims(act.topics, t, exclude_source=act.sender),
                       **kw)
@@ -478,12 +521,15 @@ class ReactiveAgent:
     # ------------------------------------------------------------ sending
     def send(self, to, speech_act: str, *, cc=(), claims=(), refs=(), topics=(), category: str = "routine",
              in_reply_to: str | None = None, forward_of: str | None = None, task: dict | None = None,
-             intent: str = "lofi"):
+             intent: str = "lofi", channel: str = "email"):
         to = tuple(dict.fromkeys(a for a in to if a != self.id))
         if not to or not self.sim.is_active(self.id):
             return None
-        act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
-                          cc=tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to),
+        cc = tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to)
+        if channel == "email" and "offchannel" in getattr(self.sim, "behavior", ()):
+            from simulator.society import conduct as SC
+            channel = SC.route(self.sim, self.id, (*to, *cc), intent)
+        act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to, cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
                           category=category, in_reply_to=in_reply_to, forward_of=forward_of, task=task,
                           intent=intent)

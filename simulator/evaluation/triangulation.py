@@ -215,8 +215,11 @@ def profile_distances(ref: dict, other: dict) -> dict:
 # ------------------------------------------------------------------ loading
 def run_payload(args) -> dict:
     """One generated run: a seeded subset of its packets at each scale and its mergeable summary."""
-    run_dir, keep, seed, threads, retention = args
+    run_dir, keep, seed, threads, retention = args[:5]
+    drop = args[5] if len(args) > 5 else None
     t = S.load_sim(run_dir, threads=threads, retention=retention[0], retention_answered=retention[1])
+    if drop:
+        t = S.drop_one_way(t, drop)
     out = {"run": str(run_dir), "packets": {u: table_packets(t, u, keep, seed, Path(run_dir).name) for u in UNITS},
            "summary": summary_parts(t), "n_messages": len(t.rows)}
     man = Path(run_dir) / "manifest.json"
@@ -227,9 +230,9 @@ def run_payload(args) -> dict:
 
 
 def load_world(dirs: list[str], keep: int, seed: int, workers: int, threads: str = "conv",
-               retention: tuple = (1.0, None)) -> dict:
+               retention: tuple = (1.0, None), drop_one_way: int | None = None) -> dict:
     """Generated runs of one world: pooled packets per scale, per-run summaries, run provenance."""
-    jobs = [(d, keep, seed, threads, retention) for d in dirs]
+    jobs = [(d, keep, seed, threads, retention, drop_one_way) for d in dirs]
     if workers > 1:
         with Pool(workers, maxtasksperchild=4) as pool:
             pays = pool.map(run_payload, jobs, chunksize=1)
@@ -256,9 +259,11 @@ def parse_split(spec: str) -> tuple[str, tuple | None]:
     return split, (lo or None, hi or None)
 
 
-def load_real(spec: str, threads: str = "conv") -> dict:
+def load_real(spec: str, threads: str = "conv", drop_one_way: int | None = None) -> dict:
     """The Enron test split as packets per scale plus its summary (never a locked split)."""
     t = E.load_real_split(*parse_split(spec), allow_locked=False, threads=threads)
+    if drop_one_way:
+        t = S.drop_one_way(t, drop_one_way)
     return {"packets": {u: table_packets(t, u) for u in UNITS}, "summary": summary_parts(t), "source": t.source}
 
 
@@ -723,6 +728,9 @@ def main(argv=None) -> None:
     ap.add_argument("--retention-answered", type=float, default=None,
                     help="observation model: P(keep a received message the owner replied to); default --retention")
     ap.add_argument("--cache", type=Path, default=None, help="pickle of the loaded runs (reused when present)")
+    ap.add_argument("--drop-one-way", type=int, default=None,
+                    help="graymail twin check: drop one-way bulk senders (K+ messages into observed mailboxes, "
+                         "never written to) from Enron and every world alike (structural.drop_one_way)")
     a = ap.parse_args(argv)
     parse_split(a.real_test)
     if a.real_drift:
@@ -734,20 +742,22 @@ def main(argv=None) -> None:
     inputs = frozen + list(a.scorer) + [S.PROC / "structural_enron.jsonl", S.PROC / "partition_manifest.jsonl"]
     with Run("triangulation", {k: str(v) for k, v in vars(a).items()}, inputs=inputs,
              manifest_path=a.out.with_suffix(".manifest.json"), index=False) as run:
-        key = json.dumps([worlds, a.seed, a.per_run, a.threads, a.retention, a.retention_answered])
+        key = json.dumps([worlds, a.seed, a.per_run, a.threads, a.retention, a.retention_answered]
+                         + ([a.drop_one_way] if a.drop_one_way else []))
         data = None
         if a.cache and a.cache.exists():
             c = pickle.loads(a.cache.read_bytes())
             data = c.get("by_world") if c.get("key") == key else None
         if data is None:
             data = {n: load_world(d, a.per_run or per_run_keep(len(d)), a.seed, a.workers, a.threads,
-                                     (a.retention, a.retention_answered)) for n, d in worlds.items()}
+                                     (a.retention, a.retention_answered), a.drop_one_way)
+                    for n, d in worlds.items()}
             if a.cache:
                 a.cache.write_bytes(pickle.dumps({"key": key, "by_world": data}))
         print("loaded " + ", ".join(f"{n}: {len(d)} runs" for n, d in worlds.items()), flush=True)
         real_threads = "conv" if a.threads == "conv" else "subject"
-        real = load_real(a.real_test, real_threads)
-        drift = load_real(a.real_drift, real_threads) if a.real_drift else None
+        real = load_real(a.real_test, real_threads, a.drop_one_way)
+        drift = load_real(a.real_drift, real_threads, a.drop_one_way) if a.real_drift else None
         lex = scenario_lexicon(frozen) if len(frozen) == 2 else {}
         res = {"harness": "triangulation, design-independent parts: loaders, features, side lengths, frozen-scorer "
                           "score distributions; nothing is trained on Enron, nothing is trained here",

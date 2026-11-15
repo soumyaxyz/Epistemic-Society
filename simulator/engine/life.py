@@ -76,7 +76,11 @@ BEHAVIOR_V6 = BEHAVIOR_V5 + ("recipient_sampling",)
 BEHAVIOR_V7 = BEHAVIOR_V6 + ("sessions",)
 BEHAVIOR_V8 = BEHAVIOR_V6 + ("lofi_archetype",)
 BEHAVIOR_V9 = BEHAVIOR_V8 + ("archetype_threads",)  # archetype settings reach forward_propensity, fatigue, recipient_beta
-BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V9))
+# v10: the society layer (simulator/society): every actor a role x style; off-channel, handoff, event mail and
+# graymail at both fidelities
+BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "handoff", "event_mail",
+                              "graymail")
+BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V10))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
@@ -543,6 +547,11 @@ class AgentRuntime:
         if res is None:
             return
         self._maybe_forward(self.sim.acts[msg.act_id], tuple(res.understood))
+        if "graymail" in getattr(self.sim, "behavior", ()) and self.sim.actor_types.get(msg.sender, "human") != "human":
+            for c in self.sim.commitments.C(self.id, t):  # nobody answers an automated sender
+                if c.data.get("message_id") == msg.message_id and c.resolved_at is None:
+                    self.sim.complete_commitment(c, f"unanswered.{self.id}", outcome="unanswered")
+            return
         if res.perceived_act in OBLIGATING_ACTS or res.perceived_act == "propose":
             new = [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") == msg.message_id]
             if new and getattr(self.decision, "gate", False):
@@ -667,7 +676,18 @@ class AgentRuntime:
         if c.resolved_at is not None:
             return
         ref = sim.acts.get(c.ref_act) if c.ref_act else None
-        reply_channel = ref.channel if ref is not None and ref.channel in ("email", "chat") else "email"
+        reply_channel = ref.channel if ref is not None and ref.channel in ("email", "chat", "direct") else "email"
+        if (c.kind in ("question", "request") and ref is not None and "handoff" in getattr(sim, "behavior", ())
+                and c.progress == 0 and "handoff_checked" not in c.data):
+            c.data["handoff_checked"] = True
+            from simulator.society import conduct as SC
+            target = SC.handoff(sim, self.id, ref)
+            if target is not None:  # passed to someone the role allows, by the same rule as low fidelity
+                self.send([target], c.kind, topics=c.topics, category=ref.category, forward_of=ref.act_id,
+                          task=dict(ref.task) if ref.task else None, intent="handoff",
+                          channel="direct" if reply_channel == "direct" else "email")
+                sim.complete_commitment(c, f"handoff.{self.id}", outcome="handed_off")
+                return
         if c.kind == "question":
             claims = self.select_claims(c.topics, t, exclude_source=c.counterpart, k=3)
             if c.counterpart in sim.mailboxes:  # any agent, full or low fidelity, or an automated identity
@@ -998,8 +1018,12 @@ class AgentRuntime:
                     cc = (self.p.manager,)
                 else:
                     cc = (self.rng.choice(sorted(cands)),)
+        cc = tuple(a for a in cc if a != self.id and a not in to)
+        if channel == "email" and "offchannel" in getattr(self.sim, "behavior", ()):
+            from simulator.society import conduct as SC  # off-channel by the same rule as low fidelity
+            channel = SC.route(self.sim, self.id, (*to, *cc), intent)
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
-                          cc=tuple(a for a in cc if a != self.id and a not in to), channel=channel,
+                          cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
                           category=category, in_reply_to=in_reply_to, forward_of=forward_of, task=task,
                           meeting=meeting, intent=intent, importance=importance)

@@ -103,6 +103,29 @@ ARCHETYPES: dict[str, dict] = {
                        "et al. 2017, Health Aff 36:655); round-the-clock shifts and call put mail on evenings and "
                        "weekends; day shifts and rounds start about 07:00"),
     "default": _m(sd=0.2, why="an organization of unknown kind"),
+    # ---- contexts of people outside a modeled organization (simulator/society/roles.py). Settings describe
+    # when and how much such a person writes to their contacts, relative to the same anchor. Timing follows the
+    # American Time Use Survey (BLS ATUS 2023: hours by employment status, day of week); magnitudes E3.
+    "school": _m(volume=0.6, start_h=-1.5, offhours=0.8, weekend=0.5,
+                 why="the school day runs about 07:30-15:30 on weekdays (ATUS: teachers); grading in evenings"),
+    "service_shift": _m(volume=0.3, start_h=2.0, offhours=1.8, weekend=2.0, latency=1.5,
+                        why="retail and food service: evening and weekend shifts, little email at work (ATUS: "
+                            "service occupations work weekends more often)"),
+    "field_shift": _m(volume=0.3, start_h=-2.0, offhours=1.4, weekend=1.3, latency=1.5,
+                      why="construction, plant and transport work: early shifts away from a desk"),
+    "household": _m(volume=0.5, start_h=0.5, offhours=1.5, weekend=1.2,
+                    why="home and care work fills the day; personal mail in daytime gaps and evenings (ATUS: "
+                        "household activities and caring by people not employed)"),
+    "retired": _m(volume=0.5, start_h=1.0, offhours=1.2, weekend=1.5, latency=1.5,
+                  why="no work week: weekday and weekend mail alike, later mornings (ATUS: age 65+)"),
+    "college": _m(volume=0.4, start_h=3.0, offhours=2.2, weekend=1.8, latency=1.8,
+                  why="classes and study through the day, communication late in the evening and on weekends"),
+    "school_student": _m(volume=0.1, start_h=7.0, offhours=2.0, weekend=2.0, latency=2.0,
+                         why="teenagers write after school and on weekends; email is their least-used channel "
+                             "(Pew Research Center, Teens and Technology)"),
+    "job_seeking": _m(volume=0.6, start_h=1.0, weekend=1.0, why="no fixed work week; applications in daytime"),
+    "self_employed": _m(volume=0.8, offhours=1.5, weekend=1.4,
+                        why="own hours: more evening and weekend work (ATUS: self-employed)"),
 }
 
 # outside-organization kinds in the scenario briefs -> archetype
@@ -254,6 +277,60 @@ def thread_knobs(t: dict, s: dict) -> None:
         t["recipient_beta"] = round(float(t["recipient_beta"]) * math.exp(-2.0 * s["recipients"]), 5)
 
 
+def realize_full(a: dict, s: dict, *, reshape_activity: bool = False, threads: bool = False) -> None:
+    """One person's settings `s` through the full-agent executor: traits, check-in rates, activity shape."""
+    t = a.setdefault("traits", {})
+    for k, key in (("initiation_rate", "volume"), ("responsiveness", "responsiveness")):
+        if k in t:
+            t[k] = round(float(t[k]) * s[key], 5)
+    if "cc_rate" in t:
+        t["cc_rate"] = round(min(float(t["cc_rate"]) * s["cc"], 0.9), 5)
+    if "reply_all" in t:
+        t["reply_all"] = round(min(float(t["reply_all"]) * s["reply_all"], 0.95), 5)
+    if "continue_p" in t:
+        t["continue_p"] = round(min(float(t["continue_p"]) * s["continuation"], 0.95), 5)
+    if "forward_rate" in t:
+        t["forward_rate"] = round(min(float(t["forward_rate"]) * s["forward"], 0.95), 5)
+    t["reply_mult"] = round(s["reply"], 5)
+    if threads:
+        thread_knobs(t, s)
+    if "responsiveness" in t:  # a full agent's delay is its check-in rate
+        t["responsiveness"] = round(float(t["responsiveness"]) / s["latency"], 5)
+    t["n_to_dist"] = tilt(t.get("n_to_dist"), s["recipients"])
+    t["n_cc_dist"] = tilt(t.get("n_cc_dist"), s["recipients"])
+    if a.get("weekly_rates") is not None:
+        a["weekly_rates"] = [[round(float(x), 5) for x in row]
+                             for row in reshape_week(np.asarray(a["weekly_rates"]), s)]
+    act = a.get("activity")
+    if reshape_activity and act and act.get("shape") and len(act["shape"]) == 168:
+        # the shape that decides acting (life.Activity) follows the organization's rhythm too
+        act["shape"] = [round(float(x), 6) for x in
+                        reshape_week(np.asarray(act["shape"], float).reshape(7, 24), s).ravel()]
+
+
+def realize_lofi(a: dict, s: dict, *, lofi_shared: dict | None = None, threads: bool = False) -> None:
+    """The same settings through the low-fidelity executor: reactive parameters around the shared profile."""
+    r = a.setdefault("reactive", {})
+    if "initiation_per_month" in r:
+        r["initiation_per_month"] = round(float(r["initiation_per_month"]) * s["volume"], 4)
+    r["continue_mult"] = round(s["continuation"], 5)
+    r["forward_mult"] = round(s["forward"], 5)
+    r["reply_mult"] = round(s["reply"], 5)
+    r["latency_mult"] = round(s["latency"] / s["responsiveness"], 5)
+    if threads and lofi_shared and lofi_shared.get("fatigue") is not None:
+        r["fatigue"] = longer_chains(float(lofi_shared["fatigue"]), s["continuation"])
+    if lofi_shared:
+        ws = lofi_shared.get("weekly_shape")
+        if ws is not None and np.asarray(ws).shape == (7, 24):
+            r["weekly_shape"] = [[round(float(x), 5) for x in row]
+                                 for row in reshape_week(np.asarray(ws, float), s)]
+        if lofi_shared.get("cc_share") is not None:
+            r["cc_share"] = round(min(float(lofi_shared["cc_share"]) * s["cc"], 0.9), 5)
+        for k in ("n_to_dist", "n_cc_dist"):
+            if lofi_shared.get(k):
+                r[k] = tilt(lofi_shared[k], s["recipients"])
+
+
 def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_activity: bool = False,
           lofi_shared: dict | None = None, threads: bool = False) -> dict:
     """Draw every organization's settings and apply them to its people (in place). Returns the record.
@@ -293,57 +370,13 @@ def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, reshape_a
         s = settings_for(a)
         if s is None:
             continue
-        t = a.setdefault("traits", {})
-        for k, key in (("initiation_rate", "volume"), ("responsiveness", "responsiveness")):
-            if k in t:
-                t[k] = round(float(t[k]) * s[key], 5)
-        if "cc_rate" in t:
-            t["cc_rate"] = round(min(float(t["cc_rate"]) * s["cc"], 0.9), 5)
-        if "reply_all" in t:
-            t["reply_all"] = round(min(float(t["reply_all"]) * s["reply_all"], 0.95), 5)
-        if "continue_p" in t:
-            t["continue_p"] = round(min(float(t["continue_p"]) * s["continuation"], 0.95), 5)
-        if "forward_rate" in t:
-            t["forward_rate"] = round(min(float(t["forward_rate"]) * s["forward"], 0.95), 5)
-        t["reply_mult"] = round(s["reply"], 5)
-        if threads:
-            thread_knobs(t, s)
-        if "responsiveness" in t:  # a full agent's delay is its check-in rate
-            t["responsiveness"] = round(float(t["responsiveness"]) / s["latency"], 5)
-        t["n_to_dist"] = tilt(t.get("n_to_dist"), s["recipients"])
-        t["n_cc_dist"] = tilt(t.get("n_cc_dist"), s["recipients"])
-        if a.get("weekly_rates") is not None:
-            a["weekly_rates"] = [[round(float(x), 5) for x in row]
-                                 for row in reshape_week(np.asarray(a["weekly_rates"]), s)]
-        act = a.get("activity")
-        if reshape_activity and act and act.get("shape") and len(act["shape"]) == 168:
-            # the shape that decides acting (life.Activity) follows the organization's rhythm too
-            act["shape"] = [round(float(x), 6) for x in
-                            reshape_week(np.asarray(act["shape"], float).reshape(7, 24), s).ravel()]
+        realize_full(a, s, reshape_activity=reshape_activity, threads=threads)
         scale_external(a, s["external"])
     for a in lofi:
         s = settings_for(a)
         if s is None:
             continue
-        r = a.setdefault("reactive", {})
-        if "initiation_per_month" in r:
-            r["initiation_per_month"] = round(float(r["initiation_per_month"]) * s["volume"], 4)
-        r["continue_mult"] = round(s["continuation"], 5)
-        r["forward_mult"] = round(s["forward"], 5)
-        r["reply_mult"] = round(s["reply"], 5)
-        r["latency_mult"] = round(s["latency"] / s["responsiveness"], 5)
-        if threads and lofi_shared and lofi_shared.get("fatigue") is not None:
-            r["fatigue"] = longer_chains(float(lofi_shared["fatigue"]), s["continuation"])
-        if lofi_shared:
-            ws = lofi_shared.get("weekly_shape")
-            if ws is not None and np.asarray(ws).shape == (7, 24):
-                r["weekly_shape"] = [[round(float(x), 5) for x in row]
-                                     for row in reshape_week(np.asarray(ws, float), s)]
-            if lofi_shared.get("cc_share") is not None:
-                r["cc_share"] = round(min(float(lofi_shared["cc_share"]) * s["cc"], 0.9), 5)
-            for k in ("n_to_dist", "n_cc_dist"):
-                if lofi_shared.get(k):
-                    r[k] = tilt(lofi_shared[k], s["recipients"])
+        realize_lofi(a, s, lofi_shared=lofi_shared, threads=threads)
         scale_external(a, s["external"])
     return {"seed": seed, "organizations": {oid: {"archetype": arch[oid],
                                                   **{k: round(v, 4) for k, v in org_draw[oid].items()}}

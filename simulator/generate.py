@@ -195,6 +195,11 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--session-beta-min", type=float, default=None, help="override session_beta_min (minutes)")
     ap.add_argument("--recipient-beta", type=float, default=None,
                     help="override the profile's recipient_beta (behavior recipient_sampling)")
+    ap.add_argument("--society-override", default=None,
+                    help="JSON list of {select: {ids | relation | kind: family|org_member | org}, role, style}: "
+                         "intervention on roles or styles (simulator/society/conduct.assign)")
+    ap.add_argument("--era-offchannel", default=None,
+                    help="personal,work: off-channel shift relative to 2001 (default: the world era, conduct.ERA_SHIFT)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
@@ -206,6 +211,11 @@ def main(argv: list[str] | None = None) -> dict:
             spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
                                    "archetypes": a.archetypes}
             spec["calibration"]["org_archetypes"] = a.org_archetypes
+            if a.society_override:
+                spec["calibration"]["society_override"] = json.loads(a.society_override)
+        if a.era_offchannel:
+            spec["setting"] = {**(spec.get("setting") or {}),
+                               "era_offchannel": [float(x) for x in a.era_offchannel.split(",")]}
             if a.org_seed is not None:
                 spec["calibration"]["org_seed"] = a.org_seed
             over = {k: v for k, v in (("continue_p", a.continue_p), ("forward_rate", a.forward_rate),
@@ -227,7 +237,7 @@ def main(argv: list[str] | None = None) -> dict:
             if pf.exists():  # the engine behavior the profile was fitted with
                 a.behavior = json.loads(pf.read_text()).get("behavior", "")
         if a.behavior:
-            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10
             want = []
             for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
                 if tok == "none":
@@ -242,6 +252,8 @@ def main(argv: list[str] | None = None) -> dict:
                     want += list(BEHAVIOR_V8)
                 elif tok == "v9":
                     want += list(BEHAVIOR_V9)
+                elif tok == "v10":
+                    want += list(BEHAVIOR_V10)
                 elif tok.startswith("-"):
                     want = [w for w in want if w != tok[1:]]
                 elif tok in BEHAVIOR_ALL:

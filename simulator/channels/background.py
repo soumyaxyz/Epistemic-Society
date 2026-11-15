@@ -142,6 +142,39 @@ class ChatChannel(_Channel):
         return self.receive(sim, agent_id, act, role=role)
 
 
+class DirectChannel(_Channel):
+    """Off-channel exchange between any two people, at any fidelity (simulator/society): a call, a text or a
+    word in person. Untracked: it reaches no mailbox. Like every channel the act went through Auth_Lambda;
+    delivery is an acquisition with provenance, obligations arise as on reading mail, and a closing reply
+    resolves the asker's wait. The recipient's executor reacts (full agent: its commitments; low fidelity:
+    ReactiveAgent.on_direct)."""
+
+    name = "direct"
+
+    def __init__(self, meaning=None, median_min: float = 12.0) -> None:
+        super().__init__(meaning)
+        self.median_min = median_min
+        self.log: list[dict] = []
+
+    def transmit(self, sim, act: SemanticAct) -> None:
+        rng = random.Random(f"{sim.run_seed}:direct:{act.act_id}")
+        for r in act.recipients:
+            act.receptions[r] = Reception(r, role="to" if r in act.to else "cc", t_received=act.t)
+            lag = self.median_min * math.exp(1.0 * rng.gauss(0, 1))
+            sim.at(act.t + lag, lambda r=r: self._deliver(sim, act, r))
+
+    def _deliver(self, sim, act: SemanticAct, r: str) -> None:
+        if r not in sim.profiles:
+            return
+        role = act.receptions[r].role
+        self.receive(sim, r, act, role=role, obligate=True)
+        self.log.append({"act_id": act.act_id, "sender": act.sender, "to": r, "t": sim.env.now,
+                         "speech_act": act.speech_act})
+        lo = sim.lofi.get(r)
+        if lo is not None and lo.promoted_at is None:
+            lo.on_direct(act, role)
+
+
 class CallChannel(_Channel):
     name = "call"
 
@@ -405,6 +438,10 @@ class NewsChannel(_Channel):
         t = sim.env.now
         for c in claims:
             sim.acquire(agent_id, c, t, source_event=event_id, mode="perception", channel="news", parents=(event_id,))
+        if "event_mail" in getattr(sim, "behavior", ()):  # simulator/society: event-driven people write about it
+            from simulator.society import conduct as SC
+            SC.on_event(sim, agent_id, event_id, tuple(claims), float(self._events.get(event_id, {}).get("severity",
+                                                                                                         0.3)))
         talk = sim.channels.get("talk")
         if talk is not None:
             ev = self._events.get(event_id, {})
@@ -527,9 +564,9 @@ def install_channels(sim, meaning: MeaningModel | None = None) -> dict:
     """Install all background channels on a Simulation."""
     sim.channels.update({"chat": ChatChannel(meaning), "call": CallChannel(meaning), "meeting": MeetingChannel(meaning),
                          "news": NewsChannel(meaning), "records": RecordsChannel(meaning),
-                         "talk": TalkChannel(meaning)})
+                         "talk": TalkChannel(meaning), "direct": DirectChannel(meaning)})
     return sim.channels
 
 
-__all__ = ["MeaningModel", "NoisyMeaning", "ChatChannel", "CallChannel", "MeetingChannel", "NewsChannel",
+__all__ = ["MeaningModel", "NoisyMeaning", "ChatChannel", "DirectChannel", "CallChannel", "MeetingChannel", "NewsChannel",
            "RecordsChannel", "TalkChannel", "NEWS_PRIORS", "install_channels", "replace"]

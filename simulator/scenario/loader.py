@@ -171,7 +171,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                          tracked=bool(a.get("tracked")), intent_mix=a.get("intent_mix") or dict(DEFAULT_INTENT_MIX),
                          nouns={**nouns, **(a.get("nouns") or {})}, group=gid,
                          weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"),
-                         activity=a.get("activity"))
+                         activity=a.get("activity"), society=a.get("society"))
         if not a.get("concerns"):
             used.append("concerns")
         if not a.get("intent_mix"):
@@ -225,6 +225,19 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                                  "lead_days": r.get("lead_days", 1)})
     # colleagues find each other in the company directory: Simulation._channel_policy checks sim.org_of
     sim.open_addressing = False
+    if sim.behavior & {"offchannel", "graymail"}:  # simulator/society: era of the world
+        from simulator.society import conduct as SC
+        sim.era_year = int(start_d.year)
+        sim.era_shift = SC.era_shift(sim.era_year, st.get("era_offchannel"))
+    if "graymail" in sim.behavior:
+        from simulator.society import graymail as GM
+        srcs = GM.plan(spec, seed, int(start_d.year))
+        srcs = {k: dict(v, subscribers={a: r for a, r in v["subscribers"].items() if a in sim.runtimes})
+                for k, v in srcs.items()}
+        res.graymail = GM.install(sim, spec, {k: v for k, v in srcs.items() if v["subscribers"]},
+                                  sim.warmup_end - warm * 1440.0, end, tz,
+                                  lambda s: (orgs.get(s.get("org") or "") or {}).get("domain")
+                                  or s["id"].replace("_", "-")[:40] + ".example.com")
 
     # ---- personal facts, initial knowledge, commitments
     for a, g in entries:
