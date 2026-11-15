@@ -139,3 +139,45 @@ standup_regrets:
   sources: [AHRQ PSNet huddle primer (huddles at the start of each major shift, for the team on shift)]
   level: E2 (structure), E3 (no notice)
   status: verified (structure)
+engagement_reply:
+  claim: >-
+    Who answers a message in a conversation (Enron D_G-train, 101,436 message-by-custodian events). Fitted
+    logistic coefficients: depth -0.062, log(1+recipients) -0.721, prior participation +1.191,
+    log(1+exposure) +0.528, in To +0.442, intercept -2.037. Reply rate is 14.1% at one recipient, 9.6% at
+    2-3, 5.9% at 4-9, 1.9% at 10-29 and 0.8% at 30+.
+  sources: [calibration/fit_engagement.py on calibration/processed/structural_enron.jsonl, split G-train (core
+    window, de-duplicated); D_G-dev never used]
+  level: E1
+  status: verified (fitted)
+  caveats: >-
+    Custodians deleted much received mail, so exposure counts retained messages only. A list address counts as
+    one header recipient in the corpus; the engine counts a list as its subscribers (engagement.audience).
+engagement_reply_all:
+  claim: Share of replies sent to all of the parent's other recipients is 30.0% at 2-3, 28.9% at 4-9, 10.8% at
+    10-29 and 3.1% at 30+ recipients. Fitted slope -0.733 per log(1+recipients), applied as an odds shift on the
+    person's own reply-all propensity.
+  sources: [calibration/fit_engagement.py, G-train, 3,151 replies]
+  level: E1
+  status: verified (fitted)
+conversation_tail:
+  claim: Conversation sizes in D_G-train (reconstructed conversations, 102,394 threads). 14.8% reach 2
+    messages, 5.4% reach 3, 1.2% reach 5, 0.11% reach 10 and 0.015% reach 20; the largest has 32.
+  sources: [calibration/fit_engagement.py descriptives]
+  level: E1
+  status: verified (validation target, not fitted directly)
+exposure_fatigue:
+  claim: No fatigue from repeated exposure in ordinary conversations (the fitted exposure slope is positive), so
+    the engine adds none. Conversations end because answering a large audience is rare and answering it all
+    rarer still.
+  level: E1 (absence of the effect in D_G-train)
+  status: verified (fitted)
+storm_protection:
+  claim: >-
+    Exchange Online reply-all storm protection (2020): 10 reply-alls to more than 5,000 recipients within 60
+    minutes blocks further reply-alls to the conversation for 4 hours. The recipient minimum became
+    configurable in 2021 (reportedly default 2,500). Absent in 2001.
+  sources: [Microsoft Exchange Team blog "Reply All Storm Protection in Exchange Online" (2020) and "customizable
+    settings" (2021); The Register 2020-05-08; Petri]
+  level: E2
+  status: verified (launch thresholds); to_verify (2021 default, block duration)
+  assumption: Institutions in 2026 worlds run Microsoft 365 (E3).
