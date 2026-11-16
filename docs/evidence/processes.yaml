@@ -1,0 +1,220 @@
+# Evidence registry for institutional processes (docs/process_spec.md). Every configured value names an entry.
+# level: E1 measured on this population, E2 published and applied, E3 author prior.
+# status: verified (the source was read and says this) | to_verify (the source is believed to say this; not yet
+# read) | prior (no source; the value is the author's prior, with the sensitivity range given).
+participation_structure:
+  claim: Meetings differ by purpose; attendance can be mandatory, expected or optional; regrets, deputies and
+    minutes serve absentees.
+  sources: [Allen, Lehmann-Willenbrock & Rogelberg (eds.) 2015, The Cambridge Handbook of Meeting Science;
+    Rogelberg 2019, The Surprising Science of Meetings]
+  level: E2
+  status: to_verify
+participation_magnitudes:
+  claim: Attendance log-odds by obligation (3.0 / 1.5 / -0.5), propensity sd 0.7, conflict 2.5, off-hours 0.7,
+    load 1.0, notify (0.95 / 0.75 / 0.15), delegate 0.6, ask for notes 0.3, no-show 0.03.
+  level: E3
+  status: prior
+  sensitivity: each log-odds +-1; each probability halved and doubled (capped at 0.99)
+huddle:
+  claim: Safety huddles last no more than 10-15 minutes, at a consistent time at the beginning of each major
+    shift on inpatient units, with the interdisciplinary team.
+  sources: [AHRQ PSNet primer "Improving patient safety and team communication through daily huddles" (citing
+    the IHI huddle toolkit and the AHRQ Daily Huddle Component Kit); Goldenhar et al. 2013, BMJ Qual Saf 22:899
+    (mechanisms: information sharing, accountability, situation awareness)]
+  level: E2
+  status: verified
+  note: The day-shift huddle only, until the rota process gives shifts (the night-shift huddle needs a rota).
+bylaws_attendance:
+  claim: Medical staff bylaws commonly contain attendance and quorum rules for department and committee
+    meetings. Thresholds vary between hospitals. The Joint Commission does not require attendance, but holds
+    staffs to their own bylaws; HFAP-accredited organizations must keep attendance and quorum language.
+  sources: [Credentialing Resource Center, "Include meeting attendance and quorum requirements in your medical
+    staff bylaws"; published bylaws (e.g. Munson Healthcare, GBMC) with attendance sections]
+  level: E2
+  status: verified
+  consequence: Department meetings are expected, not mandatory, by default. Mandatory attendance is a bylaw
+    feature an organization can configure.
+department_meeting_hospital:
+  claim: Clinical departments meet monthly, early in the day, before clinical work.
+  level: E3
+  status: prior
+  sensitivity: cadence monthly vs biweekly; hour 07:00-08:00 vs 12:00
+committee_hospital:
+  claim: A hospital quality and patient safety committee meets monthly, with a quorum, agenda packet and formal
+    minutes.
+  level: E3
+  status: prior
+grand_rounds:
+  claim: Departments hold weekly grand rounds, announced each week by email; residents are expected to attend
+    (residency conference attendance), attending physicians optionally.
+  level: E3
+  status: prior
+  note: Residency attendance requirements are program-specific (ACGME program requirements, to_verify).
+media_hospital:
+  claim: Hospital calendars are integrated with email (invitations, responses and cancellations arrive as
+    mail); clinical coordination runs through the EHR and in person; formal minutes are kept in a document
+    system.
+  sources: [Arndt et al. 2017, Ann Fam Med 15:419; Tai-Seale et al. 2017, Health Aff 36:655 (EHR in-basket work)]
+  level: E2 (EHR), E3 (minutes medium)
+  status: to_verify
+faculty_meeting:
+  claim: Departments hold monthly faculty meetings with an agenda, minutes and a quorum under departmental
+    governance rules; attendance is expected of faculty, not enforced.
+  level: E3
+  status: prior
+research_group:
+  claim: Research groups meet weekly; a student or postdoc presents most weeks; action items are short-term.
+  level: E3
+  status: prior
+seminar:
+  claim: A weekly departmental seminar announced each week by email; graduate students are expected to attend,
+    faculty optionally.
+  level: E3
+  status: prior
+committee_university:
+  claim: A graduate studies committee of about six faculty meets monthly during the term.
+  level: E3
+  status: prior
+media_university:
+  claim: University calendars and committee business run by email.
+  level: E3
+  status: prior
+faculty_time_use:
+  claim: Faculty spend about 17% of the workweek in meetings and 13% on email (61 h/week reported).
+  sources: [Ziker 2014, Boise State TAWKS time-diary study (30 faculty, 166 days; not representative)]
+  level: E2 (weak)
+  status: verified (as reported in Inside Higher Ed, Chronicle of Higher Education, AcademeBlog 2014)
+  use: communication capacity (docs/process_spec.md 4), not yet used
+desk_meeting:
+  claim: Trading desks hold a short morning meeting before the market opens.
+  level: E3
+  status: prior
+group_meeting_energy:
+  claim: Commercial groups meet weekly.
+  level: E3
+  status: prior
+risk_committee:
+  claim: Energy trading firms run a risk management committee of senior commercial and risk officers that
+    reviews positions and limits.
+  level: E3
+  status: prior (industry practice; source to find outside the Enron corpus)
+media_energy:
+  claim: Trading floors coordinate in person and by phone; calendars run by email.
+  level: E3
+  status: prior
+staffing_hospital:
+  claim: >-
+    Clinical-department composition follows national hospital staffing: share of general medical and surgical
+    hospital employment, registered nurses 30.61%, licensed practical nurses 1.49%, physicians 3.32%, surgeons
+    0.18%, nurse practitioners 1.08%, nursing assistants 7.19%, medical secretaries 3.04%, office supervisors
+    0.74%, health services managers 2.58%. These are renormalized over a clinical department's occupations.
+  sources: [BLS OEWS May 2023, NAICS 622100 national industry-specific estimates (bls.gov/oes/2023/may/naics4_622100.htm)]
+  level: E2
+  status: verified
+  caveats: >-
+    OEWS counts hospital employees, so physicians who practice in a hospital without being employed by it are
+    missing; the physician share is a lower bound. Nurse leads (one per ten nurses) and residents (one per
+    attending in an academic medical center) are E3. Department sizes are the builder's (org_archetypes
+    STRUCTURE, E3).
+staffing_university:
+  claim: An academic department has more graduate students than faculty, plus postdocs, researchers and a few staff
+    (faculty 30, graduate students 45, researchers 12, staff 8, leaders 5).
+  sources: [CRA Taulbee Survey (computing departments; ratios not yet extracted)]
+  level: E3
+  status: to_verify
+staffing_energy:
+  claim: A trading desk is mostly traders and schedulers with analysts and a desk manager; support functions
+    (risk, credit, operations, legal, regulatory) are mostly analysts.
+  level: E3
+  status: prior
+  note: No public staffing table for energy trading floors; never derived from the Enron corpus.
+distribution_lists:
+  claim: Department and committee notices go to a distribution list once a series has at least 10 members
+    (meetings.LIST_MIN); list mail obligates no one.
+  level: E3
+  status: prior
+  sensitivity: LIST_MIN 5 and 20
+standup_regrets:
+  claim: Nobody announces absence from a shift stand-up (huddle, desk morning meeting); it is for whoever is on.
+  sources: [AHRQ PSNet huddle primer (huddles at the start of each major shift, for the team on shift)]
+  level: E2 (structure), E3 (no notice)
+  status: verified (structure)
+engagement_reply:
+  claim: >-
+    Who answers a message in a conversation (Enron D_G-train, 101,436 message-by-custodian events). Fitted
+    logistic coefficients: depth -0.062, log(1+recipients) -0.721, prior participation +1.191,
+    log(1+exposure) +0.528, in To +0.442, intercept -2.037. Reply rate is 14.1% at one recipient, 9.6% at
+    2-3, 5.9% at 4-9, 1.9% at 10-29 and 0.8% at 30+.
+  sources: [calibration/fit_engagement.py on calibration/processed/structural_enron.jsonl, split G-train (core
+    window, de-duplicated); D_G-dev never used]
+  level: E1
+  status: verified (fitted)
+  caveats: >-
+    Custodians deleted much received mail, so exposure counts retained messages only. A list address counts as
+    one header recipient in the corpus; the engine counts a list as its subscribers (engagement.audience).
+engagement_reply_all:
+  claim: Share of replies sent to all of the parent's other recipients is 30.0% at 2-3, 28.9% at 4-9, 10.8% at
+    10-29 and 3.1% at 30+ recipients. Fitted slope -0.733 per log(1+recipients), applied as an odds shift on the
+    person's own reply-all propensity.
+  sources: [calibration/fit_engagement.py, G-train, 3,151 replies]
+  level: E1
+  status: verified (fitted)
+conversation_tail:
+  claim: Conversation sizes in D_G-train (reconstructed conversations, 102,394 threads). 14.8% reach 2
+    messages, 5.4% reach 3, 1.2% reach 5, 0.11% reach 10 and 0.015% reach 20; the largest has 32.
+  sources: [calibration/fit_engagement.py descriptives]
+  level: E1
+  status: verified (validation target, not fitted directly)
+exposure_fatigue:
+  claim: No fatigue from repeated exposure in ordinary conversations (the fitted exposure slope is positive), so
+    the engine adds none. Conversations end because answering a large audience is rare and answering it all
+    rarer still.
+  level: E1 (absence of the effect in D_G-train)
+  status: verified (fitted)
+storm_protection:
+  claim: >-
+    Exchange Online reply-all storm protection (2020): 10 reply-alls to more than 5,000 recipients within 60
+    minutes blocks further reply-alls to the conversation for 4 hours. The recipient minimum became
+    configurable in 2021 (reportedly default 2,500). Absent in 2001.
+  sources: [Microsoft Exchange Team blog "Reply All Storm Protection in Exchange Online" (2020) and "customizable
+    settings" (2021); The Register 2020-05-08; Petri]
+  level: E2
+  status: verified (launch thresholds); to_verify (2021 default, block duration)
+  assumption: Institutions in 2026 worlds run Microsoft 365 (E3).
+engagement_scale:
+  claim: >-
+    Person-level odds scales under engagement: continuation x8, reply-all x0.5. Fitted by simulated moments on
+    Meridian (calibration seeds 100-103) against D_G-train: P(size >= 5, 10, 20 | >= 3) = 0.218, 0.021, 0.0028,
+    and reply-all shares 0.30, 0.29, 0.11. Validated on test seeds 1000-1009 (results/exp12/cascades_r1.json).
+  level: E1 (targets) / fitted
+  status: verified (fitted)
+  caveat: The loss surface is flat between continuation x4-x8 and reply-all x0.35-x0.5; the 20+ term rests on a
+    few conversations per arm.
+nurse_shifts:
+  claim: Hospital nurses mostly work 12-hour shifts (65% work 12-13 h, 26% work 8-9 h); 3 shifts a week (36 h),
+    day 07:00-19:00 and night 19:00-07:00; a third of shifts are nights.
+  sources: [Stimpfel, Sloane & Aiken 2012, Health Affairs 31(11):2501 (22,275 RNs)]
+  level: E2 (shift length), E3 (3 per week, night share, start times)
+  status: verified (shift length)
+resident_hours:
+  claim: Residents work at most 80 h a week averaged over four weeks, with one day in seven free and in-house
+    call no more often than every third night; modeled as 5.5 twelve-hour shifts a week (66 h), a fifth of them
+    nights.
+  sources: [ACGME Common Program Requirements Section VI, as stated in institutional GME work-hour policies]
+  level: E2 (limits), E3 (pattern)
+  status: verified (limits, via institutional policies)
+absence_rate:
+  claim: Healthcare practitioners and technical occupations are absent from work 3.5-4.1% of the time, most of it
+    illness or injury; modeled as P(missing a scheduled shift) = 0.037, known 1-12 h before the start.
+  sources: [BLS CPS annual averages, table 47 (2022 4.1%, 2024 3.5%, 2025 3.7%)]
+  level: E2 (rate), E3 (notice)
+  status: verified (rate)
+coverage_requests:
+  claim: The charge nurse (or the program coordinator for residents) asks colleagues off shift to cover an
+    absence; each volunteers with P 0.15 (residents 0.25), lower after recent shifts; replies come within about
+    an hour; the first one free takes the shift. Nobody takes a shift within 11 h of another (rest). An absence
+    left uncovered after 6 h (residents 4 h) is short-staffed and escalated.
+  level: E3
+  status: prior
+  sensitivity: p_volunteer halved and doubled; wait 2-12 h
+  note: The 11 h rest borrows the EU Working Time Directive minimum (no US federal rule).

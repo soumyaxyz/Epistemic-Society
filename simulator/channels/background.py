@@ -142,6 +142,39 @@ class ChatChannel(_Channel):
         return self.receive(sim, agent_id, act, role=role)
 
 
+class DirectChannel(_Channel):
+    """Off-channel exchange between any two people, at any fidelity (simulator/society): a call, a text or a
+    word in person. Untracked: it reaches no mailbox. Like every channel the act went through Auth_Lambda;
+    delivery is an acquisition with provenance, obligations arise as on reading mail, and a closing reply
+    resolves the asker's wait. The recipient's executor reacts (full agent: its commitments; low fidelity:
+    ReactiveAgent.on_direct)."""
+
+    name = "direct"
+
+    def __init__(self, meaning=None, median_min: float = 12.0) -> None:
+        super().__init__(meaning)
+        self.median_min = median_min
+        self.log: list[dict] = []
+
+    def transmit(self, sim, act: SemanticAct) -> None:
+        rng = random.Random(f"{sim.run_seed}:direct:{act.act_id}")
+        for r in act.recipients:
+            act.receptions[r] = Reception(r, role="to" if r in act.to else "cc", t_received=act.t)
+            lag = self.median_min * math.exp(1.0 * rng.gauss(0, 1))
+            sim.at(act.t + lag, lambda r=r: self._deliver(sim, act, r))
+
+    def _deliver(self, sim, act: SemanticAct, r: str) -> None:
+        if r not in sim.profiles:
+            return
+        role = act.receptions[r].role
+        self.receive(sim, r, act, role=role, obligate=True)
+        self.log.append({"act_id": act.act_id, "sender": act.sender, "to": r, "t": sim.env.now,
+                         "speech_act": act.speech_act})
+        lo = sim.lofi.get(r)
+        if lo is not None and lo.promoted_at is None:
+            lo.on_direct(act, role)
+
+
 class CallChannel(_Channel):
     name = "call"
 
@@ -244,6 +277,9 @@ class MeetingChannel(_Channel):
                     recurring_id=recurring_id)
         self.meetings[mid] = m
         sim.at(start, lambda: self._hold(sim, mid))
+        hook = sim.__dict__.get("gm_meeting_hook")
+        if hook is not None:  # graymail: the calendar system's reminder (simulator/society/graymail.py)
+            hook(m)
         return m
 
     def rsvp(self, sim, meeting_id: str | None, agent_id: str, ok: bool) -> None:
@@ -308,10 +344,10 @@ NEWS_PRIORS = {
     "tell_median_min": 180.0, "tell_median_severe_min": 10.0, "tell_sigma": 1.0,   # telling lag, as the media lag
     "wake_gamma": 4.0,  # a sleeping person is woken by the news with probability severity^wake_gamma
 }
-# calibration/check_news_diffusion.py, gulfstar_2025 (3,422 people), these values: an extreme event
-# (severity 1) reaches 91% within an hour and 94% within a day, 57% first hearing it from another person
+# calibration/check_news_diffusion.py, gulfstar_2026 (707 people, enron_v6), these values: an extreme event
+# (severity 1) reaches 88% within an hour and 90% within a day, 48% first hearing it from another person
 # (Greenberg 1964: 88% early knowers, about 52% first told by a person); the interpersonal share falls with
-# severity (0.7: 35%, 0.5: 17%, 0.3: 1%), the direction the news-diffusion literature reports.
+# severity (0.7: 29%, 0.5: 7%, 0.3: 1%), the direction the news-diffusion literature reports.
 
 
 def _lognormal(rng: random.Random, median: float, sigma: float) -> float:
@@ -405,6 +441,10 @@ class NewsChannel(_Channel):
         t = sim.env.now
         for c in claims:
             sim.acquire(agent_id, c, t, source_event=event_id, mode="perception", channel="news", parents=(event_id,))
+        if "event_mail" in getattr(sim, "behavior", ()):  # simulator/society: event-driven people write about it
+            from simulator.society import conduct as SC
+            SC.on_event(sim, agent_id, event_id, tuple(claims), float(self._events.get(event_id, {}).get("severity",
+                                                                                                         0.3)))
         talk = sim.channels.get("talk")
         if talk is not None:
             ev = self._events.get(event_id, {})
@@ -527,9 +567,9 @@ def install_channels(sim, meaning: MeaningModel | None = None) -> dict:
     """Install all background channels on a Simulation."""
     sim.channels.update({"chat": ChatChannel(meaning), "call": CallChannel(meaning), "meeting": MeetingChannel(meaning),
                          "news": NewsChannel(meaning), "records": RecordsChannel(meaning),
-                         "talk": TalkChannel(meaning)})
+                         "talk": TalkChannel(meaning), "direct": DirectChannel(meaning)})
     return sim.channels
 
 
-__all__ = ["MeaningModel", "NoisyMeaning", "ChatChannel", "CallChannel", "MeetingChannel", "NewsChannel",
+__all__ = ["MeaningModel", "NoisyMeaning", "ChatChannel", "DirectChannel", "CallChannel", "MeetingChannel", "NewsChannel",
            "RecordsChannel", "TalkChannel", "NEWS_PRIORS", "install_channels", "replace"]

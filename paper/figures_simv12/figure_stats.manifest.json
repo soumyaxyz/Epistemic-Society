@@ -1,0 +1,42 @@
+{
+ "kind": "figure_stats",
+ "status": "ok",
+ "created": "2026-11-11T18:01:25-0500",
+ "code": {
+  "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
+  "tag": "sim-v1.2",
+  "worktree": ".",
+  "dirty": false
+ },
+ "commands": [
+  "python paper/make_figures.py --sim-dirs mer_cal/seed0..3 --rule-dirs mer_rule/seed0..3 --prov-run mer_cal/seed0 --out figures_simv12",
+  "python paper/make_figures.py --only structure --sim-dirs gul_cal/seed0..3 --out figures_simv12/gulfstar"
+ ],
+ "runs": {
+  "sampled": [
+   "runs/simv12/mer_cal/seed0",
+   "runs/simv12/mer_cal/seed1",
+   "runs/simv12/mer_cal/seed2",
+   "runs/simv12/mer_cal/seed3"
+  ],
+  "rule": [
+   "runs/simv12/mer_rule/seed0",
+   "runs/simv12/mer_rule/seed1",
+   "runs/simv12/mer_rule/seed2",
+   "runs/simv12/mer_rule/seed3"
+  ],
+  "gulfstar": [
+   "runs/simv12/gul_cal/seed0",
+   "runs/simv12/gul_cal/seed1",
+   "runs/simv12/gul_cal/seed2",
+   "runs/simv12/gul_cal/seed3"
+  ]
+ },
+ "run_generate": "python -m simulator.generate SCENARIO --seed S --out DIR --no-index [--calibration enron_v3 --archetypes sampled] (sim-v1 configs)",
+ "outputs": {
+  "paper/figures_simv12/figure_stats.json": {
+   "sha256": "c4a0d7b35914b8f9a408440df1ace9218b6f75a0354e630602ab81ef0aa6d43a",
+   "bytes": 1512
+  }
+ }
+}

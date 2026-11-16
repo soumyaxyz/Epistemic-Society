@@ -1,0 +1,135 @@
+# Hospital: process configuration (simulator/institutions). Evidence keys refer to docs/evidence/processes.yaml.
+positions:  # ordered title rules (first match wins); the staffing model replaces these (docs/process_spec.md 1)
+  - {position: leader, title: "\\b(head|director|chief|executive|chair)\\b"}
+  - {position: nurse_lead, title: "nurse (manager|supervisor|coordinator)|charge nurse"}
+  - {position: trainee, title: "\\b(resident|fellow|intern)\\b"}
+  - {position: physician, title: "physician|surgeon|cardiolog|attending|hospitalist|intensivist|occupational medicine"}
+  - {position: nurse, title: "\\bnurse\\b"}
+  - {position: admin, title: "assistant|scheduler|staffing|coordinator|administrator|secretary|clerk"}
+  - {position: safety, title: "safety|quality"}
+  - {position: research, title: "research"}
+media:  # medium of each kind of step [evidence: media_hospital]
+  calendar: email      # invitations, responses and cancellations arrive as mail (Outlook/Exchange)
+  agenda: email
+  minutes: workspace   # committee minutes live in the document system; email to anyone who asked for notes
+  regrets: email
+  report_back: direct  # a deputy tells the principal on the unit
+responses_as_email: 0.15  # share of accepted invitations answered with a response mail [E3]
+read_workspace: 0.5       # P(opening an item in the document system) [E3]
+processes:
+  - id: nursing_rota  # [evidence: nurse_shifts, absence_rate, coverage_requests]
+    type: rota
+    name: "{scope} nursing rota"
+    members: {positions: [nurse, nurse_lead, support]}
+    coordinator: [nurse_lead]
+    shifts: [{name: day, start: 7.0, hours: 12}, {name: night, start: 19.0, hours: 12}]
+    shifts_per_week: 3
+    night_share: 0.33
+    absence: {rate: 0.037, notice_h: [1, 12]}
+    coverage: {p_volunteer: 0.15, recent_penalty: 0.5, wait_h: 6, reply_median_h: 1.0}
+    media: {absence: direct, coverage: email, confirm: direct}
+  - id: resident_rota  # [evidence: resident_hours, absence_rate]
+    type: rota
+    name: "{scope} resident schedule"
+    members: {positions: [trainee]}
+    coordinator: [admin, leader]
+    min_members: 2
+    shifts: [{name: day, start: 6.5, hours: 12}, {name: night, start: 18.5, hours: 12}]
+    shifts_per_week: 5.5
+    night_share: 0.2
+    absence: {rate: 0.037, notice_h: [1, 12]}
+    coverage: {p_volunteer: 0.25, recent_penalty: 0.5, wait_h: 4, reply_median_h: 0.5}
+    media: {absence: direct, coverage: email, confirm: direct}
+  - id: unit_huddle  # [evidence: huddle]
+    type: meeting_series
+    name: "{scope} safety huddle"
+    scope: department
+    on_shift: true
+    cadence: {freq: daily, hour: 7.25}
+    duration: 15
+    invite: series
+    media: {regrets: none}  # a shift stand-up is for whoever is on: absence is not announced [evidence: huddle]
+    parts:
+      chair: {select: {positions: [nurse_lead, leader], n: 1}}
+      member: {select: {positions: [nurse, nurse_lead, physician, trainee, support]}, obligation: expected}
+    decide_lead_h: [0.5, 12]
+    cancel_lead_h: 1
+    quorum: 0.0
+    cancel_empty: 0.0
+    action_items: {per_meeting: [0, 1], due_days: 1}
+  - id: department_meeting  # [evidence: department_meeting_hospital, bylaws_attendance]
+    type: meeting_series
+    name: "{scope} department meeting"
+    scope: department
+    cadence: {freq: monthly, weekday: Tue, week_of_month: 2, hour: 7.5}
+    duration: 60
+    invite: series
+    parts:
+      chair: {select: {positions: [leader], n: 1}}
+      member: {select: {positions: [physician, trainee, nurse_lead]}, obligation: expected}
+      staff: {select: {positions: [admin, nurse, safety, research]}, obligation: optional}
+    agenda: {p: 0.8, lead_days: 3}
+    minutes: {p: 0.6, lag_days: 3}
+    quorum: 0.0
+    cancel_empty: 0.1
+    action_items: {per_meeting: [0, 3], due_days: 14}
+  - id: quality_committee  # [evidence: committee_hospital]
+    type: meeting_series
+    name: "Quality and patient safety committee"
+    scope: organization
+    min_members: 6
+    cadence: {freq: monthly, weekday: Thu, week_of_month: 3, hour: 12.0}
+    duration: 60
+    invite: series
+    parts:
+      chair: {select: {positions: [leader], tracked: true, n: 1}}
+      member: {select: {positions: [leader, nurse_lead, safety]}, obligation: expected, delegation: true}
+    agenda: {p: 0.9, lead_days: 5}
+    minutes: {p: 0.9, lag_days: 5}
+    quorum: 0.5
+    cancel_empty: 0.05
+    action_items: {per_meeting: [1, 3], due_days: 30}
+  - id: grand_rounds  # [evidence: grand_rounds]
+    type: meeting_series
+    name: "Medical grand rounds"
+    scope: organization
+    cadence: {freq: weekly, weekday: Wed, hour: 8.0}
+    duration: 60
+    invite: per_occurrence
+    invite_lead_days: 5
+    presenter: 0.3
+    parts:
+      chair: {select: {positions: [leader], n: 1}}
+      trainee: {select: {positions: [trainee]}, obligation: expected}
+      member: {select: {positions: [physician]}, obligation: optional}
+    quorum: 0.0
+    cancel_empty: 0.0
+
+# ---- staffing (simulator/institutions/staffing.py) [evidence: staffing_hospital]
+# Department type from the department title (first match); composition of the people a department's
+# relational cast does not already name. Clinical shares: BLS OEWS May 2023, NAICS 622100 (general medical and
+# surgical hospitals), percent of industry employment, renormalized over the occupations of a clinical
+# department: registered nurses 30.6 + licensed practical nurses 1.5 -> nurse; physicians 3.3 + surgeons 0.2 +
+# nurse practitioners 1.1 -> physician; nursing assistants 7.2 -> support; medical secretaries 3.0 + office
+# supervisors 0.7 -> admin; health services managers 2.6 -> leader. Nurse leads are one in ten nurses and
+# residents one per attending in an academic medical center [E3].
+department_types:
+  - {type: administrative, title: "schedul|executive|administration|finance|human resources|billing"}
+  - {type: clinical, title: "."}
+staffing:
+  clinical: {nurse: 32.1, nurse_lead: 3.2, physician: 4.6, trainee: 4.6, support: 7.2, admin: 3.7, leader: 2.6}
+  administrative: {admin: 70, leader: 10, safety: 10, research: 10}
+titles:
+  nurse: [registered nurse, staff nurse, licensed practical nurse]
+  nurse_lead: [charge nurse, nurse manager]
+  physician: [attending physician, hospitalist, nurse practitioner]
+  trainee: [resident physician]
+  support: [nursing assistant, patient care technician]
+  admin: [unit secretary, administrative assistant, medical secretary]
+  leader: [medical director, clinical operations manager]
+  safety: [quality and safety specialist]
+  research: [research coordinator]
+reports_to:  # position -> positions of the supervisor inside the department (else the department head)
+  nurse: [nurse_lead]
+  support: [nurse_lead]
+  trainee: [physician]

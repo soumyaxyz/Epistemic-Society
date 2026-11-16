@@ -91,6 +91,16 @@ class Traits:
     call_preference: float = 0.15
     media_habit: float = 0.6  # news exposure
     forward_propensity: float = 0.3
+    # thread mechanics (calibration: <profile>_threads.json; 0 keeps the legacy engine): P(a closing reply I
+    # receive draws my follow-up question), P(I forward facts I understood to contacts who lack them)
+    continue_p: float = 0.0
+    fatigue: float = 0.85  # continuation falls by this factor per message already in the reply chain
+    recipient_beta: float = 2.0  # recipient_sampling: P(choose a tie) proportional to relevance ** beta
+    session_alpha: float = 0.5  # sessions: expected extra check-ins triggered by one acting check-in (branching ratio)
+    session_beta_min: float = 45.0  # sessions: decay time of that excitation, minutes
+    forward_rate: float = 0.0
+    reply_odds: float = 1.0  # multiplies the odds of my answering new mail (thread calibration)
+    reply_mult: float = 1.0  # multiplies the odds of my answering any mail (organization archetype draw)
     reply_all: float = 0.2
     cc_rate: float = 0.25  # new threads that cc a manager or colleague
     # Which known facts go into a message. "freshest": newest first, and unprompted FYIs draw only on the
@@ -143,6 +153,7 @@ class AgentProfile:
     weekly_rates: list[list[float]] | None = None  # calibrated 7x24 check-in rates (local time); None = from schedule
     archetype: str | None = None  # behavioral archetype (calibration profile); decision feature ra=<archetype>
     activity: dict | None = None  # sampled personal activity (calibration.sample_activity); None = schedule modes
+    society: dict | None = None  # role, style and tendencies (simulator/society); the same at any fidelity
 
     def __post_init__(self) -> None:
         if not self.name:

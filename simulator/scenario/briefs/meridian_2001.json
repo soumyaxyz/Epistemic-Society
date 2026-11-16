@@ -26,6 +26,7 @@
   "personal_domain": "homemail.example.net"
  },
  "org": {
+  "archetype": "energy_trading",
   "id": "meridian",
   "name": "Meridian Gulf Energy Trading",
   "short": "Meridian"

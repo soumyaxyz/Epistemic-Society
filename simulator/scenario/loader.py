@@ -171,7 +171,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                          tracked=bool(a.get("tracked")), intent_mix=a.get("intent_mix") or dict(DEFAULT_INTENT_MIX),
                          nouns={**nouns, **(a.get("nouns") or {})}, group=gid,
                          weekly_rates=a.get("weekly_rates"), archetype=a.get("archetype"),
-                         activity=a.get("activity"))
+                         activity=a.get("activity"), society=a.get("society"))
         if not a.get("concerns"):
             used.append("concerns")
         if not a.get("intent_mix"):
@@ -190,6 +190,8 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     _auto_relationships(profiles, st.get("auto_relationships"))
     gen_decision = decision or gen.get("decision", "rule")
     hawkes = bool(gen.get("hawkes", False) if hawkes is None else hawkes)
+    # engine behavior switches (generation.behavior; simulator/engine/life.py BEHAVIOR_V5); empty = sim-v1.2
+    sim.behavior = frozenset(gen.get("behavior") or ())
     sim.promote_decision = make_decision_model(gen_decision, sim.agents)
     if lofi_reader == "auto":
         lofi_reader = None if _is_llm(reader) else reader
@@ -205,7 +207,11 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
             reactive = dict(a.get("reactive") or {})
             reactive["schedule"] = [dict(r, weekdays=parse_days(r.get("weekdays", r.get("weekday", "Mon"))))
                                     for r in reactive.get("schedule", []) or []]
-            params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal, lofi_params)
+            if "lofi_archetype" in ((spec.get("generation") or {}).get("behavior") or ()):
+                # the person's own settings (organization archetype draws) win over the shared profile
+                params = LofiParams.from_layers(lofi_defaults, lofi_cal, reactive, lofi_params)
+            else:
+                params = LofiParams.from_layers(lofi_defaults, reactive, lofi_cal, lofi_params)
             sim.add_lofi_agent(p, params, decision=LofiDecision(params.reply), writer=lofi_writer,
                                reader=lofi_reader, domain=dom)
             continue
@@ -219,6 +225,22 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
                                  "lead_days": r.get("lead_days", 1)})
     # colleagues find each other in the company directory: Simulation._channel_policy checks sim.org_of
     sim.open_addressing = False
+    if sim.behavior & {"offchannel", "graymail", "inbox_triage"}:  # simulator/society: era of the world
+        from simulator.society import conduct as SC
+        sim.era_year = int(start_d.year)
+        sim.era_shift = SC.era_shift(sim.era_year, st.get("era_offchannel"))
+    if "processes" in sim.behavior:  # v11: institutional processes (simulator/institutions)
+        from simulator.institutions import engine as PE
+        res.processes = PE.install(sim, spec, sim.warmup_end - warm * 1440.0, end)
+    if "graymail" in sim.behavior:
+        from simulator.society import graymail as GM
+        srcs = GM.plan(spec, seed, int(start_d.year))
+        srcs = {k: dict(v, subscribers={a: r for a, r in v["subscribers"].items() if a in sim.runtimes})
+                for k, v in srcs.items()}
+        res.graymail = GM.install(sim, spec, {k: v for k, v in srcs.items() if v["subscribers"]},
+                                  sim.warmup_end - warm * 1440.0, end, tz,
+                                  lambda s: (orgs.get(s.get("org") or "") or {}).get("domain")
+                                  or s["id"].replace("_", "-")[:40] + ".example.com")
 
     # ---- personal facts, initial knowledge, commitments
     for a, g in entries:

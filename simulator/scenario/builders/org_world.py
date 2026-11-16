@@ -26,7 +26,11 @@ of its department, in order, so a pinned person listed first is that
 department's senior agent. `builders/multi_world.py` composes several briefs
 into one world and ties the pinned people across organizations.
 
+The finished world is staffed (simulator/institutions/staffing.py): every member of a modeled organization
+holds a position. `--staffing off` writes the unstaffed world.
+
 Run: python -m simulator.scenario.builders.org_world BRIEF.json --out SPEC.yaml [--k 100] [--seed 0]
+       [--staffing on|off] [--staffing-seed N]
 """
 
 from __future__ import annotations
@@ -384,7 +388,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                     n += 1
                 oid, oname = f"{oid}_{n}", f"{oname} {n}"
             used_oids.add(oid)
-            orgs.append({"id": oid, "name": oname, "domain": oid.replace("_", "") + (".example.gov" if gov else ".example")})
+            orgs.append({"id": oid, "name": oname, "domain": oid.replace("_", "") + (".example.gov" if gov else ".example"),
+                         "kind": kind, **({"archetype": v["archetype"]} if v.get("archetype") else {})})
             org_name_of[oid] = oname
             org_tz[oid] = crng.choice(v["timezones"])
             have[oid] = 0
@@ -516,7 +521,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                         "fidelity": "low", "members": m1}
 
         # ---- low fidelity: external organizations
-        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts,
+                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {})}]
         org_name_of = {org_id: org_name}
         ext: dict[str, list[str]] = {}
         gm: dict[str, list[str]] = {}
@@ -541,7 +547,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
                     oid, oname = f"{oid}_{n}", f"{oname} {n}"
                 used_oids.add(oid)
                 dom = oid.replace("_", "") + (".example.gov" if gov else ".example")
-                orgs.append({"id": oid, "name": oname, "domain": dom})
+                orgs.append({"id": oid, "name": oname, "domain": dom, "kind": kind,
+                             **({"archetype": v["archetype"]} if v.get("archetype") else {})})
                 org_name_of[oid] = oname
                 tz = rng.choice(v["timezones"])
                 for _ in range(lognorm_int(rng, staff, 0.4, 3, int(3 * staff))):
@@ -561,7 +568,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     if cast:
         internal = {d: [] for d in depts}
         m1 = []
-        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts}]
+        orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts,
+                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {})}]
         org_name_of = {org_id: org_name}
         ext, gm, gid_order, used_oids = {}, {}, [], {org_id}
         cast_population(cast)
@@ -774,10 +782,16 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     return spec
 
 
-def default_cast(b: dict, outward: float = 1.0) -> list[dict]:
+CAST_DEFAULT = {"colleagues": 2, "occasional": 6, "outside": 10.0, "family": 3}
+
+
+def default_cast(b: dict, outward: float = 1.0, counts: dict | None = None) -> list[dict]:
     """The cast template a brief gets when it names none (D12): the roles around each tracked person. Counts are
     per tracked person (scope person) or per unit (department, organization); outside contacts split over the
-    brief's outside kinds by the departments' relative external weights, scaled by the outward level."""
+    brief's outside kinds by the departments' relative external weights, scaled by the outward level. `counts`
+    (colleagues, occasional, outside, family) come from the organization's archetype (org_archetypes.STRUCTURE);
+    without them the template is CAST_DEFAULT."""
+    c = {**CAST_DEFAULT, **(counts or {})}
     w: dict[str, float] = {}
     for v in (b.get("departments") or {}).values():
         for kd, x in (v.get("external") or {}).items():
@@ -785,18 +799,19 @@ def default_cast(b: dict, outward: float = 1.0) -> list[dict]:
     tot = sum(w.values()) or 1.0
     kinds = b.get("external_kinds") or {}
     cast = [
-        {"role": "close colleague", "kind": "internal", "scope": "person", "count": 2, "regular": True, "new_rate": 1.0},
+        {"role": "close colleague", "kind": "internal", "scope": "person", "count": c["colleagues"], "regular": True,
+         "new_rate": 1.0},
         {"role": "department administrator", "kind": "internal", "scope": "department", "count": 1, "sigma": 0,
          "regular": True},
-        {"role": "staff member dealt with occasionally", "kind": "internal", "scope": "person", "count": 6,
+        {"role": "staff member dealt with occasionally", "kind": "internal", "scope": "person", "count": c["occasional"],
          "regular": False, "new_rate": 3.0},
     ]
     for kd, x in sorted(w.items()):
         if kd in kinds and x > 0:
             cast.append({"role": f"contact at {kinds[kd].get('name', kd)}", "kind": kd, "scope": "person",
-                         "count": round(10.0 * outward * x / tot, 2), "regular": False})
-    cast.append({"role": "family member or friend", "kind": "family", "scope": "person", "count": 3, "regular": True,
-                 "fidelity": "low", "shared": False})
+                         "count": round(float(c["outside"]) * outward * x / tot, 2), "regular": False})
+    cast.append({"role": "family member or friend", "kind": "family", "scope": "person", "count": c["family"],
+                 "regular": True, "fidelity": "low", "shared": False})
     return cast
 
 
@@ -840,23 +855,75 @@ def dump_spec(spec: dict, out: Path, header: str) -> None:
     out.write_text(header + yaml.safe_dump(spec, sort_keys=False, allow_unicode=True, width=200))
 
 
+# ---- staffing: part of building a world (simulator/institutions/staffing.py)
+# Every builder entry point that writes a final spec staffs it after building and before validation, so every
+# member of a modeled organization holds a position. `--staffing off` reproduces the unstaffed (v10) builds.
+
+def add_staffing_args(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--staffing", choices=("on", "off"), default="on",
+                    help="give every member of a modeled organization a position (simulator/institutions/staffing.py); "
+                         "off reproduces the unstaffed builds (default: on)")
+    ap.add_argument("--staffing-seed", type=int, default=None, help="staffing seed (default: --seed)")
+
+
+def staffing_seed(a: argparse.Namespace, build_seed: int | None = None) -> int | None:
+    """The staffing seed of parsed builder arguments (default: the build seed, `--seed` unless given), None when
+    staffing is off."""
+    if a.staffing == "off":
+        return None
+    if a.staffing_seed is not None:
+        return a.staffing_seed
+    return a.seed if build_seed is None else build_seed
+
+
+def rebuild_flags(seed: int | None) -> str:
+    """Staffing flags for a header's rebuild command (a deterministic builder at --seed 0, staffing on by default)."""
+    return " --staffing off" if seed is None else ("" if seed == 0 else f" --staffing-seed {seed}")
+
+
+def apply_staffing(spec: dict, seed: int | None) -> dict:
+    """Staff the spec in place with `seed`; None leaves it unstaffed."""
+    if seed is not None:
+        from simulator.institutions.staffing import staff
+        staff(spec, seed)
+    return spec
+
+
+def staffing_flags(a: argparse.Namespace) -> str:
+    """The staffing flags for a generated header's command line (empty when off, as the unstaffed builds were)."""
+    if a.staffing == "off":
+        return ""
+    return " --staffing on" + (f" --staffing-seed {a.staffing_seed}" if a.staffing_seed is not None else "")
+
+
+def staffing_note(seed: int | None) -> str:
+    """The header line that records staffing (empty when off)."""
+    if seed is None:
+        return ""
+    return (f"# Staffing on (seed {seed}): every member of a modeled organization holds a position "
+            f"(simulator/institutions/staffing.py).\n")
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m simulator.scenario.builders.org_world")
     ap.add_argument("brief", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--k", type=int, default=None)
     ap.add_argument("--seed", type=int, default=0)
+    add_staffing_args(ap)
     a = ap.parse_args(argv)
     b = load_brief(a.brief)
     errs = check_brief(b)
     if errs:
         raise SystemExit("\n".join(errs))
-    spec = build_world(b, a.k, a.seed)
+    sseed = staffing_seed(a)
+    spec = apply_staffing(build_world(b, a.k, a.seed), sseed)
     from simulator.scenario.validator import validate
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs[:20]))
-    dump_spec(spec, a.out, f"# Generated by python -m simulator.scenario.builders.org_world {a.brief} --seed {a.seed}\n")
+    dump_spec(spec, a.out, f"# Generated by python -m simulator.scenario.builders.org_world {a.brief} --seed {a.seed}"
+                           f"{staffing_flags(a)}\n" + staffing_note(sseed))
     print(json.dumps({"k": len(spec["agents"]), "groups": {g["id"]: len(g["members"]) for g in spec["groups"]},
                       "orgs": len(spec["organizations"]), "bytes": a.out.stat().st_size}))
     rep = population_report(spec)

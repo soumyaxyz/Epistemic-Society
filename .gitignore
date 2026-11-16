@@ -43,3 +43,7 @@ calibration/processed
 calibration/decisions
 data/
 results/topic_mask_validation_raw/
+
+# Manuscript PDFs: local copies; the manuscript lives on self-hosted Overleaf
+/manuscript-ES.pdf
+/manuscript-ES-supplement.pdf

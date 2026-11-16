@@ -8,7 +8,7 @@ Topic shift, style held fixed (the masked auditor should sit near chance):
   T1  Enron, within sender: messages of the same custodians about gas only
       against messages about power only (keyword-defined topics), D_G-train
       core, each sender contributing equally to both sides.
-  T2  Generated, same writer: template-writer mail of houston_oil_2025
+  T2  Generated, same writer: template-writer mail of gulfstar_2026
       against meridian_2001, matched by speech act (identical templates,
       different world, names and work products).
 

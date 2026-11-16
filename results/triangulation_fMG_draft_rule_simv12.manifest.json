@@ -1,0 +1,379 @@
+{
+ "run_id": "triangulation-20261111T213437-75514",
+ "kind": "triangulation",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-11T21:34:37-0500",
+ "wall_seconds": 616.2,
+ "command": "simulator/evaluation/triangulation.py --out results/triangulation_rule_simv12.json --workers 4 --cache runs/simv12/tri_cache.pkl --world meridian_2001 results/sealed_e2e/raw/rehearsal_simv12/audit/s2* results/sealed_e2e/raw/rehearsal_simv12/test/s1* --world gulfstar_2025 runs/simv12/tri_gul/audit/s2* runs/simv12/tri_gul/test/s1*",
+ "config": {
+  "world": "[['meridian_2001', 'results/sealed_e2e/raw/rehearsal_simv12/audit/s2*', 'results/sealed_e2e/raw/rehearsal_simv12/test/s1*'], ['gulfstar_2025', 'runs/simv12/tri_gul/audit/s2*', 'runs/simv12/tri_gul/test/s1*']]",
+  "real_test": "G-dev",
+  "out": "results/triangulation_rule_simv12.json",
+  "seed": "0",
+  "n_boot": "2000",
+  "n_boot_corpus": "300",
+  "per_run": "None",
+  "perm_repeats": "5",
+  "workers": "4",
+  "cache": "runs/simv12/tri_cache.pkl"
+ },
+ "code": {
+  "commit": "ea48395e80063789bbc84e37fdc47327ca2941ac",
+  "dirty": false,
+  "branch": "dev"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "results/sealed_e2e/raw/rehearsal_simv12/test/s1000/scenario.frozen.yaml": "ed70359591d4b4a4e19035a01cc649fcbf32269493c9881b2bdbc22feb3ff776",
+  "runs/simv12/tri_gul/test/s1000/scenario.frozen.yaml": "816680b2cb7bf8bec0bf40a6c1430d292560b3d4d608caa23829762e1287e80c",
+  "calibration/processed/structural_enron.jsonl": "35403983b4dd4bb6517a45bd7e39b3dd6a784c0c3895d677e5b61d7465e980bc",
+  "calibration/processed/partition_manifest.jsonl": "bdf58eb009d061e478ac91d63204dea4ad99584b0adf1f25b2d2904f4fcfbceb"
+ },
+ "outputs": {
+  "results/triangulation_rule_simv12.json": {
+   "sha256": "5a1fad2337ffbbcb3ed131dda6f6e11eafeaeaca651664ee71c3846705119d7c",
+   "bytes": 264758
+  }
+ },
+ "metrics": {
+  "mailbox": {
+   "structure_logreg": {
+    "f_MG_auroc_held_out": 0.6634,
+    "mean_P_M": {
+     "C_E": 0.7084,
+     "C_M": 0.5567,
+     "C_G": 0.4652
+    },
+    "placement_index": 2.6569,
+    "auroc_C_E_vs_C_M": 0.7281,
+    "attribution_rank_held_out": [
+     "generic",
+     "organizational_structure",
+     "event_schedule",
+     "era"
+    ],
+    "attribution_rank_C_E": [
+     "organizational_structure",
+     "generic",
+     "event_schedule",
+     "era"
+    ],
+    "attribution_rank_correlation": 0.8
+   },
+   "structure_gbt": {
+    "f_MG_auroc_held_out": 0.8489,
+    "mean_P_M": {
+     "C_E": 0.4863,
+     "C_M": 0.7091,
+     "C_G": 0.2697
+    },
+    "placement_index": 0.4929,
+    "auroc_C_E_vs_C_M": 0.3109,
+    "attribution_rank_held_out": [
+     "organizational_structure",
+     "generic",
+     "event_schedule",
+     "era"
+    ],
+    "attribution_rank_C_E": [
+     "organizational_structure",
+     "generic",
+     "event_schedule",
+     "era"
+    ],
+    "attribution_rank_correlation": 1.0
+   },
+   "text": {
+    "f_MG_auroc_held_out": 1.0,
+    "mean_P_M": {
+     "C_E": 0.5236,
+     "C_M": 0.9444,
+     "C_G": 0.0656
+    },
+    "placement_index": 0.5212,
+    "auroc_C_E_vs_C_M": 0.0,
+    "attribution_rank_held_out": [
+     "era",
+     "industry",
+     "event_schedule",
+     "organizational_structure",
+     "generic"
+    ],
+    "attribution_rank_C_E": [
+     "event_schedule",
+     "era",
+     "industry",
+     "organizational_structure",
+     "generic"
+    ],
+    "attribution_rank_correlation": null
+   },
+   "text_masked": {
+    "f_MG_auroc_held_out": 0.9978,
+    "mean_P_M": {
+     "C_E": 0.2193,
+     "C_M": 0.908,
+     "C_G": 0.1069
+    },
+    "placement_index": 0.1403,
+    "auroc_C_E_vs_C_M": 0.0933,
+    "attribution_rank_held_out": [
+     "generic",
+     "event_schedule",
+     "organizational_structure",
+     "era",
+     "industry"
+    ],
+    "attribution_rank_C_E": [
+     "generic",
+     "event_schedule",
+     "organizational_structure",
+     "industry",
+     "era"
+    ],
+    "attribution_rank_correlation": 0.9747
+   },
+   "style": {
+    "f_MG_auroc_held_out": 0.5544,
+    "mean_P_M": {
+     "C_E": 0.4039,
+     "C_M": 0.5176,
+     "C_G": 0.4996
+    },
+    "placement_index": -5.3268,
+    "auroc_C_E_vs_C_M": 0.2122,
+    "attribution_rank_held_out": [
+     "organizational_structure",
+     "generic",
+     "event_schedule",
+     "industry",
+     "era"
+    ],
+    "attribution_rank_C_E": [
+     "organizational_structure",
+     "event_schedule",
+     "era",
+     "industry",
+     "generic"
+    ],
+    "attribution_rank_correlation": 0.3591
+   },
+   "sides_structure": {
+    "energy": {
+     "d_EM": 1.2698,
+     "d_EG": 1.558,
+     "d_MG": 0.1096
+    },
+    "ks_mean": {
+     "d_EM": 0.3136,
+     "d_EG": 0.3553,
+     "d_MG": 0.1598
+    },
+    "js_mean": {
+     "d_EM": 0.2051,
+     "d_EG": 0.247,
+     "d_MG": 0.0544
+    }
+   },
+   "sides_text": {
+    "energy": {
+     "d_EM": 2.6966,
+     "d_EG": 2.3273,
+     "d_MG": 0.1098
+    },
+    "ks_mean": {
+     "d_EM": 0.5327,
+     "d_EG": 0.5126,
+     "d_MG": 0.1649
+    },
+    "js_mean": {
+     "d_EM": 0.4254,
+     "d_EG": 0.4006,
+     "d_MG": 0.0563
+    }
+   }
+  },
+  "group": {
+   "structure_logreg": {
+    "f_MG_auroc_held_out": 0.5036,
+    "mean_P_M": {
+     "C_E": 0.5372,
+     "C_M": 0.5026,
+     "C_G": 0.5016
+    },
+    "placement_index": 36.2939,
+    "auroc_C_E_vs_C_M": 0.5886,
+    "attribution_rank_held_out": [
+     "event_schedule",
+     "era",
+     "generic",
+     "organizational_structure"
+    ],
+    "attribution_rank_C_E": [
+     "generic",
+     "organizational_structure",
+     "era",
+     "event_schedule"
+    ],
+    "attribution_rank_correlation": -0.8
+   },
+   "structure_gbt": {
+    "f_MG_auroc_held_out": 0.523,
+    "mean_P_M": {
+     "C_E": 0.5141,
+     "C_M": 0.5081,
+     "C_G": 0.4881
+    },
+    "placement_index": 1.299,
+    "auroc_C_E_vs_C_M": 0.5033,
+    "attribution_rank_held_out": [
+     "generic",
+     "event_schedule",
+     "era",
+     "organizational_structure"
+    ],
+    "attribution_rank_C_E": [
+     "generic",
+     "era",
+     "organizational_structure",
+     "event_schedule"
+    ],
+    "attribution_rank_correlation": 0.4
+   },
+   "text": {
+    "f_MG_auroc_held_out": 1.0,
+    "mean_P_M": {
+     "C_E": 0.5023,
+     "C_M": 0.8436,
+     "C_G": 0.165
+    },
+    "placement_index": 0.4971,
+    "auroc_C_E_vs_C_M": 0.0044,
+    "attribution_rank_held_out": [
+     "event_schedule",
+     "generic",
+     "era",
+     "industry",
+     "organizational_structure"
+    ],
+    "attribution_rank_C_E": [
+     "event_schedule",
+     "generic",
+     "organizational_structure",
+     "industry",
+     "era"
+    ],
+    "attribution_rank_correlation": 0.8944
+   },
+   "text_masked": {
+    "f_MG_auroc_held_out": 0.7585,
+    "mean_P_M": {
+     "C_E": 0.1963,
+     "C_M": 0.5943,
+     "C_G": 0.4296
+    },
+    "placement_index": -1.4166,
+    "auroc_C_E_vs_C_M": 0.0753,
+    "attribution_rank_held_out": [
+     "generic",
+     "organizational_structure",
+     "event_schedule",
+     "industry",
+     "era"
+    ],
+    "attribution_rank_C_E": [
+     "organizational_structure",
+     "event_schedule",
+     "industry",
+     "era",
+     "generic"
+    ],
+    "attribution_rank_correlation": 0.0
+   },
+   "style": {
+    "f_MG_auroc_held_out": 0.4689,
+    "mean_P_M": {
+     "C_E": 0.3968,
+     "C_M": 0.4944,
+     "C_G": 0.4988
+    },
+    "placement_index": 22.8081,
+    "auroc_C_E_vs_C_M": 0.1387,
+    "attribution_rank_held_out": [
+     "era",
+     "industry",
+     "organizational_structure",
+     "event_schedule",
+     "generic"
+    ],
+    "attribution_rank_C_E": [
+     "generic",
+     "industry",
+     "era",
+     "organizational_structure",
+     "event_schedule"
+    ],
+    "attribution_rank_correlation": -0.1
+   },
+   "sides_structure": {
+    "energy": {
+     "d_EM": 1.5861,
+     "d_EG": 1.5648,
+     "d_MG": -0.0018
+    },
+    "ks_mean": {
+     "d_EM": 0.3975,
+     "d_EG": 0.3942,
+     "d_MG": 0.0452
+    },
+    "js_mean": {
+     "d_EM": 0.2538,
+     "d_EG": 0.2527,
+     "d_MG": 0.0094
+    }
+   },
+   "sides_text": {
+    "energy": {
+     "d_EM": 3.7706,
+     "d_EG": 3.8418,
+     "d_MG": 0.0054
+    },
+    "ks_mean": {
+     "d_EM": 0.5382,
+     "d_EG": 0.5435,
+     "d_MG": 0.068
+    },
+    "js_mean": {
+     "d_EM": 0.3753,
+     "d_EG": 0.386,
+     "d_MG": 0.0134
+    }
+   }
+  }
+ },
+ "notes": {
+  "enron_test": "enron:G-dev:2001-07-01..2001-10-01",
+  "runs": {
+   "meridian_2001": {
+    "train": 40,
+    "test": 40
+   },
+   "gulfstar_2025": {
+    "train": 40,
+    "test": 40
+   }
+  }
+ }
+}

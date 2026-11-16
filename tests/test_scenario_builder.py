@@ -125,7 +125,12 @@ def test_builder_composes_a_valid_world(tmp_path):
     depts = [d for m in cb["members"] for d in m["departments"]]
     assert len(depts) == len(set(depts)) and all(d.startswith(m["org"]["id"] + "_") for m in cb["members"] for d in m["departments"])
     tw = next(m for m in cb["members"] if m["org"]["id"] == "tidewater")
-    assert tw["scale"]["internal_per_dept"] == 12 and tw["scale"]["own_dept_share"] == 0.5
+    # the university's structure comes from its archetype, shifted by the interview's insularity level
+    from simulator.scenario.org_archetypes import structure_of
+    lvl = next(o for o in s["organizations"] if o["id"] == "tidewater").get("insularity") or "medium"
+    own = round(min(max(structure_of("university")["own_dept_share"] + SB.INSULARITY_SHIFT[lvl][0], 0.3), 0.95), 3)
+    assert tw["org"]["archetype"] == "university"
+    assert tw["scale"]["internal_per_dept"] == 12 and tw["scale"]["own_dept_share"] == own
     assert {t["id"] for t in cb["ties"]} == {"a_b", "a_c", "c_d"}  # D-C folded into C-D
     cd = next(t for t in cb["ties"] if t["id"] == "c_d")
     assert cd["weight"] == SB.LEVELS["strength"]["weak"]
@@ -136,6 +141,31 @@ def test_builder_composes_a_valid_world(tmp_path):
     sb.compose("again", s)  # unchanged organizations reuse their drafts
     assert len(calls) == n_calls
     assert sum(1 for _ in open(tmp_path / "log.jsonl")) == n_calls
+
+
+def test_archetypes_decide_network_structure():
+    """The builder draws each organization's network from its archetype, not one shared template."""
+    from simulator.scenario.builders.org_world import CAST_DEFAULT
+    from simulator.scenario.org_archetypes import archetype_for_text, structure_of
+    base = {"departments": {"d": {"title": "D", "external": {"x": 1.0}}}, "external_kinds": {"x": {"name": "partners"}}}
+
+    def built(name):
+        return SB.apply_structure(copy.deepcopy(base), {"id": "o", "name": name})
+
+    h, u, d = built("Bayou City Medical Center"), built("Cypress Ridge University"), built("Acme Widgets")
+    assert (h["org"]["archetype"], u["org"]["archetype"], d["org"]["archetype"]) == ("hospital", "university", "default")
+    count = lambda b, role: next(e["count"] for e in b["cast"] if e["role"].startswith(role))
+    assert count(h, "contact at") < count(d, "contact at") < count(u, "contact at")
+    assert h["scale"]["internal_per_dept"] > d["scale"]["internal_per_dept"] > u["scale"]["internal_per_dept"]
+    assert h["scale"]["own_dept_share"] > u["scale"]["own_dept_share"]
+    # an organization of unknown kind builds with the original template and levels
+    assert count(d, "close colleague") == CAST_DEFAULT["colleagues"] and count(d, "contact at") == CAST_DEFAULT["outside"]
+    assert (d["scale"]["own_dept_share"], d["scale"]["p_in"], d["scale"]["p_out"]) == (0.7, 0.25, 0.05)
+    assert structure_of("default")["dept_size"] == SB.DEFAULT_UNTRACKED
+    # outside kinds named in free text get archetypes; military before medical, academic before medical
+    assert archetype_for_text("Army Reserve medical units") == "government"
+    assert archetype_for_text("academic medical partners") == "university"
+    assert archetype_for_text("referring physicians") == "hospital"
 
 
 def test_department_ids_stay_unique_when_organization_ids_share_a_prefix():

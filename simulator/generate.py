@@ -48,10 +48,13 @@ def make_slots(a) -> dict:
         from simulator.slots.reader import NoisyReader
         kw["reader"] = NoisyReader(p_misread=a.p_misread, seed=a.seed)
     if a.reader == "llm":
-        if not a.llm_url:
-            raise SystemExit("--reader llm needs --llm-url")
+        url, model, source = resolve_reader(a)
+        if not url:
+            raise SystemExit("--reader llm needs --reader-url, --conveyance-url or --llm-url")
         from simulator.slots.reader import LLMReader
-        kw["reader"] = LLMReader(a.llm_url, a.llm_model, chat=chat, no_think=a.llm_no_think, seed=a.seed)
+        kw["reader"] = LLMReader(url, model, chat=chat, no_think=a.llm_no_think if source == "llm" else True,
+                                 seed=a.seed)
+        kw["reader"].source = source
     lofi_params = {k: v for k, v in (("reply_rate", getattr(a, "lofi_reply_rate", None)),
                                      ("reply_rate_spread", getattr(a, "lofi_reply_spread", None))) if v is not None}
     if lofi_params:
@@ -59,6 +62,20 @@ def make_slots(a) -> dict:
     if getattr(a, "lofi_writer", "template") == "same" and "writer" in kw:
         kw["lofi_writer"] = kw["writer"]  # low-fidelity agents use the run's writer too (default: template)
     return kw
+
+
+def resolve_reader(a) -> tuple[str | None, str | None, str]:
+    """The LLM reader's endpoint and model (sim-v1.2): the recipients' reader must not read with the
+    writer's model or adapter. --reader-url/--reader-model win; else the conveyance reader's (base,
+    instruction) model; else the writer's --llm-model, with a warning. Returns (url, model, source)."""
+    if getattr(a, "reader_model", None):
+        return getattr(a, "reader_url", None) or getattr(a, "conveyance_url", None) or a.llm_url, a.reader_model, "reader"
+    if getattr(a, "conveyance_model", None):
+        return getattr(a, "reader_url", None) or getattr(a, "conveyance_url", None) or a.llm_url, \
+            a.conveyance_model, "conveyance"
+    print(f"[reader] warning: no --reader-model or --conveyance-model; the LLM reader uses the writer's model "
+          f"{a.llm_model!r}", flush=True)
+    return getattr(a, "reader_url", None) or a.llm_url, a.llm_model, "llm"
 
 
 def _family(model: str | None) -> str:
@@ -139,6 +156,12 @@ def main(argv: list[str] | None = None) -> dict:
                     help="OpenAI-compatible endpoint of the render-time conveyance reader (D4): every LLM-written "
                          "email must state its intended claims or the writer rewrites; without it, unchecked")
     ap.add_argument("--conveyance-model", default=None, help="conveyance-reader model (an instruction model)")
+    ap.add_argument("--reader-url", default=None,
+                    help="OpenAI-compatible endpoint of the recipients' LLM reader (default: --conveyance-url, "
+                         "else --llm-url)")
+    ap.add_argument("--reader-model", default=None,
+                    help="recipients' LLM reader model, never the writer's adapter (default: --conveyance-model, "
+                         "else --llm-model with a warning)")
     ap.add_argument("--hawkes", action="store_true")
     ap.add_argument("--include-warmup", action="store_true")
     ap.add_argument("--keep-tags", action="store_true", help="no effect: email text carries no tags (D1)")
@@ -146,12 +169,37 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--calibration", default=None,
                     help="calibration profile (name under calibration/profiles or a path) applied as an overlay")
     ap.add_argument("--archetypes", default="off", choices=["off", "sampled", "by_role"])
+    ap.add_argument("--org-archetypes", default="on", choices=["on", "off"],
+                    help="organizations sample their settings from their archetype (with --calibration)")
+    ap.add_argument("--org-seed", type=int, default=None, help="world seed for the organization draws")
+    ap.add_argument("--behavior", default="", help="engine behavior switches: 'v5' (all of life.BEHAVIOR_V5), "
+                    "a comma list of them, or 'v5,-name' to drop one; empty = sim-v1.2 behavior")
     ap.add_argument("--lofi-reply-rate", type=float, default=None,
                     help="center (median over agents) of the low-fidelity baseline reply rate; default: the fitted rate")
     ap.add_argument("--lofi-reply-spread", type=float, default=None,
                     help="sd of the per-agent logit offset around --lofi-reply-rate (0: one shared rate)")
     ap.add_argument("--lofi-writer", default="template", choices=["template", "same"],
                     help="writer of low-fidelity agents: the cheap template path, or the run's writer")
+    ap.add_argument("--threads", default="on", choices=["on", "off"],
+                    help="thread mechanics from <profile>_threads.json (off: the legacy engine, no continuation "
+                         "or general forwarding)")
+    ap.add_argument("--continue-p", type=float, default=None, help="override the profile's thread continuation")
+    ap.add_argument("--forward-rate", type=float, default=None, help="override the profile's forward rate")
+    ap.add_argument("--reply-odds", type=float, default=None, help="override the profile's reply-odds multiplier")
+    ap.add_argument("--fatigue", type=float, default=None, help="override the profile's thread fatigue")
+    ap.add_argument("--forward-propensity", type=float, default=None,
+                    help="override the profile's forward_propensity (P(forward a severe news item to contacts))")
+    ap.add_argument("--busy-sigma", type=float, default=None,
+                    help="override the profile's schedule_population busy_sigma (day-to-day busyness, LogNormal sd)")
+    ap.add_argument("--session-alpha", type=float, default=None, help="override session_alpha (behavior sessions)")
+    ap.add_argument("--session-beta-min", type=float, default=None, help="override session_beta_min (minutes)")
+    ap.add_argument("--recipient-beta", type=float, default=None,
+                    help="override the profile's recipient_beta (behavior recipient_sampling)")
+    ap.add_argument("--society-override", default=None,
+                    help="JSON list of {select: {ids | relation | kind: family|org_member | org}, role, style}: "
+                         "intervention on roles or styles (simulator/society/conduct.assign)")
+    ap.add_argument("--era-offchannel", default=None,
+                    help="personal,work: off-channel shift relative to 2001 (default: the world era, conduct.ERA_SHIFT)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
@@ -162,6 +210,64 @@ def main(argv: list[str] | None = None) -> dict:
         if a.calibration:
             spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
                                    "archetypes": a.archetypes}
+            spec["calibration"]["org_archetypes"] = a.org_archetypes
+            if a.society_override:
+                spec["calibration"]["society_override"] = json.loads(a.society_override)
+        if a.era_offchannel:
+            spec["setting"] = {**(spec.get("setting") or {}),
+                               "era_offchannel": [float(x) for x in a.era_offchannel.split(",")]}
+            if a.org_seed is not None:
+                spec["calibration"]["org_seed"] = a.org_seed
+            over = {k: v for k, v in (("continue_p", a.continue_p), ("forward_rate", a.forward_rate),
+                                      ("reply_odds", a.reply_odds), ("fatigue", a.fatigue),
+                                      ("recipient_beta", a.recipient_beta), ("session_alpha", a.session_alpha),
+                                      ("session_beta_min", a.session_beta_min),
+                                      ("forward_propensity", a.forward_propensity)) if v is not None}
+            if a.threads == "off":
+                spec["calibration"]["threads"] = {"continue_p": 0.0, "forward_rate": 0.0}
+            elif over:
+                spec["calibration"]["threads"] = {**(spec["calibration"].get("threads") or {}), **over}
+        if a.busy_sigma is not None and a.calibration and not Path(a.calibration).suffix:
+            pf = Path("calibration/profiles") / f"{a.calibration}.json"
+            pop = dict(json.loads(pf.read_text()).get("schedule_population") or {})
+            pop["busy_sigma"] = a.busy_sigma
+            spec["calibration"]["schedule_population"] = pop
+        if not a.behavior and a.calibration and not Path(a.calibration).suffix:
+            pf = Path("calibration/profiles") / f"{a.calibration}.json"
+            if pf.exists():  # the engine behavior the profile was fitted with
+                a.behavior = json.loads(pf.read_text()).get("behavior", "")
+        if a.behavior:
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11
+            want = []
+            for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
+                if tok == "none":
+                    continue
+                if tok == "v5":
+                    want += list(BEHAVIOR_V5)
+                elif tok == "v6":
+                    want += list(BEHAVIOR_V6)
+                elif tok == "v7":
+                    want += list(BEHAVIOR_V7)
+                elif tok == "v8":
+                    want += list(BEHAVIOR_V8)
+                elif tok == "v9":
+                    want += list(BEHAVIOR_V9)
+                elif tok == "v10":
+                    want += list(BEHAVIOR_V10)
+                elif tok == "v11":
+                    want += list(BEHAVIOR_V11)
+                elif tok.startswith("-"):
+                    want = [w for w in want if w != tok[1:]]
+                elif tok in BEHAVIOR_ALL:
+                    want.append(tok)
+                else:
+                    raise SystemExit(f"unknown behavior switch {tok!r}; known: {BEHAVIOR_ALL}")
+            spec["generation"] = {**(spec.get("generation") or {}), "behavior": sorted(set(want))}
+            if "vary_people" in want and spec.get("calibration"):
+                # the run seed is the world seed: people and organizations are drawn anew for every run
+                spec["calibration"].setdefault("seed", a.seed)
+                if a.org_seed is None:
+                    spec["calibration"]["org_seed"] = a.seed
         slots = make_slots(a)
         deferred = None
         if a.defer_render:
@@ -203,6 +309,18 @@ def main(argv: list[str] | None = None) -> dict:
                               "total": round(time.time() - t0, 2)}
         if rstats is not None:
             stats["deferred_render"] = rstats
+        if getattr(res.sim, "duty_log", None):  # v11: duty-driven availability (simulator/institutions/duties.py)
+            dl = res.sim.duty_log
+            stats["duties"] = {"n": len(dl), "by_kind": dict(sorted({k: sum(1 for d in dl if d["kind"] == k)
+                                                                   for k in {d["kind"] for d in dl}}.items())),
+                               "unread_arrived_during": sum(d["unread_arrived_during"] for d in dl),
+                               "low_fidelity_deferrals": dict(sorted((res.sim.__dict__.get("duty_deferrals") or {}).items()))}
+        if getattr(res.sim, "channel_fit_log", None):  # v11: acts whose channel could not carry them
+            stats["channel_fit"] = dict(sorted(res.sim.channel_fit_log.items()))
+        if a.reader == "llm":
+            r = slots["reader"]
+            stats["reader_model"] = {"url": r.url, "model": r.model, "source": getattr(r, "source", None)}
+            run.notes["reader_model"] = stats["reader_model"]
         (a.out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
         run.outputs = sorted(p for p in a.out.rglob("*") if p.is_file() and p.name != "manifest.json"
                              and p.parent.name not in ("inbox", "sent"))
@@ -215,7 +333,7 @@ def main(argv: list[str] | None = None) -> dict:
         if res.spec.get("calibration"):
             c = res.spec["calibration"]
             run.notes["calibration"] = {k: c.get(k) for k in ("profile", "profile_name", "profile_version",
-                                                              "archetypes", "moments", "applied")}
+                                                              "archetypes", "moments", "applied", "org_settings")}
     print(json.dumps({k: stats[k] for k in ("emails", "acts_all_channels", "reply_rate", "uar", "runtime_s")},
                      default=str))
     return stats

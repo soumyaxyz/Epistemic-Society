@@ -81,7 +81,39 @@ LOFI_PRIORS: dict = {
     "n_cc_dist": [1.0],
     "weekly_shape": None,  # None: Mon-Fri 08:00-18:00, else a 7x24 shape (mean 1)
     "intent_mix": {"inform": 0.45, "request": 0.2, "question": 0.15, "social": 0.2},
+    # Thread mechanics (calibration/profiles/<profile>_threads.json; 0 here keeps the legacy engine):
+    # continue_p  P(a closing reply I receive, an answer, acknowledgement, accept or decline, gets a
+    #             follow-up question from me in the same thread)
+    # forward_rate  P(I forward a message whose facts I understood to contacts who lack them)
+    "continue_p": 0.0,
+    "forward_rate": 0.0,
+    "fatigue": 0.85,  # continuation falls by this factor per message already in the reply chain
+    # this agent's own multipliers (organization archetype draws, simulator/scenario/org_archetypes.py)
+    "continue_mult": 1.0,
+    "forward_mult": 1.0,
+    "reply_odds": 1.0,
+    "reply_mult": 1.0,
+    "latency_mult": 1.0,
 }
+CLOSING_ACTS = frozenset({"answer", "acknowledge", "accept", "decline"})
+P_MAX = 0.95
+
+
+def thread_depth(sim, act, cap: int = 60) -> int:
+    """Messages above `act` in its reply chain."""
+    d, a = 0, act
+    while a.in_reply_to is not None and d < cap:
+        a = sim.acts.get(a.in_reply_to)
+        if a is None:
+            break
+        d += 1
+    return d
+
+
+def p_continue(sim, act, continue_p: float, fatigue: float) -> float:
+    """P(a follow-up question to this closing reply): continue_p, lowered by `fatigue` per message already in
+    the chain, so conversations wind down."""
+    return min(continue_p * fatigue ** thread_depth(sim, act), P_MAX)
 UPDATE_LINES = ["the {t} numbers for this week", "a quick {t} update", "the {t} paperwork you asked about",
                 "the revised {t} schedule", "our {t} summary", "the {t} confirmation"]
 SOCIAL_LINES = ["is back from vacation next week", "is moving to a new apartment this month",
@@ -145,6 +177,14 @@ class LofiParams:
     weekly_shape: list[list[float]] | None = None
     intent_mix: dict[str, float] = field(default_factory=lambda: dict(LOFI_PRIORS["intent_mix"]))
     schedule: list[dict] = field(default_factory=list)
+    continue_p: float = 0.0
+    forward_rate: float = 0.0
+    fatigue: float = 0.85
+    continue_mult: float = 1.0
+    forward_mult: float = 1.0
+    reply_odds: float = 1.0
+    reply_mult: float = 1.0
+    latency_mult: float = 1.0
 
     @classmethod
     def from_layers(cls, *layers: dict | None) -> "LofiParams":
@@ -157,6 +197,9 @@ class LofiParams:
         keys = set(cls.__dataclass_fields__)
         return cls(**{k: v for k, v in d.items() if k in keys})
 
+
+from simulator.institutions import duties as _DU  # noqa: E402
+from simulator.society import engagement as _EN  # noqa: E402
 
 class ReactiveAgent:
     """A low-fidelity agent's whole behavior (no SimPy process of its own)."""
@@ -178,6 +221,16 @@ class ReactiveAgent:
         self._planned = False
 
     # ------------------------------------------------------------ wake-up
+    def _on_duty(self, again, what: str) -> bool:
+        """v11: on a duty, the step waits until it ends (simulator/institutions/duties.py)."""
+        if not self.sim.__dict__.get("duties"):
+            return False
+        end = _DU.busy_until(self.sim, self.id, self.sim.env.now)
+        if end is None:
+            return False
+        self.sim.at(_DU.resume_at(self.sim, self.id, end, what), again)
+        return True
+
     def on_mail(self, msg, via: str | None = None) -> None:
         if self.promoted_at is not None:
             return
@@ -185,9 +238,24 @@ class ReactiveAgent:
         if self.rng.random() >= p_read:
             self.counters["never_read"] += 1
             return
+        if "inbox_triage" in getattr(self.sim, "behavior", ()):
+            from simulator.society import inbox as IB
+            if not IB.glance(self.sim, self.id, msg):  # seen in the list view, not opened
+                self.counters["unopened"] += 1
+                self.sim.mailboxes[self.id].entry(msg.message_id).dismissed = True
+                return
         delay = self.sample_latency_h() * 60.0
         mid = msg.message_id
         self.sim.at(self.sim.env.now + delay, lambda: self.wake(mid))
+
+    def visit_other(self) -> None:
+        """The person looks into the Other folder (simulator/society/inbox.py) and reads what they open there."""
+        if self.promoted_at is not None:
+            return
+        from simulator.society import inbox as IB
+        for e in IB.inspect_other(self.sim, self.id):
+            self.counters["other_opened"] += 1
+            self.wake(e.message_id)
 
     def sample_latency_h(self) -> float:
         qs = self.params.latency_h_quantiles
@@ -196,9 +264,10 @@ class ReactiveAgent:
         i = min(max(bisect.bisect_right(lv, u) - 1, 0), len(qs) - 2)
         a, b = qs[i], qs[i + 1]
         w = (u - lv[i]) / max(lv[i + 1] - lv[i], 1e-12)
+        m = float(self.params.latency_mult or 1.0)
         if a > 0 and b > 0:  # log-linear between quantiles
-            return math.exp(math.log(a) + w * (math.log(b) - math.log(a)))
-        return a + w * (b - a)
+            return m * math.exp(math.log(a) + w * (math.log(b) - math.log(a)))
+        return m * (a + w * (b - a))
 
     def features(self, act, role: str) -> dict[str, float]:
         sp = self.sim.profiles.get(act.sender)
@@ -210,11 +279,38 @@ class ReactiveAgent:
                 "status_reply": float(act.in_reply_to is not None and act.forward_of is None),
                 "status_forward": float(act.forward_of is not None)}
 
+    def on_direct(self, act, role: str) -> None:
+        """An off-channel message reached me (already heard: channels.DirectChannel): react after a short delay."""
+        if self.promoted_at is not None or role == "list":
+            return
+        from simulator.society.conduct import DIRECT_LATENCY
+        delay = self.sample_latency_h() * 60.0 * DIRECT_LATENCY
+        self.sim.at(self.sim.env.now + delay, lambda: self.wake_direct(act.act_id))
+
+    def wake_direct(self, act_id: str) -> None:
+        if self.promoted_at is not None or self._on_duty(lambda: self.wake_direct(act_id), "direct"):
+            return
+        sim, t = self.sim, self.sim.env.now
+        act = sim.acts.get(act_id)
+        rec = act.receptions.get(self.id) if act is not None else None
+        if rec is None:
+            return
+        self.counters["direct_reads"] += 1
+        new = [c for c in sim.commitments.C(self.id, t) if c.data.get("message_id") == act_id]
+        self._react(act, rec.role, rec.perceived_act or act.speech_act, tuple(rec.understood), new, t)
+
     def wake(self, message_id: str) -> None:
         if self.promoted_at is not None:
             return  # the life loop reads it now
+        if self._on_duty(lambda: self.wake(message_id), "read"):
+            return
         sim, t = self.sim, self.sim.env.now
         self.counters["wakeups"] += 1
+        if "inbox_triage" in getattr(sim, "behavior", ()):
+            from simulator.society import inbox as IB
+            if not IB.open_message(sim, self.id, message_id):
+                self.counters["skimmed"] += 1
+                return
         res = sim.read_message(self.id, message_id)
         if res is None:
             return
@@ -223,23 +319,85 @@ class ReactiveAgent:
         rec = act.receptions.get(self.id)
         role = rec.role if rec is not None else "to"
         new = [c for c in sim.commitments.C(self.id, t) if c.data.get("message_id") == message_id]
-        p = self.decision.p_reply(self.features(act, role), self.reply_offset) if role != "list" else 0.0
+        perceived = res.perceived_act or act.speech_act
+        self._react(act, role, perceived, tuple(res.understood), new, t)
+
+    def _react(self, act, role: str, perceived: str, understood: tuple, new: list, t: float) -> None:
+        sim = self.sim
+        eng = _EN.on(sim)  # v11 thread engagement: list mail is answered and passed on like any mail
+        if eng or role != "list":
+            self.maybe_forward(act, understood, t)
+        cp = self.params.continue_p * self.params.continue_mult
+        if ((eng or role != "list") and not new and act.in_reply_to is not None and perceived in CLOSING_ACTS
+                and self.rng.random() < (_EN.p_continue(sim, act, self.id, cp) if eng else
+                                         p_continue(sim, act, cp, self.params.fatigue))):
+            # the thread goes on: a closing reply to me draws a follow-up question back
+            self.counters["continuations"] += 1
+            self.send([act.sender], "question", cc=self._reply_cc(act), topics=act.topics, category=act.category,
+                      in_reply_to=act.act_id, intent="continue")
+            return
+        # reply odds act on starting a conversation (answering new mail); inside a thread people answer as fitted
+        odds = math.log(max(float(self.params.reply_odds or 1.0), 1e-6)) if act.in_reply_to is None else 0.0
+        odds += math.log(max(float(self.params.reply_mult or 1.0), 1e-6))  # organization archetype draw
+        if eng:  # a list mail reaches its whole audience (engagement.reply_odds_shift)
+            p = self.decision.p_reply(self.features(act, role), self.reply_offset + odds
+                                      + _EN.reply_odds_shift(sim, act))
+        else:
+            p = self.decision.p_reply(self.features(act, role), self.reply_offset + odds) if role != "list" else 0.0
+        if "inbox_triage" in getattr(sim, "behavior", ()) and act.channel == "email":
+            from simulator.society import inbox as IB
+            p *= 1.0 - IB.bulk_of(sim, self.id, act.message_id)
         if self.rng.random() >= p:
             for c in new:
                 sim.complete_commitment(c, f"unanswered.{self.id}",
                                         outcome="decline" if c.kind == "rsvp" else "unanswered")
             return
         self.counters["replies"] += 1
-        self.reply(act, res.perceived_act or act.speech_act, new, t)
+        self.reply(act, perceived, new, t)
+
+    def _reply_cc(self, act) -> list[str]:
+        sim = self.sim
+        eng = _EN.on(sim)
+        if self.rng.random() >= (_EN.p_reply_all(sim, act, self.id, self.params.reply_all) if eng
+                                 else self.params.reply_all):
+            return []
+        return [r for r in (*act.to, *act.cc) if r not in (self.id, act.sender) and r in sim.mailboxes
+                and (eng or r not in sim.lists)]  # v11: answering all of a list mail reaches the list
+
+    def maybe_forward(self, act, understood: tuple[str, ...], t: float) -> None:
+        """Forward what I understood to one or two contacts who lack it, at my forward rate."""
+        sim = self.sim
+        claims = tuple(c for c in understood if (cl := sim.world.claims.get(c)) is not None
+                       and (cl.protected is None or cl.origin_agent == self.id))
+        if not claims or self.rng.random() >= min(self.params.forward_rate * self.params.forward_mult, P_MAX):
+            return
+        seen = {act.sender, *act.to, *act.cc}
+        pool = [(a, w) for a, w in self.contacts()
+                if a not in seen and a not in sim.lists and not all(a in self.told.get(c, set()) for c in claims)]
+        to = self._sample(pool, self._k(self.params.n_to_dist))
+        if to:
+            self.counters["forwards"] += 1
+            self.send(to, "inform", claims=claims, topics=act.topics, category=act.category, forward_of=act.act_id,
+                      intent="forward")
 
     # ------------------------------------------------------------ replies
     def reply(self, act, perceived: str, new, t: float) -> None:
         sim = self.sim
-        cc: list[str] = []
-        if self.rng.random() < self.params.reply_all:
-            cc = [r for r in (*act.to, *act.cc) if r not in (self.id, act.sender)
-                  and r in sim.mailboxes and r not in sim.lists]
-        kw = dict(topics=act.topics, category=act.category, in_reply_to=act.act_id, intent="reply", cc=cc)
+        if perceived in ("question", "request") and "handoff" in getattr(sim, "behavior", ()):
+            from simulator.society import conduct as SC
+            target = SC.handoff(sim, self.id, act)
+            if target is not None:  # passed to someone the role allows (staff, colleague, family)
+                self.counters["handoffs"] += 1
+                self.send([target], perceived, topics=act.topics, category=act.category, forward_of=act.act_id,
+                          task=dict(act.task) if act.task else None, intent="handoff",
+                          channel="direct" if act.channel == "direct" else "email")
+                for c in new:
+                    if c.resolved_at is None:
+                        sim.complete_commitment(c, f"handoff.{self.id}", outcome="handed_off")
+                return
+        cc = self._reply_cc(act)
+        kw = dict(topics=act.topics, category=act.category, in_reply_to=act.act_id, intent="reply", cc=cc,
+                  channel="direct" if act.channel == "direct" else "email")
         if perceived == "question":
             self.send([act.sender], "answer", claims=self.select_claims(act.topics, t, exclude_source=act.sender),
                       **kw)
@@ -326,7 +484,7 @@ class ReactiveAgent:
         return out
 
     def scheduled(self, rule: dict, n: int) -> None:
-        if self.promoted_at is not None:
+        if self.promoted_at is not None or self._on_duty(lambda: self.scheduled(rule, n), "scheduled"):
             return
         sim = self.sim
         to = [a for a in rule.get("to", []) if a in sim.mailboxes]
@@ -344,7 +502,7 @@ class ReactiveAgent:
         return self.rng.choices(range(1, len(dist) + 1), dist)[0] if dist else 1
 
     def initiate(self) -> None:
-        if self.promoted_at is not None:
+        if self.promoted_at is not None or self._on_duty(self.initiate, "initiate"):
             return
         sim, t = self.sim, self.sim.env.now
         cs = self.contacts()
@@ -402,14 +560,22 @@ class ReactiveAgent:
 
     # ------------------------------------------------------------ sending
     def send(self, to, speech_act: str, *, cc=(), claims=(), refs=(), topics=(), category: str = "routine",
-             in_reply_to: str | None = None, task: dict | None = None, intent: str = "lofi"):
+             in_reply_to: str | None = None, forward_of: str | None = None, task: dict | None = None,
+             intent: str = "lofi", channel: str = "email"):
         to = tuple(dict.fromkeys(a for a in to if a != self.id))
         if not to or not self.sim.is_active(self.id):
             return None
-        act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
-                          cc=tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to),
+        cc = tuple(a for a in dict.fromkeys(cc) if a != self.id and a not in to)
+        if "offchannel" in getattr(self.sim, "behavior", ()):
+            from simulator.society import conduct as SC
+            if channel == "email":
+                channel = SC.route(self.sim, self.id, (*to, *cc), intent, claims=claims, forward_of=forward_of)
+            else:  # carried over from the parent (v11: only if it can carry the act)
+                channel = SC.fit(self.sim, self.id, channel, (*to, *cc), intent, claims, forward_of)
+        act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to, cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
-                          category=category, in_reply_to=in_reply_to, task=task, intent=intent)
+                          category=category, in_reply_to=in_reply_to, forward_of=forward_of, task=task,
+                          intent=intent)
         out = self.sim.submit(act)
         if out is not None:
             self.counters["sent"] += 1

@@ -118,72 +118,95 @@ organizations:
   - operations
   - research
   - executive
+  archetype: energy_trading
 - id: harbor_national_bank
   name: Harbor National Bank
   domain: harbornationalbank.example
+  kind: bank
 - id: lakeshore_bank
   name: Lakeshore Bank
   domain: lakeshorebank.example
+  kind: bank
 - id: larchmont_advisors
   name: Larchmont Advisors
   domain: larchmontadvisors.example
+  kind: consultant
 - id: wray_pike_consulting
   name: Wray & Pike Consulting
   domain: wraypikeconsulting.example
+  kind: consultant
 - id: wray_pike_advisors
   name: Wray & Pike Advisors
   domain: wraypikeadvisors.example
+  kind: consultant
 - id: ostrander_advisors
   name: Ostrander Advisors
   domain: ostranderadvisors.example
+  kind: consultant
 - id: bayou_verde_utilities
   name: Bayou Verde Utilities
   domain: bayouverdeutilities.example
+  kind: counterparty
 - id: silver_creek_energy
   name: Silver Creek Energy
   domain: silvercreekenergy.example
+  kind: counterparty
 - id: lone_pine_pipeline
   name: Lone Pine Pipeline
   domain: lonepinepipeline.example
+  kind: counterparty
 - id: blue_heron_resources
   name: Blue Heron Resources
   domain: blueheronresources.example
+  kind: counterparty
 - id: shoal_point_gas_marketing
   name: Shoal Point Gas Marketing
   domain: shoalpointgasmarketing.example
+  kind: counterparty
 - id: blue_heron_pipeline
   name: Blue Heron Pipeline
   domain: blueheronpipeline.example
+  kind: counterparty
 - id: merritt_vale_llp
   name: Merritt Vale LLP
   domain: merrittvalellp.example
+  kind: law_firm
 - id: talley_brooks_llp
   name: Talley Brooks LLP
   domain: talleybrooksllp.example
+  kind: law_firm
 - id: hollis_grant_llp
   name: Hollis Grant LLP
   domain: hollisgrantllp.example
+  kind: law_firm
 - id: corwin_ashe_llp
   name: Corwin Ashe LLP
   domain: corwinashellp.example
+  kind: law_firm
 - id: pruitt_lane_llp
   name: Pruitt Lane LLP
   domain: pruittlanellp.example
+  kind: law_firm
 - id: federal_energy_commission
   name: Federal Energy Commission
   domain: federalenergycommission.example.gov
+  kind: regulator
 - id: texas_utility_board
   name: Texas Utility Board
   domain: texasutilityboard.example.gov
+  kind: regulator
 - id: california_power_board
   name: California Power Board
   domain: californiapowerboard.example.gov
+  kind: regulator
 - id: peregrine_services
   name: Peregrine Services
   domain: peregrineservices.example
+  kind: vendor
 - id: clearwater_systems
   name: Clearwater Systems
   domain: clearwatersystems.example
+  kind: vendor
 defaults:
   traits:
     initiation_rate: 0.35

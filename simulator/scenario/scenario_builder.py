@@ -23,6 +23,9 @@ Interactive mode (a terminal and no --answers) asks the questions one by one, sh
 changes in plain language. Every LLM call is logged (`<out>.builder.jsonl`); the transcript, settings and
 composite brief are saved next to the spec, so the scenario rebuilds without the LLM:
   python -m simulator.scenario.builders.multi_world <out>.brief.json --out <out>
+The composed world is staffed (simulator/institutions/staffing.py, `--staffing on|off`, default on): every
+member of a modeled organization holds a position. Organization drafts stay unstaffed; the composite is staffed,
+then validated and trial-built.
 """
 
 from __future__ import annotations
@@ -38,8 +41,10 @@ import time
 from pathlib import Path
 
 from simulator.scenario import configurator as CF
+from simulator.scenario import org_archetypes as OA
 from simulator.scenario.builders.multi_world import build_multi
-from simulator.scenario.builders.org_world import default_cast, dump_spec, population_report
+from simulator.scenario.builders.org_world import (add_staffing_args, default_cast, dump_spec, population_report,
+                                                   rebuild_flags, staffing_note, staffing_seed)
 
 NAMED_MAX = 12  # individuals asked about one by one; past this, the interview asks for distributions
 
@@ -55,7 +60,10 @@ LEVELS = {
     "strength": {"weak": 0.2, "medium": 0.5, "strong": 0.9},  # tie weight
     "salience": {"low": 1.0, "medium": 2.0, "high": 3.0},  # claim salience
 }
-DEFAULT_UNTRACKED = 20
+DEFAULT_UNTRACKED = 20  # the default archetype's dept_size (org_archetypes.STRUCTURE)
+# insularity level -> (shift of own-department share, multiplier of p_in, multiplier of p_out) around the
+# organization's archetype; for the default archetype these give the old absolute LEVELS["insularity"] values
+INSULARITY_SHIFT = {"low": (-0.2, 0.6, 1.6), "medium": (0.0, 1.0, 1.0), "high": (0.2, 1.4, 0.4)}
 # fictional organization names: an organization the author does not name gets one of these, never the LLM's pick
 # (which tends to be a real institution)
 _NAME_A = ["Brightwater", "Calder", "Dunmore", "Fenwick", "Glenhollow", "Harrowgate", "Kestrel", "Larkspur", "Marrow",
@@ -310,7 +318,8 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True
             b = _rename_dept(b, d, slug(pre + d, 30))
     b["id"], b["name"] = oid, o["name"]
     short = (b.get("org") or {}).get("short") or "".join(w[0] for w in o["name"].split()).upper()
-    b["org"] = {"id": oid, "name": o["name"], "short": short}
+    b["org"] = {"id": oid, "name": o["name"], "short": short,
+                **({"archetype": (b.get("org") or {})["archetype"]} if (b.get("org") or {}).get("archetype") else {})}
     old_all = (b.get("all_list") or {}).get("id")
     if old_all and old_all != f"list_all_{oid}":
         b = json.loads(json.dumps(b).replace(f'"{old_all}"', f'"list_all_{oid}"'))
@@ -321,14 +330,11 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True
     for L in b.get("lists") or []:
         if not L["id"].startswith(f"list_{pre}"):
             L["id"] = slug(f"list_{pre}{L['id'].removeprefix('list_')}", 40)
-    ins = LEVELS["insularity"][o.get("insularity") or "medium"]
     outward = LEVELS["outward"][o.get("outward") or "medium"]
     if final:
         for v in (b.get("departments") or {}).values():
             v["external"] = {k: round(float(x) * outward, 2) for k, x in (v.get("external") or {}).items()}
-    n_untracked = int(o.get("untracked_per_department") or DEFAULT_UNTRACKED)
-    b["scale"] = {**(b.get("scale") or {}), "k": int(o["n_tracked"]), "internal_per_dept": n_untracked,
-                  "p_in": ins["p_in"], "p_out": ins["p_out"], "own_dept_share": ins["own_dept_share"],
+    b["scale"] = {**(b.get("scale") or {}), "k": int(o["n_tracked"]),
                   "p_head": 0.6, "hubs": max(1, int(o["n_tracked"]) // 8), "hub_out": max(2, min(20, int(o["n_tracked"]) // 2)),
                   "sociability_sigma": LEVELS["spread"][o.get("network_spread") or "medium"],
                   "disclosure_mean": LEVELS["disclosure"][o.get("disclosure") or "medium"],
@@ -364,9 +370,48 @@ def fix_member(b: dict, o: dict, s: dict, people: list[dict], final: bool = True
     b["scale"]["k"] = k
     b["topics"] = list(dict.fromkeys([*(b.get("topics") or []), *s["topics"], "family", "personal", "social"]))
     # D12: only K is given; the untracked people emerge from the cast template
-    b["cast"] = default_cast(b, outward)
+    apply_structure(b, o)
     CF.autofix(b)
     return b
+
+
+def apply_structure(b: dict, o: dict) -> dict:
+    """The organization's archetype decides its network structure (here) and its behaviour (at generation):
+    archetype of the organization and of its outside kinds, department size, insularity and the cast counts
+    (org_archetypes.STRUCTURE). The interview's levels shift around the archetype ("medium" = typical of its
+    kind); an explicit untracked_per_department wins. In place; returns b."""
+    org = b.setdefault("org", {})
+    arch = (o.get("archetype") or org.get("archetype")
+            or OA.archetype_for_text(f"{o.get('name') or org.get('name', '')} {o.get('kind', '')}") or "default")
+    if arch not in OA.ARCHETYPES:
+        arch = "default"
+    org["archetype"] = arch
+    for kd, v in (b.get("external_kinds") or {}).items():  # outside organizations get their own archetypes
+        if not v.get("archetype"):
+            a2 = OA.archetype_for_text(f"{v.get('name', '')} {kd}")
+            if a2:
+                v["archetype"] = a2
+    struct = OA.structure_of(arch)
+    sh_own, m_in, m_out = INSULARITY_SHIFT[o.get("insularity") or "medium"]
+    b.setdefault("scale", {}).update(
+        internal_per_dept=int(o.get("untracked_per_department") or struct["dept_size"]),
+        own_dept_share=round(min(max(struct["own_dept_share"] + sh_own, 0.3), 0.95), 3),
+        p_in=round(struct["p_in"] * m_in, 4), p_out=round(struct["p_out"] * m_out, 4))
+    outward = LEVELS["outward"][o.get("outward") or "medium"]
+    b["cast"] = default_cast(b, outward, {k: struct[k] for k in ("colleagues", "occasional", "outside", "family")})
+    return b
+
+
+def restructure(cb: dict, settings: dict | None = None) -> dict:
+    """Re-apply the archetype's network structure (apply_structure) to every member of a saved composite brief;
+    the LLM's drafts, pinned people and the composite's world content stay as they are. Levels come from the
+    interview's settings when given (organizations matched by id), else they are typical of the archetype."""
+    cb = copy.deepcopy(cb)
+    orgs = {o["id"]: o for o in (settings or {}).get("organizations") or []}
+    for m in cb["members"]:
+        o = orgs.get(m["org"]["id"]) or {"id": m["org"]["id"], "name": m["org"].get("name") or m.get("name", "")}
+        apply_structure(m, o)
+    return cb
 
 
 def valid_timezone(tz: str | None, fallback: str = "America/New_York") -> str:
@@ -437,9 +482,10 @@ def composite(request: str, s: dict, members: list[dict]) -> dict:
     }
 
 
-def try_compose(cb: dict) -> tuple[dict | None, list[str]]:
+def try_compose(cb: dict, staffing_seed: int | None = 0) -> tuple[dict | None, list[str]]:
+    """Compose, staff (with `staffing_seed`; None: unstaffed), validate and trial-build a composite brief."""
     try:
-        spec = build_multi(cb)
+        spec = build_multi(cb, staffing_seed=staffing_seed)
     except (KeyError, ValueError, StopIteration, IndexError, TypeError) as e:
         return None, [f"{type(e).__name__}: {e}"]
     from simulator.scenario.validator import validate
@@ -504,8 +550,12 @@ def interview(qs: list[dict], answers: dict | None, ask) -> list[dict]:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m simulator.scenario.scenario_builder")
-    ap.add_argument("request")
+    ap.add_argument("request", nargs="?")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--restructure", type=Path, default=None,
+                    help="a saved composite brief: re-apply the archetypes' network structure in place and rebuild "
+                         "--out from it (no LLM)")
+    ap.add_argument("--interview", type=Path, default=None, help="with --restructure: the interview's levels")
     ap.add_argument("--answers", type=Path, default=None, help="JSON {question id: answer}; absent ids take the default")
     ap.add_argument("--defaults", action="store_true", help="take every default (no questions)")
     ap.add_argument("--ask", action="store_true", help="ask the questions even when stdin is not a terminal (containers)")
@@ -515,8 +565,24 @@ def main(argv=None) -> None:
                     help="any OpenAI-compatible chat endpoint (local vLLM, Ollama, a hosted API); env PKG_LLM_URL; "
                          "a key is read from PKG_LLM_API_KEY or OPENAI_API_KEY")
     ap.add_argument("--llm-model", default=os.environ.get("PKG_LLM_MODEL", "pkg-sim"))
+    add_staffing_args(ap)
     a = ap.parse_args(argv)
     a.out.parent.mkdir(parents=True, exist_ok=True)
+    sseed = staffing_seed(a, build_seed=0)  # the world composes at seed 0; --seed seeds the LLM
+    if a.restructure:
+        s = json.loads(a.interview.read_text())["settings"] if a.interview else None
+        cb = restructure(json.loads(a.restructure.read_text()), s)
+        spec, errs = try_compose(cb, sseed)
+        if spec is None:
+            raise SystemExit("the restructured world does not validate:\n" + "\n".join(errs))
+        a.restructure.write_text(json.dumps(cb, indent=1) + "\n")
+        dump_spec(spec, a.out, f"# Generated by python -m simulator.scenario.builders.multi_world {a.restructure}"
+                               f"{rebuild_flags(sseed)} (network structure from org archetypes)\n" + staffing_note(sseed))
+        print(json.dumps({"out": str(a.out), "tracked": len(spec["agents"]),
+                          "archetypes": {m["org"]["id"]: m["org"]["archetype"] for m in cb["members"]}}))
+        return
+    if not a.request:
+        ap.error("a request is required (or --restructure BRIEF)")
     log = a.out.with_suffix(".builder.jsonl")
     sb = ScenarioBuilder(a.llm_url, a.llm_model, log=log, seed=a.seed)
     plan = sb.plan(a.request)
@@ -530,7 +596,7 @@ def main(argv=None) -> None:
     while True:
         s = sb.settings(a.request, plan, transcript, changes)
         cb = sb.compose(a.request, s)
-        spec, errs = try_compose(cb)
+        spec, errs = try_compose(cb, sseed)
         if spec is None:
             raise SystemExit("the composed world does not validate:\n" + "\n".join(errs))
         print("\n" + summary(cb, spec))
@@ -547,7 +613,8 @@ def main(argv=None) -> None:
                                                           "changes": changes, "settings": s}, indent=1) + "\n")
     Path(f"{stem}.brief.json").write_text(json.dumps(cb, indent=1) + "\n")
     dump_spec(spec, a.out, f"# Generated by python -m simulator.scenario.scenario_builder (model {a.llm_model}). Rebuild: "
-                           f"python -m simulator.scenario.builders.multi_world {stem}.brief.json --out {a.out}\n")
+                           f"python -m simulator.scenario.builders.multi_world {stem}.brief.json --out {a.out}"
+                           f"{rebuild_flags(sseed)}\n" + staffing_note(sseed))
     print(json.dumps({"out": str(a.out), "brief": f"{stem}.brief.json", "interview": f"{stem}.interview.json",
                       "log": str(log), "tracked": len(spec["agents"])}))
 

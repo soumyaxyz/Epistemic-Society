@@ -12,6 +12,8 @@ scenario runs on the hand-set priors (the "uncalibrated" arm).
     lofi_profile: enron_v1_lofi  # low-fidelity overlay (default: <profile>_lofi)
     role_map: {trader: enron_high-log_per_window_high-reply_share}   # by_role only
     seed: 0                    # archetype sampling seed (a scenario property)
+    org_archetypes: on         # on | off: organizations sample settings from their archetype (org_archetypes.py)
+    org_seed: 0                # world seed for those draws (default: generation.seed)
 
 What the overlay sets per human agent (docs/calibration.md lists the corpus
 statistic behind each):
@@ -63,6 +65,20 @@ def load_profile(ref: str | Path) -> dict:
     elif not p.is_absolute() and not p.exists():
         p = ROOT / p
     return json.loads(p.read_text())
+
+
+def load_threads(cal: dict) -> dict:
+    """Thread mechanics for the profile: calibration/profiles/<profile>_threads.json (continuation and forward
+    rates, calibration/fit_threads.py), then explicit `calibration.threads` values. No file: the legacy
+    engine (0, 0)."""
+    out = {"continue_p": 0.0, "forward_rate": 0.0, "reply_odds": 1.0, "fatigue": 0.85, "recipient_beta": 2.0,
+           "session_alpha": 0.5, "session_beta_min": 45.0, "forward_propensity": 0.3}
+    ref = cal.get("profile")
+    if isinstance(ref, str) and not Path(ref).suffix and (PROFILES / f"{ref}_threads.json").exists():
+        f = json.loads((PROFILES / f"{ref}_threads.json").read_text())
+        out.update({k: float(f[k]) for k in out if k in f})
+    out.update({k: float(v) for k, v in (cal.get("threads") or {}).items() if k in out and v is not None})
+    return out
 
 
 def handset_weekly_mean() -> float:
@@ -182,6 +198,29 @@ def apply_lofi(lofi: list[dict], P: dict, ref: str | None, tracked_ids) -> tuple
     return shared, name
 
 
+def _lofi_full_base(P: dict, pooled: dict, mom: dict, threads: dict, lofi: list[dict], wmean: float):
+    """Full-agent traits for a low-fidelity person, from the pooled people-level profile at the person's own
+    volume (initiation_per_month over about 190 working hours a month), so that promotion runs the same
+    person: the society layer then realizes the same role x style on top (simulator/society/conduct.py)."""
+    rates = np.asarray(pooled["weekly_rates"], dtype=float)
+    week = [[round(float(x) * wmean, 5) for x in row] for row in rates]
+    resp = float(mom.get("responsiveness", 1.0))
+
+    def base(a: dict) -> dict:
+        r = a.get("reactive") or {}
+        per_month = float(r.get("initiation_per_month") or 1.0)
+        t = dict(a.get("traits") or {})
+        t.update({"initiation_rate": round(per_month / 190.0, 5), "responsiveness": round(resp, 4),
+                  "n_to_dist": pooled.get("n_to_dist"), "n_cc_dist": pooled.get("n_cc_dist"),
+                  "cc_rate": pooled.get("cc_rate", 0.25),
+                  "reply_all": pooled.get("reply_all") if pooled.get("reply_all") is not None else 0.2,
+                  "continue_p": threads["continue_p"], "forward_rate": threads["forward_rate"],
+                  "reply_odds": threads["reply_odds"], "fatigue": threads["fatigue"],
+                  "recipient_beta": threads["recipient_beta"], "forward_propensity": threads["forward_propensity"]})
+        return {"traits": {k: v for k, v in t.items() if v is not None}, "weekly_rates": week}
+    return base
+
+
 def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     spec = copy.deepcopy(spec)
     cal = dict(spec.get("calibration") or {})
@@ -212,6 +251,7 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     resp = float(mom.get("responsiveness", 1.0))
     # per-person schedules: scenario override, else the profile's fitted population (None: authored schedules)
     spop = cal.get("schedule_population", P.get("schedule_population"))
+    threads = load_threads(cal)
     applied = {}
     for a in humans:
         arch = arch_of[a["id"]]
@@ -224,6 +264,11 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
             "n_to_dist": b["n_to_dist"], "n_cc_dist": b["n_cc_dist"],
             "cc_rate": b["cc_rate"] if b.get("cc_rate") is not None else pooled["cc_rate"],
             "reply_all": pooled.get("reply_all") if pooled.get("reply_all") is not None else Traits().reply_all,
+            "continue_p": threads["continue_p"], "forward_rate": threads["forward_rate"],
+            "reply_odds": threads["reply_odds"], "fatigue": threads["fatigue"],
+            "recipient_beta": threads["recipient_beta"],
+            "session_alpha": threads["session_alpha"], "session_beta_min": threads["session_beta_min"],
+            "forward_propensity": threads["forward_propensity"],
         })
         a["traits"] = traits
         rates = np.asarray(b["weekly_rates"], dtype=float)
@@ -252,6 +297,30 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     if lofi:
         cal["lofi"], cal["lofi_profile"] = apply_lofi(lofi, P, cal.get("lofi_profile"),
                                                       [a["id"] for a, _ in entries if a.get("tracked")])
+        cal["lofi"].update(continue_p=threads["continue_p"], forward_rate=threads["forward_rate"],
+                           reply_odds=threads["reply_odds"], fatigue=threads["fatigue"])
+    cal["threads"] = threads
+    if cal.get("org_archetypes", "on") != "off":
+        # every organization samples its own settings from its archetype, seeded by the world seed
+        from simulator.scenario import org_archetypes as OA
+        oseed = int(cal.get("org_seed", (spec.get("generation") or {}).get("seed", 0)))
+        behavior = (spec.get("generation") or {}).get("behavior") or ()
+        if {"society_roles", "society_styles"} & set(behavior):
+            # every actor a role x style (simulator/society); both executors realize the same tendencies
+            from simulator.society import conduct as SC
+            cal["society"] = {"counts": SC.assign(spec, entries, oseed, roles_on="society_roles" in behavior,
+                                                  styles_on="society_styles" in behavior,
+                                                  override=cal.get("society_override"))}
+            base = _lofi_full_base(P, pooled, mom, threads, lofi, wmean)
+            cal["society"].update(SC.apply(spec, humans, lofi, oseed,
+                                           reshape_activity="activity_reshape" in behavior,
+                                           lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
+                                           threads="archetype_threads" in behavior, lofi_traits=base))
+        else:
+            cal["org_settings"] = OA.apply(spec, humans, lofi, oseed,
+                                           reshape_activity="activity_reshape" in behavior,
+                                           lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
+                                           threads="archetype_threads" in behavior)
     cal.update({"applied": applied, "profile_name": P.get("name"), "profile_version": P.get("version"),
                 "moments": mom, "archetypes": mode})
     cal.pop("profile_data", None)

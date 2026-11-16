@@ -1,0 +1,380 @@
+{
+ "request": "Gulfstar: three Houston hospitals during the US-Venezuela crisis, 50 tracked mailboxes in total. Bayou City Medical Center (an academic medical center), 17 tracked; Westbury Regional Hospital (a large private hospital), 17 tracked; Clinton Park County Hospital (a county safety-net hospital), 16 tracked. Most tracked people are physicians.",
+ "plan": {
+  "theme": "Gulfstar",
+  "organizations": [
+   {
+    "id": "bayou",
+    "name": "Bayou City Medical Center",
+    "kind": "hospital",
+    "n_tracked": 17
+   },
+   {
+    "id": "westbury",
+    "name": "Westbury Regional Hospital",
+    "kind": "hospital",
+    "n_tracked": 17
+   },
+   {
+    "id": "clinton",
+    "name": "Clinton Park County Hospital",
+    "kind": "hospital",
+    "n_tracked": 16
+   }
+  ],
+  "people": [],
+  "extra_questions": [
+   "What role do the physicians play in the US-Venezuela crisis?",
+   "How does the academic nature of Bayou City Medical Center influence its operations during the crisis?",
+   "What are the primary challenges faced by Clinton Park County Hospital as a safety-net hospital during this period?"
+  ]
+ },
+ "transcript": [
+  {
+   "id": "setting",
+   "text": "Where and when does this take place, and for how long?",
+   "default": "a place that fits the request, starting on a Monday in the recent past, 30 days",
+   "answer": "Houston, Texas (America/Chicago), starting Monday 2025-12-08, 40 days. Holidays: 2025-12-25 and 2026-01-01."
+  },
+  {
+   "id": "story",
+   "text": "What happens over this period: deadlines, announcements, problems? Name the events and roughly when.",
+   "default": "invent 4-6 events that fit",
+   "answer": "Outside events from the news (they happen in the world; the hospitals only react to them): 2025-12-10 the US seizes an oil tanker carrying Venezuelan oil; 2025-12-16 the US announces a blockade of sanctioned oil tankers to and from Venezuela; 2025-12-20 the US seizes a second tanker; 2026-01-03 US strikes across Venezuela and a raid captures President Maduro and flies him to New York; 2026-01-05 Maduro pleads not guilty in New York. Inside the hospitals: reduced holiday staffing over Christmas and New Year during a winter respiratory-virus surge; after 2026-01-03 two reservist physicians are put on alert by their Army Reserve unit and arrange cover for their shifts."
+  },
+  {
+   "id": "facts",
+   "text": "What do particular people (or organizations) know at the start that others do not?",
+   "default": "invent 4-8 facts, each known to one or two people",
+   "answer": "a Bayou City trauma surgeon knows the hospital's plan for mass-casualty transfers; Clinton Park's occupational medicine lead knows the hospital's contract with a local refiner is up for renewal; a Westbury scheduler knows the holiday call schedule has two open shifts; a Bayou City infectious disease physician knows the respiratory-virus case count is rising faster than last year"
+  },
+  {
+   "id": "org.bayou.shape",
+   "text": "Bayou City Medical Center: what kind of hospital is it, and which departments or groups matter?",
+   "default": "a typical hospital; 1-2 departments that fit",
+   "answer": "An academic medical center. Groups: emergency medicine, trauma surgery, infectious disease, and internal medicine."
+  },
+  {
+   "id": "org.bayou.background",
+   "text": "Bayou City Medical Center: besides its tracked people, which roles around them matter (a chair, an administrator, students, outside collaborators)? Their numbers follow from the roles.",
+   "default": "the usual roles in a hospital",
+   "answer": "department chairs, residents and fellows, nurse managers, research coordinators, and all-staff announcements"
+  },
+  {
+   "id": "org.bayou.insularity",
+   "text": "Bayou City Medical Center: do people mostly work inside their own group, or across groups (insularity low / medium / high)?",
+   "default": "medium",
+   "answer": "medium"
+  },
+  {
+   "id": "org.bayou.outside",
+   "text": "Bayou City Medical Center: who outside it do people deal with, and how much (outward low / medium / high)?",
+   "default": "the outside contacts a hospital has; medium",
+   "answer": "the other two hospitals, research collaborators at a nearby university, an Army Reserve medical unit; medium"
+  },
+  {
+   "id": "org.bayou.group",
+   "text": "Bayou City Medical Center: the other 17 tracked people: what roles, how much do their network sizes vary, and how readily do they share what they know (spread low / medium / high; disclosure low / medium / high)?",
+   "default": "roles that fit; medium spread; medium disclosure",
+   "answer": "mostly attending physicians plus a few residents; one emergency physician is an Army Reserve officer; two physicians were born in Venezuela; medium spread; medium disclosure"
+  },
+  {
+   "id": "org.westbury.shape",
+   "text": "Westbury Regional Hospital: what kind of hospital is it, and which departments or groups matter?",
+   "default": "a typical hospital; 1-2 departments that fit",
+   "answer": "A large private hospital. Groups: emergency medicine, internal medicine, cardiology, and physician scheduling."
+  },
+  {
+   "id": "org.westbury.background",
+   "text": "Westbury Regional Hospital: besides its tracked people, which roles around them matter (a chair, an administrator, students, outside collaborators)? Their numbers follow from the roles.",
+   "default": "the usual roles in a hospital",
+   "answer": "department administrators, nurse managers, and all-staff announcements"
+  },
+  {
+   "id": "org.westbury.insularity",
+   "text": "Westbury Regional Hospital: do people mostly work inside their own group, or across groups (insularity low / medium / high)?",
+   "default": "medium",
+   "answer": "medium"
+  },
+  {
+   "id": "org.westbury.outside",
+   "text": "Westbury Regional Hospital: who outside it do people deal with, and how much (outward low / medium / high)?",
+   "default": "the outside contacts a hospital has; medium",
+   "answer": "referring physicians, the other two hospitals, insurers; medium"
+  },
+  {
+   "id": "org.westbury.group",
+   "text": "Westbury Regional Hospital: the other 17 tracked people: what roles, how much do their network sizes vary, and how readily do they share what they know (spread low / medium / high; disclosure low / medium / high)?",
+   "default": "roles that fit; medium spread; medium disclosure",
+   "answer": "mostly attending physicians plus one scheduler; one internist was born in Venezuela; medium spread; medium disclosure"
+  },
+  {
+   "id": "org.clinton.shape",
+   "text": "Clinton Park County Hospital: what kind of hospital is it, and which departments or groups matter?",
+   "default": "a typical hospital; 1-2 departments that fit",
+   "answer": "A county safety-net hospital. Groups: emergency medicine, trauma surgery, occupational medicine, and pediatrics."
+  },
+  {
+   "id": "org.clinton.background",
+   "text": "Clinton Park County Hospital: besides its tracked people, which roles around them matter (a chair, an administrator, students, outside collaborators)? Their numbers follow from the roles.",
+   "default": "the usual roles in a hospital",
+   "answer": "residents rotating from Bayou City, nurse managers, social workers, and all-staff announcements"
+  },
+  {
+   "id": "org.clinton.insularity",
+   "text": "Clinton Park County Hospital: do people mostly work inside their own group, or across groups (insularity low / medium / high)?",
+   "default": "medium",
+   "answer": "medium"
+  },
+  {
+   "id": "org.clinton.outside",
+   "text": "Clinton Park County Hospital: who outside it do people deal with, and how much (outward low / medium / high)?",
+   "default": "the outside contacts a hospital has; medium",
+   "answer": "a local oil refiner (occupational health contract), the county health department, an Army Reserve medical unit, the other two hospitals; medium"
+  },
+  {
+   "id": "org.clinton.group",
+   "text": "Clinton Park County Hospital: the other 16 tracked people: what roles, how much do their network sizes vary, and how readily do they share what they know (spread low / medium / high; disclosure low / medium / high)?",
+   "default": "roles that fit; medium spread; medium disclosure",
+   "answer": "mostly attending physicians; one trauma surgeon is an Army Reserve officer; medium spread; medium disclosure"
+  },
+  {
+   "id": "extra.0",
+   "text": "What role do the physicians play in the US-Venezuela crisis?",
+   "default": "your best judgment",
+   "answer": ""
+  },
+  {
+   "id": "extra.1",
+   "text": "How does the academic nature of Bayou City Medical Center influence its operations during the crisis?",
+   "default": "your best judgment",
+   "answer": ""
+  },
+  {
+   "id": "extra.2",
+   "text": "What are the primary challenges faced by Clinton Park County Hospital as a safety-net hospital during this period?",
+   "default": "your best judgment",
+   "answer": ""
+  }
+ ],
+ "changes": [],
+ "settings": {
+  "setting": {
+   "place": "Houston, Texas (America/Chicago)",
+   "timezone": "America/Chicago",
+   "start": "2025-12-08",
+   "days": 40
+  },
+  "topics": [
+   "us_venezuela_crisis",
+   "oil_seizures",
+   "blockade",
+   "respiratory_virus_surge",
+   "holidays",
+   "staffing_shortages",
+   "medical_operations",
+   "safety_net_hospital_challenges",
+   "academic_medical_center_operations",
+   "private_hospital_operations",
+   "army_reserve",
+   "international_relations"
+  ],
+  "organizations": [
+   {
+    "id": "bayou",
+    "name": "Bayou City Medical Center",
+    "kind": "hospital",
+    "n_tracked": 17,
+    "departments": [
+     "emergency medicine",
+     "trauma surgery",
+     "infectious disease",
+     "internal medicine"
+    ],
+    "outside": [
+     "research collaborators at a nearby university",
+     "the other two hospitals",
+     "an Army Reserve medical unit"
+    ],
+    "network_spread": "medium",
+    "disclosure": "medium",
+    "disclosure_spread": "medium"
+   },
+   {
+    "id": "westbury",
+    "name": "Westbury Regional Hospital",
+    "kind": "hospital",
+    "n_tracked": 17,
+    "departments": [
+     "emergency medicine",
+     "internal medicine",
+     "cardiology",
+     "physician scheduling"
+    ],
+    "outside": [
+     "referring physicians",
+     "the other two hospitals",
+     "insurers"
+    ],
+    "network_spread": "medium",
+    "disclosure": "medium",
+    "disclosure_spread": "medium"
+   },
+   {
+    "id": "clinton",
+    "name": "Clinton Park County Hospital",
+    "kind": "hospital",
+    "n_tracked": 16,
+    "departments": [
+     "emergency medicine",
+     "trauma surgery",
+     "occupational medicine",
+     "pediatrics"
+    ],
+    "outside": [
+     "a local oil refiner",
+     "the county health department",
+     "an Army Reserve medical unit",
+     "the other two hospitals"
+    ],
+    "network_spread": "medium",
+    "disclosure": "medium",
+    "disclosure_spread": "medium"
+   }
+  ],
+  "people": [
+   {
+    "key": "bayou_trauma_surgeon",
+    "org": "bayou",
+    "role": "trauma surgeon",
+    "network": "medium",
+    "disclosure": "medium",
+    "reports_to": null
+   },
+   {
+    "key": "bayou_infectious_disease_physician",
+    "org": "bayou",
+    "role": "infectious disease physician",
+    "network": "medium",
+    "disclosure": "medium",
+    "reports_to": null
+   },
+   {
+    "key": "clinton_occupational_medicine_lead",
+    "org": "clinton",
+    "role": "occupational medicine lead",
+    "network": "medium",
+    "disclosure": "medium",
+    "reports_to": null
+   },
+   {
+    "key": "westbury_scheduler",
+    "org": "westbury",
+    "role": "scheduler",
+    "network": "medium",
+    "disclosure": "medium",
+    "reports_to": null
+   }
+  ],
+  "ties": [
+   {
+    "from": "bayou_trauma_surgeon",
+    "to": "bayou_infectious_disease_physician",
+    "strength": "medium"
+   },
+   {
+    "from": "clinton_occupational_medicine_lead",
+    "to": "westbury_scheduler",
+    "strength": "medium"
+   }
+  ],
+  "facts": [
+   {
+    "id": "F-BAYOU-TRAMASURG-PLAN",
+    "content": "A Bayou City trauma surgeon knows the hospital's plan for mass-casualty transfers.",
+    "known_by": [
+     "bayou_trauma_surgeon"
+    ]
+   },
+   {
+    "id": "F-CLINTON-CONTRACT-RENEWAL",
+    "content": "Clinton Park's occupational medicine lead knows the hospital's contract with a local refiner is up for renewal.",
+    "known_by": [
+     "clinton_occupational_medicine_lead"
+    ]
+   },
+   {
+    "id": "F-WESTBURY-SCHEDULER-OPEN-SHIFTS",
+    "content": "A Westbury scheduler knows the holiday call schedule has two open shifts.",
+    "known_by": [
+     "westbury_scheduler"
+    ]
+   },
+   {
+    "id": "F-BAYOU-RESPIRATORY-VIRUS",
+    "content": "A Bayou City infectious disease physician knows the respiratory-virus case count is rising faster than last year.",
+    "known_by": [
+     "bayou_infectious_disease_physician"
+    ]
+   }
+  ],
+  "events": [
+   {
+    "id": "ev-oil-seizure-1",
+    "at": "2025-12-10T12:00",
+    "scope": "org",
+    "org": "bayou",
+    "content": "The US seizes an oil tanker carrying Venezuelan oil.",
+    "category": "crisis"
+   },
+   {
+    "id": "ev-blockade-announced",
+    "at": "2025-12-16T12:00",
+    "scope": "org",
+    "org": "westbury",
+    "content": "The US announces a blockade of sanctioned oil tankers to and from Venezuela.",
+    "category": "crisis"
+   },
+   {
+    "id": "ev-oil-seizure-2",
+    "at": "2025-12-20T12:00",
+    "scope": "org",
+    "org": "clinton",
+    "content": "The US seizes a second oil tanker.",
+    "category": "crisis"
+   },
+   {
+    "id": "ev-maduro-strike",
+    "at": "2026-01-03T12:00",
+    "scope": "org",
+    "org": "bayou",
+    "content": "US strikes across Venezuela and a raid captures President Maduro and flies him to New York.",
+    "category": "crisis"
+   },
+   {
+    "id": "ev-maduro-pleads",
+    "at": "2026-01-05T12:00",
+    "scope": "org",
+    "org": "westbury",
+    "content": "Maduro pleads not guilty in New York.",
+    "category": "crisis"
+   },
+   {
+    "id": "ev-holiday-staffing",
+    "at": "2025-12-25T00:00",
+    "scope": "org",
+    "org": "clinton",
+    "content": "Reduced holiday staffing over Christmas and New Year during a winter respiratory-virus surge.",
+    "category": "operations"
+   },
+   {
+    "id": "ev-reservists-on-alert",
+    "at": "2026-01-03T12:00",
+    "scope": "org",
+    "org": "bayou",
+    "content": "Two reservist physicians are put on alert by their Army Reserve unit and arrange cover for their shifts.",
+    "category": "operations"
+   }
+  ]
+ }
+}

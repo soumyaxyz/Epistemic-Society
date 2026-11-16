@@ -88,7 +88,8 @@ def write_mailboxes(sim, tracked, out: Path, *, include_warmup: bool = False, st
                          "cc": [sim.address(x) for x in msg.cc], "subject": msg.subject,
                          "in_reply_to": msg.in_reply_to, "references": list(msg.references),
                          "body": strip_markers(msg.body) if strip else msg.body,
-                         "read_at": _iso(sim, e.read_at) if e.read_at is not None else None})
+                         "read_at": _iso(sim, e.read_at) if e.read_at is not None else None,
+                         **({"tab": e.tab} if e.tab != "primary" else {})})
         _jsonl(base / "messages.jsonl", rows)
         counts[a] = dict(n)
     return counts
@@ -146,6 +147,14 @@ def write_answer_key(sim, res, out: Path) -> dict:
          "subscribers": sim.lists.get(a), "promoted": promoted.get(a),
          "lofi_counters": dict(sim.lofi[a].counters) if a in sim.lofi else None} for a in agents], indent=0))
     (ak / "missed.json").write_text(json.dumps(sim.missed, indent=1, default=str))
+    if getattr(sim, "duty_log", None):  # v11: every duty with the demand that waited (institutions/duties.py)
+        with (ak / "duties.jsonl").open("w", encoding="utf-8") as f:
+            for row in sim.duty_log:
+                f.write(json.dumps(row, default=str) + "\n")
+    if getattr(sim, "process_log", None):  # v11: every process step (simulator/institutions)
+        with (ak / "processes.jsonl").open("w", encoding="utf-8") as f:
+            for row in sim.process_log:
+                f.write(json.dumps(row, default=str) + "\n")
     (ak / "bounces.json").write_text(json.dumps([{**b, "time": _iso(sim, b["t"])} for b in sim.bounces], indent=1))
     g = sim.provenance
     (ak / "provenance.json").write_text(json.dumps({
@@ -262,11 +271,87 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
                  for k in ("wakeups", "reads", "replies", "never_read", "initiations", "scheduled", "sent",
                            "rejected_or_dropped")},
         "promotions": len(sim.promotions),
+        **({"inbox": inbox_summary(sim, res.tracked)} if "inbox_triage" in getattr(sim, "behavior", ()) else {}),
         "bounces": len(sim.bounces),
         "tracked_mailbox_messages": sum(1 for m in msgs if any(
             sim.mailboxes[a].entry(m.message_id, "inbox") or sim.mailboxes[a].entry(m.message_id, "sent")
             for a in res.tracked if a in sim.mailboxes)),
     }
+
+
+def inbox_category(sim, msg) -> str:
+    """Answer key: what a message really is (the reader never sees this). human | system (the organizations'
+    operational reports and broadcasts) | gm_campaign | gm_digest | gm_notification | gm_calendar."""
+    if sim.actor_types.get(msg.sender, "human") == "human":
+        return "human"
+    if not msg.sender.startswith("gm_"):
+        return "system"
+    if "calendar" in msg.sender:
+        return "gm_calendar"
+    act = sim.acts.get(msg.act_id)
+    it = (act.intent or "") if act is not None else ""
+    return "gm_" + (it.replace("graymail_", "") or "other")
+
+
+STAGES = ("delivered", "scanned", "scanned_list", "scanned_folder", "chosen", "opened", "skimmed", "read", "replied")
+
+
+def inbox_summary(sim, tracked) -> dict:
+    """Answer key for inbox reading (simulator/society/inbox.py), tracked mailboxes. Stages per message:
+    scanned (subject line seen: list view or a look into Other), chosen (decided to open), opened (clicked),
+    skimmed (opened and closed), read (read through: acquisition), replied. By category (true kind) and tab;
+    per person (graymail rates, with style and role context)."""
+    gl = sim.__dict__.get("glances", {})
+    by: dict = {}
+    replied = {(x.sender, sim.acts[x.in_reply_to].message_id) for x in sim.acts.values()
+               if x.channel == "email" and x.in_reply_to and x.in_reply_to in sim.acts}
+    boxes = [a for a in tracked if a in sim.mailboxes]
+    people = []
+    for a in boxes:
+        mine = Counter()
+        for e in sim.mailboxes[a].folder("inbox"):
+            msg = sim.messages[e.message_id]
+            if msg.warmup:
+                continue
+            cat = inbox_category(sim, msg)
+            g = gl.get((a, e.message_id))
+            opened = e.opened_at is not None or e.read_at is not None
+            row = {"delivered": 1, "scanned": g is not None, "scanned_list": bool(g and g["how"] == "list"),
+                   "scanned_folder": bool(g and g["how"] == "folder"), "chosen": bool(g and g["open"]),
+                   "opened": opened, "skimmed": opened and e.read_at is None, "read": e.read_at is not None,
+                   "replied": (a, e.message_id) in replied}
+            c = by.setdefault(cat, {}).setdefault(e.tab, Counter())
+            c.update({k: int(v) for k, v in row.items()})
+            if cat.startswith("gm_"):
+                mine.update({k: int(row[k]) for k in ("delivered", "scanned", "opened", "read")})
+        soc = getattr(sim.profiles.get(a), "society", None) or {}
+        people.append({"id": a, "style": soc.get("style"), "context": (soc.get("role") or {}).get("context"),
+                       "bulk_open": (soc.get("inbox") or {}).get("bulk_open"), **dict(mine)})
+
+    def total(pred, key):
+        out = Counter()
+        for cat, tabs in by.items():
+            if pred(cat):
+                for tab, c in tabs.items():
+                    if key(tab):
+                        out.update(c)
+        return out
+
+    def legacy(pred):
+        a, o = total(pred, lambda t: True), total(pred, lambda t: t == "other")
+        return {"delivered": a["delivered"], "filed_other": o["delivered"], "glanced_list": a["scanned_list"],
+                "glanced_folder": a["scanned_folder"], "opened": a["opened"], "read": a["read"],
+                "other_never_seen": o["delivered"] - o["scanned"], "other_read": o["read"],
+                "scanned": a["scanned"], "skimmed": a["skimmed"], "replied": a["replied"]}
+    visits = sim.__dict__.get("other_visits", {})
+    gm = lambda c: c.startswith("gm_")
+    return {"graymail": legacy(gm), "human": legacy(lambda c: c == "human"),
+            "system": legacy(lambda c: c == "system"),
+            "by": {cat: {tab: dict(c) for tab, c in tabs.items()} for cat, tabs in by.items()},
+            "people": people,
+            "replies_to_graymail": total(gm, lambda t: True)["replied"],
+            "other_visits": sum(visits.get(a, 0) for a in boxes),
+            "boxes_visiting_other": sum(1 for a in boxes if visits.get(a, 0)), "boxes": len(boxes)}
 
 
 def _shingles(text: str, n: int = 5) -> frozenset:
@@ -363,7 +448,7 @@ def write_corpus(res, out: str | Path, *, include_warmup: bool = False, strip: b
     stats["observability"] = extra["observability"]
     stats["duplicates"] = duplicate_stats(sim, [m for m in sim.messages.values() if include_warmup or not m.warmup])
     (out / "stats.json").write_text(json.dumps(stats, indent=1, default=str))
-    if getattr(sim, "voices", None):  # sim-v1.1: the voices the LLM writer used (rule mode draws none)
+    if getattr(sim, "voices", None):  # the voices the writers used (sim-v1.1 LLM writer; sim-v1.2 template writer)
         (out / "answer_key" / "voices.json").write_text(json.dumps(sim.voices, indent=1, sort_keys=True))
     (out / "scenario.frozen.yaml").write_text(yaml.safe_dump(res.spec, sort_keys=False, allow_unicode=True))
     return stats

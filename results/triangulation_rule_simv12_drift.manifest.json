@@ -1,0 +1,228 @@
+{
+ "run_id": "triangulation-20261112T002634-78922",
+ "kind": "triangulation",
+ "status": "ok",
+ "error": null,
+ "started": "2026-11-12T00:26:34-0500",
+ "wall_seconds": 664.4,
+ "command": "simulator/evaluation/triangulation.py --out results/triangulation_rule_simv12_drift.json --workers 4 --cache runs/simv12/tri_cache_harness.pkl --corpus meridian_2001 results/sealed_e2e/raw/rehearsal_simv12/test/s1* --corpus gulfstar_2025 runs/simv12/tri_gul/test/s1*",
+ "config": {
+  "corpus": "[['meridian_2001', 'results/sealed_e2e/raw/rehearsal_simv12/test/s1*'], ['gulfstar_2025', 'runs/simv12/tri_gul/test/s1*']]",
+  "real_test": "G-dev",
+  "real_drift": "G-train:2001-02-01..2001-05-01",
+  "scorer": "[]",
+  "out": "results/triangulation_rule_simv12_drift.json",
+  "seed": "0",
+  "n_boot": "2000",
+  "n_boot_corpus": "300",
+  "per_run": "None",
+  "workers": "4",
+  "cache": "runs/simv12/tri_cache_harness.pkl"
+ },
+ "code": {
+  "commit": "3383e31d93ba0eaa537820d1fd6a9b20c5bae769",
+  "dirty": true,
+  "branch": "dev"
+ },
+ "models": {},
+ "environment": {
+  "host": "workstation",
+  "python": "3.11.16",
+  "packages": {
+   "numpy": "2.4.6",
+   "sklearn": "1.9.0"
+  },
+  "slurm": {},
+  "gpu": null,
+  "env_settings": {}
+ },
+ "inputs": {
+  "results/sealed_e2e/raw/rehearsal_simv12/test/s1000/scenario.frozen.yaml": "ed70359591d4b4a4e19035a01cc649fcbf32269493c9881b2bdbc22feb3ff776",
+  "runs/simv12/tri_gul/test/s1000/scenario.frozen.yaml": "816680b2cb7bf8bec0bf40a6c1430d292560b3d4d608caa23829762e1287e80c",
+  "calibration/processed/structural_enron.jsonl": "35403983b4dd4bb6517a45bd7e39b3dd6a784c0c3895d677e5b61d7465e980bc",
+  "calibration/processed/partition_manifest.jsonl": "bdf58eb009d061e478ac91d63204dea4ad99584b0adf1f25b2d2904f4fcfbceb"
+ },
+ "outputs": {
+  "results/triangulation_rule_simv12_drift.json": {
+   "sha256": "3aa51f4dba1de23659b6ab05b86c2d52e12672e33af18e1ad56514085e7ac5f4",
+   "bytes": 132521
+  }
+ },
+ "metrics": {
+  "mailbox": {
+   "structure": {
+    "energy": {
+     "enron|enron_early": 1.5439,
+     "enron|meridian_2001": 1.1235,
+     "enron|gulfstar_2025": 1.4928,
+     "enron_early|meridian_2001": 2.0891,
+     "enron_early|gulfstar_2025": 2.2338,
+     "meridian_2001|gulfstar_2025": 0.0887,
+     "enron|meridian_2001 - enron|enron_early": -0.4204,
+     "enron|gulfstar_2025 - enron|enron_early": -0.0512,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.3692,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 1.0348,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 1.4041
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.3273,
+     "enron|meridian_2001": 0.3152,
+     "enron|gulfstar_2025": 0.3617,
+     "enron_early|meridian_2001": 0.4093,
+     "enron_early|gulfstar_2025": 0.4313,
+     "meridian_2001|gulfstar_2025": 0.1608,
+     "enron|meridian_2001 - enron|enron_early": -0.0121,
+     "enron|gulfstar_2025 - enron|enron_early": 0.0344,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0466,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.1544,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.201
+    },
+    "js_mean": {
+     "enron|enron_early": 0.1642,
+     "enron|meridian_2001": 0.203,
+     "enron|gulfstar_2025": 0.2501,
+     "enron_early|meridian_2001": 0.2929,
+     "enron_early|gulfstar_2025": 0.3192,
+     "meridian_2001|gulfstar_2025": 0.0563,
+     "enron|meridian_2001 - enron|enron_early": 0.0388,
+     "enron|gulfstar_2025 - enron|enron_early": 0.0859,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0471,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.1468,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.1939
+    }
+   },
+   "text": {
+    "energy": {
+     "enron|enron_early": 0.3852,
+     "enron|meridian_2001": 2.6273,
+     "enron|gulfstar_2025": 2.2606,
+     "enron_early|meridian_2001": 2.1358,
+     "enron_early|gulfstar_2025": 1.7209,
+     "meridian_2001|gulfstar_2025": 0.1219,
+     "enron|meridian_2001 - enron|enron_early": 2.2421,
+     "enron|gulfstar_2025 - enron|enron_early": 1.8754,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.3667,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 2.5054,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 2.1388
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.156,
+     "enron|meridian_2001": 0.5333,
+     "enron|gulfstar_2025": 0.5209,
+     "enron_early|meridian_2001": 0.5132,
+     "enron_early|gulfstar_2025": 0.49,
+     "meridian_2001|gulfstar_2025": 0.1742,
+     "enron|meridian_2001 - enron|enron_early": 0.3774,
+     "enron|gulfstar_2025 - enron|enron_early": 0.3649,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0124,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.3592,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3467
+    },
+    "js_mean": {
+     "enron|enron_early": 0.0617,
+     "enron|meridian_2001": 0.4327,
+     "enron|gulfstar_2025": 0.4208,
+     "enron_early|meridian_2001": 0.3723,
+     "enron_early|gulfstar_2025": 0.3594,
+     "meridian_2001|gulfstar_2025": 0.0655,
+     "enron|meridian_2001 - enron|enron_early": 0.371,
+     "enron|gulfstar_2025 - enron|enron_early": 0.3591,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0119,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.3672,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3553
+    }
+   }
+  },
+  "group": {
+   "structure": {
+    "energy": {
+     "enron|enron_early": 0.4118,
+     "enron|meridian_2001": 1.2558,
+     "enron|gulfstar_2025": 1.2009,
+     "enron_early|meridian_2001": 2.3802,
+     "enron_early|gulfstar_2025": 2.298,
+     "meridian_2001|gulfstar_2025": 0.0057,
+     "enron|meridian_2001 - enron|enron_early": 0.844,
+     "enron|gulfstar_2025 - enron|enron_early": 0.789,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.055,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 1.2501,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 1.1951
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.2425,
+     "enron|meridian_2001": 0.3857,
+     "enron|gulfstar_2025": 0.372,
+     "enron_early|meridian_2001": 0.5253,
+     "enron_early|gulfstar_2025": 0.525,
+     "meridian_2001|gulfstar_2025": 0.0528,
+     "enron|meridian_2001 - enron|enron_early": 0.1432,
+     "enron|gulfstar_2025 - enron|enron_early": 0.1295,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0137,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.333,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3193
+    },
+    "js_mean": {
+     "enron|enron_early": 0.0933,
+     "enron|meridian_2001": 0.2471,
+     "enron|gulfstar_2025": 0.2446,
+     "enron_early|meridian_2001": 0.4109,
+     "enron_early|gulfstar_2025": 0.4174,
+     "meridian_2001|gulfstar_2025": 0.0091,
+     "enron|meridian_2001 - enron|enron_early": 0.1538,
+     "enron|gulfstar_2025 - enron|enron_early": 0.1514,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0024,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.238,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.2355
+    }
+   },
+   "text": {
+    "energy": {
+     "enron|enron_early": 0.2749,
+     "enron|meridian_2001": 3.2841,
+     "enron|gulfstar_2025": 3.3053,
+     "enron_early|meridian_2001": 2.804,
+     "enron_early|gulfstar_2025": 2.8087,
+     "meridian_2001|gulfstar_2025": -0.0,
+     "enron|meridian_2001 - enron|enron_early": 3.0092,
+     "enron|gulfstar_2025 - enron|enron_early": 3.0304,
+     "enron|gulfstar_2025 - enron|meridian_2001": 0.0212,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 3.2841,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 3.3054
+    },
+    "ks_mean": {
+     "enron|enron_early": 0.133,
+     "enron|meridian_2001": 0.5368,
+     "enron|gulfstar_2025": 0.534,
+     "enron_early|meridian_2001": 0.4883,
+     "enron_early|gulfstar_2025": 0.4862,
+     "meridian_2001|gulfstar_2025": 0.0568,
+     "enron|meridian_2001 - enron|enron_early": 0.4038,
+     "enron|gulfstar_2025 - enron|enron_early": 0.401,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.0028,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.48,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.4772
+    },
+    "js_mean": {
+     "enron|enron_early": 0.0394,
+     "enron|meridian_2001": 0.3844,
+     "enron|gulfstar_2025": 0.3804,
+     "enron_early|meridian_2001": 0.3352,
+     "enron_early|gulfstar_2025": 0.3354,
+     "meridian_2001|gulfstar_2025": 0.0129,
+     "enron|meridian_2001 - enron|enron_early": 0.3451,
+     "enron|gulfstar_2025 - enron|enron_early": 0.3411,
+     "enron|gulfstar_2025 - enron|meridian_2001": -0.004,
+     "enron|meridian_2001 - meridian_2001|gulfstar_2025": 0.3716,
+     "enron|gulfstar_2025 - meridian_2001|gulfstar_2025": 0.3676
+    }
+   }
+  }
+ },
+ "notes": {
+  "enron_test": "enron:G-dev:2001-07-01..2001-10-01",
+  "runs": {
+   "meridian_2001": 40,
+   "gulfstar_2025": 40
+  }
+ }
+}

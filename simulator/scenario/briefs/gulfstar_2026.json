@@ -1,0 +1,1682 @@
+{
+ "id": "gulfstar_three_houston_hospitals_during_",
+ "name": "Gulfstar: three Houston hospitals during the US-Venezuela crisis, 50 tracked mailboxes in total. Bayou City Medical Cent",
+ "description": "Gulfstar: three Houston hospitals during the US-Venezuela crisis, 50 tracked mailboxes in total. Bayou City Medical Center (an academic medical center), 17 tracked; Westbury Regional Hospital (a large private hospital), 17 tracked; Clinton Park County Hospital (a county safety-net hospital), 16 tracked. Most tracked people are physicians. (built by the scenario builder; organizations, people and events are fictional)",
+ "setting": {
+  "place": "Houston, Texas (America/Chicago)",
+  "timezone": "America/Chicago",
+  "start": "2025-12-08",
+  "days": 40,
+  "warmup_days": 3,
+  "personal_domain": "mail.example.net",
+  "holidays": [
+   "2025-12-25",
+   "2026-01-01"
+  ]
+ },
+ "topics": [
+  "us_venezuela_crisis",
+  "oil_seizures",
+  "supply_chain",
+  "respiratory_virus_surge",
+  "holidays",
+  "staffing_shortages",
+  "medical_operations",
+  "safety_net_hospital_challenges",
+  "academic_medical_center_operations",
+  "private_hospital_operations",
+  "army_reserve",
+  "international_relations",
+  "family",
+  "personal",
+  "social"
+ ],
+ "categories": [
+  "routine",
+  "operations",
+  "crisis",
+  "personal",
+  "social"
+ ],
+ "calibration": {},
+ "defaults": {
+  "traits": {
+   "claim_choice": "sampled"
+  }
+ },
+ "members": [
+  {
+   "id": "bayou",
+   "name": "Bayou City Medical Center",
+   "description": "Fictional Houston hospital in a geopolitical and health crisis: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
+   "scale": {
+    "k": 17,
+    "internal_per_dept": 40,
+    "p_in": 0.35,
+    "p_out": 0.02,
+    "p_head": 0.6,
+    "hubs": 2,
+    "hub_out": 8,
+    "sociability_sigma": 1.0,
+    "own_dept_share": 0.85,
+    "disclosure_mean": 1.0,
+    "disclosure_sigma": 0.5
+   },
+   "setting": {
+    "place": "Houston, TX",
+    "timezone": "America/Chicago",
+    "start": "2025-12-08",
+    "days": 40,
+    "warmup_days": 5,
+    "holidays": [
+     "2025-12-25"
+    ],
+    "domain": "bayou.example",
+    "chat": false
+   },
+   "org": {
+    "id": "bayou",
+    "name": "Bayou City Medical Center",
+    "short": "Bayou City Medical",
+    "archetype": "hospital"
+   },
+   "departments": {
+    "bayou_emergency": {
+     "title": "Emergency Medicine",
+     "roles": [
+      "attending physician",
+      "resident",
+      "nurse",
+      "department head, emergency medicine"
+     ],
+     "concerns": {
+      "medical_operations": 0.9,
+      "respiratory_virus_surge": 0.8,
+      "staffing_shortages": 0.7,
+      "safety_net_hospital_challenges": 0.6
+     },
+     "external": {
+      "university": 2.0,
+      "hospital": 1.0
+     }
+    },
+    "bayou_trauma": {
+     "title": "Trauma Surgery",
+     "roles": [
+      "attending surgeon",
+      "resident",
+      "nurse",
+      "department head, trauma surgery"
+     ],
+     "concerns": {
+      "medical_operations": 0.9,
+      "safety_net_hospital_challenges": 0.7,
+      "staffing_shortages": 0.6
+     },
+     "external": {
+      "army_reserve": 1.0,
+      "hospital": 1.0
+     }
+    },
+    "bayou_infectious": {
+     "title": "Infectious Disease",
+     "roles": [
+      "attending physician",
+      "resident",
+      "research associate",
+      "department head, infectious disease"
+     ],
+     "concerns": {
+      "respiratory_virus_surge": 0.9,
+      "medical_operations": 0.8,
+      "academic_medical_center_operations": 0.6
+     },
+     "external": {
+      "university": 3.0,
+      "hospital": 1.0
+     }
+    },
+    "bayou_internal": {
+     "title": "Internal Medicine",
+     "roles": [
+      "attending physician",
+      "resident",
+      "nurse",
+      "department head, internal medicine"
+     ],
+     "concerns": {
+      "medical_operations": 0.9,
+      "respiratory_virus_surge": 0.7,
+      "staffing_shortages": 0.6,
+      "private_hospital_operations": 0.5
+     },
+     "external": {
+      "university": 2.0,
+      "hospital": 1.0
+     }
+    },
+    "bayou_executive": {
+     "title": "Executive Office",
+     "roles": [
+      "executive assistant",
+      "chief of staff",
+      "communications manager",
+      "executive director"
+     ],
+     "concerns": {
+      "staffing_shortages": 0.7,
+      "safety_net_hospital_challenges": 0.6,
+      "private_hospital_operations": 0.5,
+      "international_relations": 0.4
+     },
+     "external": {
+      "university": 1.0,
+      "hospital": 2.0,
+      "army_reserve": 1.0
+     }
+    }
+   },
+   "executives": [
+    "chief executive officer",
+    "chief medical officer",
+    "chief operating officer"
+   ],
+   "exec_concerns": {
+    "staffing_shortages": 0.7,
+    "respiratory_virus_surge": 0.6,
+    "safety_net_hospital_challenges": 0.5,
+    "international_relations": 0.4
+   },
+   "report_to_top": [
+    "bayou_executive",
+    "bayou_emergency",
+    "bayou_infectious"
+   ],
+   "internal_roles": [
+    "attending",
+    "resident",
+    "nurse",
+    "manager",
+    "assistant",
+    "coordinator"
+   ],
+   "external_kinds": {
+    "university": {
+     "group": "M2",
+     "name": "academic medical partners",
+     "n_orgs": 3,
+     "staff": 10,
+     "name_parts": [
+      [
+       "Riverside",
+       "Hilltop",
+       "Pineview"
+      ],
+      [
+       "Academic Medical Center",
+       "Health Sciences"
+      ]
+     ],
+     "roles": [
+      "researcher",
+      "attending physician",
+      "residency director"
+     ],
+     "concerns": {
+      "academic_medical_center_operations": 0.9,
+      "respiratory_virus_surge": 0.6,
+      "medical_operations": 0.5
+     },
+     "rel_type": "vendor",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "archetype": "university"
+    },
+    "hospital": {
+     "group": "M3",
+     "name": "partner hospitals",
+     "n_orgs": 2,
+     "staff": 15,
+     "name_parts": [
+      [
+       "Summit",
+       "Cedar"
+      ],
+      [
+       "Medical Center",
+       "General Hospital"
+      ]
+     ],
+     "roles": [
+      "attending physician",
+      "nurse",
+      "department head"
+     ],
+     "concerns": {
+      "medical_operations": 0.8,
+      "safety_net_hospital_challenges": 0.7,
+      "respiratory_virus_surge": 0.5
+     },
+     "rel_type": "client",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "archetype": "hospital"
+    },
+    "army_reserve": {
+     "group": "M4",
+     "name": "Army Reserve medical units",
+     "n_orgs": 1,
+     "staff": 20,
+     "name_parts": [
+      [
+       "Delta Medical Detachment"
+      ],
+      [
+       ""
+      ]
+     ],
+     "roles": [
+      "captain",
+      "lieutenant",
+      "medic",
+      "nurse"
+     ],
+     "concerns": {
+      "army_reserve": 1.0,
+      "medical_operations": 0.7,
+      "supply_chain": 0.4
+     },
+     "rel_type": "vendor",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "gov": true,
+     "archetype": "government"
+    }
+   },
+   "topics": [
+    "us_venezuela_crisis",
+    "oil_seizures",
+    "supply_chain",
+    "respiratory_virus_surge",
+    "holidays",
+    "staffing_shortages",
+    "medical_operations",
+    "safety_net_hospital_challenges",
+    "academic_medical_center_operations",
+    "private_hospital_operations",
+    "army_reserve",
+    "international_relations",
+    "family",
+    "personal",
+    "social"
+   ],
+   "nouns": {
+    "respiratory_virus_surge": [
+     "the latest virus case count",
+     "the surge plan",
+     "the PPE inventory report"
+    ],
+    "staffing_shortages": [
+     "the nurse call list",
+     "the temporary staffing request",
+     "the resident coverage schedule"
+    ],
+    "medical_operations": [
+     "the ER census",
+     "the OR schedule",
+     "the admission dashboard"
+    ],
+    "safety_net_hospital_challenges": [
+     "the uninsured patient report",
+     "the charity care policy",
+     "the Medicaid eligibility list"
+    ],
+    "academic_medical_center_operations": [
+     "the residency program update",
+     "the research grant status",
+     "the faculty development plan"
+    ],
+    "private_hospital_operations": [
+     "the insurance verification list",
+     "the billing compliance report",
+     "the private payer contract"
+    ],
+    "supply_chain": [
+     "the supply chain alert",
+     "the alternative vendor list",
+     "the fuel rationing notice"
+    ],
+    "army_reserve": [
+     "the mobilization order",
+     "the reserve unit deployment",
+     "the medical readiness status"
+    ]
+   },
+   "categories": [
+    "health_crisis",
+    "staffing",
+    "operations",
+    "academic",
+    "routine",
+    "personal",
+    "social"
+   ],
+   "family": {
+    "roles": [
+     "teacher",
+     "nurse",
+     "student",
+     "retired",
+     "engineer",
+     "sales manager",
+     "homemaker",
+     "attorney"
+    ],
+    "cities": [
+     "Houston",
+     "Austin",
+     "Dallas",
+     "San Antonio",
+     "New Orleans"
+    ]
+   },
+   "personal_facts": [
+    "is planning a family trip to Galveston for the holidays",
+    "is recovering from a recent surgery",
+    "just started a new job at the university",
+    "has a child with a respiratory infection",
+    "is volunteering at a local food bank",
+    "is attending evening classes for a nursing degree"
+   ],
+   "all_list": {
+    "id": "list_all_bayou",
+    "name": "Bayou City Medical (all)"
+   },
+   "broadcasters": [
+    {
+     "id": "bayou_corp_communications",
+     "name": "Bayou City Medical Communications",
+     "to": [
+      "list_all_bayou"
+     ],
+     "days": "Mon",
+     "hour": 9,
+     "content": "Bayou City Medical Update no. {n} ({date}): hospital news and events",
+     "topics": [
+      "medical_operations"
+     ],
+     "category": "routine"
+    },
+    {
+     "id": "bayou_hr_benefits",
+     "name": "Bayou City Medical HR",
+     "to": [
+      "list_all_bayou"
+     ],
+     "days": "Wed",
+     "hour": 10,
+     "content": "HR Update no. {n} ({date}): staffing and benefits information",
+     "topics": [
+      "staffing_shortages"
+     ],
+     "category": "staffing"
+    },
+    {
+     "id": "bayou_research_news",
+     "name": "Bayou Research Collaborations",
+     "to": [
+      "@tracked(bayou_infectious)",
+      "@tracked(bayou_internal)"
+     ],
+     "days": "Fri",
+     "hour": 11,
+     "content": "Research Update no. {n} ({date}): academic and clinical updates",
+     "topics": [
+      "academic_medical_center_operations"
+     ],
+     "category": "academic"
+    }
+   ],
+   "claims": [],
+   "knowledge": {},
+   "lead_knowledge": [],
+   "timeline": [],
+   "scripted": [],
+   "extra_ties": [],
+   "calibration": {},
+   "people": {
+    "bayou_infectious_disease_physician": {
+     "department": "bayou_emergency",
+     "role": "infectious disease physician",
+     "sociability": 1.0,
+     "traits": {
+      "disclosure": 1.0
+     }
+    },
+    "bayou_trauma_surgeon": {
+     "department": "bayou_emergency",
+     "role": "trauma surgeon",
+     "sociability": 1.0,
+     "traits": {
+      "disclosure": 1.0
+     }
+    }
+   },
+   "cast": [
+    {
+     "role": "close colleague",
+     "kind": "internal",
+     "scope": "person",
+     "count": 3,
+     "regular": true,
+     "new_rate": 1.0
+    },
+    {
+     "role": "department administrator",
+     "kind": "internal",
+     "scope": "department",
+     "count": 1,
+     "sigma": 0,
+     "regular": true
+    },
+    {
+     "role": "staff member dealt with occasionally",
+     "kind": "internal",
+     "scope": "person",
+     "count": 8,
+     "regular": false,
+     "new_rate": 3.0
+    },
+    {
+     "role": "contact at Army Reserve medical units",
+     "kind": "army_reserve",
+     "scope": "person",
+     "count": 0.5,
+     "regular": false
+    },
+    {
+     "role": "contact at partner hospitals",
+     "kind": "hospital",
+     "scope": "person",
+     "count": 1.5,
+     "regular": false
+    },
+    {
+     "role": "contact at academic medical partners",
+     "kind": "university",
+     "scope": "person",
+     "count": 2.0,
+     "regular": false
+    },
+    {
+     "role": "family member or friend",
+     "kind": "family",
+     "scope": "person",
+     "count": 3,
+     "regular": true,
+     "fidelity": "low",
+     "shared": false
+    }
+   ]
+  },
+  {
+   "id": "westbury",
+   "name": "Westbury Regional Hospital",
+   "description": "Fictional Houston hospital in a strained healthcare environment: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
+   "scale": {
+    "k": 17,
+    "internal_per_dept": 40,
+    "p_in": 0.35,
+    "p_out": 0.02,
+    "p_head": 0.6,
+    "hubs": 2,
+    "hub_out": 8,
+    "sociability_sigma": 1.0,
+    "own_dept_share": 0.85,
+    "disclosure_mean": 1.0,
+    "disclosure_sigma": 0.5
+   },
+   "setting": {
+    "place": "Houston, TX",
+    "timezone": "America/Chicago",
+    "start": "2025-12-08",
+    "days": 40,
+    "warmup_days": 5,
+    "holidays": [
+     "2025-12-25"
+    ],
+    "domain": "westbury.example",
+    "chat": false
+   },
+   "org": {
+    "id": "westbury",
+    "name": "Westbury Regional Hospital",
+    "short": "Westbury",
+    "archetype": "hospital"
+   },
+   "departments": {
+    "westbury_emergency": {
+     "title": "Emergency Medicine",
+     "roles": [
+      "attending physician",
+      "resident",
+      "nurse supervisor",
+      "department director"
+     ],
+     "concerns": {
+      "respiratory_virus_surge": 0.8,
+      "staffing_shortages": 0.7,
+      "medical_operations": 0.6,
+      "safety_net_hospital_challenges": 0.5
+     },
+     "external": {
+      "referring_physician": 12.0,
+      "insurer": 3.0
+     }
+    },
+    "westbury_internal": {
+     "title": "Internal Medicine",
+     "roles": [
+      "attending physician",
+      "resident",
+      "nurse manager",
+      "department director"
+     ],
+     "concerns": {
+      "respiratory_virus_surge": 0.7,
+      "staffing_shortages": 0.6,
+      "medical_operations": 0.5,
+      "academic_medical_center_operations": 0.4
+     },
+     "external": {
+      "referring_physician": 10.0,
+      "insurer": 2.0
+     }
+    },
+    "westbury_cardiology": {
+     "title": "Cardiology",
+     "roles": [
+      "cardiologist",
+      "fellow",
+      "nurse coordinator",
+      "department director"
+     ],
+     "concerns": {
+      "medical_operations": 0.8,
+      "private_hospital_operations": 0.5,
+      "staffing_shortages": 0.6
+     },
+     "external": {
+      "referring_physician": 8.0,
+      "insurer": 2.0
+     }
+    },
+    "westbury_scheduling": {
+     "title": "Physician Scheduling",
+     "roles": [
+      "scheduler",
+      "staffing coordinator",
+      "clinical operations analyst",
+      "director of physician services"
+     ],
+     "concerns": {
+      "staffing_shortages": 0.9,
+      "medical_operations": 0.7,
+      "academic_medical_center_operations": 0.4
+     },
+     "external": {
+      "referring_physician": 5.0,
+      "army_reserve": 1.0
+     }
+    }
+   },
+   "executives": [
+    "chief executive officer",
+    "chief medical officer",
+    "chief nursing officer"
+   ],
+   "exec_concerns": {
+    "staffing_shortages": 0.8,
+    "respiratory_virus_surge": 0.6,
+    "medical_operations": 0.7,
+    "safety_net_hospital_challenges": 0.5
+   },
+   "report_to_top": [
+    "westbury_scheduling",
+    "westbury_emergency"
+   ],
+   "internal_roles": [
+    "attending",
+    "resident",
+    "fellow",
+    "nurse",
+    "scheduler",
+    "coordinator",
+    "analyst"
+   ],
+   "external_kinds": {
+    "referring_physician": {
+     "group": "M2",
+     "name": "referring physicians",
+     "n_orgs": 30,
+     "staff": 1,
+     "name_parts": [
+      [
+       "Dr. Lark",
+       "Dr. Wren",
+       "Dr. Osprey",
+       "Dr. Falcon",
+       "Dr. Kestrel",
+       "Dr. Gull",
+       "Dr. Crane",
+       "Dr. Thrush",
+       "Dr. Heron",
+       "Dr. Egret",
+       "Dr. Jay"
+      ],
+      [
+       "MD"
+      ]
+     ],
+     "roles": [
+      "primary care physician",
+      "specialist"
+     ],
+     "concerns": {
+      "medical_operations": 0.7,
+      "respiratory_virus_surge": 0.5
+     },
+     "rel_type": "client",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "archetype": "hospital"
+    },
+    "insurer": {
+     "group": "M3",
+     "name": "health insurers",
+     "n_orgs": 6,
+     "staff": 5,
+     "name_parts": [
+      [
+       "Blue Shield of Texas",
+       "HealthFirst America",
+       "Silverline Insurance",
+       "United Care Network",
+       "National Health Trust",
+       "Prairie Health"
+      ],
+      [
+       ""
+      ]
+     ],
+     "roles": [
+      "claims specialist",
+      "provider relations",
+      "medical director"
+     ],
+     "concerns": {
+      "private_hospital_operations": 0.8,
+      "medical_operations": 0.6
+     },
+     "rel_type": "client",
+     "timezones": [
+      "America/New_York",
+      "America/Chicago"
+     ],
+     "archetype": "vendor_services"
+    },
+    "army_reserve": {
+     "group": "M4",
+     "name": "army reserve units",
+     "n_orgs": 2,
+     "staff": 10,
+     "name_parts": [
+      [
+       "1st Medical Battalion",
+       "2nd Reserve Medical Group"
+      ],
+      [
+       ""
+      ]
+     ],
+     "roles": [
+      "physician",
+      "nurse",
+      "logistics officer"
+     ],
+     "concerns": {
+      "army_reserve": 1.0,
+      "staffing_shortages": 0.7
+     },
+     "rel_type": "vendor",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "gov": true,
+     "archetype": "government"
+    }
+   },
+   "topics": [
+    "respiratory_virus_surge",
+    "staffing_shortages",
+    "medical_operations",
+    "safety_net_hospital_challenges",
+    "academic_medical_center_operations",
+    "private_hospital_operations",
+    "army_reserve",
+    "international_relations",
+    "holidays",
+    "us_venezuela_crisis",
+    "oil_seizures",
+    "supply_chain",
+    "family",
+    "personal",
+    "social"
+   ],
+   "nouns": {
+    "respiratory_virus_surge": [
+     "the surge dashboard",
+     "the PPE inventory",
+     "the surge protocol"
+    ],
+    "staffing_shortages": [
+     "the nurse call list",
+     "the physician coverage report",
+     "the temporary staffing request"
+    ],
+    "medical_operations": [
+     "the daily census",
+     "the admission log",
+     "the discharge plan"
+    ],
+    "safety_net_hospital_challenges": [
+     "the uncompensated care report",
+     "the charity care policy",
+     "the Medicaid coverage gap"
+    ],
+    "academic_medical_center_operations": [
+     "the resident rotation schedule",
+     "the teaching rounds log",
+     "the research grant application"
+    ],
+    "private_hospital_operations": [
+     "the insurance authorization form",
+     "the billing compliance checklist",
+     "the patient satisfaction survey"
+    ],
+    "army_reserve": [
+     "the deployment notice",
+     "the reserve physician roster",
+     "the mobilization timeline"
+    ],
+    "international_relations": [
+     "the embassy contact list",
+     "the refugee medical screening protocol",
+     "the global health partnership memo"
+    ],
+    "holidays": [
+     "the Christmas staffing plan",
+     "the New Year's patient census"
+    ],
+    "us_venezuela_crisis": [
+     "the refugee intake form",
+     "the international patient protocol"
+    ],
+    "oil_seizures": [
+     "the supply chain disruption report",
+     "the PPE procurement memo"
+    ],
+    "supply_chain": [
+     "the alternative supply route",
+     "the import delay notice"
+    ]
+   },
+   "categories": [
+    "crisis",
+    "medical",
+    "operations",
+    "staffing",
+    "routine",
+    "international",
+    "personal"
+   ],
+   "family": {
+    "roles": [
+     "nurse",
+     "teacher",
+     "engineer",
+     "student",
+     "retired",
+     "attorney",
+     "sales manager",
+     "homemaker"
+    ],
+    "cities": [
+     "Houston",
+     "Austin",
+     "Dallas",
+     "San Antonio"
+    ]
+   },
+   "personal_facts": [
+    "is planning a family trip to Lake Conroe",
+    "is training for a half marathon",
+    "has a child starting college in January",
+    "is volunteering at the local food bank",
+    "is working on a master's degree in public health"
+   ],
+   "all_list": {
+    "id": "list_all_westbury",
+    "name": "Westbury (all)"
+   },
+   "broadcasters": [
+    {
+     "id": "westbury_hr_announcements",
+     "name": "HR Announcements",
+     "to": [
+      "list_all_westbury"
+     ],
+     "days": "Mon",
+     "hour": 10,
+     "content": "Staffing and HR updates for {date}",
+     "topics": [
+      "staffing_shortages",
+      "holidays"
+     ],
+     "category": "routine"
+    },
+    {
+     "id": "westbury_medical_operations",
+     "name": "Medical Operations Daily",
+     "to": [
+      "list_all_westbury"
+     ],
+     "days": "Mon-Fri",
+     "hour": 7,
+     "content": "Daily hospital census and operations summary for {date}",
+     "topics": [
+      "medical_operations",
+      "respiratory_virus_surge"
+     ],
+     "category": "medical"
+    }
+   ],
+   "claims": [],
+   "knowledge": {},
+   "lead_knowledge": [],
+   "timeline": [],
+   "scripted": [],
+   "extra_ties": [],
+   "calibration": {},
+   "people": {
+    "westbury_scheduler": {
+     "department": "westbury_emergency",
+     "role": "scheduler",
+     "sociability": 1.0,
+     "traits": {
+      "disclosure": 1.0
+     }
+    }
+   },
+   "cast": [
+    {
+     "role": "close colleague",
+     "kind": "internal",
+     "scope": "person",
+     "count": 3,
+     "regular": true,
+     "new_rate": 1.0
+    },
+    {
+     "role": "department administrator",
+     "kind": "internal",
+     "scope": "department",
+     "count": 1,
+     "sigma": 0,
+     "regular": true
+    },
+    {
+     "role": "staff member dealt with occasionally",
+     "kind": "internal",
+     "scope": "person",
+     "count": 8,
+     "regular": false,
+     "new_rate": 3.0
+    },
+    {
+     "role": "contact at army reserve units",
+     "kind": "army_reserve",
+     "scope": "person",
+     "count": 0.09,
+     "regular": false
+    },
+    {
+     "role": "contact at health insurers",
+     "kind": "insurer",
+     "scope": "person",
+     "count": 0.65,
+     "regular": false
+    },
+    {
+     "role": "contact at referring physicians",
+     "kind": "referring_physician",
+     "scope": "person",
+     "count": 3.26,
+     "regular": false
+    },
+    {
+     "role": "family member or friend",
+     "kind": "family",
+     "scope": "person",
+     "count": 3,
+     "regular": true,
+     "fidelity": "low",
+     "shared": false
+    }
+   ]
+  },
+  {
+   "id": "clinton",
+   "name": "Clinton Park County Hospital",
+   "description": "Fictional Houston hospital in a tense geopolitical climate: {k} tracked mailboxes, {n_key} untracked key actors at high fidelity, {n_lofi} low-fidelity contacts, mailing lists and broadcast senders. All names invented.",
+   "scale": {
+    "k": 16,
+    "internal_per_dept": 40,
+    "p_in": 0.35,
+    "p_out": 0.02,
+    "p_head": 0.6,
+    "hubs": 2,
+    "hub_out": 8,
+    "sociability_sigma": 1.0,
+    "own_dept_share": 0.85,
+    "disclosure_mean": 1.0,
+    "disclosure_sigma": 0.5
+   },
+   "setting": {
+    "place": "Houston, TX",
+    "timezone": "America/Chicago",
+    "start": "2025-12-08",
+    "days": 40,
+    "warmup_days": 3,
+    "holidays": [
+     "2025-12-25"
+    ],
+    "domain": "clinton.example",
+    "chat": false
+   },
+   "org": {
+    "id": "clinton",
+    "name": "Clinton Park County Hospital",
+    "short": "Clinton Park",
+    "archetype": "hospital"
+   },
+   "departments": {
+    "clinton_emergency": {
+     "title": "Emergency Medicine",
+     "roles": [
+      "attending physician",
+      "resident",
+      "nurse",
+      "department director"
+     ],
+     "concerns": {
+      "medical_operations": 0.9,
+      "respiratory_virus_surge": 0.8,
+      "staffing_shortages": 0.7,
+      "supply_chain": 0.3
+     },
+     "external": {
+      "county_health": 1.0,
+      "hospital": 2.0
+     }
+    },
+    "clinton_trauma": {
+     "title": "Trauma Surgery",
+     "roles": [
+      "attending surgeon",
+      "resident",
+      "nurse",
+      "department director"
+     ],
+     "concerns": {
+      "medical_operations": 0.9,
+      "supply_chain": 0.4,
+      "safety_net_hospital_challenges": 0.6
+     },
+     "external": {
+      "army_reserve": 1.0,
+      "hospital": 2.0
+     }
+    },
+    "clinton_occupational": {
+     "title": "Occupational Medicine",
+     "roles": [
+      "occupational physician",
+      "nurse",
+      "health and safety officer",
+      "department director"
+     ],
+     "concerns": {
+      "medical_operations": 0.8,
+      "oil_seizures": 0.5,
+      "safety_net_hospital_challenges": 0.4
+     },
+     "external": {
+      "oil_refiner": 1.0
+     }
+    },
+    "clinton_pediatrics": {
+     "title": "Pediatrics",
+     "roles": [
+      "attending pediatrician",
+      "resident",
+      "nurse",
+      "department director"
+     ],
+     "concerns": {
+      "medical_operations": 0.9,
+      "respiratory_virus_surge": 0.8,
+      "staffing_shortages": 0.6
+     },
+     "external": {
+      "county_health": 1.0
+     }
+    }
+   },
+   "executives": [
+    "chief executive officer",
+    "chief operating officer",
+    "chief medical officer"
+   ],
+   "exec_concerns": {
+    "medical_operations": 0.8,
+    "respiratory_virus_surge": 0.6,
+    "staffing_shortages": 0.7,
+    "supply_chain": 0.3
+   },
+   "report_to_top": [
+    "clinton_emergency",
+    "clinton_trauma",
+    "clinton_pediatrics"
+   ],
+   "internal_roles": [
+    "attending",
+    "resident",
+    "nurse",
+    "technician",
+    "manager",
+    "director"
+   ],
+   "external_kinds": {
+    "county_health": {
+     "group": "M2",
+     "name": "county health departments",
+     "n_orgs": 1,
+     "staff": 10,
+     "name_parts": [
+      [
+       "Houston County Department of Health"
+      ],
+      [
+       ""
+      ]
+     ],
+     "roles": [
+      "epidemiologist",
+      "health officer",
+      "public health nurse"
+     ],
+     "concerns": {
+      "respiratory_virus_surge": 0.9,
+      "safety_net_hospital_challenges": 0.7
+     },
+     "rel_type": "regulator",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "gov": true,
+     "archetype": "government"
+    },
+    "oil_refiner": {
+     "group": "M3",
+     "name": "local oil refiners",
+     "n_orgs": 1,
+     "staff": 20,
+     "name_parts": [
+      [
+       "Gulfstone Refining"
+      ],
+      [
+       "Corp"
+      ]
+     ],
+     "roles": [
+      "safety officer",
+      "occupational health manager",
+      "plant manager"
+     ],
+     "concerns": {
+      "oil_seizures": 0.8,
+      "supply_chain": 0.5,
+      "medical_operations": 0.4
+     },
+     "rel_type": "client",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "archetype": "refining_marketing"
+    },
+    "army_reserve": {
+     "group": "M4",
+     "name": "Army Reserve medical units",
+     "n_orgs": 1,
+     "staff": 30,
+     "name_parts": [
+      [
+       "101st Medical Support Unit"
+      ],
+      [
+       ""
+      ]
+     ],
+     "roles": [
+      "medical officer",
+      "nurse",
+      "logistics officer"
+     ],
+     "concerns": {
+      "army_reserve": 1.0,
+      "supply_chain": 0.6,
+      "medical_operations": 0.5
+     },
+     "rel_type": "vendor",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "gov": true,
+     "archetype": "government"
+    },
+    "hospital": {
+     "group": "M5",
+     "name": "other hospitals",
+     "n_orgs": 2,
+     "staff": 15,
+     "name_parts": [
+      [
+       "St. Mary's Medical Center",
+       "Bayshore Regional Hospital"
+      ],
+      [
+       ""
+      ]
+     ],
+     "roles": [
+      "attending physician",
+      "nurse",
+      "department director"
+     ],
+     "concerns": {
+      "medical_operations": 0.8,
+      "respiratory_virus_surge": 0.6,
+      "supply_chain": 0.4
+     },
+     "rel_type": "vendor",
+     "timezones": [
+      "America/Chicago"
+     ],
+     "archetype": "hospital"
+    }
+   },
+   "topics": [
+    "us_venezuela_crisis",
+    "oil_seizures",
+    "supply_chain",
+    "respiratory_virus_surge",
+    "holidays",
+    "staffing_shortages",
+    "medical_operations",
+    "safety_net_hospital_challenges",
+    "academic_medical_center_operations",
+    "private_hospital_operations",
+    "army_reserve",
+    "international_relations",
+    "family",
+    "personal",
+    "social"
+   ],
+   "nouns": {
+    "respiratory_virus_surge": [
+     "the RSV surge report",
+     "the pediatric ICU census",
+     "the PPE stockpile status"
+    ],
+    "supply_chain": [
+     "the supply shortage list",
+     "the supply chain disruption report"
+    ],
+    "staffing_shortages": [
+     "the nurse call-off list",
+     "the travel nurse contract terms"
+    ],
+    "medical_operations": [
+     "the emergency room census",
+     "the trauma alert protocol",
+     "the patient transfer form"
+    ],
+    "safety_net_hospital_challenges": [
+     "the Medicaid reimbursement report",
+     "the charity care policy"
+    ],
+    "oil_seizures": [
+     "the refinery incident report",
+     "the occupational health screening"
+    ],
+    "army_reserve": [
+     "the drill weekend schedule",
+     "the reserve duty roster"
+    ]
+   },
+   "categories": [
+    "crisis",
+    "medical",
+    "regulatory",
+    "operations",
+    "routine",
+    "personal",
+    "social"
+   ],
+   "family": {
+    "roles": [
+     "teacher",
+     "nurse",
+     "student",
+     "retired",
+     "engineer",
+     "sales manager",
+     "homemaker",
+     "accountant",
+     "attorney",
+     "contractor"
+    ],
+    "cities": [
+     "Houston",
+     "Austin",
+     "Dallas",
+     "San Antonio",
+     "New Orleans",
+     "Denver"
+    ]
+   },
+   "personal_facts": [
+    "is taking the family to Galveston over Christmas",
+    "is training for a winter marathon",
+    "just bought a house in the Heights",
+    "has a daughter starting kindergarten",
+    "is coaching a youth soccer team",
+    "is taking evening MBA classes"
+   ],
+   "all_list": {
+    "id": "list_all_clinton",
+    "name": "Clinton Park (all)"
+   },
+   "broadcasters": [
+    {
+     "id": "clinton_corp_communications",
+     "name": "Clinton Park Hospital Communications",
+     "to": [
+      "list_all_clinton"
+     ],
+     "days": "Mon",
+     "hour": 9.5,
+     "content": "Hospital Update no. {n} ({date}): company announcements and events",
+     "topics": [
+      "medical_operations"
+     ],
+     "category": "routine"
+    },
+    {
+     "id": "clinton_it_helpdesk",
+     "name": "Clinton Park IT Help Desk",
+     "to": [
+      "list_all_clinton"
+     ],
+     "days": "Fri",
+     "hour": 16,
+     "content": "Scheduled maintenance notice no. {n} for the weekend of {date}",
+     "topics": [
+      "medical_operations"
+     ],
+     "category": "routine"
+    },
+    {
+     "id": "clinton_virus_alert",
+     "name": "Virus Alert",
+     "to": [
+      "list_all_clinton"
+     ],
+     "days": "Mon-Fri",
+     "hour": 7.75,
+     "content": "RSV and flu update no. {n} for {date}",
+     "topics": [
+      "respiratory_virus_surge"
+     ],
+     "category": "medical"
+    },
+    {
+     "id": "clinton_staffing_update",
+     "name": "Staffing Update",
+     "to": [
+      "list_all_clinton"
+     ],
+     "days": "Wed",
+     "hour": 10,
+     "content": "Staffing status and travel nurse availability no. {n} ({date})",
+     "topics": [
+      "staffing_shortages"
+     ],
+     "category": "routine"
+    }
+   ],
+   "claims": [],
+   "knowledge": {},
+   "lead_knowledge": [],
+   "timeline": [],
+   "scripted": [],
+   "extra_ties": [],
+   "calibration": {},
+   "people": {
+    "clinton_occupational_medicine_lead": {
+     "department": "clinton_emergency",
+     "role": "occupational medicine lead",
+     "sociability": 1.0,
+     "traits": {
+      "disclosure": 1.0
+     }
+    }
+   },
+   "cast": [
+    {
+     "role": "close colleague",
+     "kind": "internal",
+     "scope": "person",
+     "count": 3,
+     "regular": true,
+     "new_rate": 1.0
+    },
+    {
+     "role": "department administrator",
+     "kind": "internal",
+     "scope": "department",
+     "count": 1,
+     "sigma": 0,
+     "regular": true
+    },
+    {
+     "role": "staff member dealt with occasionally",
+     "kind": "internal",
+     "scope": "person",
+     "count": 8,
+     "regular": false,
+     "new_rate": 3.0
+    },
+    {
+     "role": "contact at Army Reserve medical units",
+     "kind": "army_reserve",
+     "scope": "person",
+     "count": 0.5,
+     "regular": false
+    },
+    {
+     "role": "contact at county health departments",
+     "kind": "county_health",
+     "scope": "person",
+     "count": 1.0,
+     "regular": false
+    },
+    {
+     "role": "contact at other hospitals",
+     "kind": "hospital",
+     "scope": "person",
+     "count": 2.0,
+     "regular": false
+    },
+    {
+     "role": "contact at local oil refiners",
+     "kind": "oil_refiner",
+     "scope": "person",
+     "count": 0.5,
+     "regular": false
+    },
+    {
+     "role": "family member or friend",
+     "kind": "family",
+     "scope": "person",
+     "count": 3,
+     "regular": true,
+     "fidelity": "low",
+     "shared": false
+    }
+   ]
+  }
+ ],
+ "ties": [
+  {
+   "id": "bayou_trauma_surgeon_bayou_infectious_di",
+   "from": "bayou_trauma_surgeon",
+   "to": "bayou_infectious_disease_physician",
+   "type": "colleague",
+   "weight": 0.5
+  },
+  {
+   "id": "clinton_occupational_medicine_lead_westb",
+   "from": "clinton_occupational_medicine_lead",
+   "to": "westbury_scheduler",
+   "type": "collaborator",
+   "weight": 0.5
+  }
+ ],
+ "claims": [
+  {
+   "id": "F-BAYOU-TRAMASURG-PLAN",
+   "content": "A Bayou City trauma surgeon knows the hospital's plan for mass-casualty transfers.",
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "category": "routine",
+   "salience": 3.0
+  },
+  {
+   "id": "F-CLINTON-CONTRACT-RENEWAL",
+   "content": "Clinton Park's occupational medicine lead knows the hospital's contract with a local refiner is up for renewal.",
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "category": "routine",
+   "salience": 3.0
+  },
+  {
+   "id": "F-WESTBURY-SCHEDULER-OPEN-SHIFTS",
+   "content": "A Westbury scheduler knows the holiday call schedule has two open shifts.",
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "category": "routine",
+   "salience": 3.0
+  },
+  {
+   "id": "F-BAYOU-RESPIRATORY-VIRUS",
+   "content": "A Bayou City infectious disease physician knows the respiratory-virus case count is rising faster than last year.",
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "category": "routine",
+   "salience": 3.0
+  }
+ ],
+ "knowledge": {
+  "bayou_trauma_surgeon": [
+   "F-BAYOU-TRAMASURG-PLAN"
+  ],
+  "clinton_occupational_medicine_lead": [
+   "F-CLINTON-CONTRACT-RENEWAL"
+  ],
+  "westbury_scheduler": [
+   "F-WESTBURY-SCHEDULER-OPEN-SHIFTS"
+  ],
+  "bayou_infectious_disease_physician": [
+   "F-BAYOU-RESPIRATORY-VIRUS"
+  ]
+ },
+ "timeline": [
+  {
+   "id": "ev-oil-seizure-1",
+   "at": "2025-12-10T12:00",
+   "category": "crisis",
+   "severity": 0.5,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-OIL-SEIZURE-1",
+     "content": "The US seizes an oil tanker carrying Venezuelan oil."
+    }
+   ],
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
+  },
+  {
+   "id": "ev-blockade-announced",
+   "at": "2025-12-16T12:00",
+   "category": "crisis",
+   "severity": 0.6,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-BLOCKADE-ANNOUNCED",
+     "content": "The US announces a blockade of sanctioned oil tankers to and from Venezuela."
+    }
+   ],
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
+  },
+  {
+   "id": "ev-oil-seizure-2",
+   "at": "2025-12-20T12:00",
+   "category": "crisis",
+   "severity": 0.5,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-OIL-SEIZURE-2",
+     "content": "The US seizes a second oil tanker."
+    }
+   ],
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
+  },
+  {
+   "id": "ev-maduro-strike",
+   "at": "2026-01-03T06:00",
+   "category": "crisis",
+   "severity": 0.9,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-MADURO-STRIKE",
+     "content": "US strikes across Venezuela and a raid captures President Maduro and flies him to New York."
+    }
+   ],
+   "scope": "world",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
+  },
+  {
+   "id": "ev-maduro-pleads",
+   "at": "2026-01-05T12:00",
+   "category": "crisis",
+   "severity": 0.5,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-MADURO-PLEADS",
+     "content": "Maduro pleads not guilty in New York."
+    }
+   ],
+   "scope": "nation",
+   "channel": "news",
+   "places": [
+    "Venezuela"
+   ]
+  },
+  {
+   "id": "ev-holiday-staffing",
+   "at": "2025-12-25T09:00",
+   "category": "operations",
+   "severity": 0.3,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-HOLIDAY-STAFFING",
+     "content": "Reduced holiday staffing over Christmas and New Year during a winter respiratory-virus surge."
+    }
+   ],
+   "scope": "org",
+   "orgs": [
+    "bayou",
+    "westbury",
+    "clinton"
+   ],
+   "teams": [],
+   "channel": "org"
+  },
+  {
+   "id": "ev-reservists-on-alert",
+   "at": "2026-01-03T12:00",
+   "category": "operations",
+   "severity": 0.5,
+   "topics": [
+    "us_venezuela_crisis"
+   ],
+   "claims": [
+    {
+     "id": "E-EV-RESERVISTS-ON-ALERT",
+     "content": "Two reservist physicians are put on alert by their Army Reserve unit and arrange cover for their shifts."
+    }
+   ],
+   "scope": "org",
+   "orgs": [
+    "bayou",
+    "clinton"
+   ],
+   "teams": [],
+   "channel": "org"
+  }
+ ],
+ "scripted": []
+}

@@ -95,8 +95,8 @@ def real_bodies(ids: set[str]) -> dict[str, str]:
     return out
 
 
-def load_real_split(split: str, window, allow_locked: bool) -> S.Table:
-    t = S.load_real("enron", split, window=window, allow_locked=allow_locked)
+def load_real_split(split: str, window, allow_locked: bool, threads: str = "subject") -> S.Table:
+    t = S.load_real("enron", split, window=window, allow_locked=allow_locked, threads=threads)
     bodies = real_bodies({r["id"] for r in t.rows})
     for r in t.rows:
         r["body"] = bodies.get(r["id"], "")

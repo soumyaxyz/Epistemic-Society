@@ -110,6 +110,7 @@ class Simulation(DiscreteEventScheduler):
         self.runtimes: dict = {}
         self.lofi: dict = {}  # low-fidelity (reactive) agents, simulator/engine/lofi.py
         self.lists: dict[str, list[str]] = {}  # mailing list id -> subscribers (delivery expands the list)
+        self.behavior: frozenset[str] = frozenset()  # optional behavior modules; the scenario loader sets them
         self.org_of: dict[str, str | None] = {}  # agent -> organization (company directory for ChannelOK)
         self.promote_decision = None  # decision model given to a promoted low-fidelity agent
         self.promotions: list[dict] = []
@@ -139,7 +140,7 @@ class Simulation(DiscreteEventScheduler):
         self.sendtime_audit: list[dict] = []
         self._evidence_at_send: dict[str, frozenset[str]] = {}
         # Writer voice (sim-v1.1, slots/writer.py): per-agent voices, drawn lazily from each agent's own
-        # derived stream the first time a voice-using writer renders for it (rule mode never draws one);
+        # derived stream the first time a voice-using writer renders for it (sim-v1.2: the template writer too);
         # sent_by: each sender's committed email acts in send order (the own-email voice examples).
         self.voice_params: dict = dict(VOICE_DEFAULTS)
         self.voices: dict[str, dict] = {}
@@ -429,7 +430,7 @@ class Simulation(DiscreteEventScheduler):
         self.env.run(until=until)
 
     def address(self, agent_id: str) -> str:
-        local = agent_id.replace("_", ".")
+        local = self.__dict__.get("address_local", {}).get(agent_id) or agent_id.replace("_", ".")
         return f"{local}@{self.domains.get(agent_id, self.domain)}"
 
     def _channel_policy(self, agent_id: str, channel: str | None, recipients: tuple, at_time: float) -> bool:
@@ -444,8 +445,8 @@ class Simulation(DiscreteEventScheduler):
             return p is not None and all(r in p.relationships for r in recipients)
         if self.open_addressing:
             return True
-        book = self.phone_book[agent_id] if channel == "call" else self.address_book[agent_id]
-        org = self.org_of.get(agent_id) if channel != "call" else None
+        book = self.phone_book[agent_id] if channel in ("call", "direct") else self.address_book[agent_id]
+        org = self.org_of.get(agent_id) if channel not in ("call", "direct") else None
         # colleagues in the same organization find each other's address in the company directory
         return all(r in book or (org is not None and self.org_of.get(r) == org and r not in self.lists)
                    for r in recipients)
@@ -586,6 +587,9 @@ class Simulation(DiscreteEventScheduler):
                 raise NotImplementedError(f"channel {act.channel!r} is not installed")
             self._commit_act(act)
             channel.transmit(self, act)
+            if "engagement" in self.behavior and act.channel == "email":  # v11: who has joined it
+                from simulator.society import engagement as _EN
+                _EN.note_send(self, act)
         return act
 
     def _commit_act(self, act: SemanticAct) -> None:
@@ -631,16 +635,18 @@ class Simulation(DiscreteEventScheduler):
         claim_text = {c: self.claim_text(c) for c in (*act.claims, *act.refs)}
         quoted = forwarded or parent
         voice, examples = None, ()
-        if getattr(writer, "wants_voice", False):
+        if getattr(writer, "wants_voice", False) and not (getattr(writer, "voice_humans_only", False)
+                                                          and self.actor_types.get(act.sender) != "human"):
             voice = self.voice_of(act.sender)
-            examples = self.own_examples(act.sender, act.act_id, writer.name)
+            if getattr(writer, "wants_examples", True):
+                examples = self.own_examples(act.sender, act.act_id, writer.name)
         return RenderContext(
             act=act, sender_name=self.names.get(act.sender, act.sender),
             recipient_names=[self.names.get(r, r) for r in act.to], claim_text=claim_text,
             style=self.styles.get(act.sender, "neutral"), parent=parent, forwarded=forwarded,
             when=(cal.describe if cal is not None else (lambda t: f"t={t:.0f}")), attempt=attempt,
             quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "", avoid=tuple(avoid),
-            voice=voice, own_examples=examples)
+            voice=voice, own_examples=examples, run_seed=self.run_seed, voice_params=self.voice_params)
 
     def voice_of(self, agent_id: str) -> dict:
         """The agent's writing voice (slots.writer.draw_voice), drawn once from its own derived stream."""
@@ -798,7 +804,8 @@ class Simulation(DiscreteEventScheduler):
             meta={"speech_act": act.speech_act, "task": act.task, "meeting": act.meeting, "topics": list(act.topics),
                   "category": act.category, "forward": act.forward_of is not None,
                   # the harness record of what the message conveys (D1): never in the text
-                  "claims": list(act.claims), "refs": list(act.refs)},
+                  "claims": list(act.claims), "refs": list(act.refs),
+                  **({"headers": rendered.meta["headers"]} if (rendered.meta or {}).get("headers") else {})},
             warmup=t < self.warmup_end)
         self.messages[mid] = msg
         self.sent_by[act.sender].append(act.act_id)
@@ -830,16 +837,28 @@ class Simulation(DiscreteEventScheduler):
             if box is None or r in done or (via is not None and (r == msg.sender or r in act.recipients)):
                 continue
             done.add(r)
+            if "engagement" in self.behavior:  # v11: what each person has seen of a conversation
+                from simulator.society import engagement as _EN
+                _EN.note_delivery(self, r, act)
             if not self.is_active(r, t):
                 if via is None:
                     self._bounce(msg, r)
                 continue  # a list silently skips inactive members
-            box.add(msg.message_id, "inbox", t)
+            tab = "primary"
+            if "inbox_triage" in getattr(self, "behavior", ()):
+                from simulator.society import inbox as IB
+                IB.note_delivery(self, r, msg)  # the mailbox's own history of this sender
+                if "priority_inbox" in self.behavior:  # the recipient's mail client files it
+                    tab = IB.client_folder(self, r, msg)
+            box.add(msg.message_id, "inbox", t, tab=tab)
             if via is not None:
                 act.receptions[r] = Reception(r, role="list")
             act.receptions[r].t_received = t
             self.world.record(Event(f"deliver.{msg.message_id}.{r}", t, "EMAIL_DELIVERED", (msg.sender,), (r,), (),
                                     (r,), causal_parent=f"act.{act.act_id}", channel="email", act_id=act.act_id))
+            if tab == "other":  # out of sight: no notification, no triage, until its owner looks into Other
+                IB.filed_other(self, r)
+                continue
             rt = self.runtimes.get(r)
             if rt is not None:
                 rt.on_mail(msg)

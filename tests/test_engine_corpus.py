@@ -55,13 +55,15 @@ def test_rule_mode_is_exactly_reproducible_from_spec_and_seed(tmp_path):
 
 def test_tracking_set_only_changes_exports():
     from simulator.scenario.loader import build, load_spec
-    spec = load_spec(SCEN / "houston_oil_2025.yaml")
+    spec = load_spec(SCEN / "gulfstar_2026.yaml")
     r1 = build(spec, seed=3, days=4)
     r1.sim.run(until=r1.end)
+    keep = spec["agents"][0]["id"]
     for a in spec["agents"]:
-        a["tracked"] = a["id"] == "maria_delgado"
-    spec["groups"][0]["members"][0]["tracked"] = True
+        a["tracked"] = a["id"] == keep
+    member = spec["groups"][0]["members"][0]
+    member["tracked"] = True
     r2 = build(spec, seed=3, days=4)
     r2.sim.run(until=r2.end)
     assert [m.body for m in r1.sim.messages.values()] == [m.body for m in r2.sim.messages.values()]
-    assert sorted(r2.tracked) == ["maria_delgado", "robert_hale"]
+    assert sorted(r2.tracked) == sorted([keep, member["id"]])

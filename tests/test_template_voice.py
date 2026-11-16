@@ -1,0 +1,139 @@
+"""sim-v1.2 template voice (rule mode) and the separate LLM reader model."""
+
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+from simulator.channels.email import own_text
+from simulator.scenario.loader import build, load_spec
+from simulator.slots.extractor import ANY_MARK
+from simulator.slots.writer import PHRASE_BANKS, RenderContext, TemplateWriter, draw_habits, draw_voice
+from simulator.tracking.corpus import duplicate_stats, write_corpus
+
+SCEN = "simulator/scenario/scenarios/gulfstar_2026.yaml"
+CLAIM = "The pipeline inspection moved to Friday"
+
+
+class V11TemplateWriter(TemplateWriter):
+    """The sim-v1.1 template writer: no voice in the context, so the certified (v1.1) text."""
+    wants_voice = False
+
+
+def act(speech_act="inform", sender="alice", act_id="a1", claims=("F1",), refs=(), **kw):
+    base = dict(act_id=act_id, sender=sender, speech_act=speech_act, claims=claims, refs=refs, topics=("operations",),
+                forward_of=None, task=None, meeting=None)
+    return SimpleNamespace(**{**base, **kw})
+
+
+def ctx(a, sender_name="Alice Moreno", voice=True, run_seed=3, to=("Bob Lin",)):
+    v = draw_voice(run_seed, a.sender) if voice else None
+    return RenderContext(act=a, sender_name=sender_name, recipient_names=list(to), claim_text={"F1": CLAIM},
+                         voice=v, run_seed=run_seed)
+
+
+def rule_run(tmp, writer=None, seed=1, days=6):
+    res = build(load_spec(SCEN), seed=seed, days=days, **({"writer": writer} if writer else {}))
+    res.sim.run(until=res.end, plan_from=0.0)
+    write_corpus(res, tmp)
+    return res.sim, [json.loads(x) for x in (tmp / "answer_key" / "messages.jsonl").open()]
+
+
+def test_habits_and_voice_are_stable_per_agent_and_differ_between_agents():
+    assert draw_habits(3, "alice") == draw_habits(3, "alice")
+    assert draw_habits(3, "alice") != draw_habits(3, "bob")
+    assert draw_habits(4, "alice") != draw_habits(3, "alice")
+    h = draw_habits(3, "alice")
+    assert set(h["pref"]) == set(PHRASE_BANKS)
+    assert all(abs(sum(w) - 1) < 1e-9 and len(w) == len(PHRASE_BANKS[b]) for b, w in h["pref"].items())
+
+
+def test_render_is_deterministic_per_seed_and_keeps_the_v11_subject():
+    w = TemplateWriter()
+    for sa in ("inform", "acknowledge", "social", "question", "request", "accept", "propose", "answer"):
+        a = act(sa, claims=() if sa in ("acknowledge", "social", "question") else ("F1",))
+        r1, r2 = w.render(ctx(a)), TemplateWriter().render(ctx(a))
+        assert (r1.subject, r1.body) == (r2.subject, r2.body)
+        assert r1.subject == w.render(ctx(a, voice=False)).subject
+    a = act("inform")
+    assert len({TemplateWriter().render(ctx(a, run_seed=s)).body for s in range(20)}) > 10
+
+
+def test_same_content_from_different_agents_is_rarely_identical():
+    w = TemplateWriter()
+    for sa, claims in (("acknowledge", ()), ("social", ()), ("inform", ("F1",)), ("question", ())):
+        bodies = [w.render(ctx(act(sa, sender=f"p{i}", act_id=f"x{i}", claims=claims), sender_name=f"P{i} Smith"))
+                  .body for i in range(60)]
+        assert len(set(bodies)) >= 50, (sa, len(set(bodies)))
+        # without a voice (sim-v1.1) the same acts collapse onto a handful of texts
+        old = [w.render(ctx(act(sa, sender=f"p{i}", act_id=f"x{i}", claims=claims), sender_name="P Smith",
+                            voice=False)).body for i in range(60)]
+        assert len(set(old)) < len(set(bodies))
+
+
+def test_voiced_text_states_claims_verbatim_without_tags():
+    w = TemplateWriter()
+    for i in range(50):
+        a = act("inform", sender=f"p{i}", act_id=f"y{i}")
+        r = w.render(ctx(a, sender_name=f"P{i} Smith"))
+        assert CLAIM in r.body and not ANY_MARK.search(r.body)
+
+
+def test_certified_fallback_is_the_v11_text():
+    a = act("social", claims=())
+    assert TemplateWriter().render(ctx(a, voice=False)).body == V11TemplateWriter().render(ctx(a, voice=False)).body
+
+
+def test_voice_leaves_rule_mode_structure_unchanged_and_cuts_duplicates(tmp_path):
+    sim_new, new = rule_run(tmp_path / "v12")
+    sim_old, old = rule_run(tmp_path / "v11", writer=V11TemplateWriter())
+    keys = ("message_id", "act_id", "sender", "to", "cc", "subject", "date", "thread_id", "in_reply_to", "meta")
+    assert [{k: m[k] for k in keys} for m in new] == [{k: m[k] for k in keys} for m in old]
+    assert sum(a["body"] != b["body"] for a, b in zip(new, old)) > len(new) / 2
+    d_new = duplicate_stats(sim_new, [m for m in sim_new.messages.values() if not m.warmup])
+    d_old = duplicate_stats(sim_old, [m for m in sim_old.messages.values() if not m.warmup])
+    assert d_new["exact_rate"] < d_old["exact_rate"] / 2
+    assert all(own_text(m["body"]).strip() for m in new)
+
+
+# ------------------------------------------------------------------ LLM reader routing
+def args(**kw):
+    base = dict(llm_cache=None, replay=False, decision="rule", decision_weights=None, writer="llm", reader="llm",
+                p_misread=0.05, llm_url="http://w", llm_model="archetype", llm_no_think=False, seed=1,
+                conveyance_url=None, conveyance_model=None, reader_url=None, reader_model=None)
+    return SimpleNamespace(**{**base, **kw})
+
+
+def test_reader_defaults_to_the_conveyance_model_and_never_the_writer_adapter():
+    from simulator.generate import make_slots
+    kw = make_slots(args(conveyance_url="http://c", conveyance_model="pkg-sim"))
+    assert (kw["writer"].url, kw["writer"].model) == ("http://w", "archetype")
+    assert (kw["reader"].url, kw["reader"].model, kw["reader"].source) == ("http://c", "pkg-sim", "conveyance")
+    kw = make_slots(args(conveyance_model="pkg-sim", reader_model="base", reader_url="http://r"))
+    assert (kw["reader"].url, kw["reader"].model, kw["reader"].source) == ("http://r", "base", "reader")
+
+
+def test_reader_falls_back_to_the_writer_model_with_a_warning(capsys):
+    from simulator.generate import make_slots
+    kw = make_slots(args())
+    assert (kw["reader"].model, kw["reader"].source) == ("archetype", "llm")
+    assert "[reader] warning" in capsys.readouterr().out
+
+
+def test_reader_calls_go_to_the_reader_model_and_writer_calls_to_the_writer_model():
+    from simulator.generate import make_slots
+    kw = make_slots(args(conveyance_url="http://c", conveyance_model="pkg-sim"))
+    seen = []
+
+    def chat(url, model, prompt, max_tokens, seed, *a, **k):
+        seen.append((url, model, "writer" if "Write" in prompt or "write" in prompt[:400] else "reader"))
+        return {"text": '{"stated": ["S1"], "other": [], "act": "inform"}' if url == "http://c"
+                else "Quick note.\n" + CLAIM, "usage": {}}
+    kw["writer"].chat = kw["reader"].chat = chat
+    res = build(load_spec(SCEN), seed=1, days=4, writer=kw["writer"], reader=kw["reader"])
+    res.sim.run(until=res.end, plan_from=0.0)
+    w_calls, r_calls = kw["writer"].calls, kw["reader"].calls
+    assert w_calls and r_calls
+    by_url = {u: {m for uu, m, _ in seen if uu == u} for u, _, _ in seen}
+    assert by_url == {"http://w": {"archetype"}, "http://c": {"pkg-sim"}}
+    assert len([s for s in seen if s[0] == "http://w"]) == len(w_calls)

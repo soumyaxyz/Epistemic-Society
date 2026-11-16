@@ -1,0 +1,23 @@
+{
+  "name": "enron_v4_threads",
+  "profile": "enron_v4",
+  "continue_p": 0.5,
+  "fatigue": 0.9,
+  "reply_odds": 0.6,
+  "forward_rate": 0.003,
+  "fit": {
+    "method": "grid on meridian_2001 (rule mode, --calibration enron_v4, --archetypes sampled, org archetypes on), calibration seed 100; test seeds 1000+ untouched; continue_p {0.5,0.7,0.9} x fatigue {0.8,0.9} x reply_odds {0.3,0.6}",
+    "targets_split": "enron G-train core, physically de-duplicated table (structural_table.py --dedup physical); G-dev never used",
+    "targets": {"thread_len_eq3_given_ge3": 0.443, "thread_len_ge6_given_ge3": 0.227, "thread_len_gt10_given_ge3": 0.06, "reply_rate": 0.083, "forward_share_custodian_sent": 0.029},
+    "achieved_at_forward_0.01": {"thread_len_eq3_given_ge3": 0.42, "thread_len_ge6_given_ge3": 0.201, "thread_len_gt10_given_ge3": 0.029, "reply_rate": 0.088, "forward_share_custodian_sent": 0.087},
+    "forward_rate_note": "lowered 0.01 -> 0.003 because forward share overshot at 0.01; not re-gridded",
+    "meaning": {
+      "continue_p": "P(a closing reply I receive, answer / acknowledge / accept / decline, draws my follow-up question in the same thread), before fatigue",
+      "fatigue": "continuation falls by this factor per message already in the reply chain",
+      "reply_odds": "odds multiplier on answering NEW mail (starting a conversation); replies inside a thread keep the fitted reply model",
+      "forward_rate": "P(I forward facts I understood to one or more contacts who lack them)"
+    },
+    "supersedes": "enron_v3_threads.json, fitted to the duplicated table (thread tail target 0.38 was inflated by copies)",
+    "date": "2026-11-12"
+  }
+}

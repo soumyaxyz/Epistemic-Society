@@ -11,7 +11,7 @@ from simulator.scenario.calibration import apply_calibration
 from simulator.scenario.loader import build, load_spec
 from simulator.slots.decision import DecisionState, StatisticalDecision, features_es_v1, fit_weights
 
-SCEN = "simulator/scenario/scenarios/houston_oil_2025.yaml"
+SCEN = "simulator/scenario/scenarios/gulfstar_2026.yaml"
 
 
 def _block(shape_peak: int, vol: list[float], resp: float = 1.0) -> dict:
@@ -38,12 +38,13 @@ def profile() -> dict:
 
 def _humans(spec):
     from simulator.scenario.schema import all_agent_entries
-    return [a for a, g in all_agent_entries(spec) if (g or {}).get("kind") != "automated"]
+    return [a for a, g in all_agent_entries(spec)
+            if (g or {}).get("kind") not in ("automated", "list") and (g or {}).get("fidelity") != "low"]
 
 
 def test_overlay_sets_calibrated_fields_and_keeps_rank():
     spec = load_spec(SCEN)
-    spec["calibration"] = {"profile": "test", "archetypes": "off"}
+    spec["calibration"] = {"profile": "test", "lofi_profile": "enron_v6_lofi", "archetypes": "off", "org_archetypes": "off"}
     hand = {a["id"]: (a.get("traits") or {}).get("initiation_rate", 0.45) for a in _humans(spec)}
     out = apply_calibration(spec, profile())
     hum = _humans(out)
@@ -58,11 +59,22 @@ def test_overlay_sets_calibrated_fields_and_keeps_rank():
     assert out["calibration"]["applied"]
 
 
+def test_org_archetypes_perturb_the_overlay_by_organization():
+    spec = load_spec(SCEN)
+    spec["calibration"] = {"profile": "test", "lofi_profile": "enron_v6_lofi", "archetypes": "off"}
+    out = apply_calibration(spec, profile())
+    hum = _humans(out)
+    assert out["calibration"]["org_settings"]["organizations"]
+    assert any(a["traits"]["n_to_dist"] != [0.7, 0.2, 0.1] for a in hum)
+    again = apply_calibration(spec, profile())
+    assert [a["traits"] for a in _humans(again)] == [a["traits"] for a in hum]  # seeded by the world seed
+
+
 def test_archetypes_sampled_and_explicit():
     spec = load_spec(SCEN)
     hum = _humans(spec)
     hum[0]["archetype"] = "a2"
-    spec["calibration"] = {"profile": "test", "archetypes": "sampled", "seed": 3}
+    spec["calibration"] = {"profile": "test", "lofi_profile": "enron_v6_lofi", "archetypes": "sampled", "seed": 3}
     out = apply_calibration(spec, profile())
     arch = {a["id"]: a.get("archetype") for a in _humans(out)}
     assert arch[hum[0]["id"]] == "a2"
@@ -74,9 +86,10 @@ def test_archetypes_sampled_and_explicit():
 
 def test_calibrated_build_runs_and_gates_replies(monkeypatch):
     import simulator.scenario.calibration as cal
-    monkeypatch.setattr(cal, "load_profile", lambda ref: profile())
+    real = cal.load_profile
+    monkeypatch.setattr(cal, "load_profile", lambda ref: real(ref) if str(ref).endswith("_lofi") else profile())
     spec = load_spec(SCEN)
-    spec["calibration"] = {"profile": "test", "archetypes": "sampled"}
+    spec["calibration"] = {"profile": "test", "lofi_profile": "enron_v6_lofi", "archetypes": "sampled"}
     res = build(spec, seed=1, days=4)
     rt = next(iter(res.sim.runtimes.values()))
     assert getattr(rt.decision, "gate", False)

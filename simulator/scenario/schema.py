@@ -77,17 +77,19 @@ AUTHOR_PRIORS = {
     "commitment": {"weight": 0.6, "effort": 1},
 }
 
-TOP_LEVEL = {"scenario", "setting", "taxonomy", "organizations", "defaults", "agents", "groups", "claims",
+TOP_LEVEL = {"staffing", "scenario", "setting", "taxonomy", "organizations", "defaults", "agents", "groups", "claims",
              "timeline", "scripted", "generation", "calibration"}
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
                 "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates",
-                "activity", "fidelity", "reactive", "subscribers", "active_from", "active_until", "cast_role"}
+                "activity", "fidelity", "reactive", "subscribers", "active_from", "active_until", "cast_role", "position",
+                "society"}
 GROUP_KINDS = {"people", "institution_staff", "automated", "list"}
 FIDELITY = {"high", "low"}
 REACTIVE_FIELDS = {"reply", "latency_h_quantiles", "p_read", "p_read_list", "reply_all", "reply_rate",
                    "reply_rate_spread", "initiation_per_month",
-                   "activity", "n_to_dist", "cc_share", "n_cc_dist", "weekly_shape", "intent_mix", "schedule"}
+                   "activity", "n_to_dist", "cc_share", "n_cc_dist", "weekly_shape", "intent_mix", "schedule",
+                   "continue_mult", "forward_mult", "reply_mult", "latency_mult", "fatigue"}
 CHANNELS = {"news", "records", "direct", "org"}
 SCOPES = {"world", "nation", "city", "org", "team", "personal"}
 COMMITMENT_KINDS = {"task", "appointment", "request", "question"}

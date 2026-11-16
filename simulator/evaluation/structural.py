@@ -93,10 +93,23 @@ def _epoch(day: str | None) -> float | None:
     return None if day is None else datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp()
 
 
+def conversation_threads(t: Table) -> Table:
+    """Replace each row's subject-group thread by its reconstructed conversation
+    (simulator/evaluation/conversations.py), the one threading rule applied to
+    real and generated mail alike. The subject key stays in r["subj"]."""
+    from simulator.evaluation.conversations import reconstruct
+    for r in t.rows:
+        r.setdefault("subj", r["thread"])
+    for r, c in zip(t.rows, reconstruct(t.rows)):
+        r["thread"] = c
+    return t
+
+
 def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] | None = None,
-              allow_locked: bool = False) -> Table:
+              allow_locked: bool = False, threads: str = "subject") -> Table:
     """One split of a corpus, restricted to a [start, end) UTC date window
-    (default: the split's dense core in `CORE_WINDOWS`)."""
+    (default: the split's dense core in `CORE_WINDOWS`). `threads`: "subject"
+    (the table's normalized-subject groups) or "conv" (`conversation_threads`)."""
     if split in LOCKED_SPLITS and not allow_locked:
         raise PermissionError(f"split {split!r} is sealed; only the sealed end-to-end protocol may open it")
     if window is None:
@@ -115,11 +128,12 @@ def load_real(corpus: str, split: str, *, window: tuple[str | None, str | None] 
     if corpus == "enron":
         obs = set(json.loads((PROC / "enron_custodians.json").read_text()).values())
     rows.sort(key=lambda r: r["t"])
-    return Table(rows, obs, source=f"{corpus}:{split}:{window[0]}..{window[1]}")
+    t = Table(rows, obs, source=f"{corpus}:{split}:{window[0]}..{window[1]}")
+    return conversation_threads(t) if threads == "conv" else t
 
 
 def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str | None = None,
-             threads: str = "auto") -> Table:
+             threads: str = "auto", retention: float = 1.0, retention_answered: float | None = None) -> Table:
     """Emails of a generated run (answer key), as a normalized table.
     Agent ids stand in for addresses; organization membership comes from
     the frozen scenario (agents without an org are their own outside party).
@@ -133,7 +147,14 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
     Enron table does (calibration.parse_enron.derive_thread_id), so thread and
     reply statistics are measured the same way on both sides; it needs real
     subject lines, which the writer model writes. "chain" uses the simulator's
-    own reply chains. "auto" (default): "subject" when most of the run's
+    own reply chains. "conv" reconstructs conversations from subject,
+    participants and time (`conversation_threads`), the rule that is also
+    applied to the real table. `retention` (observation model, default 1 = complete mailboxes): each observable
+    mailbox keeps each message it RECEIVED with this probability (seeded per run, message and mailbox); sent mail is
+    always kept. A received message stays a row if any observable recipient kept it. The Enron corpus is such an
+    observation: custodians deleted much received mail and kept their sent folders, so only ~22% of their replies
+    have a visible parent (D_G-train). `retention_answered` (default: `retention`) applies instead to a received
+    message the mailbox owner replied to (answered mail is filed or deleted more often). "auto" (default): "subject" when most of the run's
     emails are written by a writer model, "chain" for template text (whose
     subjects are the certified fallback's, not real)."""
     from calibration.parse_enron import derive_thread_id
@@ -159,6 +180,14 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
                 tracked.add(a["id"])
     obs = tracked if observe == "tracked" else humans
     rows = []
+    answered = set()
+    if retention < 1.0 or (retention_answered is not None and retention_answered < 1.0):
+        with (run_dir / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
+            for line in f:
+                m = json.loads(line)
+                if m.get("in_reply_to"):
+                    answered.add((m["in_reply_to"], m["sender"]))
+    r_ans = retention if retention_answered is None else retention_answered
     with (run_dir / "answer_key/messages.jsonl").open(encoding="utf-8") as f:
         for line in f:
             m = json.loads(line)
@@ -166,18 +195,41 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
                 continue
             if observe == "tracked" and not m.get("tracked_mailbox"):
                 continue
+            if (retention < 1.0 or r_ans < 1.0) and m["sender"] not in obs:
+                holders = [a for a in (m.get("tracked_mailbox") or [*m["to"], *m["cc"]]) if a in obs and a != m["sender"]]
+                if not any(_u(f"{run_dir.name}:{m['message_id']}:{a}", 0)
+                           < (r_ans if (m["message_id"], a) in answered else retention) for a in holders):
+                    continue
             dt = datetime.fromisoformat(m["time"])
             meta = m.get("meta") or {}
             status = "forward" if meta.get("forward") else ("reply" if m.get("in_reply_to") else "new")
             rows.append({"id": f"{run_dir.name}:{m['message_id']}", "sender": m["sender"], "to": list(m["to"]),
                          "cc": list(m["cc"]), "t": dt.timestamp(), "hour": dt.hour, "weekday": dt.weekday(),
                          "thread": f"{run_dir.name}:" + (derive_thread_id(m.get("subject") or "", m["message_id"])
-                                                          if threads == "subject" else m["thread_id"]),
+                                                          if threads in ("subject", "conv") else m["thread_id"]),
                          "status": status,
                          "n_words": len((m.get("body") or "").split()), "custodian": m["sender"] in obs,
                          "body": strip_markers(m.get("body") or ""), "run": run_dir.name})
     rows.sort(key=lambda r: r["t"])
-    return Table(rows, obs, {k: (v or f"self:{k}") for k, v in org_of.items()}, source=f"sim:{run_dir}")
+    t = Table(rows, obs, {k: (v or f"self:{k}") for k, v in org_of.items()}, source=f"sim:{run_dir}")
+    return conversation_threads(t) if threads == "conv" else t
+
+
+def drop_one_way(t: Table, k: int) -> Table:
+    """The table without one-way bulk senders: a sender outside the observed mailboxes with k or more messages
+    into them that no observed mailbox ever wrote to (newsletters, notices, list servers, unanswered one-way
+    correspondents). The same rule for a real and a generated table (graymail twin check)."""
+    from collections import Counter
+    wrote, into = Counter(), Counter()
+    for r in t.rows:
+        if r["sender"] in t.observable:
+            for x in (*r["to"], *r["cc"]):
+                wrote[x] += 1
+        else:
+            into[r["sender"]] += 1
+    bulk = {s for s, n in into.items() if n >= k and wrote[s] == 0}
+    return Table([r for r in t.rows if r["sender"] not in bulk], t.observable, t.org_of,
+                 source=f"{t.source} (one-way senders with {k}+ messages dropped: {len(bulk)})")
 
 
 def concat(tables: list[Table]) -> Table:
