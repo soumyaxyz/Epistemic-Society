@@ -44,7 +44,7 @@ def test_every_world_runs_its_institutions_processes(run):
 def test_obligation_orders_attendance(run):
     by = defaultdict(list)
     for r in steps(run.sim, "decide"):
-        if r["outcome"] not in ("absent_unavailable", "regrets_unavailable") and not r.get("conflict"):
+        if r["outcome"] not in ("absent_unavailable", "regrets_unavailable", "off_shift") and not r.get("conflict"):
             by[r["obligation"]].append(r["outcome"] in ("attend",))
     rates = {k: sum(v) / len(v) for k, v in by.items() if len(v) >= 20}
     for hi, lo in (("mandatory", "expected"), ("expected", "optional"), ("mandatory", "optional")):

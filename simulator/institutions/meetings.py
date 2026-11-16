@@ -181,7 +181,15 @@ class Series:
                 row["outcome"] = "absent_unavailable"
             E.log(sim, **row)
             return
-        conflict = any(s < T + self.duration and T < e and P.higher(o, obl) for s, e, o in self._booked(a))
+        on_shift = DU.on_kind(sim, a, T, T + self.duration, "shift")
+        if self.proc.get("on_shift"):  # a shift huddle is part of the shift: for whoever is on it
+            if not on_shift:
+                row["outcome"] = "off_shift"
+                E.log(sim, **row)
+                return
+            on_shift = False
+        conflict = on_shift or any(s < T + self.duration and T < e and P.higher(o, obl)
+                                   for s, e, o in self._booked(a))  # a shift outranks every meeting
         p = P.p_attend(sim, a, obl, t, conflict=conflict, off_hours=(m == "off_hours"))
         row.update(conflict=conflict, p=round(p, 3))
         if rng.random() < p:

@@ -50,6 +50,14 @@ def busy_until(sim, agent_id: str, t: float) -> float | None:
     return end
 
 
+def on_kind(sim, agent_id: str, t0: float, t1: float, kind: str) -> bool:
+    """agent_id holds a duty of this kind overlapping [t0, t1)."""
+    reg = _reg(sim)
+    if not reg:
+        return False
+    return any(s < t1 and t0 < e and k == kind for s, e, k, _ in reg.get(agent_id, ()))
+
+
 def next_boundary(sim, agent_id: str, t: float) -> float | None:
     """The next duty start or end after t (for exact intensity sampling), or None."""
     reg = _reg(sim)

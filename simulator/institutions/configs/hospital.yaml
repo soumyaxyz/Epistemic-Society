@@ -17,10 +17,34 @@ media:  # medium of each kind of step [evidence: media_hospital]
 responses_as_email: 0.15  # share of accepted invitations answered with a response mail [E3]
 read_workspace: 0.5       # P(opening an item in the document system) [E3]
 processes:
+  - id: nursing_rota  # [evidence: nurse_shifts, absence_rate, coverage_requests]
+    type: rota
+    name: "{scope} nursing rota"
+    members: {positions: [nurse, nurse_lead, support]}
+    coordinator: [nurse_lead]
+    shifts: [{name: day, start: 7.0, hours: 12}, {name: night, start: 19.0, hours: 12}]
+    shifts_per_week: 3
+    night_share: 0.33
+    absence: {rate: 0.037, notice_h: [1, 12]}
+    coverage: {p_volunteer: 0.15, recent_penalty: 0.5, wait_h: 6, reply_median_h: 1.0}
+    media: {absence: direct, coverage: email, confirm: direct}
+  - id: resident_rota  # [evidence: resident_hours, absence_rate]
+    type: rota
+    name: "{scope} resident schedule"
+    members: {positions: [trainee]}
+    coordinator: [admin, leader]
+    min_members: 2
+    shifts: [{name: day, start: 6.5, hours: 12}, {name: night, start: 18.5, hours: 12}]
+    shifts_per_week: 5.5
+    night_share: 0.2
+    absence: {rate: 0.037, notice_h: [1, 12]}
+    coverage: {p_volunteer: 0.25, recent_penalty: 0.5, wait_h: 4, reply_median_h: 0.5}
+    media: {absence: direct, coverage: email, confirm: direct}
   - id: unit_huddle  # [evidence: huddle]
     type: meeting_series
     name: "{scope} safety huddle"
     scope: department
+    on_shift: true
     cadence: {freq: daily, hour: 7.25}
     duration: 15
     invite: series

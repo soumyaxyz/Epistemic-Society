@@ -85,7 +85,10 @@ def send(sim, agent_id: str, to, speech_act: str, *, medium: str = "email", **kw
     if getattr(ex, "fidelity", "high") == "low":  # the low-fidelity executor carries no meeting payload
         kw.pop("meeting", None)
         kw.pop("importance", None)
-    return ex.send(to, speech_act, channel=medium, **kw)
+    out = ex.send(to, speech_act, channel=medium, **kw)
+    if out is None and medium == "direct":  # no phone contact: the person writes instead
+        out = ex.send(to, speech_act, channel="email", **kw)
+    return out
 
 
 def select(sim, members: list[str], sel: dict | None, positions: dict[str, str], key: str) -> list[str]:
@@ -139,6 +142,7 @@ def log(sim, **row) -> None:
 def install(sim, spec: dict, start: float, end: float) -> dict:
     """Instantiate every configured process for every organization (switch `processes`)."""
     from simulator.institutions import meetings as M
+    from simulator.institutions import rota as RT
     from simulator.scenario import org_archetypes as OA
     from simulator.scenario.schema import all_agent_entries
     orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
@@ -166,7 +170,10 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
             ws.read_p[a] = float(cfg.get("read_workspace", 0.5))
         depts = {d["id"]: d.get("name", d["id"]) for d in o.get("departments", []) or [] if isinstance(d, dict)}
         n = 0
-        for proc in cfg.get("processes") or []:
+        procs = cfg.get("processes") or []
+        for proc in [p for p in procs if p.get("type") == "rota"]:  # shifts first: meetings read them
+            n += RT.install_rota(sim, cfg, proc, oid, members[oid], pos, start, end, depts, o.get("domain"))
+        for proc in procs:
             if proc.get("type") == "meeting_series":
                 n += M.install_series(sim, cfg, proc, oid, members[oid], pos, start, end, depts, o.get("domain"))
         record["organizations"][oid] = {"archetype": arch, "instances": n,

@@ -190,3 +190,31 @@ engagement_scale:
   status: verified (fitted)
   caveat: The loss surface is flat between continuation x4-x8 and reply-all x0.35-x0.5; the 20+ term rests on a
     few conversations per arm.
+nurse_shifts:
+  claim: Hospital nurses mostly work 12-hour shifts (65% work 12-13 h, 26% work 8-9 h); 3 shifts a week (36 h),
+    day 07:00-19:00 and night 19:00-07:00; a third of shifts are nights.
+  sources: [Stimpfel, Sloane & Aiken 2012, Health Affairs 31(11):2501 (22,275 RNs)]
+  level: E2 (shift length), E3 (3 per week, night share, start times)
+  status: verified (shift length)
+resident_hours:
+  claim: Residents work at most 80 h a week averaged over four weeks, with one day in seven free and in-house
+    call no more often than every third night; modeled as 5.5 twelve-hour shifts a week (66 h), a fifth of them
+    nights.
+  sources: [ACGME Common Program Requirements Section VI, as stated in institutional GME work-hour policies]
+  level: E2 (limits), E3 (pattern)
+  status: verified (limits, via institutional policies)
+absence_rate:
+  claim: Healthcare practitioners and technical occupations are absent from work 3.5-4.1% of the time, most of it
+    illness or injury; modeled as P(missing a scheduled shift) = 0.037, known 1-12 h before the start.
+  sources: [BLS CPS annual averages, table 47 (2022 4.1%, 2024 3.5%, 2025 3.7%)]
+  level: E2 (rate), E3 (notice)
+  status: verified (rate)
+coverage_requests:
+  claim: The charge nurse (or the program coordinator for residents) asks colleagues off shift to cover an
+    absence; each volunteers with P 0.15 (residents 0.25), lower after recent shifts; replies come within about
+    an hour; the first one free takes the shift. Nobody takes a shift within 11 h of another (rest). An absence
+    left uncovered after 6 h (residents 4 h) is short-staffed and escalated.
+  level: E3
+  status: prior
+  sensitivity: p_volunteer halved and doubled; wait 2-12 h
+  note: The 11 h rest borrows the EU Working Time Directive minimum (no US federal rule).
