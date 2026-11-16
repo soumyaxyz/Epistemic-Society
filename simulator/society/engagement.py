@@ -9,6 +9,9 @@ logistic model (E1) shifts the person's own continuation odds and reply-all odds
                 two-person exchange the thread calibration was fitted on (depth 1, one recipient, the person
                 already in the conversation, one earlier message, in To). The fitted depth term replaces the
                 old fatigue^depth.
+  scales        two person-level odds scales (continuation, reply-all) fitted by simulated moments on Meridian
+                against D_G-train's conversation tail and reply-all shares (calibration/fit_engagement_scale.py);
+                the slopes stay the event-level fit's
   reply-all     logit P = logit(reply_all) + b_ra (log(1 + audience) - log 3): people answer a large audience
                 to everyone less often (Enron: 30% of replies at 2-9 recipients, 11% at 10-29, 3% at 30+)
   audience      recipients of the message, a list counting as its subscribers: a list mail is known to reach
@@ -33,7 +36,12 @@ import json
 import math
 from pathlib import Path
 
-PROFILE = Path(__file__).resolve().parents[2] / "calibration/profiles/engagement_enron_gtrain.json"
+import os
+
+# the fitted profile; ES_ENGAGEMENT_PROFILE points the simulated-moments fit (calibration/fit_engagement_scale.py)
+# at a candidate copy, never used otherwise
+PROFILE = Path(os.environ.get("ES_ENGAGEMENT_PROFILE") or
+               Path(__file__).resolve().parents[2] / "calibration/profiles/engagement_enron_gtrain.json")
 REF = {"depth": 1.0, "log_rec": math.log1p(1), "participated": 1.0, "log_exposure": math.log1p(1), "is_to": 1.0}
 REPLY_ALL_REF_AUDIENCE = 2
 STORM = {"from_year": 2020, "min_recipients": 5000, "min_reply_alls": 10, "window_min": 60.0, "block_min": 240.0}
@@ -110,7 +118,8 @@ def p_continue(sim, act, agent_id: str, continue_p: float) -> float:
     c = params()["reply"]["coef"]
     x = features(sim, act, agent_id)
     shift = sum(c[k] * (x[k] - REF[k]) for k in c)
-    return _sig(_logit(continue_p) + shift)
+    k = float((params().get("scale") or {}).get("continue", 1.0))  # person-level odds scale (simulated moments)
+    return _sig(_logit(continue_p) + math.log(k) + shift)
 
 
 def reply_odds_shift(sim, act) -> float:
@@ -128,7 +137,8 @@ def p_reply_all(sim, act, agent_id: str, base: float) -> float:
     n = audience(sim, act)
     if storm_blocked(sim, act):
         return 0.0
-    return _sig(_logit(base) + b * (math.log1p(n) - math.log1p(REPLY_ALL_REF_AUDIENCE)))
+    k = float((params().get("scale") or {}).get("reply_all", 1.0))  # person-level odds scale (simulated moments)
+    return _sig(_logit(base) + math.log(k) + b * (math.log1p(n) - math.log1p(REPLY_ALL_REF_AUDIENCE)))
 
 
 def storm_blocked(sim, act) -> bool:
