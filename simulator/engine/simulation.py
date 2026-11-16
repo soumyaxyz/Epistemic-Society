@@ -110,6 +110,7 @@ class Simulation(DiscreteEventScheduler):
         self.runtimes: dict = {}
         self.lofi: dict = {}  # low-fidelity (reactive) agents, simulator/engine/lofi.py
         self.lists: dict[str, list[str]] = {}  # mailing list id -> subscribers (delivery expands the list)
+        self.behavior: frozenset[str] = frozenset()  # optional behavior modules; the scenario loader sets them
         self.org_of: dict[str, str | None] = {}  # agent -> organization (company directory for ChannelOK)
         self.promote_decision = None  # decision model given to a promoted low-fidelity agent
         self.promotions: list[dict] = []
