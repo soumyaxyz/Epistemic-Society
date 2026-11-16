@@ -1,6 +1,6 @@
 """Observability labels: is a known fact visible in the agent's own mailbox?
 
-docs/architecture.md Part 0: for each fact a tracked agent knows, the answer
+For each fact a tracked agent knows, the answer
 key records whether evidence for it appears in that agent's email slice, or
 whether it arrived only through background channels. Paper 2 must not be
 scored on recovering knowledge that never touched the mailbox.

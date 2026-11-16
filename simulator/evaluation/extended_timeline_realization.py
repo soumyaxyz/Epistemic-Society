@@ -1,5 +1,5 @@
 """Live extended-timeline multi-agent generation for Table 4's group-window
-scale (PLAN.md Phase 6 E3/E4). Closes the one gap `calibration/packetize.py`
+scale. Closes the one gap `calibration/packetize.py`
 left explicitly unfilled: "a single condition currently produces at most
 ~39 messages total across ALL archetypes combined with no multi-party
 structure among them" -- this module is the fix for that, not a new
@@ -8,19 +8,14 @@ scoring method. `run_packet_oracle`/`run_packet_oracle_text_only`
 (calibration/packetize.py) already handle the packet once it exists; the
 only thing missing was a real timeline of messages to packetize.
 
-**Requires a reachable LLM backend** (HPC vLLM via SSH tunnel,
+**Requires a reachable LLM backend** (a vLLM server,
 matching `controlled_realization.py`'s `--base-url`/`--lora-base-url`
 convention: `http://127.0.0.1:8000/v1` base, `:8001/v1` LoRA) -- this
 module cannot run in a session with no tunnel open. Everything about the
 scenario, roster, and timeline is deterministic and reviewable without a
 live backend (see `test_extended_timeline_realization.py`, which exercises
 every piece except the actual `client.chat.completions.create` call);
-only `generate_group_timelines`'s LLM call itself needs the tunnel.
-Before running: the vLLM serving jobs from 2026-09-06 (`serve_vllm.sbatch`
-job 32375, `serve_vllm_lora.sbatch` job 32380) have a 4-hour walltime
-(`#SBATCH --time=04:00:00`) and will have expired by 2026-09-07 -- both
-need `sbatch`-resubmitting on HPC before the tunnel is opened, per
-`docs/hpc_infrastructure.md` and this repo's own `ops/hpc/` scripts.
+only `generate_group_timelines`'s LLM call itself needs the server.
 
 Scope, documented rather than silently assumed away: each message in a
 group's timeline is generated independently (no conversation memory
@@ -56,8 +51,7 @@ _LORA_CONDITIONS = {"L-lora": "L-arch", "L-combined": "L-rag"}
 
 # Generic, clearly-synthetic member identities -- deliberately not styled
 # after any real Enron/Apache name, per this repo's anonymization norms
-# (docs/persona_catalog.md's disclaimer applies to the same underlying
-# archetype cards this module conditions on).
+#.
 _ROSTER_NAMES = ["Jordan", "Taylor", "Morgan", "Casey", "Riley", "Avery", "Quinn", "Skyler"]
 
 SYNTHETIC_TIMELINE_EPOCH = datetime(2030, 1, 1, 9, 0, 0)
@@ -85,8 +79,7 @@ def build_roster(archetype_ids: list[str], size: int, rng: random.Random) -> lis
 NO_ARCHETYPE_GREETING_RATE = 0.065
 """Fallback greeting probability for L-base (no archetype card, so no
 persona-specific style.greeting_rate to calibrate against) -- the overall
-real-mailbox greeting rate measured across 492 real D_A-train messages
-(simulator/evaluation/source_oracle.py's greeting_rate, PLAN.md 2026-09-07),
+real-mailbox greeting rate measured across 492 real D_A-train messages,
 not an arbitrary guess."""
 
 
@@ -106,8 +99,7 @@ def build_group_prompt(
     a single disconnected message but would make a "group" of named
     members meaningless if left as is.
 
-    2026-09-07 fix (item 2's first adversarial-development iteration,
-    dev-auditor-validated -- see docs/evaluation_design.md): the ORIGINAL
+    2026-09-07 fix: the ORIGINAL
     version of this function unconditionally instructed "Address the
     email to {name} by name," which forced every synthetic message into a
     named greeting regardless of the sender's own archetype. Real Enron

@@ -1,10 +1,11 @@
 """Phase 1 ledger: one row per writer backend (and per hardware-reference rerun), quality and cost kept apart.
 
-usage: python results/phase1/collect.py [--fetch]   (run from the repo root in WSL; --fetch rsyncs the runs first)
+usage: ES_REMOTE_HOST=host ES_REMOTE_BASE=/path/to/checkout python results/phase1/collect.py [--fetch]
+(run from the repo root; the jobs ran under Slurm on ES_REMOTE_HOST; --fetch rsyncs the runs first)
 
 Per job, measured (never replaced): hardware (partition, GPU type, GPUs), wall time, GPU-hours, requests, prompt and
 generated tokens, generated tokens per second, estimated money from results/phase1/prices.json (a range: Spot to
-on-demand list price; the university's actual charge is not visible). Per backend, quality from results/exp13/smoke_check.py
+on-demand list price; the institution's actual charge is not visible). Per backend, quality from results/exp13/smoke_check.py
 over its seeds. Normalized compute (RTX PRO 6000-equivalent hours) only for jobs on other hardware, from paired
 reference reruns (label + "_h100") at the nearest model size; the band spans all reference ratios and the column
 is marked approximate. Selection uses observed quality against actual cost; the normalized column compares
@@ -12,6 +13,7 @@ computational efficiency only.
 """
 import argparse
 import json
+import os
 import re
 import statistics as st
 import subprocess
@@ -22,8 +24,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "results/exp13"))
 import smoke_check  # noqa: E402
 
-B = "."
-LOCAL = Path.home() / "es_sched_runs/phase1_v11"
+REMOTE = os.environ.get("ES_REMOTE_HOST", "")
+B = os.environ.get("ES_REMOTE_BASE", "")
+LOCAL = Path(os.environ.get("ES_RUNS", "runs")) / "phase1_v11"
 OUT = ROOT / "results/phase1"
 GPU_OF = {"rtxp6000": "rtx-pro-6000", "h100": "h100-80gb"}
 SIZE = re.compile(r"(\d+(?:\.\d+)?)b")
@@ -31,7 +34,7 @@ PHI4_B = 14.0
 
 
 def ssh(cmd: str) -> str:
-    r = subprocess.run(["ssh", "hpc", cmd], capture_output=True, text=True, timeout=300)
+    r = subprocess.run(["ssh", REMOTE, cmd], capture_output=True, text=True, timeout=300)
     return "\n".join(l for l in r.stdout.splitlines() if not re.search(r"warning:|quantum|store now", l, re.I))
 
 
@@ -50,7 +53,7 @@ def size_b(label: str) -> float:
 
 def jobs() -> dict:
     """The last COMPLETED job per p1-* name (pilot and resubmissions superseded)."""
-    rows = ssh("sacct -u user -X -S 2026-11-15 -n -P -o JobID,JobName%60,Partition,Elapsed,AllocTRES%80,NodeList,State")
+    rows = ssh("sacct -u $USER -X -S 2026-11-15 -n -P -o JobID,JobName%60,Partition,Elapsed,AllocTRES%80,NodeList,State")
     best = {}
     for r in rows.splitlines():
         f = r.split("|")
@@ -103,7 +106,7 @@ def main() -> None:
         LOCAL.mkdir(parents=True, exist_ok=True)
         for label in js:
             subprocess.run(["rsync", "-az", "--exclude", "*.cache.jsonl", "--exclude", "snapshots.jsonl",
-                            "--exclude", "events.jsonl", f"hpc:{B}/results/phase1_v11/{label}", str(LOCAL)],
+                            "--exclude", "events.jsonl", f"{REMOTE}:{B}/results/phase1_v11/{label}", str(LOCAL)],
                            capture_output=True, timeout=1800)
     rows = {}
     for label, j in sorted(js.items()):

@@ -1,6 +1,5 @@
-"""Tests for Trigger (PLAN.md Phase 4.9, simulator/engine/trigger.py) --
-closes docs/architecture.md Part 2's own documented gap ("no recurring/
-randomized event generation yet") and is how "automated" behavior is
+"""Tests for Trigger --
+recurring and randomized event generation, and how "automated" behavior is
 realized without a new actor class. A Trigger is not an actor: these tests
 exercise condition/effect/fire-once semantics directly, never decide().
 """
@@ -105,7 +104,7 @@ def test_non_repeatable_trigger_fires_at_most_once_even_with_later_matching_even
 
 def test_effect_can_originate_new_world_content_via_game_master():
     """A Trigger's effect is an ordinary caller of GameMaster.originate --
-    the "recurring exogenous content" case Part 2 flagged as missing."""
+    the "recurring exogenous content" case."""
     world, ledger, scheduler = _build(["alice"])
     gm = GameMaster("global", world, scheduler)
     gm.originate(

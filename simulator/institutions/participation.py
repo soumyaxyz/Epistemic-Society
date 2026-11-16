@@ -11,7 +11,7 @@ Attendance, per invitee and occurrence:
     propensity_i  person-level draw (own random stream: style draws stay unchanged), N(0, PROPENSITY_SD)
     conflict      the person holds another duty at that time whose obligation is at least as high
     off_hours     the occurrence falls outside the person's working hours
-    load          open commitments, scaled to [0, 1] (replaced by communication capacity, docs/process_spec.md 4)
+    load          open commitments, scaled to [0, 1]
 Not attending:
   notify the organizer with P = NOTIFY[obligation] (silently skipping an optional meeting is the norm)
   if notifying and the part allows delegation and a deputy is available: delegate with P = DELEGATE

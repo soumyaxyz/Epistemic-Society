@@ -15,7 +15,7 @@ intercept), so the fit alternates:
 
 Calibration seeds (100+) only; reporting seeds stay untouched.
 
-Quarantined (docs/architecture.md D7): the fit chases a detailed Enron
+Quarantined: the fit chases a detailed Enron
 match, so it never writes the default profile. It copies `--name` to
 calibration/profiles/quarantine/<name>_activity_fit.json and fits that copy,
 an opt-in profile used only if it holds in a more general setting.

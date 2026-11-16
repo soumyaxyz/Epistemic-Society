@@ -1,9 +1,9 @@
-"""Phase 3 steps 1 and 4 smoke test (PLAN.md, docs/architecture.md).
+"""Phase 3 steps 1 and 4 smoke test.
 
 5 agents, 10 facts, email as the only channel. Rule-based by default (no
 LLM). Pass --llm to use the real TinyPerson.act()-backed policy instead
 (simulator/agents/sim_person.py) — requires OPENAI_BASE_URL pointed at a
-running vLLM endpoint (docs/hpc_infrastructure.md, ops/hpc/).
+running vLLM endpoint.
 Success criterion either way: answer, with exact provenance, "could agent i
 have known fact f at time t, and if so how?"
 

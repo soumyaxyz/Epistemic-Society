@@ -5,7 +5,7 @@ start of the warm-up). Every agent sees that instant in its own time zone:
 schedule modes, the 7x24 weekly check-in baseline, weekends and holidays are
 all evaluated in local time.
 
-Schedule modes (docs/architecture.md Part 0, behavior model):
+Schedule modes:
   working     inside working hours on a working day
   off_hours   awake, outside working hours (evenings, weekends, holidays)
   unavailable asleep, or inside an unavailable period (vacation, travel)

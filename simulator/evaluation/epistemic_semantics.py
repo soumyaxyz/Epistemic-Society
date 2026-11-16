@@ -1,5 +1,4 @@
-"""E1 evaluation: epistemic semantics and enforcement (docs/evaluation_design.md
-E1, PLAN.md Phase 6). Replaces the old single "leakage rate" concept
+"""E1 evaluation: epistemic semantics and enforcement. Replaces the old single "leakage rate" concept
 (grounding_checker.py's GroundingReport, one axis) with the manuscript's real
 2x2 -- epistemic support and world agreement are separate axes:
 
@@ -28,9 +27,7 @@ fact-set ledger" strawman to compare against), the secondary metrics
 (future-evidence use, temporal violations, false rejection, valid-claim
 acceptance, repair success, extraction precision/recall, task completion,
 communication volume, information-delivery recall), and rendered-surface-
-stage reporting (nothing renders assertions to natural-language surface text
-with span-to-claim alignment yet, per architecture.md's "Certified vs.
-natural rendering" gap).
+stage reporting.
 """
 
 from __future__ import annotations

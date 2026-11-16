@@ -1,4 +1,4 @@
-"""Tests for E5 (docs/evaluation_design.md, PLAN.md Phase 6):
+"""Tests for E5:
 simulator/evaluation/institutional_workflow.py against the same
 e2_institutional_actors.py scenario family, plus a hand-built duplicate to
 prove the idempotency check actually detects a real violation (the same

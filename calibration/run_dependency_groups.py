@@ -1,5 +1,5 @@
 """Run dependency-group resolution against real, parsed corpus jsonl files
-(PLAN.md Phase 5.7's prerequisite) and report the grouping statistics --
+ and report the grouping statistics --
 first real run, 2026-08-29, against parse_enron.py's/parse_apache.py's
 output rather than the small inline fixtures test_dependency_groups.py uses.
 

@@ -1,6 +1,5 @@
 """KnowledgeRecord: one agent's acquisition of one claim -- the r in H_i(t) =
-{r : r.actor=i AND r.t_a<=t}. See docs/architecture.md Part 1, "Acquisition
-evidence: H_i(t), and the derived factive K_i*(t)".
+{r : r.actor=i AND r.t_a<=t}.
 
 Now the full r = <r_id, i, c, t_a, o, e, s, d, mu, parents(r)>: `record_id`
 is r_id, `parents` the provenance parents, and `channel` the channel the

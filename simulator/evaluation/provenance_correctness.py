@@ -1,5 +1,5 @@
 """E7 evaluation: provenance and counterfactual correctness
-(docs/evaluation_design.md E7, PLAN.md Phase 6). Builds a ProvenanceGraph
+. Builds a ProvenanceGraph
 (simulator/epistemics/provenance_graph.py) directly from a completed run's
 world.event_log, rather than wiring it live into
 DiscreteEventScheduler._process, and that choice is deliberate, not a

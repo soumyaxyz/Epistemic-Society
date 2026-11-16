@@ -1,8 +1,6 @@
 """SimPerson: TinyTroupe-derived agent, our own epistemic layer bolted on.
 
-Subclasses TinyTroupe's TinyPerson (vendor/tinytroupe, pinned commit — see
-docs/papers/tinytroupe_notes.md) for persona/action machinery, per
-docs/architecture.md. Verified directly against the vendored source before
+Subclasses TinyTroupe's TinyPerson for persona/action machinery. Verified directly against the vendored source before
 wiring this in: TinyPerson's __init__/_post_init and .define() are pure
 local state, no LLM/network client is constructed until .act() (or similar)
 is actually called — confirmed by instantiating with socket.connect patched
@@ -11,7 +9,7 @@ genuinely zero-LLM/zero-network even though it's now a real TinyPerson.
 
 K_i(t) is deliberately NOT stored on this object — it lives in the engine's
 KnowledgeLedger (simulator/epistemics/knowledge.py). That separation is
-K_i(t) != M_i(t) (docs/architecture.md): ground truth of what an agent has
+K_i(t) != M_i(t): ground truth of what an agent has
 been exposed to must stay independent of the agent's own (LLM-driven)
 memory/recall.
 
@@ -21,7 +19,7 @@ use_llm. The LLM path does NOT get told which facts it's "allowed" to
 disclose — it's free to mention any fact-ID-shaped token in its reply.
 EpistemicValidator (unchanged, in simulator/epistemics/validator.py) is
 still the sole enforcement point, checked against the full K_i(t) ledger,
-exactly as docs/architecture.md section 8 specifies: "the LLM controls
+by design: "the LLM controls
 behavioral choice and language, never factual reality." This is deliberate
 -- letting the model see the whole fact catalog's *text* (for prompt
 framing) while the *disclosure check* only cares what THIS agent has
@@ -29,7 +27,7 @@ actually observed is what actually exercises the guarantee, rather than
 just assuming a well-behaved model.
 
 Known limitation, observed running this against Qwen2.5-14B-Instruct
-(ops/hpc/serve_vllm.sbatch): the model doesn't always cite the fact
+: the model doesn't always cite the fact
 ID in its TALK content even when it clearly means to share that fact (e.g.
 "Hey Carol, did you hear that a competitor undercut our bid?" with no "F5"
 anywhere). This is the conservative failure mode (never invents what was
@@ -37,7 +35,7 @@ meant), not a leakage risk, but it does mean current recall is imperfect;
 prompt tuning to make citation more reliable is a follow-up, not required
 for the architecture to be correct.
 
-Fixed (docs/architecture.md's "Certified vs. natural rendering" gap): when
+Fixed: when
 this happens, _decide_llm no longer drops the proposal silently. It emits
 an UNPARSEABLE_DISCLOSURE action instead of a SEND_MESSAGE, so the
 scheduler can log it (DiscreteEventScheduler.dropped_proposals) rather than
@@ -55,8 +53,7 @@ _FACT_ID_RE = re.compile(r"\bF\d+\b")
 
 
 class SimPerson(TinyPerson):
-    # actor_type for Auth_Lambda (docs/architecture.md's actor taxonomy,
-    # A_human). Read by DiscreteEventScheduler.dispatch_action, not by
+    # actor_type for Auth_Lambda. Read by DiscreteEventScheduler.dispatch_action, not by
     # anything on this class itself -- SimPerson never checks its own type.
     actor_type = "human"
 
@@ -89,8 +86,7 @@ class SimPerson(TinyPerson):
 
     def _decide_rule_based(self, newly_known_facts: set[str], at_time: float) -> list[dict]:
         """On learning a new fact, propose sharing it with every collaborator
-        in shares_with. Deterministic, no LLM call — see PLAN.md Phase 3
-        steps 1-3."""
+        in shares_with. Deterministic, no LLM call."""
         claimed = sorted(newly_known_facts)
         return [
             {

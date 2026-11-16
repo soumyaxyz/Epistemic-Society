@@ -1,4 +1,4 @@
-# Raw corpora — large, reproducible via download (see docs/dataset_audit.md), not committed
+# Raw corpora — large, reproducible via download, not committed
 data/raw/
 
 # Generated calibration artifacts — reproducible from calibration/ scripts, not hand-authored

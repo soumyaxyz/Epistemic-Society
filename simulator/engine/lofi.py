@@ -1,6 +1,6 @@
 """Low-fidelity agents: defined in full, instantiated only when mail reaches them.
 
-docs/architecture.md section 2. Every person in a scenario is an agent with a
+Every person in a scenario is an agent with a
 complete `AgentProfile` (role, organization, relationships, concerns,
 archetype) and its own H_i/B_i/C_i. Tracked agents and other key actors run
 the full life loop (simulator/engine/life.py). Most outside agents are low

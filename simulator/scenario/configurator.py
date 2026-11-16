@@ -1,4 +1,4 @@
-"""Scenario configurator (docs/architecture.md section 7, slot d): natural language -> scenario spec.
+"""Scenario configurator: natural language -> scenario spec.
 
   python -m simulator.scenario.configurator "inboxes of 5 people at a hospital during a ransomware attack" \
       --out simulator/scenario/scenarios/hospital.yaml [--interactive] [--k N] [--days D] \

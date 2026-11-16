@@ -31,7 +31,7 @@ exposure added. The release gate as defined here is deliberately
 conservative and therefore over-removes.
 
 Not done here: membership inference against the adapter (needs per-token
-log-probabilities from the served model on the HPC cluster).
+log-probabilities from the served model).
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """ClaimExtractor: what does a piece of text assert? (the surface audit)
 
-docs/architecture.md Part 0, "One extractor, two uses": the surface audit
+One extractor, two uses: the surface audit
 asks a neutral reader what a rendered email asserts, and that set must be a
 subset of the claims Auth_Lambda authorized for the act; otherwise the email
 is regenerated, falls back to the certified template, or is dropped, and

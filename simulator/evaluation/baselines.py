@@ -1,5 +1,4 @@
-"""E1 baseline/mechanism-ablation comparison (docs/evaluation_design.md's
-"Baselines and mechanism ablations", manuscript Table 3). Fills in real
+"""E1 baseline/mechanism-ablation comparison. Fills in real
 numbers for four of Table 3's six rows: "Global-context society",
 "Flat fact ledger", "Always silent", and "Epistemic Society (full)".
 
@@ -25,15 +24,14 @@ evidence of that fact by that time via a real observation/testimony event.
 Two of Table 3's six rows are NOT computed here, on purpose rather than by
 omission:
   - "Authorization, no surface audit": no natural-language rendering/
-    surface-audit layer exists yet (docs/architecture.md's "Certified vs.
-    natural rendering" gap) -- every number in this module is already at
+    surface-audit layer exists yet -- every number in this module is already at
     the structured-proposal stage the full system also reports at, so this
     row cannot yet be *differentiated* from the full system. Reported as an
     explicit alias, not a fabricated distinct number.
   - "Prompt-scoped context": SimPerson._decide_llm exists and is exactly
     this condition (local-context-only prompting, no deterministic gate
     downstream), but requires a reachable LLM backend
-    (ops/hpc/serve_vllm.sbatch or a hosted API), neither available
+   , neither available
     in this environment. Reported as not run, not simulated.
 """
 

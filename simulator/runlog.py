@@ -8,7 +8,7 @@ results/runs/index.jsonl). It records:
     serving settings, and sha256 of every input file
   - what came out: output paths with sha256 and size, counts, timings, metrics
 
-Standard library only, so it works inside the vLLM container on the HPC cluster.
+Standard library only, so it works inside a vLLM container.
 On scratch there is no .git; the sync step writes CODE_VERSION (commit, dirty
 flag, sync time) at the code root, and this module reads it.
 """

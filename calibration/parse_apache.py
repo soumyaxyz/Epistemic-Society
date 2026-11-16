@@ -1,8 +1,6 @@
-"""Apache mailing-list archive parser -> unified Message schema (PLAN.md
-Phase 5.1, docs/persona_distillation_plan.md pipeline step 1).
+"""Apache mailing-list archive parser -> unified Message schema.
 
-Input: mbox files under data/raw/apache/<list>/ (one per month, as downloaded
-via docs/dataset_audit.md's documented mbox API). Unlike Enron, these carry
+Input: mbox files under data/raw/apache/<list>/. Unlike Enron, these carry
 real References/In-Reply-To headers, so thread_id here is the actual thread
 root's Message-ID (hashed), not a subject heuristic -- a message with no
 References/In-Reply-To is itself a thread root; a reply's thread_id is

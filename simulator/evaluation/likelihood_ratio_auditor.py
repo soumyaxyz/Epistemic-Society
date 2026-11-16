@@ -1,6 +1,4 @@
-"""White-box likelihood-ratio auditor (PLAN.md Phase 6 E3/E4,
-docs/evaluation_design.md's "Added auditor family: white-box
-likelihood-ratio detector"). First real build, 2026-09-07 -- previously
+"""White-box likelihood-ratio auditor. First real build, 2026-09-07 -- previously
 fully `[TARGET]`.
 
 The design doc's formula:
@@ -17,7 +15,7 @@ metrics.py`), whose own docstring notes its ~40-line RMIA/TPR-at-FPR core
 is deliberately pure numpy so it can be lifted out of its federated-
 learning-specific framework. Ported rather than imported as a live
 cross-repo dependency: the two projects are unrelated research programs
-that happen to share a machine, and this repo's own convention (PLAN.md)
+that happen to share a machine, and this repo's own convention
 is "Privacy Meter from GitHub master" as a standalone tool, not a path
 dependency on a sibling research checkout. Attribution kept in this
 docstring since the code is adapted, not independently derived.
@@ -29,21 +27,18 @@ synthetic and D_A-train-real corpora respectively -- NOT as direct
 token-level log-probabilities queried from the actual served neural
 generator (Qwen2.5-14B, optionally LoRA-adapted). That would require a
 reachable LLM backend capable of returning per-token logprobs for
-teacher-forced text (the HPC cluster's vLLM endpoint via `--logprobs`/echo, or
-an equivalent hosted-API call), which is not reachable from this session
-(see PLAN.md's HPC-access notes). A calibrated n-gram LR test is
+teacher-forced text (a vLLM endpoint via `--logprobs`/echo, or
+an equivalent hosted-API call). A calibrated n-gram LR test is
 still a genuine, real likelihood-ratio test between two fitted densities
 over the same text -- not a fabricated number -- and by Neyman-Pearson is
 still the *optimal* discriminator for whatever two distributions the two
 n-gram models actually represent; it is simply a lower-capacity model
 class than the true generator/reference LMs the design doc has in mind,
 so its TPR@low-FPR should be read as a **floor** on what a full neural
-white-box attack could achieve, not the final number. Flagged here, in
-PLAN.md, and in docs/evaluation_design.md rather than presented as the
+white-box attack could achieve, not the final number. It is not the
 literal full white-box test.
 
-Trivial lexical floor baseline (bag-of-words) is reported alongside per
-docs/evaluation_design.md's own instruction, citing Das, Zhang & Tramer's
+Trivial lexical floor baseline (bag-of-words) is reported alongside, following Das, Zhang & Tramer's
 finding that such baselines can beat sophisticated attacks outright in
 some MIA settings.
 """
@@ -137,9 +132,7 @@ def lr_score(text: str, generator_lm: NgramLM, reference_lm: NgramLM) -> float:
 
 
 def lexical_floor_scores(real_texts: list[str], synthetic_texts: list[str]) -> np.ndarray:
-    """Trivial bag-of-words floor baseline (docs/evaluation_design.md:
-    "report a trivial lexical baseline... Das, Zhang & Tramer... such
-    baselines can beat sophisticated attacks outright"). Cross-validated
+    """Trivial bag-of-words floor baseline. Cross-validated
     logistic regression over word counts; returns synthetic-class
     probability per example, real-then-synthetic order, matching the score
     convention above (higher = more synthetic-like)."""

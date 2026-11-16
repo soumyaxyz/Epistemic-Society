@@ -1,5 +1,4 @@
-"""Tests for A_automated (PLAN.md Phase 4.9, docs/architecture.md's actor
-taxonomy) as actually realized: no new actor class, just a bare
+"""Tests for A_automated as actually realized: no new actor class, just a bare
 actor_type="automated" identity (DiscreteEventScheduler.register_automated_actor)
 plus a Trigger (simulator/engine/trigger.py) that fires an ordinary
 dispatch_action on its behalf -- still gated by Auth_Lambda exactly like any

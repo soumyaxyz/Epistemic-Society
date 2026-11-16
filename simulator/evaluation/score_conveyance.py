@@ -15,7 +15,7 @@ two decoy facts drawn from other skeletons' claim lists. Reported per (model, ar
 
 The reader model should differ from the writer being scored, or the score is reported
 with the self-reading flagged; use two readers (crossjudge) for the Tier 2 candidates.
-Standard library plus the simulator package, so it runs as a client.sbatch client.
+Standard library plus the simulator package, so it runs next to the model server.
 
 Run: python3 -m simulator.evaluation.score_conveyance --reader-label qwen3-32b --no-think \\
        --grid results/writer_grid_v3/*.jsonl --out results/writer_grid_v3_conveyance

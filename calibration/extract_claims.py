@@ -9,7 +9,7 @@ attachment lists are dropped. Output: calibration/skeletons/dev_skeletons_claims
 (gitignored with the skeletons). These claims are the closed world that the
 writer grid v2 hands every model.
 
-Stdlib only; runs against the server started by ops/hpc/client.sbatch:
+Stdlib only; runs against an OpenAI-compatible server:
   python3 -m calibration.extract_claims --out calibration/skeletons/dev_skeletons_claims.jsonl
 """
 

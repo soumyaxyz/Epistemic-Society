@@ -1,6 +1,5 @@
 """EpistemicValidator: Auth_Lambda(u, t), pluggable per (actor_type,
-speech_act). See docs/architecture.md Part 1, "Assertion structure and
-pluggable authorization" -- the manuscript's central novelty claim.
+speech_act).
 
 Auth_Lambda(u, t) = ChannelOK(i, channel, R(t))
                    AND for each claim c_k with justification J_k:
@@ -25,12 +24,11 @@ check:
 
 ChannelOK is a stub that always passes: R_ij(t), the typed actor
 relationships it would check against, don't exist in the engine yet
-(docs/architecture.md's actor taxonomy is still [TARGET]) -- documented
+ -- documented
 here rather than silently assumed away.
 
-This is what PLAN.md Phase 3 step 3 calls the "automated grounding checker" —
-the mechanism that makes the Epistemic Leakage Rate (docs/evaluation_design.md,
-Layer 2) mechanically zero rather than aspirational.
+This is the automated grounding checker:
+the mechanism that makes the Epistemic Leakage Rate mechanically zero rather than aspirational.
 """
 
 from __future__ import annotations
@@ -59,8 +57,8 @@ def _default_support_policy(has_evidence: bool, belief: Belief | None) -> bool:
 def evidence_only_policy(has_evidence: bool, belief: "Belief | None") -> bool:
     """A belief, however confident, never suffices -- only a direct H_i(t)
     acquisition record does. This is the "an agency may require a processed
-    authoritative record" example from docs/architecture.md's Auth_Lambda
-    section, made concrete: register it for actor_type="automated" (and any
+    authoritative record" example of Auth_Lambda,
+    made concrete: register it for actor_type="automated" (and any
     other non-discretionary actor_type) via register_policy. An automated
     identity (simulator/engine/scheduler.py's register_automated_actor) has
     no decide() and never forms beliefs of its own, so this mostly matters

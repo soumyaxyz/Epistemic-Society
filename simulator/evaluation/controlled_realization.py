@@ -1,6 +1,4 @@
-"""E3/E4 controlled-realization generation (PLAN.md Phase 6, manuscript
-Table 2/5.2's "Controlled realization replays identical sender, time,
-recipient, channel, intent, and authorized-claim skeletons").
+"""E3/E4 controlled-realization generation.
 
 Scope reduction, documented (2026-09-06, one-day budget): a fixed set of
 fully-authorized claim/intent skeletons stand in for a live Auth_Lambda-
@@ -10,7 +8,7 @@ surface text) in isolation, holding the "what" fixed and varying only the
 It is not a claim that the full epistemic engine was exercised end to end
 for this generation; that integration (SimPerson archetype-conditioned
 rendering wired to a live Auth_Lambda-authorized skeleton) remains a
-real gap, noted in PLAN.md rather than silently skipped.
+known gap.
 
 Conditions implemented: L-base (generic prompt), L-arch (archetype style
 card in the prompt), L-rag (archetype + retrieved same-archetype exemplars).
@@ -87,8 +85,7 @@ def build_prompt(condition: str, intent: str, claim: str, archetype_card: dict |
     return prompt
 
 
-# Conditions whose backend is the LoRA adapter (ops/hpc/train_lora.sbatch,
-# served via serve_vllm_lora.sbatch's "archetype" model name) rather than the
+# Conditions whose backend is the LoRA adapter rather than the
 # base model -- L-combined reuses L-rag's archetype+exemplar prompt, since
 # "combined" per Table 2 is archetype + RAG + LoRA together, with LoRA being
 # the backend swap and RAG/archetype the prompt-side conditioning.

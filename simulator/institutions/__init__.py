@@ -1,4 +1,4 @@
-"""Institutional processes (engine v11, docs/process_spec.md).
+"""Institutional processes.
 
 Institutions differ in what they do: their staffing, the processes they run, and the medium each process step
 uses. Every process is reusable and configured per institution type (configs/<archetype>.yaml). The actor and

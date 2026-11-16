@@ -1,5 +1,4 @@
-"""CommitmentLedger: C_i(t), the operational-state layer. See docs/architecture.md
-Part 1, "Operational state: C_i(t)" -- sibling to KnowledgeLedger (knowledge.py).
+"""CommitmentLedger: C_i(t), the operational-state layer.py).
 
 C_i(t) is behavioral *conditioning*, not a second authorization gate. H_i(t)/
 Auth_Λ (knowledge.py / validator.py) remain the sole hard constraint on what

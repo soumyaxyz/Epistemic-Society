@@ -1,4 +1,4 @@
-"""Automated grounding checker (PLAN.md Phase 3 step 3).
+"""Automated grounding checker.
 
 Standalone and reusable — takes any completed WorldState + KnowledgeLedger
 from any scenario and mechanically re-verifies, after the fact, that every
@@ -12,8 +12,7 @@ separate, standalone checker is that "epistemic fidelity" becomes something
 you can run against a completed log independent of trusting that the live
 gate worked — e.g. against logs from a future channel that doesn't route
 through the same gate, or as a regression check in CI. Also the source of
-the Epistemic Leakage Rate metric named in docs/evaluation_design.md's
-Layer 2 (structural evaluation).
+the Epistemic Leakage Rate metric (structural evaluation).
 """
 
 from __future__ import annotations
@@ -41,7 +40,7 @@ class GroundingReport:
 
     @property
     def epistemic_leakage_rate(self) -> float:
-        """docs/evaluation_design.md Layer 2: violating claims / all claims."""
+        """Violating claims / all claims."""
         if self.total_claims == 0:
             return 0.0
         return self.violating_claims / self.total_claims

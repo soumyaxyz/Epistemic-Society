@@ -1,7 +1,7 @@
 """Behavioral calibration ablation (P0), development data only.
 
 Arms, all on the same scenario and seeds:
-  uncalibrated   hand-set author priors (docs/engine_progress.md), rule decisions
+  uncalibrated   hand-set author priors, rule decisions
   structural     + the enron_v1 overlay, pooled (calibration/profiles/enron_v1.json;
                  low-fidelity agents: enron_v1_lofi.json)
   archetypes     + per-agent behavioral archetypes (sampled by archetype share)

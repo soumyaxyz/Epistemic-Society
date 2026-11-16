@@ -1,6 +1,4 @@
-"""Tests for simulator/evaluation/equivalence_power_analysis.py (PLAN.md's
-"locked run-count/δ/ε/u_min in Experimental Setup", item 4 of the user's
-2026-09-07 4-item plan via Laptop-ES).
+"""Tests for simulator/evaluation/equivalence_power_analysis.py.
 """
 
 from __future__ import annotations

@@ -114,10 +114,10 @@ BLIND_INFO = {"name": "blind baseline (model-free text classifier)",
 
 
 # ---------------------------------------------------------------------------
-# Training format (must match ops/hpc/train_lora.py exactly)
+# Training format
 # ---------------------------------------------------------------------------
 
-def to_instruction(ex: dict) -> str:  # copied verbatim from ops/hpc/train_lora.py
+def to_instruction(ex: dict) -> str:  # copied verbatim from calibration/train_lora.py
     return (
         f"Write an email realization for archetype '{ex['archetype']}', "
         f"channel {ex['channel']}, act {ex['act']}, urgency {ex['urgency']}, "
@@ -127,7 +127,7 @@ def to_instruction(ex: dict) -> str:  # copied verbatim from ops/hpc/train_lora.
 
 
 def chat_prefix(ex: dict) -> str:
-    # Verified 2026-11-08 on the HPC cluster: equals tokenizer.apply_chat_template for
+    # Verified: equals tokenizer.apply_chat_template for
     # Qwen/Qwen2.5-14B-Instruct byte for byte (user + assistant turn, no system message).
     """Qwen2.5 chat template up to the assistant turn (what apply_chat_template
     produces for train_lora.format_example, including the default system prompt)."""

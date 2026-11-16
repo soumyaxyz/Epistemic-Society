@@ -1,6 +1,6 @@
 """The agent life loop: each agent lives on its own timeline (a SimPy process).
 
-docs/architecture.md Part 0, "Behavior model":
+Behavior model:
 
     loop:
         wait until next check-in      # weekly 7x24 intensity (+ optional Hawkes
@@ -51,7 +51,7 @@ TOPUP_INTENTS = {"social", "status_update", "task_done", "inform", "coordinate"}
 
 
 # Engine behavior switches (generation.behavior). Each fixes a defect found in the 2026-11-12 audit
-# (es_sched_runs/reports_2026-11-12/sim_audit.md) and can be switched off alone for ablation.
+# and can be switched off alone for ablation.
 #   intent_integrate  new intents accrue over the whole time since the last check-in, weighted by the person's
 #                     activity level (working mix) and its complement (off-hours mix), instead of only the
 #                     last 180 minutes at the check-in's own mode
@@ -82,13 +82,13 @@ BEHAVIOR_V10 = BEHAVIOR_V9 + ("society_roles", "society_styles", "offchannel", "
                               "graymail", "inbox_triage", "priority_inbox")
 # Diagnostic switches only (exp11), retired from every engine version: they forced acts onto email because the
 # medium they would really use (record system, chat, shared drive, meeting) is not modeled. The email corpus is
-# an observation; which activities appear in it belongs to the institution's processes (docs/process_spec.md).
+# an observation; which activities appear in it belongs to the institution's processes.
 #   channel_fit   a channel must be able to carry the act (a forwarded original or a work product needs a
 #                 written channel, more than a few recipients a group channel); excluded before preference
 #   channel_pref  preference among feasible channels adds the recipient's proximity, the act's urgency and the
 #                 institution's channel policy (neutral until evidence) to style and era
 BEHAVIOR_DIAGNOSTIC = ("channel_fit", "channel_pref")
-# v11 (in progress): institutional processes, staffing and communication capacity (docs/process_spec.md)
+# v11 (in progress): institutional processes, staffing and communication capacity
 #   processes     institutional processes (simulator/institutions): meeting series so far
 #   engagement    thread engagement fitted on D_G-train: continuation and reply-all by depth, audience,
 #                 participation and exposure; list mail answered like any mail; storm protection by era

@@ -5,8 +5,7 @@ auditor, and how does that compare with the detectability of real mail from
 another period? Realism is reported as a soft, continuous measure, the way
 membership-inference attacks are reported; there is no pass/fail margin.
 
-Protocol (fixed before D_final opens; docs/evaluation_design.md section 5,
-docs/calibration.md "Sealed protocol"):
+Protocol:
 
 1. Freeze. The generator is a commit with a clean tree plus one arm spec
    (scenario, calibration profile, archetype mode, writer/reader settings).
@@ -14,8 +13,7 @@ docs/calibration.md "Sealed protocol"):
    second sealed run refuses while LOCK exists.
 2. Generate. Two disjoint seed ranges of the frozen generator: auditor
    training runs (seeds 2000..) and test runs (seeds 1000..), N each. N is
-   chosen for interval width (`soft_report.expected_halfwidth`, the
-   rehearsal's realized widths; docs/evaluation_design.md), not for a margin.
+   chosen for interval width, not for a margin.
 3. Real data. Auditors train on D_A-train's core (Oct-Nov 2001) and are
    scored once on D_final's core (Dec 2001-Mar 2002), Enron custodians
    (simulator/evaluation/structural.py CORE_WINDOWS).

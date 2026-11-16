@@ -1,4 +1,4 @@
-"""Rota and shift coverage: a reusable process (engine v11, docs/process_spec.md, implementation step 3).
+"""Rota and shift coverage: a reusable process.
 
 One instance per scope (department) per configured rota. Every member gets a schedule of shifts over the run:
   pattern      `shifts_per_week` shifts drawn per week (seeded), a share `night_share` of them nights, never a day

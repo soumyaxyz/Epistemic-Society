@@ -1,7 +1,6 @@
-"""Tests for ProvenanceGraph (PLAN.md Phase 4.5, docs/architecture.md Part 1
-"Provenance as a typed DAG"). The central thing to prove: multi-parent
+"""Tests for ProvenanceGraph. The central thing to prove: multi-parent
 corroboration survives losing one parent -- "survival of independent
-support" (E7, docs/evaluation_design.md), which a single-`source_event`
+support", which a single-`source_event`
 string could never represent.
 """
 

@@ -1,6 +1,5 @@
 """Draw the actual D_G-train / D_G-dev / D_A-train / D_final partition
-(PLAN.md Phase 5.7, docs/dataset_audit.md "Mandatory partition and use
-contract"). First real run, 2026-09-06.
+. First real run, 2026-09-06.
 
 Interpretation of the contract, made concrete (documented here since the
 contract itself leaves the exact mapping under-specified and a design
@@ -10,7 +9,7 @@ decision has to be made to actually draw a split):
   RAG index, LoRA data) -- drawn from BOTH corpora, since eq. (9) has Apache
   supply its own technical-list register alongside Enron's mailbox-oriented
   policy. Each corpus is split independently; Apache is split by project
-  first, then time, per docs/dataset_audit.md; Enron is split by time alone
+  first, then time; Enron is split by time alone
   (chronological purge) since it has no natural project axis.
 - D_A-train is a THIRD, chronologically later slice the generator never
   fits on, reserved to train the adversarial source oracle -- not "the
@@ -19,8 +18,7 @@ decision has to be made to actually draw a split):
 
 Every split boundary is drawn at dependency-group granularity (never
 mid-group) using each group's earliest message timestamp, so no thread/
-quote/duplicate family straddles a boundary -- the entire reason PLAN.md
-5.7's prerequisite (dependency-group resolution) had to be right before this
+quote/duplicate family straddles a boundary -- the reason dependency-group resolution had to be right before this
 script could be trusted.
 
 Apache project extracted from the recipient mailing-list address (e.g.
@@ -37,7 +35,7 @@ from pathlib import Path
 
 # Proportions by group count, not message count -- deliberate: a single
 # giant group shouldn't be allowed to skew which time slice a boundary
-# falls in, and PLAN.md's 2026-08-30 fix already drove group sizes down to
+# falls in, and the templated-text guards already drive group sizes down to
 # a near-uniform regime (largest indivisible family < 0.25% of either
 # corpus) where this distinction barely matters in practice.
 TRAIN, DEV, ORACLE, FINAL = 0.55, 0.15, 0.15, 0.15

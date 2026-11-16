@@ -7,8 +7,7 @@ name out).
 
 The scenario is the generic organization-world builder
 (simulator/scenario/builders/org_world.py) applied to the brief
-simulator/scenario/briefs/meridian_2001.json. Shape (docs/calibration.md,
-"Enron-matched scenario"): K tracked mailboxes (high fidelity) over 12
+simulator/scenario/briefs/meridian_2001.json. Shape: K tracked mailboxes (high fidelity) over 12
 departments plus untracked heads and executives at high fidelity; thousands
 of low-fidelity contacts; department and firm-wide lists and automated
 broadcast senders; a sparse, partly one-way tracked-to-tracked network.

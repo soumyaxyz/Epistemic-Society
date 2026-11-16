@@ -1,5 +1,4 @@
-"""Dependency-group resolution (PLAN.md Phase 5.7's prerequisite,
-docs/dataset_audit.md "Mandatory partition and use contract").
+"""Dependency-group resolution.
 
 The contract requires that no thread, duplicate/quote family, or
 communication neighbourhood straddle a holdout boundary. Apache satisfies
@@ -355,7 +354,7 @@ def resolve_dependency_groups(
     # the posting-list guard. Counting own-side frequency alone (as before
     # 2026-08-29) missed exactly this case and let disclaimers/signatures/
     # ad footers bridge a 55k-message giant component together on the real
-    # Enron corpus; see PLAN.md's 2026-08-29 note for the diagnostic.
+    # Enron corpus.
     own_line_index: dict[bytes, list[int]] = defaultdict(list)
     by_fingerprint: dict[bytes, int] = {}
     line_message_count: dict[bytes, int] = defaultdict(int)

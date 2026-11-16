@@ -1,16 +1,14 @@
-"""BeliefLedger: B_i(t), fallible belief lineage. See docs/architecture.md
-Part 1, "Memory and belief".
+"""BeliefLedger: B_i(t), fallible belief lineage.
 
 B_i(t) is not H_i(t) (raw acquisition, knowledge.py) and it is not M_i(t)
-(retrieval -- still played informally by TinyTroupe, per architecture.md's
-gap note, not formalized here). H_i(t) is what an agent was exposed to;
+. H_i(t) is what an agent was exposed to;
 B_i(t) is what an agent currently believes, which can diverge from H_i(t)
 in either direction -- an agent can hold a belief inferred from prior
 beliefs rather than direct acquisition, or stop believing something it was
 told once a correction reaches it. Belief is fallible and revisable, unlike
 acquisition: corrections append new state, they never retroactively erase
 what an actor previously believed, and an actor stays unaware of a
-correction until it actually arrives as an event (docs/architecture.md).
+correction until it actually arrives as an event.
 """
 
 from __future__ import annotations

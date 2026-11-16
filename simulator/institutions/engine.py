@@ -1,8 +1,7 @@
 """Process engine: institution configurations, positions, membership, media, installation, process log.
 
 Configuration (configs/<archetype>.yaml, one per context archetype of org_archetypes.py):
-  positions   ordered title rules -> position class (first match wins; unmatched people are `unassigned`
-              until the staffing model gives every member a position, docs/process_spec.md 1)
+  positions   ordered title rules -> position class
   media       the medium of each kind of step:
                 calendar   email (invitations, responses and cancellations arrive as mail) or workspace
                 minutes, agenda, report_back   email | workspace | direct | none

@@ -1,4 +1,4 @@
-"""Phase 3 step 2: small deterministic scenario, scaled up (PLAN.md, docs/architecture.md).
+"""Phase 3 step 2: small deterministic scenario, scaled up.
 
 14 agents, 2 organizations, role-based reporting lines, still email-only,
 still rule-based (no LLM) — this step is about scale and structure, not

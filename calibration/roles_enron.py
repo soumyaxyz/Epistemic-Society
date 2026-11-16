@@ -1,20 +1,17 @@
 """Phase 5.2+5.3 for Enron: unsupervised role clustering plus the
-stylometric/network features that feed persona synthesis (PLAN.md Phase 5,
-docs/persona_distillation_plan.md's "Pipeline" steps 2-3).
+stylometric/network features that feed persona synthesis.
 
 Consolidated into one script under time pressure (2026-09-06): both steps
 stream the same D_G-train messages per sender, so one pass does both rather
 than reading ~380k messages twice. Reduced scope, documented rather than
-hidden: no ISI/FERC-Aspen position data exists (docs/dataset_audit.md,
-verified 2026-08-16), so clustering is unsupervised-only on behavioral
+hidden: no ISI/FERC-Aspen position data exists, so clustering is unsupervised-only on behavioral
 features -- KMeans(k=5) over volume/recipient-breadth/reply-rate/greeting-
 formality, not fit against any labeled ground truth. Cluster labels are
 data-driven descriptions of the dominant distinguishing feature, not job
 titles -- inferring "executive" from behavior alone is exactly the kind of
-content-based role inference docs/persona_distillation_plan.md's contradiction
-resolution ruled out.
+content-based role inference the persona design rules out.
 
-Reads only D_G-train (per docs/dataset_audit.md's leakage contract) --
+Reads only D_G-train --
 this is generator-construction, must never touch D_G-dev/A-train/final.
 """
 

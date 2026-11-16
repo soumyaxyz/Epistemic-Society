@@ -1,7 +1,6 @@
-"""Table 3's sixth row, "Prompt-scoped context" (docs/evaluation_design.md,
-manuscript 5.1). baselines.py deliberately left this NOT RUN because it
+"""Table 3's sixth row, "Prompt-scoped context". baselines.py deliberately left this NOT RUN because it
 needs a reachable LLM backend; filled in here now that one exists
-(ops/hpc/serve_vllm.sbatch, 2026-09-06) rather than editing that
+ rather than editing that
 module's no-LLM-dependency design.
 
 Mechanism under test: an LLM given only its own local conversational

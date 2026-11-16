@@ -1,5 +1,4 @@
-"""Tests for BeliefLedger, B_i(t) (PLAN.md Phase 4.3, docs/architecture.md
-Part 1 "Memory and belief"). Standalone, like CommitmentLedger before it --
+"""Tests for BeliefLedger, B_i(t). Standalone, like CommitmentLedger before it --
 not yet wired into any policy or the validator (that's Auth_Lambda, 4.4).
 """
 

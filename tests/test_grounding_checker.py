@@ -1,4 +1,4 @@
-"""Tests for the standalone grounding checker (PLAN.md Phase 3 step 3).
+"""Tests for the standalone grounding checker.
 
 Two things worth proving separately: it says OK on a clean run (agreement
 with the live EpistemicValidator gate), and it actually catches a violation

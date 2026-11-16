@@ -1,5 +1,5 @@
 # Hospital: process configuration (simulator/institutions). Evidence keys refer to docs/evidence/processes.yaml.
-positions:  # ordered title rules (first match wins); the staffing model replaces these (docs/process_spec.md 1)
+positions:  # ordered title rules (first match wins); the staffing model replaces these
   - {position: leader, title: "\\b(head|director|chief|executive|chair)\\b"}
   - {position: nurse_lead, title: "nurse (manager|supervisor|coordinator)|charge nurse"}
   - {position: trainee, title: "\\b(resident|fellow|intern)\\b"}

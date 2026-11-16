@@ -1,6 +1,6 @@
 """DiscreteEventScheduler: SimPy Environment, wrapped not reimplemented.
 
-See docs/architecture.md "Scheduler: SimPy, not a hand-rolled priority queue".
+
 Pops events at their timestamp, updates WorldState, routes observations to the
 KnowledgeLedger, activates affected agents, validates their proposed actions
 through the EpistemicValidator, and schedules whatever follow-on events those
@@ -44,12 +44,10 @@ class DiscreteEventScheduler:
         # Every UNPARSEABLE_DISCLOSURE proposal (simulator/agents/sim_person.py):
         # an agent attempted to disclose something but no fact ID could be
         # extracted from it. Logged here so that case stays distinguishable
-        # from "the agent chose not to disclose" (docs/architecture.md's
-        # "Certified vs. natural rendering" gap) instead of both looking
+        # from "the agent chose not to disclose" instead of both looking
         # like zero events.
         self.dropped_proposals: list[dict] = []
-        # actor_type for Auth_Lambda, per agent_id (docs/architecture.md's
-        # actor taxonomy). Seeded from each real agent object's own
+        # actor_type for Auth_Lambda, per agent_id. Seeded from each real agent object's own
         # actor_type (SimPerson.actor_type = "human"); automated identities
         # have no agent object at all (see register_automated_actor) so they
         # exist only as an entry here plus a world.agent_ids registration.
@@ -63,7 +61,7 @@ class DiscreteEventScheduler:
         accumulate H_i(t) evidence and be checked by Auth_Lambda like anyone
         else, but with no decide() and no entry in self.agents -- it is
         never activated by the per-agent loop in _process, exactly because
-        it has no discretion to exercise. Realizes docs/architecture.md's
+        it has no discretion to exercise. Realizes
         A_automated without a new actor class; see simulator/engine/trigger.py."""
         self.world.register_agent(agent_id)
         self.actor_types[agent_id] = "automated"
@@ -122,7 +120,7 @@ class DiscreteEventScheduler:
         exogenous occurrence, not testimony -- there's no one testifying.
         Otherwise: the agent caused the event itself (its own send, its own
         discovery) is perception; observing another actor's action (e.g. a
-        recipient's delivery) is testimony. See docs/architecture.md Part 1's
+        recipient's delivery) is testimony. Acquisition
         mode field: (direct perception | testimony | record access |
         derivation) -- record_access/derivation aren't produced by anything
         built yet."""
@@ -155,7 +153,7 @@ class DiscreteEventScheduler:
 
         claimed = set(action["claimed_facts"])
         actor_type = self.actor_types.get(agent_id, "human")
-        # The mechanical guarantee (docs/architecture.md section 8): reject
+        # The mechanical guarantee: reject
         # before an event is ever created if claimed facts aren't in K_i(t)
         # (or B_i(t), per the actor_type-specific Auth_Lambda policy).
         self.validator.validate_or_reject(agent_id, claimed, at_time, actor_type=actor_type)

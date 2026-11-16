@@ -1,6 +1,5 @@
 """KnowledgeLedger: H_i(t), the raw acquisition ledger, plus the derived
-factive K_i*(t). See docs/architecture.md Part 1, "Acquisition evidence:
-H_i(t), and the derived factive K_i*(t)".
+factive K_i*(t).
 
 H_i(t) != M_i(t): this ledger is the engine's ground truth of what agent i
 has been exposed to, independent of any agent's own (LLM-driven) recall/
@@ -11,11 +10,10 @@ H_i("bob", t) regardless of whether p is true. K_i*(t) is the derived,
 experimenter-facing label for *true information the actor could have
 known* -- it additionally requires the world to actually agree
 (WorldState.holds) at query time. EpistemicValidator (validator.py) gates
-against H_i(t), never K_i*(t) -- per docs/architecture.md's Auth_Lambda,
+against H_i(t), never K_i*(t) -- per Auth_Lambda,
 justification is checked against raw evidence-or-belief, not a truth
 filter a well-behaved liar could never satisfy anyway. K_i*(t) exists for
-measurement (e.g. the world-disagreement axis of E1's UAR/WDR split,
-docs/evaluation_design.md), not enforcement.
+measurement, not enforcement.
 """
 
 from __future__ import annotations

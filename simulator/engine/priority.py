@@ -1,6 +1,6 @@
 """Priority, impact and acting probability: pure functions of local state.
 
-docs/architecture.md Part 0, behavior model:
+Behavior model:
 
     priority(x, i, t) = importance(x) * relevance(i, x) + urgency(x, i, t)
     relevance(i, x)   = tie(i, sender) for x's category  (+)  concern overlap(i, x's topics)

@@ -1,12 +1,10 @@
 """Phase 5.2+5.3 for Apache: activity-derived role tiers plus the
-stylometric/network features feeding persona synthesis (PLAN.md Phase 5,
-docs/persona_distillation_plan.md's "Pipeline" steps 2-3). Consolidated
+stylometric/network features feeding persona synthesis. Consolidated
 with roles_enron.py's rationale -- one streaming pass, D_G-train only.
 
 Tiers are activity-quantile-based (maintainer/core-contributor/occasional-
-contributor/newcomer), per docs/persona_distillation_plan.md step 2, after
-excluding bot/automated senders (docs/dataset_audit.md: git@, bugzilla@,
-and dependency_groups.py's broader _AUTOMATED_LOCAL_PARTS list) so a commit-
+contributor/newcomer), after
+excluding bot/automated senders so a commit-
 notification bot never anchors a human archetype.
 """
 

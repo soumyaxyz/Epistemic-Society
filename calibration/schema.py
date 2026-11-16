@@ -1,5 +1,4 @@
-"""Unified message schema shared by every corpus parser (PLAN.md Phase 5.1,
-docs/persona_distillation_plan.md pipeline step 1).
+"""Unified message schema shared by every corpus parser.
 
 Every corpus parser (parse_enron.py, parse_apache.py, ...) converges on this
 one record shape so downstream steps (role resolution, stylometry, RAG index,
@@ -17,7 +16,7 @@ SourceCorpus = Literal["enron", "apache"]
 @dataclass(frozen=True)
 class Message:
     """sender, recipients, timestamp, subject, body, thread_id, source_corpus
-    is the schema mandated by persona_distillation_plan.md step 1.
+    is the shared schema.
     ``message_id`` is additional bookkeeping (de-duplication across mailbox
     copies, thread-root resolution) — not part of the mandated schema, never
     consumed by anything downstream of preprocessing."""

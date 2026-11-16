@@ -52,7 +52,7 @@ calibration/     Enron and Apache parsing, partitioning, deidentification, model
 tests/           test suite
 results/         result files and the scripts that produce them (JSON, manifests, figures)
 paper/           figure and table scripts
-ops/             cluster job scripts
+ops/             scenario-builder inputs for gulfstar_2026
 vendor/          TinyTroupe (pinned submodule)
 ```
 

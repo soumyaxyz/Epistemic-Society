@@ -15,8 +15,7 @@ scenario runs on the hand-set priors (the "uncalibrated" arm).
     org_archetypes: on         # on | off: organizations sample settings from their archetype (org_archetypes.py)
     org_seed: 0                # world seed for those draws (default: generation.seed)
 
-What the overlay sets per human agent (docs/calibration.md lists the corpus
-statistic behind each):
+What the overlay sets per human agent:
   weekly_rates      7x24 check-in rates = profile shape (mean 1) x the
                     hand-set baseline's weekly mean (total check-in budget kept)
   (moments: profile["moments"] for the pooled overlay, profile["moments_arch"]

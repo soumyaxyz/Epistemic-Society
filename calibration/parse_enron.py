@@ -1,5 +1,4 @@
-"""Enron corpus parser -> unified Message schema (PLAN.md Phase 5.1,
-docs/persona_distillation_plan.md pipeline step 1).
+"""Enron corpus parser -> unified Message schema.
 
 Enron's maildir format: one RFC822 file per message, no mbox envelope line,
 under data/raw/maildir/<custodian>/<folder>/<n>. The same physical message is
@@ -11,7 +10,7 @@ Enron messages carry no reliable References/In-Reply-To headers (verified
 empirically against the downloaded corpus: zero matches across a full-mailbox
 grep for either header), so thread_id here is a normalized-subject heuristic,
 not real thread reconstruction. Real thread reconstruction (quoted-descendant
-grouping) is docs/dataset_audit.md's canonicalization step, not done here.
+grouping) is the canonicalization step, not done here.
 """
 
 from __future__ import annotations

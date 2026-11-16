@@ -1,7 +1,5 @@
 """Scenario for E1's baseline/mechanism-ablation comparison
-(docs/evaluation_design.md's "Baselines and mechanism ablations" and E1's
-"tests whether the typed representation actually distinguishes what it
-claims to, against a monotone flat fact-set ledger"). Manuscript Table 3
+. Manuscript Table 3
 needs six comparable rows (global-context society, prompt-scoped context,
 flat fact ledger, authorization w/o surface audit, always silent, full
 system); this module builds ONE combined world/run that every candidate

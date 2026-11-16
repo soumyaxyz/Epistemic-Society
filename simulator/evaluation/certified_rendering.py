@@ -1,7 +1,5 @@
-"""Table 3's "Certified rendering" row (manuscript §3.2's "proposal ->
-authorization -> rendering -> surface audit -> commit or regenerate"
-pipeline; docs/architecture.md's "Certified vs. natural rendering" section).
-Previously fully [TARGET] in PLAN.md/docs/evaluation_design.md -- unlike
+"""Table 3's "Certified rendering" row.
+Unlike
 "Authorization, no surface audit" (baselines.py), which could at least be
 reported as an alias of the full system, no rendering/surface-audit layer
 existed at all, so this row had nothing to alias to.
@@ -29,8 +27,7 @@ Pipeline modeled directly, per the manuscript's own stage list:
    never gets rendered either.
 3. rendering: CERTIFIED_TEMPLATE.format(...) with the claim's own `content`
    as the only variable slot, plus a span-to-claim alignment recording which
-   substring came from which claim id (docs/architecture.md: "the renderer
-   ... returns text plus a span-to-claim alignment").
+   substring came from which claim id.
 4. surface audit: re-derives the asserted claim from the rendered TEXT
    itself (regex-extracts the slot, looks up which claim in world.claims
    currently has exactly that content) rather than trusting

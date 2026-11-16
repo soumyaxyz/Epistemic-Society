@@ -4,7 +4,7 @@ import subprocess
 import sys
 from multiprocessing import Pool
 
-PY = os.path.expanduser("~/miniconda3/envs/pkg-sim/bin/python")
+PY = sys.executable
 
 
 def run(line: str) -> str:

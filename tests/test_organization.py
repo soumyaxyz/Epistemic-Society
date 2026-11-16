@@ -1,9 +1,9 @@
-"""Tests for Organization (PLAN.md Phase 4.9, simulator/engine/organization.py)
+"""Tests for Organization
 -- "the organization is just the local GM around the tiny person": a named
 container (an org-scoped GameMaster + member SimPersons), never an actor in
 its own right. These tests prove the container carries no agency of its own
 and that its GameMaster behaves exactly like any other org-local sub-GM
-(docs/architecture.md Part 2), unchanged.
+, unchanged.
 """
 
 from __future__ import annotations

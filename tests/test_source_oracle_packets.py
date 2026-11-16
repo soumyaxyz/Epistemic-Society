@@ -1,6 +1,5 @@
 """Tests for the mailbox/group-window packet-scoring path added to
-simulator/evaluation/source_oracle.py (PLAN.md Phase 6, Table 4,
-2026-09-07). Covers packet_features itself and the real finding that
+simulator/evaluation/source_oracle.py. Covers packet_features itself and the real finding that
 motivated run_packet_oracle_text_only: packet_features' timing/topology
 dimensions are a near-perfect giveaway for the current synthetic-mailbox
 proxy (calibration/packetize.py), independent of any genuine text

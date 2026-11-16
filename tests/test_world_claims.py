@@ -1,5 +1,4 @@
-"""Tests for WorldState's fluent/claim model (PLAN.md Phase 4.1,
-docs/architecture.md Part 1 "Versioned world truth and canonical claims").
+"""Tests for WorldState's fluent/claim model.
 Exercises the new structure directly, independent of any scenario: the
 truth relation W,t |= c, and that supersession closes a version without
 erasing it.

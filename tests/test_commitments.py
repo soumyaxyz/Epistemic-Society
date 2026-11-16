@@ -1,5 +1,4 @@
-"""Tests for CommitmentLedger, C_i(t) (PLAN.md Phase 4.6, docs/architecture.md
-Part 1 "Operational state: C_i(t)"). This ledger conditions behavior; it is
+"""Tests for CommitmentLedger, C_i(t), the operational state. This ledger conditions behavior; it is
 not an authorization gate -- these tests only exercise the ledger's own
 time-indexed correctness, not any interaction with EpistemicValidator, since
 none exists (deliberately) as of this milestone.

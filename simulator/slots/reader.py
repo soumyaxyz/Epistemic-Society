@@ -1,6 +1,6 @@
 """Reader slot: what does THIS recipient take from an email it reads?
 
-docs/architecture.md section 3 and decisions D1-D4 (section 11): email text
+Email text
 carries no claim tags. The harness keeps the record of what each message was
 meant to convey (`message.meta["claims"]`, `["refs"]`, copied from its act),
 and each recipient, at its own check-in, reads the real text with a reader
