@@ -1,6 +1,4 @@
-"""Tests for the pluggable Auth_Lambda authorization (PLAN.md Phase 4.4,
-docs/architecture.md Part 1 "Assertion structure and pluggable
-authorization") -- the manuscript's central novelty claim, replacing the
+"""Tests for the pluggable Auth_Lambda authorization -- the manuscript's central novelty claim, replacing the
 old single hardcoded `claimed_facts subseteq H_i(t)` rule.
 """
 

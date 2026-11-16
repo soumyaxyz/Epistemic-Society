@@ -6,7 +6,7 @@ re-judges a stratified sample of skeletons with a different-family judge
 using simulator/evaluation/closed_world.py unchanged (judge model only) and
 compares coverage, fabrication and per-decision agreement with the v2 judge.
 
-  prepare: python -m simulator.evaluation.crossjudge prepare --wg2 . --stage DIR
+  prepare: python -m simulator.evaluation.crossjudge prepare --wg2 WRITER_GRID_CHECKOUT --stage DIR
            writes DIR/calibration/skeletons/{dev_skeletons.jsonl, dev_skeletons_claims.jsonl (sample only)}
            and DIR/gen/<model>.jsonl (only the sampled skeletons of the chosen arm per model)
   compare: python -m simulator.evaluation.crossjudge compare --wg2 ... --new DIR_CW --sample DIR/sample.json --out X.json

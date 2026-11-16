@@ -1,6 +1,6 @@
-"""Regression test for the Phase 3 step 1 smoke-test milestone (docs/architecture.md).
+"""Regression test for the Phase 3 step 1 smoke-test milestone.
 
-Not PLAN.md step 3's general-purpose "automated grounding checker" (that's a
+Not the general-purpose automated grounding checker (that's a
 standalone, reusable tool over any run's logs) — this is scenario-specific:
 it locks in the one thing this milestone exists to prove, so it can't
 silently regress.

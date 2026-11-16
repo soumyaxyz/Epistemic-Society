@@ -1,6 +1,6 @@
 """Semantic acts: every communication on every channel, as a structured record.
 
-docs/architecture.md Part 0, "Semantic communication layer":
+Semantic communication layer:
 
     act = <sender, recipients, channel, speech act, intended claims,
            thread / reply-to refs, t>

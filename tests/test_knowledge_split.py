@@ -1,5 +1,4 @@
-"""Tests for the H_i(t)/K_i*(t) split (PLAN.md Phase 4.2, docs/architecture.md
-Part 1 "Acquisition evidence: H_i(t), and the derived factive K_i*(t)").
+"""Tests for the H_i(t)/K_i*(t) split: acquisition evidence H_i(t) and the derived factive K_i*(t).
 
 The whole point of this split: raw acquisition (H) is permanent and doesn't
 care whether a claim is true; the derived factive label (K_star) does, and
@@ -25,7 +24,7 @@ from simulator.scenarios.smoke_test import build_scenario
 def test_H_includes_a_claim_that_was_never_true():
     """If Alice falsely tells Bob p, Bob acquires evidence of the assertion
     -- H_bob(t) must contain it -- but K_star must not, since W,t never
-    agrees. docs/architecture.md's core "propagates assertions and evidence,
+    agrees. The core "propagates assertions and evidence,
     not truth automatically" claim, made checkable."""
     world = WorldState()
     ledger = KnowledgeLedger()

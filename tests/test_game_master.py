@@ -1,5 +1,4 @@
-"""Tests for GameMaster (PLAN.md Phase 4.7, docs/architecture.md Part 2:
-"Event origination: thin global GM + org-local sub-GMs"). Exercises that an
+"""Tests for GameMaster. Exercises that an
 EXOGENOUS_EVENT flows through the exact same visibility/evidence pipeline as
 any agent-caused event, with no special-casing, and that two independently
 scoped GameMasters never interact.

@@ -10,7 +10,7 @@ import sys
 import numpy as np
 from scipy.stats import ks_2samp
 
-sys.path.insert(0, os.path.expanduser("."))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import __main__  # noqa: E402
 import simulator.evaluation.triangulation as T  # noqa: E402
 

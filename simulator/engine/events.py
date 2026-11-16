@@ -1,4 +1,4 @@
-"""Event: the atomic causal unit. See docs/architecture.md."""
+"""Event: the atomic causal unit."""
 
 from __future__ import annotations
 

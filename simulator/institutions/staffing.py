@@ -1,4 +1,4 @@
-"""Staffing: every member of a modeled organization holds a position (engine v11, docs/process_spec.md 1).
+"""Staffing: every member of a modeled organization holds a position.
 
 The world builder (simulator/scenario/builders/org_world.py) casts the people each tracked person's work needs.
 Their "role" is a relation ("close colleague", "staff member dealt with occasionally"), not a job. Staffing

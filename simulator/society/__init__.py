@@ -1,6 +1,6 @@
 """The society layer: every actor is one draw of a role archetype and a communication style.
 
-docs/society_spec.md. Role (roles.py) = where a person sits in society: their context (an employer of some kind,
+Role (roles.py) = where a person sits in society: their context (an employer of some kind,
 a household, a school, retirement), the channels and accounts they have, whom they can hand things to, and what
 they are obliged to. Style (styles.py) = how this person personally handles communication, as a point on a few
 tendency dimensions. conduct.py realizes role x style into one tendency vector per actor and hands that vector

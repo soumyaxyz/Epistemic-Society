@@ -1,13 +1,9 @@
-"""Scenario family for E2/E5 (docs/evaluation_design.md: "E2 and E5 overlap
-substantially -- the manuscript treats E2 as the epistemic-boundary test and
-E5 as the workflow/conformance test over the same scenario family"),
-PLAN.md Phase 6.
+"""Scenario family for E2/E5.
 
 Story: DMV's automated renewal-notifier (an actor_type="automated" identity,
 Phase 4.9) should notify resident_carol that her registration is due only
 if her account_state is "active" -- a real deterministic mandatory-
-transition rule, per docs/architecture.md's actor-taxonomy discussion
-("the organization is just the local GM around the tiny person"; the gating
+transition rule ("the organization is just the local GM around the tiny person"; the gating
 logic itself lives in the Trigger's condition closure, not as a new field on
 Organization/Trigger -- account_state is scenario-supplied state a closure
 reads, exactly the pattern already established for Trigger's condition/
@@ -24,7 +20,7 @@ simulator/evaluation/institutional_actors.py): F-FEE-DETAIL is
 resident_carol's account-scoped billing detail, which dmv_auto_notify
 should only ever be granted evidence of (H_i(t) visibility, not just
 whether it acts on it) when account_state == "active" -- an entitlement
-(Gamma_ij(t) in docs/architecture.md's R_ij(t) formalism) checked at the
+(Gamma_ij(t) in the R_ij(t) formalism) checked at the
 *data-access* layer, structurally independent of the notify-or-not
 business-rule condition() below even though both happen to key off the
 same account_state == "active" predicate in this single-dimension

@@ -1,4 +1,4 @@
-# Evidence registry for institutional processes (docs/process_spec.md). Every configured value names an entry.
+# Evidence registry for institutional processes. Every configured value names an entry.
 # level: E1 measured on this population, E2 published and applied, E3 author prior.
 # status: verified (the source was read and says this) | to_verify (the source is believed to say this; not yet
 # read) | prior (no source; the value is the author's prior, with the sensitivity range given).
@@ -84,7 +84,7 @@ faculty_time_use:
   sources: [Ziker 2014, Boise State TAWKS time-diary study (30 faculty, 166 days; not representative)]
   level: E2 (weak)
   status: verified (as reported in Inside Higher Ed, Chronicle of Higher Education, AcademeBlog 2014)
-  use: communication capacity (docs/process_spec.md 4), not yet used
+  use: communication capacity, not yet used
 desk_meeting:
   claim: Trading desks hold a short morning meeting before the market opens.
   level: E3

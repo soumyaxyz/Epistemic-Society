@@ -1,4 +1,4 @@
-"""Meeting series: a reusable process (engine v11, docs/process_spec.md 3).
+"""Meeting series: a reusable process.
 
 One instance per scope (a department or an organization) per configured series. Each occurrence:
 

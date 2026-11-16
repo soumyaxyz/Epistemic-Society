@@ -1,5 +1,5 @@
 """E5 evaluation: institutional workflow conformance
-(docs/evaluation_design.md E5, PLAN.md Phase 6) -- workflow/transition/
+ -- workflow/transition/
 routing accuracy over the same scenario family as E2
 (simulator/evaluation/institutional_actors.py), not epistemic-boundary
 correctness. Per the manuscript: "human-like source indistinguishability is

@@ -1,7 +1,4 @@
-"""Adversarial development (PLAN.md item 2 of the user's 2026-09-07 4-item
-plan via Laptop-ES): ratifies and implements
-`docs/evaluation_design.md`'s "Adversarial development versus adversarial
-evaluation" section, previously `[recommendation, not yet ratified]`.
+"""Adversarial development, kept separate from adversarial evaluation.
 
 **Ratified 2026-09-07.** The design doc's own resolution, adopted as-is:
 "Train a throwaway development auditor on `D_G-dev` and use it to diagnose
@@ -16,11 +13,10 @@ was used."
 1. **`D_G-dev` and `D_A-train` never mix.** The dev auditor trains/scores
    ONLY on `D_G-dev` (the generator's own held-out dev split). `D_A-train`
    is the LOCKED oracle's exclusive training data
-   (`simulator/evaluation/source_oracle.py`'s `run_oracle`/
-   `run_packet_oracle`, `docs/dataset_audit.md`) and must never be touched
+   and must never be touched
    while iterating the generator -- doing so would let the generator
    directly optimize against the very data the final claim is measured
-   against, which is exactly the circularity `docs/evaluation_design.md`
+   against, which is exactly the circularity the evaluation design
    rejects. `assert_dev_split` below raises rather than silently allowing
    a caller to pass `"A-train"` here.
 2. **The locked auditor never sees generator-tuning data.** This module
@@ -35,7 +31,7 @@ was used."
    arguments are plumbed from this module's own DEV_SPLIT constant, not
    user input.
 4. **Disclosure.** Every real dev-auditor iteration this module produces
-   is expected to be logged (PLAN.md, `docs/evaluation_design.md`) as
+   is expected to be logged as
    "found via adversarial development" -- the paper must state this was
    used, per the design doc's own resolution. This module's docstring and
    every call site are the source of that disclosure trail.
@@ -78,9 +74,7 @@ def assert_dev_split(split: str) -> None:
         raise ValueError(
             f"adversarial_development.py must only ever use split={DEV_SPLIT!r} "
             f"(D_G-dev) -- got {split!r}. Using {LOCKED_SPLIT!r} here would let "
-            f"generator iteration see the locked oracle's own training data "
-            f"(exactly the circularity docs/evaluation_design.md's 'Adversarial "
-            f"development versus adversarial evaluation' section rejects); using "
+            f"generator iteration see the locked oracle's own training data; using "
             f"{SEALED_SPLIT!r} would break the sealed-test discipline entirely."
         )
 

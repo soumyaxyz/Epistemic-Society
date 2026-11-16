@@ -1,7 +1,5 @@
 """WorldState W(t): objective ground truth, append-only *except* fluent
-supersession (which closes, never erases, a version). See docs/architecture.md
-Part 1 ("Versioned world truth and canonical claims") for the target formalism
-this implements, and Part 4's gap table for what this replaces: the old
+supersession (which closes, never erases, a version), with versioned world truth and canonical claims. It replaces the old
 `Fact(fact_id, content: str)` was permanent, unstructured, and always true by
 construction -- indistinguishable from a claim that could never be false,
 retracted, or superseded. `Fluent`/`Claim` below exist so 4.2's H_i(t)/K_i*(t)
@@ -132,8 +130,7 @@ class WorldState:
     ) -> None:
         """Close the currently-open fluent version for `claim_id` at
         `t_from` (not erased -- still queryable via `history`) and open a
-        new one. Used for corrections/retractions/staleness (docs/architecture.md
-        Part 1's belief section) -- not yet called by any scenario, same
+        new one. Used for corrections/retractions/staleness -- not yet called by any scenario, same
         status as the rest of the 4.2 split this exists to unblock."""
         versions = self.fluents[claim_id]
         current = next((f for f in versions if f.t_to is None), None)

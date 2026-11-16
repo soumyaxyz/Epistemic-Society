@@ -1,5 +1,4 @@
-"""E3/E4 adversarial source oracle (PLAN.md Phase 6, manuscript section
-5.2/Table 4): "given a held-out mailbox or communication-group record, can
+"""E3/E4 adversarial source oracle: "given a held-out mailbox or communication-group record, can
 an adversary identify whether it came from the real corpus or Epistemic
 Society?"
 
@@ -8,8 +7,7 @@ stylometric/structural features, not raw text, matching the manuscript's
 own stated primary contamination-resistant auditor family. MMD reported as
 the secondary diagnostic named in the same section. Real messages are
 drawn from D_A-train (Enron), the partition specifically reserved for
-oracle training/calibration and never touched while fitting the generator,
-per docs/dataset_audit.md.
+oracle training/calibration and never touched while fitting the generator.
 
 Scale, updated 2026-09-07: `run_oracle` (message-level, 2026-09-06) and
 `run_packet_oracle` (mailbox/group-window, 2026-09-07, calibration/
@@ -102,7 +100,7 @@ def packet_features(packet: Packet) -> list[float]:
 
 
 def greeting_rate(texts: list[str]) -> tuple[float, int]:
-    """Diagnostic requested by Laptop-ES (2026-09-07): is a named
+    """Diagnostic: is a named
     salutation itself the tell behind the mailbox re-score's text-only
     regression, separate from prose style? Direct answer, not an ablation:
     `features_from_text`'s `has_greeting`/`has_signoff` flags are pure
@@ -279,7 +277,7 @@ if __name__ == "__main__":
     # Group-window: real side always available; synthetic side only once
     # simulator/evaluation/extended_timeline_realization.py's live
     # generation run has produced calibration/generated/extended_timeline.jsonl
-    # (see that module's docstring -- needs a reachable HPC backend).
+    # (see that module's docstring -- needs a reachable LLM backend).
     real_groups = build_real_group_packets(messages_path, manifest_path, dependency_groups_path, "enron", n=60)
     for condition in conditions:
         synth_groups = build_synthetic_group_packets(extended_timeline_path, condition)

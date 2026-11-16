@@ -2,7 +2,7 @@
 extended_timeline_realization.py -- roster construction, prompt building,
 and timestamp assignment. The one function that needs a live LLM backend
 (generate_group_timelines's .create() call) is NOT exercised here; see
-that module's own docstring for how to run it once a HPC tunnel is
+that module's own docstring for how to run it once an LLM backend is
 reachable.
 """
 

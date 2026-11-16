@@ -1,6 +1,6 @@
 """Agent profile: who each agent is and what they care about.
 
-docs/architecture.md Part 0, "Agent profile". Every field has a default; every
+Agent profile. Every field has a default; every
 default is an AUTHOR PRIOR (a hand-set value, to be replaced by calibration),
 listed in `AUTHOR_PRIORS` so the scenario loader can record which ones a run
 actually used. Concerns, goals and relationships come from scenario authoring,

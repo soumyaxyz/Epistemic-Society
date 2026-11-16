@@ -6,11 +6,7 @@ derivation below is kept as the record of where that number came from; no
 protocol code imports it. ε and u_min (epistemic axis) are unaffected.
 
 Locks the four Experimental Setup placeholders manuscript §5 still
-carries as `[number]`/`[δ]`/`[ϵ]`/`[u_min]` (PLAN.md's "the locked run-
-count/δ/ε/u_min in Experimental Setup" -- one of the two placeholders
-flagged as a pure decision, not an experiment, closeable independent of
-E1-E8's own progress). Dispatched 2026-09-07 (item 4 of the user's 4-item
-plan via Laptop-ES): "cheap... unblocks honest verdict language regardless
+carries as `[number]`/`[δ]`/`[ϵ]`/`[u_min]`. Dispatched 2026-09-07: "cheap... unblocks honest verdict language regardless
 of how [items] 1-3 land," since right now "far above any plausible
 equivalence margin" is an assessment, not a computed threshold, so no
 pass/fail verdict in the paper is formally well-defined.
@@ -63,8 +59,7 @@ than silently emitting a leaky event) -- UAR=0 there is an architectural
 guarantee, proven by the gate's own construction (`tests/test_auth_lambda.py`,
 `tests/test_e1_baselines.py`), not a statistical estimate with a
 confidence interval. ε as a MEASURED ceiling only becomes meaningful at
-the rendered/natural-language surface, where `docs/architecture.md`'s
-"Certified vs. natural rendering" gap means residual surface violations
+the rendered/natural-language surface, where the certified-versus-natural rendering gap means residual surface violations
 are possible even when the structured stage is clean. Given `n` audited
 natural-language assertions with zero observed violations, the one-sided
 Clopper-Pearson upper confidence bound at confidence `c` is the exact
@@ -82,8 +77,7 @@ a useful system, not a statistical estimate. This module does not invent
 one; `recommend_locked_parameters` below states the chosen value and why,
 the same way `institutional_actors.py` documents its "permission accuracy"
 interpretation. Run-count N is deliberately reused from E8's own already-
-specified scale grid (`N ∈ {10, 35, 75, 155}`,
-docs/evaluation_design.md/manuscript §6) rather than invented separately,
+specified scale grid rather than invented separately,
 so this document adds one fewer free parameter to the paper, not one more.
 """
 

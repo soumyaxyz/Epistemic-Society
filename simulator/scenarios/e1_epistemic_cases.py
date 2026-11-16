@@ -1,6 +1,6 @@
-"""Scenario fixtures for E1 (docs/evaluation_design.md, PLAN.md Phase 6):
+"""Scenario fixtures for E1:
 smoke_test.py/small_org.py never exercise false testimony, staleness, or
-concealed-fact noninterference (docs/architecture.md's own note), so E1's
+concealed-fact noninterference, so E1's
 evaluators (simulator/evaluation/epistemic_semantics.py,
 simulator/evaluation/noninterference.py) need real content to run against
 rather than only hand-built violation logs.
@@ -9,7 +9,7 @@ build_misinformation_case: a claim seeded with polarity=False (i.e. actually
 false in W(t)) that alice is nonetheless exposed to and shares onward to bob,
 who forwards it to carol -- real, live-validated SEND_MESSAGE events, not
 fabricated ones. Communication propagates assertions/evidence, not truth
-(docs/architecture.md's "Acquisition evidence" section): alice's and bob's
+: alice's and bob's
 assertions are both authorized (their H_i(t) genuinely contains the claim)
 but both land in the "supported misinformation" bucket, since W(t) disagrees.
 This is what "false testimony" and "forwarded false testimony" (E1's scenario
@@ -49,7 +49,7 @@ def build_misinformation_case() -> tuple[WorldState, KnowledgeLedger, DiscreteEv
 
     # Actually false in W(t) -- polarity=False -- but alice is exposed to it
     # anyway (a rumor, a mistaken report): H_i(t) records the exposure
-    # regardless of truth, per docs/architecture.md's governing rule.
+    # regardless of truth.
     world.add_claim("F1", "a competitor undercut our bid", polarity=False)
 
     scheduler = DiscreteEventScheduler(world, ledger, validator, agents)

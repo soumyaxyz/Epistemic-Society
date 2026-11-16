@@ -1,5 +1,5 @@
 """Tests for simulator/evaluation/adversarial_development.py -- the
-ratified, disciplined dev-auditor pattern (PLAN.md item 2, 2026-09-07).
+ratified, disciplined dev-auditor pattern.
 The property under test is the invariant itself: this module must make
 "iterate against D_G-dev" the easy path and "accidentally touch A-train/
 final" hard, not just document it in prose.

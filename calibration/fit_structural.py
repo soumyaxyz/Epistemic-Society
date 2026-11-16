@@ -7,7 +7,7 @@ The profile holds aggregate statistics and fitted parameters only, never a
 message, address or name.
 
 What is fitted, and the engine parameter each statistic sets
-(docs/calibration.md has the full table):
+:
 
   weekly rhythm 7x24       custodian send-time intensity (local time), mean 1
                            -> AgentProfile.weekly_rates (check-in shape)

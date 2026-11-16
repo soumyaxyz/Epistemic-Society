@@ -1,5 +1,4 @@
-"""GameMaster: thin, scoped exogenous-event origination. See docs/architecture.md
-Part 2, "Event origination: thin global GM + org-local sub-GMs".
+"""GameMaster: thin, scoped exogenous-event origination.
 
 Every fact in the codebase before this milestone entered because a scenario
 author hand-wrote it into a DISCOVERIES-style list -- fine for a fixed small
@@ -25,7 +24,7 @@ feeding the same scheduler; neither arbitrates the other and neither shares
 reasoning context that could leak one agent's private information into
 another's observations. That absence of shared arbitration is what keeps
 this from relocating (rather than avoiding) the Concordia Game Master
-problem discussed in docs/architecture.md Part 3 -- bounding one omniscient
+problem -- bounding one omniscient
 GM by splitting it into several only helps if the splits don't arbitrate
 each other.
 """

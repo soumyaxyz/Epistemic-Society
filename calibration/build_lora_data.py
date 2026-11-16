@@ -1,5 +1,4 @@
-"""Phase 5.6: LoRA training-data construction (PLAN.md Phase 5,
-docs/persona_distillation_plan.md's "LoRA" section).
+"""Phase 5.6: LoRA training-data construction.
 
 Pairs: (archetype, channel, relationship, act, urgency, allowed_fact_slots)
 -> normalized_realization, same typed-placeholder contract as the RAG index
@@ -8,9 +7,9 @@ for the same reason as build_rag_index.py.
 
 Scope reduction, documented: MAX_PER_ARCHETYPE sampled pairs, same
 time-budget rationale as the RAG index -- this is enough real data to run
-an actual LoRA fine-tune (HPC, ops/hpc/), not a claim of
+an actual LoRA fine-tune, not a claim of
 production-scale training-set coverage. No exact-copy/rare-sequence/
-membership audit is run here; persona_distillation_plan.md requires one
+membership audit is run here; the release gate requires one
 before any adapter trained on this data leaves the controlled environment
 -- out of scope for today's pass, flagged rather than skipped silently.
 """

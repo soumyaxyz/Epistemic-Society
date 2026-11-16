@@ -1,12 +1,11 @@
-"""Phase 5.5: behavioral RAG index (PLAN.md Phase 5,
-docs/persona_distillation_plan.md's "Behavioral RAG" section).
+"""Phase 5.5: behavioral RAG index.
 
 Schema per entry, per spec: (archetype, channel, initiation/reply status,
 speech act, relationship type, urgency, abstract fact slots, deidentified
 realization). "relationship type" is reported "unspecified" throughout --
 no org chart or social-graph-derived relationship typing exists in this
 pipeline, and inferring one from message content would cross the same
-line docs/persona_distillation_plan.md's contradiction resolution draws
+line the persona design draws
 around expertise/goals. speech_act/urgency are cheap heuristics
 (deidentify.py), not a real classifier.
 

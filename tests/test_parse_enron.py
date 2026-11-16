@@ -1,4 +1,4 @@
-"""Tests for the Enron maildir parser (PLAN.md Phase 5.1)."""
+"""Tests for the Enron maildir parser."""
 
 from __future__ import annotations
 

@@ -16,7 +16,7 @@ visible: "real" (each real reference against its own claims; should give
 coverage near 1, fabrication near 0) and "shuffled" (a reference against some
 other email's claims; should give coverage near 0).
 
-Stdlib only; run against the server from ops/hpc/client.sbatch:
+Stdlib only; run against an OpenAI-compatible server:
   python3 -m simulator.evaluation.closed_world --gen results/writer_grid_v2 --out results/writer_grid_v2_cw
 """
 

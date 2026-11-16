@@ -1,4 +1,4 @@
-"""Tests for E2 (docs/evaluation_design.md, PLAN.md Phase 6):
+"""Tests for E2:
 simulator/evaluation/institutional_actors.py against
 simulator/scenarios/e2_institutional_actors.py's account_state factorial.
 """

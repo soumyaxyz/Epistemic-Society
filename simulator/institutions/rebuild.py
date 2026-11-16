@@ -1,4 +1,4 @@
-"""Rebuild the worlds with staffing (engine v11, docs/process_spec.md 1): brief -> deterministic world builder ->
+"""Rebuild the worlds with staffing: brief -> deterministic world builder ->
 staffing -> simulator/scenario/scenarios/<world>_staffed.yaml. The unstaffed scenarios stay as they are (the v10
 baseline); the v10 engine runs on the staffed worlds too, so every v11 result has a same-world v10 control.
 

@@ -3,7 +3,7 @@
  "status": "ok",
  "created": "2026-11-11T18:01:25-0500",
  "code": {
-  "commit": "138f377fb5c41cdd30bd8e7636899427e3972f7f",
+  "commit": "3dc4d13fbe0461963852382f01e22e15c4c38762",
   "tag": "sim-v1.2",
   "worktree": ".",
   "dirty": false

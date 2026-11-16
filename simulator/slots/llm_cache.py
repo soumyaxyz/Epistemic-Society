@@ -1,6 +1,6 @@
 """LLM output cache keyed by input, for replay and counterfactual pairs.
 
-docs/architecture.md Part 0: LLM output is not bit-reproducible on batched
+LLM output is not bit-reproducible on batched
 serving, so every LLM input/output is logged and a run is reproduced by
 replaying the log; counterfactual pairs share an output cache keyed by input
 so the common prefix replays identically up to the intervention.

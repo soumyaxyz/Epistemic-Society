@@ -1,5 +1,4 @@
-"""Phase 5.4: persona card synthesis (PLAN.md Phase 5,
-docs/persona_distillation_plan.md's "Pipeline" step 4).
+"""Phase 5.4: persona card synthesis.
 
 Scope, per the plan's "What a persona archetype actually contains" section:
 style facets (formality/verbosity/directness/jargon/greeting-signoff/

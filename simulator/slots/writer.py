@@ -1,14 +1,12 @@
 """Writer slot: render an authorized email act as subject + body.
 
-Execution contract (docs/architecture.md Part 1, "Certified vs. natural
-rendering"): proposal -> Auth_Lambda -> render -> surface audit -> commit or
+Execution contract: proposal -> Auth_Lambda -> render -> surface audit -> commit or
 regenerate. The writer receives only the authorized act (speech act, the
 content of the claims it may assert, refs it may mention, thread context and
 style), never the sender's whole H_i(t) or the world. Closed-world rule: it may
 state only authorized claims.
 
-Email text is real: it never carries claim tags (D1, docs/architecture.md
-section 11). The harness keeps the record of what each message conveys.
+Email text is real: it never carries claim tags. The harness keeps the record of what each message conveys.
 
  - `TemplateWriter`: deterministic, certified. Each asserted claim is
    rendered from its content, each mention as the object of a question.
@@ -53,8 +51,7 @@ from typing import Callable, Protocol
 from simulator.channels.email import Message, quote
 
 # Style archetypes: aggregate greeting/sign-off rates and verbosity only
-# (docs/persona_catalog.md, calibration/personas/*.json card statistics; no
-# message text). Unknown ids fall back to "neutral". Author prior.
+#. Unknown ids fall back to "neutral". Author prior.
 STYLE_ARCHETYPES: dict[str, dict] = {
     "neutral": {"greeting": 0.5, "signoff": 0.6, "verbosity": 0.5},
     "enron_high-reply_rate_0": {"greeting": 0.035, "signoff": 0.35, "verbosity": 0.4},

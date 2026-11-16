@@ -1,0 +1,125 @@
+"""LoRA fine-tune on calibration/lora_data/train.jsonl. Trains the same base model the vLLM
+server serves (Qwen2.5-14B-Instruct), so the adapter is usable with that
+serving setup.
+
+Data format: {archetype, channel, relationship, act, urgency,
+allowed_fact_slots, normalized_realization}, the
+LoRA schema (calibration/build_lora_data.py). Formatted as an instruction
+(the structured conditioning) -> completion (the realization) pair.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # code root, for simulator.runlog
+
+import torch
+from datasets import Dataset
+from peft import LoraConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from trl import SFTConfig, SFTTrainer
+
+DEFAULT_MODEL = "Qwen/Qwen2.5-14B-Instruct"
+
+
+def load_dataset(path: str) -> Dataset:
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            rows.append(json.loads(line))
+    return Dataset.from_list(rows)
+
+
+def to_instruction(example: dict) -> str:
+    return (
+        f"Write an email realization for archetype '{example['archetype']}', "
+        f"channel {example['channel']}, act {example['act']}, urgency {example['urgency']}, "
+        f"status {example.get('status', 'unspecified')}. "
+        f"Use these fact-slot types where relevant: {', '.join(example['allowed_fact_slots']) or 'none'}."
+    )
+
+
+def format_example(example, tokenizer):
+    # sim-format rows (calibration/build_sim_sft.py) carry the simulator's own writer prompt
+    instruction = example.get("instruction") or to_instruction(example)
+    target = example.get("completion") or example["normalized_realization"]
+    msgs = [
+        {"role": "user", "content": instruction},
+        {"role": "assistant", "content": target},
+    ]
+    return {"text": tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=False)}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--dataset", default="calibration/lora_data/train.jsonl")
+    p.add_argument("--output_dir", default="lora_output/qwen14b_archetype")
+    p.add_argument("--epochs", type=float, default=1.0)
+    p.add_argument("--lr", type=float, default=2e-4)
+    p.add_argument("--batch_size", type=int, default=2)
+    p.add_argument("--grad_accum", type=int, default=8)
+    p.add_argument("--lora_r", type=int, default=16)
+    p.add_argument("--lora_alpha", type=int, default=32)
+    p.add_argument("--max_seq_length", type=int, default=1024)
+    p.add_argument("--target_modules", default="q_proj,k_proj,v_proj,o_proj",
+                   help="comma-separated; Phi-3/Phi-4 fuse attention: qkv_proj,o_proj")
+    p.add_argument("--gradient_checkpointing", action="store_true")
+    p.add_argument("--full", action="store_true", help="full fine-tune (every weight; no adapter); use a low --lr")
+    p.add_argument("--optim", default=None,
+                   help="optimizer; default adamw_torch, or adafactor with --full so an 8B model fits one 80 GB GPU")
+    args = p.parse_args()
+
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="cuda")
+
+    ds = load_dataset(args.dataset)
+    ds = ds.map(lambda ex: format_example(ex, tokenizer))
+
+    peft_config = None if args.full else LoraConfig(
+        r=args.lora_r,
+        lora_alpha=args.lora_alpha,
+        target_modules=args.target_modules.split(","),
+        task_type="CAUSAL_LM",
+    )
+
+    sft_config = SFTConfig(
+        output_dir=args.output_dir,
+        num_train_epochs=args.epochs,
+        learning_rate=args.lr,
+        per_device_train_batch_size=args.batch_size,
+        gradient_accumulation_steps=args.grad_accum,
+        max_length=args.max_seq_length,  # trl 1.10.0 renamed this from max_seq_length
+        logging_steps=10,
+        save_strategy="epoch",
+        bf16=True,
+        gradient_checkpointing=args.gradient_checkpointing,
+        report_to=[],
+        optim=args.optim or ("adafactor" if args.full else "adamw_torch"),
+    )
+
+    from simulator.runlog import Run
+    with Run("train_lora", vars(args), inputs=[args.dataset], models=[args.model],
+             manifest_path=Path(args.output_dir) / "run.manifest.json") as run:
+        trainer = SFTTrainer(model=model, args=sft_config, train_dataset=ds, peft_config=peft_config)
+        result = trainer.train()
+        trainer.save_model(args.output_dir)
+        if args.full:
+            tokenizer.save_pretrained(args.output_dir)  # the directory is then a servable model
+            run.outputs = sorted(Path(args.output_dir).glob("*.safetensors")) + [Path(args.output_dir) / "config.json"]
+        else:
+            run.outputs = [Path(args.output_dir) / "adapter_model.safetensors",
+                           Path(args.output_dir) / "adapter_config.json"]
+        run.metrics = {k: v for k, v in result.metrics.items()} | {"global_step": result.global_step,
+                                                                  "train_loss": result.training_loss}
+        run.notes["log_history_tail"] = trainer.state.log_history[-5:]
+    print(f"[train_lora] saved adapter -> {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()

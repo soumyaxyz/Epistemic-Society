@@ -1,6 +1,6 @@
 """Organization: a named container, not an actor.
 
-Design discussion (2026-08-16, this repo's handoff/PLAN.md thread): "the
+Design discussion: "the
 organization is not an agent in the sense that organization, say, DMV has
 employees who are tiny persons -- the organization is just the local GM
 around the tiny person." An Organization never has its own agent_id, never
@@ -8,14 +8,12 @@ calls decide(), never asserts anything, and never goes through Auth_Lambda as
 a speaker -- only its member SimPersons do, exactly as they already would
 without it. It bundles:
 
- - an org-scoped GameMaster (docs/architecture.md Part 2's org-local sub-GM,
-   unchanged, reused as-is) for org-internal exogenous events (a policy
+ - an org-scoped GameMaster for org-internal exogenous events (a policy
    change, a system outage) that no member caused;
  - its member agents -- real SimPersons (department staff, employees),
    registered with the scheduler exactly like any other agent;
  - bookkeeping only. Membership itself is never a route by which
-   information transfers -- matching docs/architecture.md's own actor-
-   taxonomy note ("membership alone never transfers information... a
+   information transfers -- matching the actor taxonomy ("membership alone never transfers information... a
    routing rule, shared record system, meeting, or notification must cause
    any transfer"). If DMV "says" something, that cashes out as some real
    dmv_clerk SimPerson sending a message, checked by Auth_Lambda exactly

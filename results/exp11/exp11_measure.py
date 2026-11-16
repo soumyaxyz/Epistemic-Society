@@ -17,7 +17,7 @@ from collections import Counter
 import numpy as np
 import yaml
 
-sys.path.insert(0, os.path.expanduser("."))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from simulator.scenario.schema import all_agent_entries  # noqa: E402
 
 INTENTS = ("answer", "deliver", "task_done", "fyi", "status_update", "social", "reply", "forward", "question",

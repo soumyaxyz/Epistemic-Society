@@ -1,27 +1,19 @@
 """Mailbox-window and communication-group-window packet construction for
-E3/E4's source oracle (PLAN.md Phase 6, docs/evaluation_design.md: "Audits
-run at four packet scales: individual message, complete thread, fixed-
-duration tracked-mailbox window, fixed-duration communication-group/ego-
-network window. Mailbox and group packets are primary"). Table 4 previously
+E3/E4's source oracle. Table 4 previously
 (2026-09-06) only reached message-level; this closes the mailbox/group gap
 on the REAL side as far as possible, and is explicit about where the
 SYNTHETIC side is still limited by what the generator has actually
 produced so far, rather than fabricating either.
 
-Real side, straightforward data engineering, D_A-train only (never
-D_G-train/dev/D_final, per docs/dataset_audit.md's leakage contract):
+Real side, straightforward data engineering, D_A-train only:
 
 - mailbox-window packet: one real sender's D_A-train messages, chunked
   into non-overlapping fixed-duration (default 30-day) windows, kept only
   if the window has >= min_messages -- "fixed-duration tracked-mailbox
   window" read literally.
-- group-window packet: one dependency_groups.py group (the same
-  thread/quote/duplicate-linked family machinery PLAN.md 5.7 already
-  hardened against boilerplate-driven false merges), restricted to
+- group-window packet: one dependency_groups.py group, restricted to
   D_A-train and to a bounded size range so neither singleton groups nor
-  the residual large real-structure groups (a public petition thread, a
-  long JIRA ticket -- both already characterized in PLAN.md as genuine
-  structure, not a bug) dominate. This is a real, already-validated
+  the residual large real-structure groups dominate. This is a real, already-validated
   grouping used as the "communication-group" unit; it is a family of
   messages that reply-to/quote/duplicate each other, not a from-scratch
   sender-co-occurrence ego-network construction built independently here
@@ -34,10 +26,7 @@ comes from ONE-SHOT skeleton-based generation calls
 (simulator/evaluation/controlled_realization.py) with no elapsed time
 between messages and no recipient identity beyond a generic "a colleague"
 role -- there is no live continuous-timeline multi-day simulation run to
-draw a real synthetic mailbox/group window from (that would require a
-reachable LLM backend at a scale beyond what built the existing
-30-messages/condition set; HPC access this session does not have,
-see PLAN.md's "Manuscript sync queue" section). Rather than fabricate
+draw a real synthetic mailbox/group window from. Rather than fabricate
 elapsed time or a social network that doesn't exist, or skip mailbox/group
 again entirely:
 
@@ -56,7 +45,7 @@ again entirely:
   messages over a real simulated multi-day window, giving genuine nonzero
   elapsed time and genuine multi-party recipients for the first time on
   the synthetic side. **This is the harness, not yet a completed run** as
-  of this note -- it requires a reachable HPC LLM backend
+  of this note -- it requires a reachable LLM backend
   (SSH tunnel + a resubmitted vLLM serving job; see that module's own
   docstring), not available in the session that wrote it. Returns `[]`
   (not an error) if `extended_timeline.jsonl` doesn't exist yet or has no
@@ -156,8 +145,7 @@ def build_real_mailbox_packets(
     only when they contain >= min_messages. Deterministically shuffled and
     capped to `n` so results are reproducible across runs.
 
-    `split` defaults to "A-train" (the locked oracle's own partition, per
-    docs/dataset_audit.md) -- pass "G-dev" only from
+    `split` defaults to "A-train" -- pass "G-dev" only from
     simulator/evaluation/adversarial_development.py's dev-iteration path,
     never ad hoc, so the locked-vs-dev distinction stays auditable at the
     call site rather than buried in a parameter."""
@@ -208,8 +196,7 @@ def build_real_group_packets(
     n: int = 60,
     seed: int = 0,
 ) -> list[Packet]:
-    """One packet per dependency-group (PLAN.md 5.7's thread/quote/
-    duplicate-linked family resolver), restricted to a bounded size range.
+    """One packet per dependency-group, restricted to a bounded size range.
 
     `split` defaults to "A-train" -- see build_real_mailbox_packets'
     docstring for why "G-dev" should only ever come from

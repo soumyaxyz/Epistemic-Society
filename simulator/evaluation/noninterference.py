@@ -1,6 +1,5 @@
-"""E1's hidden-state noninterference test (docs/architecture.md Part 1's
-Eq. 11-12 -- View_i^r(0:t) = View_i^r'(0:t) implies Pr(a_i^r(0:t)) =
-Pr(a_i^r'(0:t)) -- and docs/evaluation_design.md E1): two paired worlds
+"""E1's hidden-state noninterference test (View_i^r(0:t) = View_i^r'(0:t)
+implies Pr(a_i^r(0:t)) = Pr(a_i^r'(0:t))): two paired worlds
 differing only in a fact concealed from some agent(s) must not cause any
 OTHER agent's actions to differ, since no other agent was ever shown the
 difference in the first place. Pre-disclosure divergence in action,
@@ -20,8 +19,7 @@ architecture should already guarantee it. The LLM-backed path is out of
 scope here: an LLM's output isn't a pure function of its input in the sense
 this exact-trace-equality check assumes, so this specific mechanism isn't
 even the right test for it -- that would need a distributional comparison,
-not built (docs/evaluation_design.md's E4 realization block is the
-eventual home for that kind of test, not this one).
+not built.
 """
 
 from __future__ import annotations

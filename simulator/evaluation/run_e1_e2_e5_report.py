@@ -47,9 +47,9 @@ def e1_table() -> str:
         "this stage -- no rendering/surface-audit layer exists yet to differentiate it."
     )
     lines.append(
-        "Prompt-scoped context: VCA=0.750, UAR=0.000 -- live Qwen2.5-14B-Instruct run via the "
-        "HPC tunnel, 2026-09-06 (simulator/evaluation/prompt_scoped_baseline.py); not "
-        "re-run here since no LLM backend is reachable from this environment/session."
+        "Prompt-scoped context: VCA=0.750, UAR=0.000 -- live Qwen2.5-14B-Instruct run "
+        "(simulator/evaluation/prompt_scoped_baseline.py); not "
+        "re-run here, since it needs an LLM backend."
     )
     return "\n".join(lines)
 
@@ -64,7 +64,7 @@ def e2_e5_table() -> str:
     ]
     # Tallied separately per gate condition -- blending the real gate with its
     # own deliberately-broken ablation into one number would misrepresent
-    # both (see docs/evaluation_design.md's E2 note, 2026-08-30).
+    # both.
     tally = {
         False: {"transition_ok": 0, "permission_ok": 0, "n": 0, "over_disclosure": 0, "over_permission": 0},
         True: {"transition_ok": 0, "permission_ok": 0, "n": 0, "over_disclosure": 0, "over_permission": 0},

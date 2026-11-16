@@ -1,6 +1,5 @@
 """Tests for E1's baseline/mechanism-ablation comparison
-(simulator/evaluation/baselines.py, docs/evaluation_design.md's "Baselines
-and mechanism ablations"). Manuscript Table 3.
+. Manuscript Table 3.
 """
 
 from __future__ import annotations

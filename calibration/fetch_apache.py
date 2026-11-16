@@ -1,5 +1,4 @@
-"""Bulk-download Apache mailing-list archives (docs/dataset_audit.md's
-documented mbox API), so the corpus stays reproducible-by-download rather
+"""Bulk-download Apache mailing-list archives, so the corpus stays reproducible-by-download rather
 than committed.
 
     https://lists.apache.org/api/mbox.lua?list=<list>&domain=<project>.apache.org&d=YYYY-MM
@@ -33,7 +32,7 @@ API = "https://lists.apache.org/api/mbox.lua"
 # dev@ lists across deliberately different registers: C/systems (httpd, apr),
 # JVM data/ML (spark, flink, beam), distributed storage (cassandra, hbase,
 # kafka), search (lucene, solr), Python (airflow), build/infra (maven, ant),
-# web (tomcat). docs/dataset_audit.md wants register diversity; a single
+# web (tomcat). The corpus needs register diversity; a single
 # project cannot support the project-then-time split the partition contract
 # requires.
 DEFAULT_PROJECTS = (

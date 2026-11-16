@@ -1,6 +1,6 @@
 """Background channels: call, meeting, chat, news/media, records. Semantic only.
 
-docs/architecture.md Part 0, "Channels". Rules every channel here follows:
+Channels. Rules every channel here follows:
  1. every transfer is an event in the world log and an acquisition in H_i(t)
     with its channel and mode (perception, testimony, record access);
  2. every agent-to-agent transfer went through Auth_Lambda (Simulation.submit)
@@ -326,7 +326,7 @@ class MeetingChannel(_Channel):
                 self.receive(sim, r, act, role="attendee", obligate=act.speech_act in OBLIGATING_ACTS)
 
 
-# D9 (docs/architecture.md section 11): the world keeps happening outside email. Public events reach people
+# D9: the world keeps happening outside email. Public events reach people
 # through the news and through word of mouth, both untracked. Every parameter is a distribution parameter;
 # these are author priors (scenario `setting.news` overrides them), to be set from studies of how news of
 # public events spreads (media vs interpersonal first source by event importance), never from Enron.

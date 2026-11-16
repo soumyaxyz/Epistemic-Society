@@ -1,5 +1,4 @@
-"""Regression test for the docs/architecture.md "silent-drop" rendering fix
-(PLAN.md Phase 4.8): SimPerson._decide_llm must not let an unparseable
+"""Regression test for the "silent-drop" rendering fix: SimPerson._decide_llm must not let an unparseable
 disclosure look identical to "chose not to disclose" — both used to produce
 zero events. Exercises _decide_llm directly with a stubbed .act() so this
 runs with no live LLM/network (see module docstring in sim_person.py).
@@ -41,7 +40,7 @@ def test_decide_llm_emits_send_message_when_fact_id_cited():
 
 
 def test_decide_llm_logs_unparseable_disclosure_instead_of_dropping_it():
-    """The exact known limitation from docs/architecture.md: the model TALKs
+    """The known limitation: the model TALKs
     to a valid recipient about something it just learned but cites no
     fact-ID token. This must not be indistinguishable from silence."""
     agent = _make_agent(

@@ -1,4 +1,4 @@
-"""Tests for E7 (docs/evaluation_design.md, PLAN.md Phase 6):
+"""Tests for E7:
 simulator/evaluation/provenance_correctness.py builds a real ProvenanceGraph
 from a completed run and exercises has_live_support (survival of
 independent support) against it for the first time -- previously only

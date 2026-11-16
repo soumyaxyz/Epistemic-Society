@@ -1,9 +1,7 @@
-"""PLAN.md Phase 4.9: heterogeneous actor types, realized as discussed in
-this repo's handoff/PLAN.md thread (2026-08-16) rather than as new SimPerson-
-sibling classes:
+"""Heterogeneous actor types, realized without new SimPerson-sibling classes:
 
   - global exogenous events -> the existing GameMaster at scope="global"
-    (docs/architecture.md Part 2), unchanged;
+   , unchanged;
   - an institution (DMV) -> Organization (simulator/engine/organization.py):
     an org-scoped GameMaster plus real SimPerson members, itself never an
     actor, never a speaker, never checked by Auth_Lambda;
@@ -40,7 +38,7 @@ def build_scenario() -> tuple[WorldState, KnowledgeLedger, DiscreteEventSchedule
     ledger = KnowledgeLedger()
     validator = EpistemicValidator(ledger)
     # Institutions/automated systems require a processed record, never belief
-    # alone (docs/architecture.md's own example for Auth_Lambda pluggability).
+    # alone.
     validator.register_policy("automated", "assertion", evidence_only_policy)
 
     agent_ids = ["clerk_alice", "clerk_bob", "resident_carol"]
@@ -69,9 +67,7 @@ def build_scenario() -> tuple[WorldState, KnowledgeLedger, DiscreteEventSchedule
     )
 
     # The renewal fact is observed directly by the automated identity itself
-    # (e.g. a record system reading it off a database, mode=record_access in
-    # spirit -- not yet a distinct KnowledgeRecord.mode value, see
-    # docs/architecture.md's "still not built" note on that field), not
+    #, not
     # relayed to it by any human.
     dmv.gm.originate(
         event_id="dmv-exo-renewal", timestamp=1.0, fact_id="F-RENEWAL",

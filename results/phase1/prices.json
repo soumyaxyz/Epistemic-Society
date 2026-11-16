@@ -1,0 +1,22 @@
+{
+ "note": "External list prices for Google Cloud, looked up 2026-11-16. The HPC cluster's flex partitions run on these machine types, but the university's actual charge to the project is not visible to us and may differ (flex-start, committed-use or negotiated rates). Report actual GPU-hours as the primary cost measure; these prices give an estimated monetary range per GPU-hour, with the job's share being 1 GPU of the node (and the GPUs it requested).",
+ "rtx-pro-6000": {
+  "machine_type": "g4-standard-96 (2x RTX PRO 6000 Blackwell, 96 vCPU, 360 GiB), us-central1",
+  "on_demand_per_node_hour": 9.00,
+  "on_demand_per_gpu_hour": 4.50,
+  "spot_per_gpu_hour": 1.71,
+  "sources": ["https://cloud.google.com/products/compute/pricing/accelerator-optimized",
+              "https://cloudprice.net/gcp/compute/instances/g4-standard-96",
+              "https://computeprices.com/providers/google/gpus/rtx-pro-6000"]
+ },
+ "h100-80gb": {
+  "machine_type": "a3-highgpu-1g / -2g (H100 80GB), us-central1",
+  "on_demand_per_gpu_hour": 10.98,
+  "spot_per_gpu_hour": 6.59,
+  "caveat": "aggregator figures ($10.98-$11.06); small a3 shapes may be sold only as Spot or flex-start, so the on-demand figure is an upper bound",
+  "sources": ["https://www.devzero.io/instances/gcp/a3-highgpu-1g",
+              "https://www.economize.cloud/resources/gcp/pricing/compute-engine/a3-highgpu-1g/",
+              "https://cloud.google.com/spot-vms/pricing",
+              "https://www.thundercompute.com/blog/google-cloud-gpu-instances"]
+ }
+}

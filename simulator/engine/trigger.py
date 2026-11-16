@@ -1,11 +1,7 @@
-"""Trigger: closes docs/architecture.md Part 2's own documented gap ("not yet
-built: any actual scheduling/trigger cadence... no recurring/randomized event
-generation yet") and is how "automated" behavior (docs/architecture.md's
-A_automated) is realized -- not as a new actor class, but as a condition/
+"""Trigger: recurring and randomized exogenous events, and how "automated" behavior is realized -- not as a new actor class, but as a condition/
 effect rule with no agency of its own.
 
-Design discussion (2026-08-16, this repo's handoff/PLAN.md thread): a Trigger
-is not an actor. It never calls decide(), never enters the per-agent
+A Trigger is not an actor. It never calls decide(), never enters the per-agent
 activation loop DiscreteEventScheduler._process drives newly-known agents
 through, and holds no persona/discretion. It is exactly as thin as
 GameMaster -- condition checked, effect fired, done -- which is why it lives

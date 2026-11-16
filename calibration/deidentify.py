@@ -1,7 +1,7 @@
 """Shared deidentification/slot-extraction used by both build_rag_index.py
-and build_lora_data.py (PLAN.md Phase 5.5/5.6). Both need the same
-"replace factual spans with typed placeholders" transform per
-docs/persona_distillation_plan.md's RAG/LoRA sections, so it lives once here.
+and build_lora_data.py. Both need the same
+"replace factual spans with typed placeholders" transform for
+both the RAG index and the LoRA data, so it lives once here.
 
 Scope limitation, documented rather than hidden (2026-09-06): this is
 regex-based slot substitution for emails, dates, money, and digit runs --
@@ -9,8 +9,8 @@ not full named-entity redaction of person/company names, which would need
 a real NER model (spaCy, etc.) not currently wired into this pipeline.
 Adequate to demonstrate the typed-placeholder mechanism the manuscript
 requires; a real release would need a stronger redaction pass before any
-of this left the controlled environment, per persona_distillation_plan.md's
-"audited for exact copying... names, addresses, dates" release-gate note.
+of this left the controlled environment (audited for exact copying, names,
+addresses, and dates).
 """
 
 from __future__ import annotations

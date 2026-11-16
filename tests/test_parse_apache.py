@@ -1,4 +1,4 @@
-"""Tests for the Apache mbox parser (PLAN.md Phase 5.1)."""
+"""Tests for the Apache mbox parser."""
 
 from __future__ import annotations
 

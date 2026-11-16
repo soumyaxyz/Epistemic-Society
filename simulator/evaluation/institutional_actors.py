@@ -1,5 +1,5 @@
 """E2 evaluation: heterogeneous institutional actors
-(docs/evaluation_design.md E2, PLAN.md Phase 6) -- the epistemic-boundary
+ -- the epistemic-boundary
 half of the E2/E5 scenario family built in
 simulator/scenarios/e2_institutional_actors.py. E5's workflow/conformance
 half lives in simulator/evaluation/institutional_workflow.py.
@@ -20,14 +20,12 @@ department).
 **Permission accuracy -- interpretive call, documented per this repo's
 convention of flagging rather than hiding ambiguous terminology.** The
 manuscript's Sec. 6.1 prose names a "transition, permission, and routing
-accuracies" triplet, but neither `docs/evaluation_design.md`'s E2 section
-nor `docs/architecture.md` gives "permission accuracy" a precise operational
-definition -- the closest anchor is `docs/evaluation_design.md`'s E2 metric
+accuracies" triplet, but "permission accuracy" has no precise operational
+definition -- the closest anchor is the E2 metric
 list, which separately names "unauthorized reads" alongside "guarded-
 transition accuracy" and "routing accuracy." This module takes "permission
 accuracy" to *be* that "unauthorized reads" metric under a different name:
-whether an actor's H_i(t) *access* to a permission-gated fact (docs/
-architecture.md's R_ij(t) = <ell, s, I, Gamma, Z>, specifically the Gamma
+whether an actor's H_i(t) *access* to a permission-gated fact (R_ij(t) = <ell, s, I, Gamma, Z>, specifically the Gamma
 entitlement component) correctly tracks its account-state entitlement --
 distinct from guarded-transition accuracy (did the actor *act* on what it
 knows, at the right time) and routing accuracy (did an outgoing message

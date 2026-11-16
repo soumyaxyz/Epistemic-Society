@@ -1,7 +1,5 @@
 """Tests for the white-box likelihood-ratio auditor
-(simulator/evaluation/likelihood_ratio_auditor.py, PLAN.md Phase 6 E3/E4,
-docs/evaluation_design.md's "Added auditor family: white-box likelihood-
-ratio detector"). Covers the n-gram LM itself, the LR score direction, and
+. Covers the n-gram LM itself, the LR score direction, and
 the TPR-at-low-FPR metric protocol ported from ~/develop/MIA/fl-privacy-audit.
 """
 

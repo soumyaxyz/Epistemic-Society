@@ -1,5 +1,4 @@
-"""Tests for calibration/packetize.py (E3/E4 mailbox/group-window packet
-construction, PLAN.md Phase 6 Table 4). Builds small fixture jsonl files
+"""Tests for calibration/packetize.py. Builds small fixture jsonl files
 per test rather than touching the real multi-GB corpus files.
 """
 

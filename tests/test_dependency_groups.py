@@ -1,7 +1,7 @@
-"""Tests for dependency-group resolution (PLAN.md Phase 5.7 prerequisite).
+"""Tests for dependency-group resolution.
 
 The property under test is the one the partition contract actually depends on
-(docs/dataset_audit.md): a quoted/duplicate/thread family must land in one
+: a quoted/duplicate/thread family must land in one
 group, so a holdout boundary can never cut through one. Over-grouping is the
 intended failure mode, but not unboundedly -- the boilerplate guard is tested
 explicitly, since a shared disclaimer merging the whole corpus into one group

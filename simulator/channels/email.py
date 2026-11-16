@@ -1,4 +1,4 @@
-"""Email channel: SEND(A,B,m,t) -> DELIVER(B,m,t+delta). See docs/architecture.md section 9.
+"""Email channel: SEND(A,B,m,t) -> DELIVER(B,m,t+delta).
 
 Two layers live here:
  - `send_event`/`delivery_event`: the legacy fact-relay events used by
@@ -6,7 +6,7 @@ Two layers live here:
  - `Message`/`Mailbox`: the engine's rendered email (simulator/engine/
    simulation.py). Delivery only puts a message in the inbox; the recipient
    acquires its content when it READS it at a check-in, through its reader
-   slot (docs/architecture.md Part 0, "email is written and read").
+   slot.
 """
 
 from __future__ import annotations

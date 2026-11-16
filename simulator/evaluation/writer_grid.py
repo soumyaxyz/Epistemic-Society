@@ -12,7 +12,7 @@ written, never in what it says:
   combined (rag prompt, served LoRA adapter)    -- when an adapter exists
 
 Standard library only, so it runs inside the vLLM container on the compute
-node against the server started by ops/hpc/writer_grid.sbatch. Calls
+node against an OpenAI-compatible server. Calls
 run concurrently; reasoning traces (<think>...</think>, or a separate
 reasoning field) are stripped and their length recorded, never scored as
 email text.

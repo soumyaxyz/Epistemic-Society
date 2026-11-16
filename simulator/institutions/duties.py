@@ -1,4 +1,4 @@
-"""Duty-driven availability (engine v11, docs/process_spec.md 4).
+"""Duty-driven availability.
 
 Capacity comes from responsibilities and activities, never from a rate multiplier. A duty is an interval a
 process puts on a person: a meeting they attend (meetings.py); later shifts, clinics, classes and market hours.
@@ -11,7 +11,7 @@ obligation wins); priorities are the engine's (priority.py); delegation is the p
 
 Unmet demand is recorded per duty (answer_key/duties.jsonl): mail received during it and still unread at its
 end, and every low-fidelity deferral. No numerical daily communication budget exists: it waits for defensible
-evidence (docs/process_spec.md 4).
+evidence.
 """
 
 from __future__ import annotations

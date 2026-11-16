@@ -1,4 +1,4 @@
-"""Tests for E1 (docs/evaluation_design.md, PLAN.md Phase 6): the UAR/WDR
+"""Tests for E1: the UAR/WDR
 2x2 (simulator/evaluation/epistemic_semantics.py) and hidden-state
 noninterference (simulator/evaluation/noninterference.py).
 """

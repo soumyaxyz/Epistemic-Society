@@ -1,4 +1,4 @@
-"""Tracked-agent export: D_observable vs G_ground_truth. See docs/architecture.md section 10.
+"""Tracked-agent export: D_observable vs G_ground_truth.
 
 Tracking is instrumentation, never simulation logic — every agent in this
 milestone behaves identically; "tracked" only controls what a downstream
@@ -32,8 +32,7 @@ def observable_view(world: WorldState, tracked_agent_id: str, at_time: float) ->
 
 def ground_truth_export(world: WorldState, ledger: KnowledgeLedger, at_time: float) -> dict:
     """The omniscient simulator record: complete event log + every agent's
-    H_i(t) (raw acquisition) and K_i*(t) (derived factive knowledge --
-    docs/architecture.md Part 1). The two coincide today for every existing
+    H_i(t) (raw acquisition) and K_i*(t). The two coincide today for every existing
     scenario (nothing yet asserts a false or later-retracted claim), but
     they're exported separately since that coincidence is a property of
     current scenario content, not a guarantee this export should encode."""
