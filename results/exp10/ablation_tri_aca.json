@@ -95,7 +95,7 @@
     "dir": "runs/v10g26/aca/s1000",
     "messages": 3597,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/v10g26/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -103,7 +103,7 @@
     "dir": "runs/v10g26/aca/s1001",
     "messages": 2995,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/v10g26/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -111,7 +111,7 @@
     "dir": "runs/v10g26/aca/s1002",
     "messages": 3016,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/v10g26/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -119,7 +119,7 @@
     "dir": "runs/v10g26/aca/s1003",
     "messages": 2722,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/v10g26/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -127,7 +127,7 @@
     "dir": "runs/v10g26/aca/s1004",
     "messages": 2984,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/v10g26/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -135,7 +135,7 @@
     "dir": "runs/v10g26/aca/s1005",
     "messages": 3598,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/v10g26/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -143,7 +143,7 @@
     "dir": "runs/v10g26/aca/s1006",
     "messages": 3140,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/v10g26/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -151,7 +151,7 @@
     "dir": "runs/v10g26/aca/s1007",
     "messages": 3404,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/v10g26/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -159,7 +159,7 @@
     "dir": "runs/v10g26/aca/s1008",
     "messages": 3033,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/v10g26/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    },
@@ -167,7 +167,7 @@
     "dir": "runs/v10g26/aca/s1009",
     "messages": 2978,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/v10g26/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10"
     }
    }
@@ -177,7 +177,7 @@
     "dir": "runs/v9g26/aca/s1000",
     "messages": 1109,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/v9g26/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -185,7 +185,7 @@
     "dir": "runs/v9g26/aca/s1001",
     "messages": 1022,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/v9g26/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -193,7 +193,7 @@
     "dir": "runs/v9g26/aca/s1002",
     "messages": 1415,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/v9g26/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -201,7 +201,7 @@
     "dir": "runs/v9g26/aca/s1003",
     "messages": 856,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/v9g26/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -209,7 +209,7 @@
     "dir": "runs/v9g26/aca/s1004",
     "messages": 951,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/v9g26/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -217,7 +217,7 @@
     "dir": "runs/v9g26/aca/s1005",
     "messages": 1030,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/v9g26/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -225,7 +225,7 @@
     "dir": "runs/v9g26/aca/s1006",
     "messages": 879,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/v9g26/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -233,7 +233,7 @@
     "dir": "runs/v9g26/aca/s1007",
     "messages": 1178,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/v9g26/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -241,7 +241,7 @@
     "dir": "runs/v9g26/aca/s1008",
     "messages": 1261,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/v9g26/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    },
@@ -249,7 +249,7 @@
     "dir": "runs/v9g26/aca/s1009",
     "messages": 1045,
     "generator": {
-     "commit": "29c454048e9b10361d497273d2f3534f02346791",
+     "commit": "c13577f9531e5386ee2fed5f473f6b7d096574ba",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/v9g26/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v9"
     }
    }
@@ -259,7 +259,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1000",
     "messages": 3561,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_society_roles/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -267,7 +267,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1001",
     "messages": 3011,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_society_roles/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -275,7 +275,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1002",
     "messages": 2963,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_society_roles/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -283,7 +283,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1003",
     "messages": 2647,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_society_roles/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -291,7 +291,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1004",
     "messages": 2996,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_society_roles/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -299,7 +299,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1005",
     "messages": 3556,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_society_roles/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -307,7 +307,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1006",
     "messages": 3138,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_society_roles/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -315,7 +315,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1007",
     "messages": 3366,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_society_roles/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -323,7 +323,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1008",
     "messages": 3015,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_society_roles/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    },
@@ -331,7 +331,7 @@
     "dir": "runs/abl10/no_society_roles/aca/s1009",
     "messages": 2916,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_society_roles/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_roles"
     }
    }
@@ -341,7 +341,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1000",
     "messages": 3071,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_society_styles/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -349,7 +349,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1001",
     "messages": 2892,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_society_styles/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -357,7 +357,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1002",
     "messages": 3263,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_society_styles/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -365,7 +365,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1003",
     "messages": 2865,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_society_styles/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -373,7 +373,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1004",
     "messages": 2977,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_society_styles/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -381,7 +381,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1005",
     "messages": 3155,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_society_styles/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -389,7 +389,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1006",
     "messages": 2874,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_society_styles/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -397,7 +397,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1007",
     "messages": 3177,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_society_styles/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -405,7 +405,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1008",
     "messages": 3205,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_society_styles/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    },
@@ -413,7 +413,7 @@
     "dir": "runs/abl10/no_society_styles/aca/s1009",
     "messages": 2972,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_society_styles/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-society_styles"
     }
    }
@@ -423,7 +423,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1000",
     "messages": 4196,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_offchannel/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -431,7 +431,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1001",
     "messages": 3577,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_offchannel/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -439,7 +439,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1002",
     "messages": 3645,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_offchannel/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -447,7 +447,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1003",
     "messages": 3052,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_offchannel/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -455,7 +455,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1004",
     "messages": 3392,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_offchannel/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -463,7 +463,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1005",
     "messages": 4128,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_offchannel/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -471,7 +471,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1006",
     "messages": 3545,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_offchannel/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -479,7 +479,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1007",
     "messages": 4062,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_offchannel/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -487,7 +487,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1008",
     "messages": 3478,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_offchannel/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    },
@@ -495,7 +495,7 @@
     "dir": "runs/abl10/no_offchannel/aca/s1009",
     "messages": 3562,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_offchannel/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-offchannel"
     }
    }
@@ -505,7 +505,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1000",
     "messages": 3586,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_handoff/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -513,7 +513,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1001",
     "messages": 3044,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_handoff/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -521,7 +521,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1002",
     "messages": 3031,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_handoff/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -529,7 +529,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1003",
     "messages": 2711,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_handoff/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -537,7 +537,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1004",
     "messages": 2993,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_handoff/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -545,7 +545,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1005",
     "messages": 3577,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_handoff/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -553,7 +553,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1006",
     "messages": 3157,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_handoff/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -561,7 +561,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1007",
     "messages": 3484,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_handoff/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -569,7 +569,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1008",
     "messages": 3056,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_handoff/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    },
@@ -577,7 +577,7 @@
     "dir": "runs/abl10/no_handoff/aca/s1009",
     "messages": 2946,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_handoff/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-handoff"
     }
    }
@@ -587,7 +587,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1000",
     "messages": 3541,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_event_mail/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -595,7 +595,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1001",
     "messages": 3013,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_event_mail/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -603,7 +603,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1002",
     "messages": 2978,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_event_mail/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -611,7 +611,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1003",
     "messages": 2699,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_event_mail/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -619,7 +619,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1004",
     "messages": 3001,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_event_mail/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -627,7 +627,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1005",
     "messages": 3593,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_event_mail/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -635,7 +635,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1006",
     "messages": 3134,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_event_mail/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -643,7 +643,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1007",
     "messages": 3401,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_event_mail/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -651,7 +651,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1008",
     "messages": 3053,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_event_mail/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    },
@@ -659,7 +659,7 @@
     "dir": "runs/abl10/no_event_mail/aca/s1009",
     "messages": 2954,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_event_mail/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-event_mail"
     }
    }
@@ -669,7 +669,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1000",
     "messages": 1075,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_graymail/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -677,7 +677,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1001",
     "messages": 842,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_graymail/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -685,7 +685,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1002",
     "messages": 895,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_graymail/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -693,7 +693,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1003",
     "messages": 571,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_graymail/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -701,7 +701,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1004",
     "messages": 659,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_graymail/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -709,7 +709,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1005",
     "messages": 897,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_graymail/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -717,7 +717,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1006",
     "messages": 542,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_graymail/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -725,7 +725,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1007",
     "messages": 991,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_graymail/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -733,7 +733,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1008",
     "messages": 744,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_graymail/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    },
@@ -741,7 +741,7 @@
     "dir": "runs/abl10/no_graymail/aca/s1009",
     "messages": 694,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_graymail/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-graymail"
     }
    }
@@ -751,7 +751,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1000",
     "messages": 3756,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_inbox_triage/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -759,7 +759,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1001",
     "messages": 3040,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_inbox_triage/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -767,7 +767,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1002",
     "messages": 3062,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_inbox_triage/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -775,7 +775,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1003",
     "messages": 2763,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_inbox_triage/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -783,7 +783,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1004",
     "messages": 3011,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_inbox_triage/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -791,7 +791,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1005",
     "messages": 3660,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_inbox_triage/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -799,7 +799,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1006",
     "messages": 3225,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_inbox_triage/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -807,7 +807,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1007",
     "messages": 3569,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_inbox_triage/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -815,7 +815,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1008",
     "messages": 3090,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_inbox_triage/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    },
@@ -823,7 +823,7 @@
     "dir": "runs/abl10/no_inbox_triage/aca/s1009",
     "messages": 3036,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_inbox_triage/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-inbox_triage"
     }
    }
@@ -833,7 +833,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1000",
     "messages": 3687,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/abl10/no_priority_inbox/aca/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -841,7 +841,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1001",
     "messages": 3095,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/abl10/no_priority_inbox/aca/s1001 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -849,7 +849,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1002",
     "messages": 3034,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/abl10/no_priority_inbox/aca/s1002 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -857,7 +857,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1003",
     "messages": 2697,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/abl10/no_priority_inbox/aca/s1003 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -865,7 +865,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1004",
     "messages": 3033,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/abl10/no_priority_inbox/aca/s1004 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -873,7 +873,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1005",
     "messages": 3605,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/abl10/no_priority_inbox/aca/s1005 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -881,7 +881,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1006",
     "messages": 3157,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/abl10/no_priority_inbox/aca/s1006 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -889,7 +889,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1007",
     "messages": 3448,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/abl10/no_priority_inbox/aca/s1007 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -897,7 +897,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1008",
     "messages": 3073,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/abl10/no_priority_inbox/aca/s1008 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    },
@@ -905,7 +905,7 @@
     "dir": "runs/abl10/no_priority_inbox/aca/s1009",
     "messages": 2910,
     "generator": {
-     "commit": "370785641d0d2ef49e7bab8373e7158532e9138f",
+     "commit": "f1128036d89cfbe908446d40dc542a44af3af6d7",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/abl10/no_priority_inbox/aca/s1009 --no-index --calibration enron_v6 --archetypes sampled --behavior v10,-priority_inbox"
     }
    }

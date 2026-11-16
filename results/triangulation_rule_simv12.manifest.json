@@ -19,7 +19,7 @@
   "cache": "runs/simv12/tri_cache_harness.pkl"
  },
  "code": {
-  "commit": "10256f8932958e4e36fb492d54191b40dedcbeda",
+  "commit": "cbf54ad0d519df82b976cc5e8460fe0b4fd5a6fa",
   "dirty": true,
   "branch": "dev"
  },
