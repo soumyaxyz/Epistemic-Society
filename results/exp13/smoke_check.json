@@ -1,0 +1,328 @@
+{
+ "rule": {
+  "emails": 1933,
+  "acts_all_channels": 2248,
+  "reply_rate": 0.059,
+  "uar": {
+   "messages": 2474,
+   "asserted_claims": 417,
+   "unsupported": 0,
+   "uar": 0.0
+  },
+  "rejected_acts": 8,
+  "audit_outcomes": {
+   "committed": 2474
+  },
+  "sendtime_audit": null,
+  "duplicates": {
+   "messages": 266,
+   "exact_groups": 1,
+   "exact_messages": 2,
+   "exact_rate": 0.0075,
+   "near_pairs": 0,
+   "near_messages": 2,
+   "near_rate": 0.0075,
+   "jaccard_threshold": 0.9,
+   "shingle_words": 5
+  },
+  "runtime_s": {
+   "build": 8.09,
+   "simulate": 1.0,
+   "total": 14.62
+  },
+  "channel_mix": {
+   "email": 1933,
+   "direct": 147,
+   "meeting": 165,
+   "call": 1,
+   "workspace": 2
+  },
+  "messages_after_warmup": 1933,
+  "writer": {
+   "template": 1933
+  },
+  "thread_max": 20,
+  "threads_10plus": 3,
+  "audit_attempts_hist": {
+   "1": 2474
+  },
+  "llm_to_template_fallbacks": 0,
+  "reading": {
+   "reads": 1012,
+   "reader": {
+    "identity": 1012
+   },
+   "intended_conveyed": 1.0,
+   "intended_claims": 409,
+   "understood_beyond_carried": 0,
+   "inferred": 0
+  },
+  "availability": {
+   "duties": 161,
+   "by_kind": {
+    "meeting": 161
+   },
+   "emails_sent_inside_own_duty": {},
+   "share_inside": 0.0
+  },
+  "provenance": {
+   "records": 7108,
+   "by_mode": {
+    "testimony": 5932,
+    "perception": 1176
+   },
+   "parent_missing": 0,
+   "missing_email_artifact": 0,
+   "record_not_in_provenance": 0,
+   "provenance_nodes": 18926
+  },
+  "text": {
+   "human_messages": 269,
+   "words_median": 18,
+   "words_p95": 76,
+   "words_max": 184,
+   "empty_body": 0,
+   "empty_subject": 0,
+   "over_400_words": 0,
+   "boilerplate": 0,
+   "internal_ids": 0,
+   "non_ascii_share": 0.0
+  },
+  "writer_defects": {
+   "llm_messages": 0,
+   "prompt_echo": 0.0,
+   "invented_headers": 0.0,
+   "wrong_signoff_name": 0.0,
+   "numeric_tuple": 0.0
+  },
+  "examples": [],
+  "flagged_examples": []
+ },
+ "llm": {
+  "emails": 1965,
+  "acts_all_channels": 2274,
+  "reply_rate": 0.067,
+  "uar": {
+   "messages": 2501,
+   "asserted_claims": 372,
+   "unsupported": 0,
+   "uar": 0.0
+  },
+  "rejected_acts": 12,
+  "audit_outcomes": {
+   "committed": 2477,
+   "fallback": 24
+  },
+  "sendtime_audit": {
+   "checks": 252,
+   "failed": 88,
+   "judge_errors": 0,
+   "acts_checked": 185,
+   "acts_regenerated": 42,
+   "flagged_labels": {
+    "iii": 82,
+    "ii": 71
+   },
+   "committed_with_failed_check": 0,
+   "outcomes_of_checked_acts": {
+    "committed": 164,
+    "fallback": 21
+   }
+  },
+  "duplicates": {
+   "messages": 288,
+   "exact_groups": 0,
+   "exact_messages": 0,
+   "exact_rate": 0.0,
+   "near_pairs": 0,
+   "near_messages": 0,
+   "near_rate": 0.0,
+   "jaccard_threshold": 0.9,
+   "shingle_words": 5
+  },
+  "runtime_s": {
+   "build": 2.4,
+   "simulate": 2351.18,
+   "total": 2359.02
+  },
+  "channel_mix": {
+   "email": 1965,
+   "direct": 147,
+   "meeting": 160,
+   "workspace": 2
+  },
+  "messages_after_warmup": 1965,
+  "writer": {
+   "template": 1829,
+   "llm": 136
+  },
+  "thread_max": 20,
+  "threads_10plus": 3,
+  "llm_calls": {
+   "n": 913,
+   "errors": 0,
+   "by_role": {
+    "null": 913
+   },
+   "latency_s_median": null,
+   "latency_s_p95": null
+  },
+  "audit_attempts_hist": {
+   "1": 2450,
+   "2": 16,
+   "3": 11,
+   "4": 24
+  },
+  "llm_to_template_fallbacks": 24,
+  "reading": {
+   "reads": 1135,
+   "reader": {
+    "identity": 605,
+    "llm": 530
+   },
+   "intended_conveyed": 0.9534883720930233,
+   "intended_claims": 473,
+   "understood_beyond_carried": 414,
+   "inferred": 0
+  },
+  "availability": {
+   "duties": 160,
+   "by_kind": {
+    "meeting": 160
+   },
+   "emails_sent_inside_own_duty": {},
+   "share_inside": 0.0
+  },
+  "provenance": {
+   "records": 6983,
+   "by_mode": {
+    "testimony": 5803,
+    "perception": 1180
+   },
+   "parent_missing": 0,
+   "missing_email_artifact": 0,
+   "record_not_in_provenance": 0,
+   "provenance_nodes": 19991
+  },
+  "text": {
+   "human_messages": 301,
+   "words_median": 26,
+   "words_p95": 165,
+   "words_max": 358,
+   "empty_body": 0,
+   "empty_subject": 0,
+   "over_400_words": 0,
+   "boilerplate": 2,
+   "internal_ids": 0,
+   "non_ascii_share": 0.00020894517510766482
+  },
+  "writer_defects": {
+   "llm_messages": 136,
+   "prompt_echo": 0.03676470588235294,
+   "invented_headers": 0.09558823529411764,
+   "wrong_signoff_name": 0.19852941176470587,
+   "numeric_tuple": 0.007352941176470588
+  },
+  "examples": [
+   {
+    "from": "caleb_okafor",
+    "to": [
+     "neil_avery"
+    ],
+    "speech_act": "decline",
+    "subject": "SV: Fwd: RE: Moore & Bell Salon",
+    "body": "Dear Niels,\n\nI am sorry to have to tell you that I am no longer part of the \nSalon Moore & Bell Golisano.  I wish you every success in your future\nendeavours.\n\nKind regards\n\nCaleb\n\n>\n> Please respond to\n> moorebellgolisano@hotmail.com\n>\n>\n> Subject:        RE: Moore & Bell Salon\n> Date:          Tue, 20 Jul 2004 10:19:56 -0400\n> From:         Niels Poulsen <neils from hotmail.com>\n> To:       <moorebellgolisano from hotmail.com>\n>\n> Why should you not book utilizing Silverado?\n>\n> We cannot guarentee our products for function and appliances.  If you decied\n> to test it out in the road with one"
+   },
+   {
+    "from": "luke_pittman",
+    "to": [
+     "megan_talbot",
+     "audrey_renwick",
+     "blake_ogden",
+     "jillian_larkin",
+     "wilma_rowland",
+     "joan_corbett",
+     "henry_brewster",
+     "jeanne_burnside",
+     "clara_radcliffe",
+     "matthew_gentry"
+    ],
+    "speech_act": "inform",
+    "subject": "Re: Personal review done; two follow-ups open",
+    "body": "Hi all,\n\nPersonal review is done; two follow-ups open\n\nPersonal review done; two follow-ups open\n\nBest regards,\n\nSean\n"
+   },
+   {
+    "from": "felix_hargrove",
+    "to": [
+     "matthew_alder"
+    ],
+    "speech_act": "decline",
+    "subject": "This",
+    "body": "Hi Jackie,\nMy apologies for the delayed response.\nIf you could please delete my name from the email addresses, I would greatly appreciate it.\nIt was a pleasure having you in attendance, I will look forward to your future ones.\nKind Regards\nMark\n"
+   },
+   {
+    "from": "elliot_kirkland",
+    "to": [
+     "penelope_wallis"
+    ],
+    "speech_act": "social",
+    "subject": "Re: Succession",
+    "body": "Hi,\nI'll look into this.\n"
+   },
+   {
+    "from": "pauline_hawthorne",
+    "to": [
+     "zachary_covington"
+    ],
+    "speech_act": "question",
+    "subject": "Re: Joint proposal",
+    "body": "What's the latest on personal?--- please send\n\n----- Original message -----\n> Hi all,\n>\n> Looking forward to our meeting on Monday!  Now that we've\n> finalized our external partners, I wanted to touch base with everyone\n> on the next steps for the collaboration proposal to the Federal\n> Science Agency.\n>\n> 1.  Who is going to be our primary point of contact with our external\n> partners?  It would be good to have a single person to coordinate with\n> any developments in the proposal.\n>\n> 2.  What are the next steps for the proposal?\n>\n> Thanks,\n>\n> Pauline\n>\n>\n> --\n>\n> Pauline Hawthorne\n> Assist"
+   },
+   {
+    "from": "ian_swanson",
+    "to": [
+     "viola_kessler"
+    ],
+    "speech_act": "acknowledge",
+    "subject": "Re: No subject given",
+    "body": "Ian-\n\nThanks for the note.  I am sure it will be a great show.\n\nBest,\n\nMichele\n\n----- Original message -----\n> Research items are slightly behind; catching up tomorrow.\n"
+   },
+   {
+    "from": "regina_larkin",
+    "to": [
+     "luke_pittman",
+     "clara_radcliffe",
+     "clifford_rinaldi",
+     "gail_ortega"
+    ],
+    "speech_act": "inform",
+    "subject": "Action item from Tsuds Research Group Meeting: follow on data is done",
+    "body": "Action item from tsuds research group meeting: follow on data is done.\n\nRegina Larkin\n\n11/15/2026 7:30 AM\n"
+   },
+   {
+    "from": "ian_swanson",
+    "to": [
+     "audrey_iverson",
+     "viola_kessler",
+     "pauline_hawthorne",
+     "blake_chatfield",
+     "connie_cordova",
+     "faith_okafor"
+    ],
+    "speech_act": "social",
+    "subject": "Re: Impromptu",
+    "body": "[Body missing]\n"
+   }
+  ],
+  "flagged_examples": [
+   {
+    "subject": "Re: Tiffany Carrington invited you to Department seminar",
+    "body": "I have a new research review.  For my first new review of the fiscal year,\nI don't need any papers to be added.  I don't need any reviewers.\n```\n\n----- Original message -----\n> Quick update:\n> Tiffany Carrington invited you to Department seminar (Thu Feb 5 at 4:00 PM)\n> TC\n"
+   },
+   {
+    "subject": "Re: Tiffany Carrington invited you to Department seminar",
+    "body": "Do you know anything more about this?\n\n----- On Thu Feb 5 at 4:37 AM, Gina Ellsworth wrote -----\n> I have a new research review.  For my first new review of the fiscal year,\n> I don't need any papers to be added.  I don't need any reviewers.\n> ```\n>\n> ----- Original message -----\n> > Quick update:\n> > Tiffany Carrington invited you to Department seminar (Thu Feb 5 at 4:00 PM)\n> > TC\n"
+   }
+  ]
+ }
+}
