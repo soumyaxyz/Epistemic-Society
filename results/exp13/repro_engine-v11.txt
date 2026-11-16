@@ -1,8 +1,8 @@
-# 2026-11-16T12:59:27-05:00 engine-v11 35e3b5f349756ca8c6a2c81bf28658bd167163eb; md5 of answer-key files, regenerated vs stored runs
+# 2026-11-16T12:59:27-05:00 engine-v11 a4816f7947e2b6c4e4361ae69fba3fa9627e8965; md5 of answer-key files, regenerated vs stored runs
 v11 academic_va_2026_staffed s1001 messages: 3f78c29b526affc347468d3856956d3f vs exp13 3f78c29b526affc347468d3856956d3f IDENTICAL
 v11 academic_va_2026_staffed s1001 acts: 15918a1b40684982be480775af1bec87 vs exp13 15918a1b40684982be480775af1bec87 IDENTICAL
 v10 gulfstar_2026 s1000 messages: ce88f80913af882d52efabb221449b3e vs v10 baseline ce88f80913af882d52efabb221449b3e IDENTICAL
 v10 gulfstar_2026 s1000 acts: 60c5ab73d68435995a22a42a48e346a1 vs v10 baseline 60c5ab73d68435995a22a42a48e346a1 IDENTICAL
 v10 gulfstar_2026 s1000 knowledge: 29bafd51b367608edb16465307c30b1c vs v10 baseline 29bafd51b367608edb16465307c30b1c IDENTICAL
-v10 baseline code: {'commit': 'f1128036d89cfbe908446d40dc542a44af3af6d7', 'dirty': True, 'branch': 'dev'}
-exp13 code: {'commit': '1a634979ed79bdecf7783fcb70f3e2e2eaee9be1', 'dirty': True, 'branch': 'dev'}
+v10 baseline code: {'commit': '03675a23f0081216f9264901460db024d6614709', 'dirty': True, 'branch': 'dev'}
+exp13 code: {'commit': '6b8ba6d81d372c95378213cf1d18cb06f16910cd', 'dirty': True, 'branch': 'dev'}

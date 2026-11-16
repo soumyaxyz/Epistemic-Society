@@ -5,7 +5,7 @@
  "versions": {
   "sim-v1.1": {
    "run": "runs/dups/v11",
-   "generator_commit": "0d7ceca12a4271db33e61c3e5ddb24774d9c2969",
+   "generator_commit": "9b1330111e43ed37d294abac71919e91a090648a",
    "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 0 --out runs/dups/v11 --no-index --calibration enron_v3 --archetypes sampled",
    "duplicates": {
     "messages": 12006,
@@ -21,7 +21,7 @@
   },
   "sim-v1.2": {
    "run": "runs/dups/v12",
-   "generator_commit": "001395e417f1bc10cb16f82494953f07df687a7d",
+   "generator_commit": "3dc4d13fbe0461963852382f01e22e15c4c38762",
    "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 0 --out runs/dups/v12 --no-index --calibration enron_v3 --archetypes sampled",
    "duplicates": {
     "messages": 12006,

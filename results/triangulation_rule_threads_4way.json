@@ -77,7 +77,7 @@
     "dir": "runs/threads/mer/s1000",
     "messages": 13455,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1000 --out runs/threads/mer/s1000 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -85,7 +85,7 @@
     "dir": "runs/threads/mer/s1001",
     "messages": 13472,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1001 --out runs/threads/mer/s1001 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -93,7 +93,7 @@
     "dir": "runs/threads/mer/s1002",
     "messages": 13541,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1002 --out runs/threads/mer/s1002 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -101,7 +101,7 @@
     "dir": "runs/threads/mer/s1003",
     "messages": 13662,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1003 --out runs/threads/mer/s1003 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -109,7 +109,7 @@
     "dir": "runs/threads/mer/s1004",
     "messages": 13346,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1004 --out runs/threads/mer/s1004 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -117,7 +117,7 @@
     "dir": "runs/threads/mer/s1005",
     "messages": 14128,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1005 --out runs/threads/mer/s1005 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -125,7 +125,7 @@
     "dir": "runs/threads/mer/s1006",
     "messages": 13553,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1006 --out runs/threads/mer/s1006 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -133,7 +133,7 @@
     "dir": "runs/threads/mer/s1007",
     "messages": 13777,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1007 --out runs/threads/mer/s1007 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -141,7 +141,7 @@
     "dir": "runs/threads/mer/s1008",
     "messages": 13380,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1008 --out runs/threads/mer/s1008 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -149,7 +149,7 @@
     "dir": "runs/threads/mer/s1009",
     "messages": 13532,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1009 --out runs/threads/mer/s1009 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -157,7 +157,7 @@
     "dir": "runs/threads/mer/s1010",
     "messages": 13703,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1010 --out runs/threads/mer/s1010 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -165,7 +165,7 @@
     "dir": "runs/threads/mer/s1011",
     "messages": 13699,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1011 --out runs/threads/mer/s1011 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -173,7 +173,7 @@
     "dir": "runs/threads/mer/s1012",
     "messages": 13949,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1012 --out runs/threads/mer/s1012 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -181,7 +181,7 @@
     "dir": "runs/threads/mer/s1013",
     "messages": 13182,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1013 --out runs/threads/mer/s1013 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -189,7 +189,7 @@
     "dir": "runs/threads/mer/s1014",
     "messages": 13696,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1014 --out runs/threads/mer/s1014 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -197,7 +197,7 @@
     "dir": "runs/threads/mer/s1015",
     "messages": 13321,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1015 --out runs/threads/mer/s1015 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -205,7 +205,7 @@
     "dir": "runs/threads/mer/s1016",
     "messages": 13708,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1016 --out runs/threads/mer/s1016 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -213,7 +213,7 @@
     "dir": "runs/threads/mer/s1017",
     "messages": 14115,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1017 --out runs/threads/mer/s1017 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -221,7 +221,7 @@
     "dir": "runs/threads/mer/s1018",
     "messages": 13737,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1018 --out runs/threads/mer/s1018 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -229,7 +229,7 @@
     "dir": "runs/threads/mer/s1019",
     "messages": 13618,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1019 --out runs/threads/mer/s1019 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -237,7 +237,7 @@
     "dir": "runs/threads/mer/s1020",
     "messages": 13495,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1020 --out runs/threads/mer/s1020 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -245,7 +245,7 @@
     "dir": "runs/threads/mer/s1021",
     "messages": 13443,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1021 --out runs/threads/mer/s1021 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -253,7 +253,7 @@
     "dir": "runs/threads/mer/s1022",
     "messages": 13262,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1022 --out runs/threads/mer/s1022 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -261,7 +261,7 @@
     "dir": "runs/threads/mer/s1023",
     "messages": 13404,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1023 --out runs/threads/mer/s1023 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -269,7 +269,7 @@
     "dir": "runs/threads/mer/s1024",
     "messages": 13454,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1024 --out runs/threads/mer/s1024 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -277,7 +277,7 @@
     "dir": "runs/threads/mer/s1025",
     "messages": 13776,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1025 --out runs/threads/mer/s1025 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -285,7 +285,7 @@
     "dir": "runs/threads/mer/s1026",
     "messages": 13391,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1026 --out runs/threads/mer/s1026 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -293,7 +293,7 @@
     "dir": "runs/threads/mer/s1027",
     "messages": 13319,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1027 --out runs/threads/mer/s1027 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -301,7 +301,7 @@
     "dir": "runs/threads/mer/s1028",
     "messages": 13699,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1028 --out runs/threads/mer/s1028 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -309,7 +309,7 @@
     "dir": "runs/threads/mer/s1029",
     "messages": 13729,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1029 --out runs/threads/mer/s1029 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -317,7 +317,7 @@
     "dir": "runs/threads/mer/s1030",
     "messages": 13798,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1030 --out runs/threads/mer/s1030 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -325,7 +325,7 @@
     "dir": "runs/threads/mer/s1031",
     "messages": 13558,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1031 --out runs/threads/mer/s1031 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -333,7 +333,7 @@
     "dir": "runs/threads/mer/s1032",
     "messages": 13547,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1032 --out runs/threads/mer/s1032 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -341,7 +341,7 @@
     "dir": "runs/threads/mer/s1033",
     "messages": 14087,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1033 --out runs/threads/mer/s1033 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -349,7 +349,7 @@
     "dir": "runs/threads/mer/s1034",
     "messages": 13397,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1034 --out runs/threads/mer/s1034 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -357,7 +357,7 @@
     "dir": "runs/threads/mer/s1035",
     "messages": 13288,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1035 --out runs/threads/mer/s1035 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -365,7 +365,7 @@
     "dir": "runs/threads/mer/s1036",
     "messages": 13150,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1036 --out runs/threads/mer/s1036 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -373,7 +373,7 @@
     "dir": "runs/threads/mer/s1037",
     "messages": 13700,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1037 --out runs/threads/mer/s1037 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -381,7 +381,7 @@
     "dir": "runs/threads/mer/s1038",
     "messages": 13692,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1038 --out runs/threads/mer/s1038 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -389,7 +389,7 @@
     "dir": "runs/threads/mer/s1039",
     "messages": 13982,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/meridian_2001.yaml --seed 1039 --out runs/threads/mer/s1039 --no-index --calibration enron_v3 --archetypes sampled"
     }
    }
@@ -399,7 +399,7 @@
     "dir": "runs/threads/gul/s1000",
     "messages": 13611,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1000 --out runs/threads/gul/s1000 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -407,7 +407,7 @@
     "dir": "runs/threads/gul/s1001",
     "messages": 12994,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1001 --out runs/threads/gul/s1001 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -415,7 +415,7 @@
     "dir": "runs/threads/gul/s1002",
     "messages": 13182,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1002 --out runs/threads/gul/s1002 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -423,7 +423,7 @@
     "dir": "runs/threads/gul/s1003",
     "messages": 13345,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1003 --out runs/threads/gul/s1003 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -431,7 +431,7 @@
     "dir": "runs/threads/gul/s1004",
     "messages": 13220,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1004 --out runs/threads/gul/s1004 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -439,7 +439,7 @@
     "dir": "runs/threads/gul/s1005",
     "messages": 13171,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1005 --out runs/threads/gul/s1005 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -447,7 +447,7 @@
     "dir": "runs/threads/gul/s1006",
     "messages": 13139,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1006 --out runs/threads/gul/s1006 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -455,7 +455,7 @@
     "dir": "runs/threads/gul/s1007",
     "messages": 13159,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1007 --out runs/threads/gul/s1007 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -463,7 +463,7 @@
     "dir": "runs/threads/gul/s1008",
     "messages": 12960,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1008 --out runs/threads/gul/s1008 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -471,7 +471,7 @@
     "dir": "runs/threads/gul/s1009",
     "messages": 13243,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1009 --out runs/threads/gul/s1009 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -479,7 +479,7 @@
     "dir": "runs/threads/gul/s1010",
     "messages": 13679,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1010 --out runs/threads/gul/s1010 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -487,7 +487,7 @@
     "dir": "runs/threads/gul/s1011",
     "messages": 13223,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1011 --out runs/threads/gul/s1011 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -495,7 +495,7 @@
     "dir": "runs/threads/gul/s1012",
     "messages": 13046,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1012 --out runs/threads/gul/s1012 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -503,7 +503,7 @@
     "dir": "runs/threads/gul/s1013",
     "messages": 13382,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1013 --out runs/threads/gul/s1013 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -511,7 +511,7 @@
     "dir": "runs/threads/gul/s1014",
     "messages": 13173,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1014 --out runs/threads/gul/s1014 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -519,7 +519,7 @@
     "dir": "runs/threads/gul/s1015",
     "messages": 13614,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1015 --out runs/threads/gul/s1015 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -527,7 +527,7 @@
     "dir": "runs/threads/gul/s1016",
     "messages": 13326,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1016 --out runs/threads/gul/s1016 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -535,7 +535,7 @@
     "dir": "runs/threads/gul/s1017",
     "messages": 13358,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1017 --out runs/threads/gul/s1017 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -543,7 +543,7 @@
     "dir": "runs/threads/gul/s1018",
     "messages": 13135,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1018 --out runs/threads/gul/s1018 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -551,7 +551,7 @@
     "dir": "runs/threads/gul/s1019",
     "messages": 13084,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1019 --out runs/threads/gul/s1019 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -559,7 +559,7 @@
     "dir": "runs/threads/gul/s1020",
     "messages": 13242,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1020 --out runs/threads/gul/s1020 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -567,7 +567,7 @@
     "dir": "runs/threads/gul/s1021",
     "messages": 13216,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1021 --out runs/threads/gul/s1021 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -575,7 +575,7 @@
     "dir": "runs/threads/gul/s1022",
     "messages": 13396,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1022 --out runs/threads/gul/s1022 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -583,7 +583,7 @@
     "dir": "runs/threads/gul/s1023",
     "messages": 12878,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1023 --out runs/threads/gul/s1023 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -591,7 +591,7 @@
     "dir": "runs/threads/gul/s1024",
     "messages": 13114,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1024 --out runs/threads/gul/s1024 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -599,7 +599,7 @@
     "dir": "runs/threads/gul/s1025",
     "messages": 13446,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1025 --out runs/threads/gul/s1025 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -607,7 +607,7 @@
     "dir": "runs/threads/gul/s1026",
     "messages": 13117,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1026 --out runs/threads/gul/s1026 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -615,7 +615,7 @@
     "dir": "runs/threads/gul/s1027",
     "messages": 13255,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1027 --out runs/threads/gul/s1027 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -623,7 +623,7 @@
     "dir": "runs/threads/gul/s1028",
     "messages": 13144,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1028 --out runs/threads/gul/s1028 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -631,7 +631,7 @@
     "dir": "runs/threads/gul/s1029",
     "messages": 13001,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1029 --out runs/threads/gul/s1029 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -639,7 +639,7 @@
     "dir": "runs/threads/gul/s1030",
     "messages": 13411,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1030 --out runs/threads/gul/s1030 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -647,7 +647,7 @@
     "dir": "runs/threads/gul/s1031",
     "messages": 13262,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1031 --out runs/threads/gul/s1031 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -655,7 +655,7 @@
     "dir": "runs/threads/gul/s1032",
     "messages": 13012,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1032 --out runs/threads/gul/s1032 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -663,7 +663,7 @@
     "dir": "runs/threads/gul/s1033",
     "messages": 13446,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1033 --out runs/threads/gul/s1033 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -671,7 +671,7 @@
     "dir": "runs/threads/gul/s1034",
     "messages": 13192,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1034 --out runs/threads/gul/s1034 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -679,7 +679,7 @@
     "dir": "runs/threads/gul/s1035",
     "messages": 13169,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1035 --out runs/threads/gul/s1035 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -687,7 +687,7 @@
     "dir": "runs/threads/gul/s1036",
     "messages": 12962,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1036 --out runs/threads/gul/s1036 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -695,7 +695,7 @@
     "dir": "runs/threads/gul/s1037",
     "messages": 13290,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1037 --out runs/threads/gul/s1037 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -703,7 +703,7 @@
     "dir": "runs/threads/gul/s1038",
     "messages": 13387,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1038 --out runs/threads/gul/s1038 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -711,7 +711,7 @@
     "dir": "runs/threads/gul/s1039",
     "messages": 13325,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2025.yaml --seed 1039 --out runs/threads/gul/s1039 --no-index --calibration enron_v3 --archetypes sampled"
     }
    }
@@ -721,7 +721,7 @@
     "dir": "runs/threads/aca/s1000",
     "messages": 3009,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1000 --out runs/threads/aca/s1000 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -729,7 +729,7 @@
     "dir": "runs/threads/aca/s1001",
     "messages": 3052,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1001 --out runs/threads/aca/s1001 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -737,7 +737,7 @@
     "dir": "runs/threads/aca/s1002",
     "messages": 2881,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1002 --out runs/threads/aca/s1002 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -745,7 +745,7 @@
     "dir": "runs/threads/aca/s1003",
     "messages": 2998,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1003 --out runs/threads/aca/s1003 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -753,7 +753,7 @@
     "dir": "runs/threads/aca/s1004",
     "messages": 2913,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1004 --out runs/threads/aca/s1004 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -761,7 +761,7 @@
     "dir": "runs/threads/aca/s1005",
     "messages": 3060,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1005 --out runs/threads/aca/s1005 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -769,7 +769,7 @@
     "dir": "runs/threads/aca/s1006",
     "messages": 2867,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1006 --out runs/threads/aca/s1006 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -777,7 +777,7 @@
     "dir": "runs/threads/aca/s1007",
     "messages": 2841,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1007 --out runs/threads/aca/s1007 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -785,7 +785,7 @@
     "dir": "runs/threads/aca/s1008",
     "messages": 2927,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1008 --out runs/threads/aca/s1008 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -793,7 +793,7 @@
     "dir": "runs/threads/aca/s1009",
     "messages": 2919,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1009 --out runs/threads/aca/s1009 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -801,7 +801,7 @@
     "dir": "runs/threads/aca/s1010",
     "messages": 3066,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1010 --out runs/threads/aca/s1010 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -809,7 +809,7 @@
     "dir": "runs/threads/aca/s1011",
     "messages": 2927,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1011 --out runs/threads/aca/s1011 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -817,7 +817,7 @@
     "dir": "runs/threads/aca/s1012",
     "messages": 2986,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1012 --out runs/threads/aca/s1012 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -825,7 +825,7 @@
     "dir": "runs/threads/aca/s1013",
     "messages": 3091,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1013 --out runs/threads/aca/s1013 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -833,7 +833,7 @@
     "dir": "runs/threads/aca/s1014",
     "messages": 2941,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1014 --out runs/threads/aca/s1014 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -841,7 +841,7 @@
     "dir": "runs/threads/aca/s1015",
     "messages": 3161,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1015 --out runs/threads/aca/s1015 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -849,7 +849,7 @@
     "dir": "runs/threads/aca/s1016",
     "messages": 3002,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1016 --out runs/threads/aca/s1016 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -857,7 +857,7 @@
     "dir": "runs/threads/aca/s1017",
     "messages": 2968,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1017 --out runs/threads/aca/s1017 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -865,7 +865,7 @@
     "dir": "runs/threads/aca/s1018",
     "messages": 2944,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1018 --out runs/threads/aca/s1018 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -873,7 +873,7 @@
     "dir": "runs/threads/aca/s1019",
     "messages": 3020,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1019 --out runs/threads/aca/s1019 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -881,7 +881,7 @@
     "dir": "runs/threads/aca/s1020",
     "messages": 2950,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1020 --out runs/threads/aca/s1020 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -889,7 +889,7 @@
     "dir": "runs/threads/aca/s1021",
     "messages": 2998,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1021 --out runs/threads/aca/s1021 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -897,7 +897,7 @@
     "dir": "runs/threads/aca/s1022",
     "messages": 2857,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1022 --out runs/threads/aca/s1022 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -905,7 +905,7 @@
     "dir": "runs/threads/aca/s1023",
     "messages": 2935,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1023 --out runs/threads/aca/s1023 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -913,7 +913,7 @@
     "dir": "runs/threads/aca/s1024",
     "messages": 2875,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1024 --out runs/threads/aca/s1024 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -921,7 +921,7 @@
     "dir": "runs/threads/aca/s1025",
     "messages": 2973,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1025 --out runs/threads/aca/s1025 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -929,7 +929,7 @@
     "dir": "runs/threads/aca/s1026",
     "messages": 2900,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1026 --out runs/threads/aca/s1026 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -937,7 +937,7 @@
     "dir": "runs/threads/aca/s1027",
     "messages": 3063,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1027 --out runs/threads/aca/s1027 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -945,7 +945,7 @@
     "dir": "runs/threads/aca/s1028",
     "messages": 2924,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1028 --out runs/threads/aca/s1028 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -953,7 +953,7 @@
     "dir": "runs/threads/aca/s1029",
     "messages": 2828,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1029 --out runs/threads/aca/s1029 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -961,7 +961,7 @@
     "dir": "runs/threads/aca/s1030",
     "messages": 2998,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1030 --out runs/threads/aca/s1030 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -969,7 +969,7 @@
     "dir": "runs/threads/aca/s1031",
     "messages": 2936,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1031 --out runs/threads/aca/s1031 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -977,7 +977,7 @@
     "dir": "runs/threads/aca/s1032",
     "messages": 3129,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1032 --out runs/threads/aca/s1032 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -985,7 +985,7 @@
     "dir": "runs/threads/aca/s1033",
     "messages": 2922,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1033 --out runs/threads/aca/s1033 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -993,7 +993,7 @@
     "dir": "runs/threads/aca/s1034",
     "messages": 3042,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1034 --out runs/threads/aca/s1034 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -1001,7 +1001,7 @@
     "dir": "runs/threads/aca/s1035",
     "messages": 2885,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1035 --out runs/threads/aca/s1035 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -1009,7 +1009,7 @@
     "dir": "runs/threads/aca/s1036",
     "messages": 3024,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1036 --out runs/threads/aca/s1036 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -1017,7 +1017,7 @@
     "dir": "runs/threads/aca/s1037",
     "messages": 3018,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1037 --out runs/threads/aca/s1037 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -1025,7 +1025,7 @@
     "dir": "runs/threads/aca/s1038",
     "messages": 2997,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1038 --out runs/threads/aca/s1038 --no-index --calibration enron_v3 --archetypes sampled"
     }
    },
@@ -1033,7 +1033,7 @@
     "dir": "runs/threads/aca/s1039",
     "messages": 2967,
     "generator": {
-     "commit": "17820268dc6acae4c0fa547cff921fe3b2a78a6b",
+     "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
      "command": "simulator/generate.py simulator/scenario/scenarios/academic_va_2026.yaml --seed 1039 --out runs/threads/aca/s1039 --no-index --calibration enron_v3 --archetypes sampled"
     }
    }
