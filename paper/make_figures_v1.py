@@ -304,22 +304,33 @@ WG_COND = [("base", "base"), ("arch", "archetype prompt"), ("rag", "retrieval"),
 
 def _wg_cond(cell: str) -> str:
     model, arm = cell.split("|")
-    if model.endswith("-simfull"):
+    if model.endswith(("-simfull", "-full")):
         return "full"
     if model.endswith("-simlora"):
         return "lora"
-    return arm
+    return "base" if arm == "arch" else arm
+
+
+WG_KIND = [("base", "base model"), ("lora", "sim-LoRA"), ("full", "full fine-tune")]
 
 
 def writer_grid(out: Path, combined: str, cw_dir: str, name: str = "fig_writer_grid") -> dict:
-    """Content-matched writer grid (Enron dev skeletons): text-auditor Delta (writer_grid_v3_combined) against the
-    closed-world judge's fabrication rate (unauthorized / (stated + unauthorized) points) per writer and arm."""
+    """Content-matched writer grid (Enron dev skeletons): realism Delta against the closed-world judge's fabrication
+    rate (unauthorized / (stated + unauthorized) points). `combined` is either results/writer_grid_v3_combined.json
+    (every writer x arm, unfiltered Delta) or results/phase1/realism_filtered.json (the engine-matched cell of each
+    Phase 1 writer, Delta after dropping near-copies of the paired real email; plotted by writer kind)."""
     from simulator.evaluation.score_writer_grid import closed_world
-    delta = {r["cell"]: r for r in json.loads(Path(combined).read_text())}
+    src = json.loads(Path(combined).read_text())
+    filtered = isinstance(src, dict) and "cells" in src
+    if filtered:
+        delta = {k: {"text_delta": v["delta_filtered"], "ci": v["delta_filtered_ci"], "copy": v["near_copy_share"]}
+                 for k, v in src["cells"].items()}
+    else:
+        delta = {r["cell"]: r for r in src}
     cw = closed_world(Path(cw_dir))
     cells = sorted(c for c in delta if c in cw and cw[c]["n_judged"])
     fig, ax = plt.subplots(figsize=(COL1, 2.4))
-    for i, (cond, lab) in enumerate(WG_COND):
+    for i, (cond, lab) in enumerate(WG_KIND if filtered else WG_COND):
         pts = [(delta[c]["text_delta"], cw[c]["fabrication"]) for c in cells if _wg_cond(c) == cond]
         if pts:
             xs, ys = zip(*pts)
@@ -327,20 +338,26 @@ def writer_grid(out: Path, combined: str, cw_dir: str, name: str = "fig_writer_g
     f0 = cw.get("real|real", {}).get("fabrication")
     if f0 is not None:
         ax.axhline(f0, color=INK2, lw=0.8, ls="--", zorder=1)
-        ax.text(-0.33, f0 + 0.008, "real Enron email", va="bottom", ha="left", color=INK2, fontsize=6)
+        ax.text(0.45 if filtered else -0.33, f0 + 0.008, "real Enron email", va="bottom", ha="left", color=INK2,
+                fontsize=6)
     ax.axvline(0, color=INK2, lw=0.6, zorder=1)
     best_d = min(cells, key=lambda c: delta[c]["text_delta"])
     best_f = min(cells, key=lambda c: cw[c]["fabrication"])
     worst_f = max(cells, key=lambda c: cw[c]["fabrication"])
     ymax = max(cw[c]["fabrication"] for c in cells)
-    for k, ty in zip(dict.fromkeys([best_d, best_f, worst_f]), (0.92, 0.80, 0.68)):
+    if filtered:
+        k = worst_f
+        ax.annotate(f"{k.split('|')[0]} (fab. {cw[k]['fabrication']:.0%})", (delta[k]["text_delta"], cw[k]["fabrication"]),
+                    (delta[k]["text_delta"] - 0.04, cw[k]["fabrication"]), ha="right", va="center", fontsize=6, color=INK)
+    for k, ty in ([] if filtered else zip(dict.fromkeys([best_d, best_f, worst_f]), (0.92, 0.80, 0.68))):
         m, arm = k.split("|")
         ax.annotate(f"{m} {arm}: $\\Delta$ {delta[k]['text_delta']:.2f}, fab. {cw[k]['fabrication']:.1%}",
                     (delta[k]["text_delta"], cw[k]["fabrication"]), (-0.33, ty * ymax * 1.1), fontsize=6, color=INK,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.5, shrinkB=3))
-    ax.set_xlabel(r"text auditor $\Delta$ (0 = indistinguishable from Enron)")
+    ax.set_xlabel((r"copy-filtered text auditor $\Delta$" if filtered else r"text auditor $\Delta$")
+                  + " (0 = indistinguishable from Enron)")
     ax.set_ylabel("fabrication rate (judge)")
-    ax.set_xlim(-0.35, 1.05)
+    ax.set_xlim(-0.6 if filtered else -0.35, 1.05)
     ax.set_ylim(0, ymax * 1.15)
     ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, handletextpad=0.2, columnspacing=0.8)
     base.save(fig, out, name)
