@@ -2,6 +2,9 @@
 staffing -> simulator/scenario/scenarios/<world>_staffed.yaml. The unstaffed scenarios stay as they are (the v10
 baseline); the v10 engine runs on the staffed worlds too, so every v11 result has a same-world v10 control.
 
+Staffing is the builders' own staffing path (`staffing_seed`, the `--staffing` flag of the builder CLIs); this
+module only names the worlds and writes the *_staffed.yaml files.
+
 Run: python -m simulator.institutions.rebuild [--seed 0] [--only gulfstar_2026 ...]
 """
 
@@ -11,21 +14,21 @@ import argparse
 import json
 from pathlib import Path
 
-from simulator.institutions.staffing import staff
-
 ROOT = Path(__file__).resolve().parents[2]
 SCEN = ROOT / "simulator/scenario/scenarios"
 BRIEFS = ROOT / "simulator/scenario/briefs"
 WORLDS = ("gulfstar_2026", "academic_va_2026", "meridian_2001")
 
 
-def build(world: str, seed: int = 0) -> tuple[dict, str]:
+def build(world: str, seed: int = 0, staffing_seed: int | None = None) -> tuple[dict, str]:
+    """The world built by its builder at `seed`; staffed by the builder with `staffing_seed` (None: unstaffed)."""
     if world == "meridian_2001":
         from simulator.scenario.builders.meridian_2001 import build as mb
-        return mb(), "python -m simulator.scenario.builders.meridian_2001 --k 50 --seed 0 (defaults)"
+        return mb(staffing_seed=staffing_seed), \
+            "python -m simulator.scenario.builders.meridian_2001 --k 50 --seed 0 (defaults)"
     from simulator.scenario.builders.multi_world import build_multi
     from simulator.scenario.builders.org_world import load_brief
-    return build_multi(load_brief(BRIEFS / f"{world}.json"), seed), \
+    return build_multi(load_brief(BRIEFS / f"{world}.json"), seed, staffing_seed=staffing_seed), \
         f"python -m simulator.scenario.builders.multi_world simulator/scenario/briefs/{world}.json --seed {seed}"
 
 
@@ -37,8 +40,7 @@ def main(argv=None) -> None:
     from simulator.scenario.builders.org_world import dump_spec
     from simulator.scenario.validator import validate
     for w in a.only:
-        spec, how = build(w)
-        staff(spec, a.seed)
+        spec, how = build(w, staffing_seed=a.seed)
         errs = validate(spec)
         if errs:
             raise SystemExit(f"{w}: " + "\n".join(errs[:20]))
