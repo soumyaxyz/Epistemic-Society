@@ -74,7 +74,7 @@ def mode_at(sim, agent_id: str, t: float) -> str:
 
 
 def send(sim, agent_id: str, to, speech_act: str, *, medium: str = "email", **kw):
-    """One process act through the agent's own executor. medium: email | workspace | direct | meeting."""
+    """One process act through the agent's own executor. medium: email | workspace | direct | meeting | handoff."""
     ex = executor(sim, agent_id)
     to = [r for r in to if r != agent_id and r in sim.mailboxes]
     if ex is None or not to or medium == "none":

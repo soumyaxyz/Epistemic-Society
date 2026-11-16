@@ -24,8 +24,22 @@ import math
 import random
 from datetime import datetime, timedelta
 
+from simulator.channels.background import _Channel
 from simulator.institutions import duties as DU
 from simulator.institutions import engine as E
+
+
+class HandoffChannel(_Channel):
+    """A shift handoff (a word at the bedside or the record system's handoff note): unobserved, reaches only the
+    incoming person, obligates nothing. Delivery is an acquisition with provenance like every channel's, under
+    its own name, so the history says how the knowledge moved."""
+
+    name = "handoff"
+
+    def transmit(self, sim, act) -> None:
+        for r in act.to:
+            if r in sim.mailboxes:
+                self.receive(sim, r, act, role="to", obligate=False)
 
 
 class Rota:
@@ -125,22 +139,26 @@ class Rota:
 
     def volunteer(self, sh: dict, p: str) -> None:
         sim = self.sim
-        if sh.get("covered_by") or sim.env.now >= sh["start"]:
+        if sh.get("covered_by") or sh.get("resolved") or sim.env.now >= sh["start"]:
             return
         if DU.on_kind(sim, p, sh["start"] - 11 * 60, sh["end"] + 11 * 60, "shift"):
             return  # already taken another shift then (or too close to one): not free after all
         E.send(sim, p, [self.coordinator], "accept", medium=self.media["coverage"], in_reply_to=sh.get("request"),
                intent="proc_volunteer", topics=self.topics())
         sh["covered_by"] = p
+        sh["resolved"] = "covered"
         DU.add(sim, p, sh["start"], sh["end"], "shift", self.id)
         E.send(sim, self.coordinator, [p], "inform", medium=self.media["confirm"], intent="proc_coverage_confirm",
                topics=self.topics())
-        E.log(sim, process=self.id, step="rota_covered", agent=p, start=sh["start"], t=sim.env.now)
+        E.log(sim, process=self.id, step="rota_covered", agent=p, absent=sh["person"], start=sh["start"],
+              t=sim.env.now)
 
     def short(self, sh: dict, reason: str) -> None:
-        if sh.get("covered_by"):
+        if sh.get("covered_by") or sh.get("resolved"):
             return
-        E.log(self.sim, process=self.id, step="rota_short", reason=reason, start=sh["start"], t=self.sim.env.now)
+        sh["resolved"] = "short"
+        E.log(self.sim, process=self.id, step="rota_short", reason=reason, absent=sh["person"], start=sh["start"],
+              t=self.sim.env.now)
 
     def pool(self, sh: dict) -> list[str]:
         on = {x["person"] for x in self.shifts.values() if abs(x["start"] - sh["start"]) < 13 * 60
@@ -173,7 +191,7 @@ class Rota:
                 claims = ex.select_claims(topics, t0, k=int(self.proc.get("handoff_claims", 3)))
             except TypeError:
                 claims = ()
-            E.send(sim, o, [to], "inform" if claims else "social", medium="meeting", claims=claims, topics=topics,
+            E.send(sim, o, [to], "inform" if claims else "social", medium="handoff", claims=claims, topics=topics,
                    intent="proc_handoff")
             n += 1
         E.log(sim, process=self.id, step="rota_handoff", outgoing=len(outgoing), incoming=len(incoming), pairs=n, t=t0)
@@ -203,6 +221,8 @@ def install_rota(sim, cfg: dict, proc: dict, oid: str, members: list[str], posit
         coord = (coords or sorted({sim.profiles[a].manager for a in people if sim.profiles[a].manager in people})
                  or sorted(people))[0]
         label = proc.get("name", proc["id"]).format(scope=(dept_names or {}).get(d, d.replace("_", " ")))
+        if "handoff" not in sim.channels:
+            sim.channels["handoff"] = HandoffChannel()
         r = Rota(sim, cfg, proc, oid, d, label, [a for a in staff if a != coord], coord, positions, domain)
         r.plan(start, end)
         n += 1

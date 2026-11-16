@@ -49,7 +49,36 @@ def test_absence_rate_and_coverage_outcomes(run):
     ab = len(log(sim, "rota_absence"))
     assert 0.01 < ab / n < 0.08
     covered, short = len(log(sim, "rota_covered")), len(log(sim, "rota_short"))
-    assert covered + short <= ab and covered > 0
+    assert covered > 0 and covered + short == ab  # every absence resolved, exactly once
+
+
+def test_each_absence_has_exactly_one_resolution(run):
+    sim = run.sim
+    ends = Counter()
+    for r in log(sim, "rota_covered") + log(sim, "rota_short"):
+        ends[(r["process"], r["absent"], r["start"])] += 1
+    for r in log(sim, "rota_absence"):
+        assert ends[(r["process"], r["agent"], r["start"])] == 1, r
+    assert sum(ends.values()) == len(log(sim, "rota_absence"))
+
+
+def test_handoff_acquisitions_are_actor_specific_and_in_the_history(run):
+    """Every handoff a person receives is their own acquisition record (testimony, from the outgoing person, with
+    the act as artifact), with provenance; nobody else acquires it; it never reaches a mailbox."""
+    sim = run.sim
+    n = 0
+    for a in (x for x in sim.acts.values() if x.intent == "proc_handoff" and x.claims):
+        assert set(a.receptions) <= set(a.to)
+        for r, rec in a.receptions.items():
+            for c in rec.understood:
+                if c not in sim.world.claims:
+                    continue
+                p = sim.ledger.provenance(r, c)
+                assert p is not None
+                n += 1
+    assert n > 0
+    assert not any(m.act_id in {x.act_id for x in sim.acts.values() if x.intent == "proc_handoff"}
+                   for m in sim.messages.values())
 
 
 def test_every_absence_is_announced(run):
@@ -62,7 +91,7 @@ def test_every_absence_is_announced(run):
 def test_handoffs_transfer_knowledge_unobserved(run):
     sim = run.sim
     hand = [a for a in sim.acts.values() if a.intent == "proc_handoff"]
-    assert hand and all(a.channel == "meeting" and a.message_id is None for a in hand)
+    assert hand and all(a.channel == "handoff" and a.message_id is None for a in hand)
     got = [(r, c) for a in hand for r, rec in a.receptions.items() for c in rec.understood if c in sim.world.claims]
     assert got and all(sim.ledger.provenance(r, c) is not None for r, c in got[:300])
 
