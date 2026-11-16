@@ -181,3 +181,12 @@ storm_protection:
   level: E2
   status: verified (launch thresholds); to_verify (2021 default, block duration)
   assumption: Institutions in 2026 worlds run Microsoft 365 (E3).
+engagement_scale:
+  claim: >-
+    Person-level odds scales under engagement: continuation x8, reply-all x0.5. Fitted by simulated moments on
+    Meridian (calibration seeds 100-103) against D_G-train: P(size >= 5, 10, 20 | >= 3) = 0.218, 0.021, 0.0028,
+    and reply-all shares 0.30, 0.29, 0.11. Validated on test seeds 1000-1009 (results/exp12/cascades_r1.json).
+  level: E1 (targets) / fitted
+  status: verified (fitted)
+  caveat: The loss surface is flat between continuation x4-x8 and reply-all x0.35-x0.5; the 20+ term rests on a
+    few conversations per arm.
