@@ -11,7 +11,8 @@ from simulator.scenario.loader import build, load, load_spec
 from simulator.scenario.validator import ScenarioError, validate
 
 SCEN = Path(__file__).resolve().parents[1] / "simulator/scenario/scenarios"
-DMV, GULF = SCEN / "dmv.yaml", SCEN / "gulfstar_2026.yaml"
+FIX = Path(__file__).resolve().parent / "fixtures"
+DMV, GULF = FIX / "dmv.yaml", SCEN / "gulfstar_2026_staffed.yaml"
 
 
 def test_shipped_scenarios_validate():

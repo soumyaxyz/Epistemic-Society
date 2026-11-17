@@ -1,122 +1,117 @@
-# Epistemic Society: Who Knew What, When?
+# Epistemic Society
 
-Real communication records are partial observations. An inbox shows what crossed one boundary and hides who held
-which evidence, when, and through which path. **Epistemic Society** is a simulator that produces institution-scale
-email together with an exact who-knew-what answer key, so that simulated communication can resemble real
-communication while staying constrained by what each actor could know.
+Epistemic Society simulates the email of an institution, such as a company, a hospital system or a research
+collaboration. Each run produces the mail together with an answer key of who knew what, when, and how they learned
+it. No simulated email asserts something its sender could not have known.
 
-This repository is the code and the results behind the paper. The released engine is the tag `engine-v11`, which
-the paper calls **v1.0**.
+Paper: *Epistemic Society: Who Knew What, When?* — arXiv link to be added (`arXiv:XXXX.XXXXX`).
 
-## 1. The problem
+The released engine is the tag `engine-v11`, which the paper calls v1.0.
 
-A stale record, a false report, and a fact that never reached an actor are three different situations, and a real
-corpus cannot tell them apart, because nobody recorded who knew what, when. A simulator can record that answer key,
-provided it enforces the distinction while the society runs.
+## The simulator
 
-## 2. The simulator
+### Epistemic model
 
-**Epistemic model** (`simulator/epistemics/`, `simulator/engine/`). The world holds versioned facts. Every knowledge
-transfer, by email or over an unobserved channel (a meeting, a shift handoff, a shared workspace, news, word of
-mouth), creates an actor-specific acquisition record with its source and artifact. Beliefs cite evidence. Every claim
-in a proposed act is authorized against the sender's own evidence before the act is rendered, so relaying false
-testimony is allowed and asserting a true fact one never acquired is blocked. Provenance is a typed acyclic graph.
+Code: [`simulator/epistemics/`](simulator/epistemics/) and [`simulator/engine/`](simulator/engine/).
 
-**Reading** (`simulator/society/`, `simulator/slots/`). Email is plain text. A recipient scans the inbox, opens a
-subset, and reads what it opens; the reader sees the email and nothing else, and only the claims it recovers from the
-text enter its evidence. Graymail is triaged at the scan stage.
+The world holds versioned facts. Knowledge moves by email or by an unobserved channel:
+- a meeting;
+- a shift handoff;
+- a shared workspace;
+- news;
+- word of mouth.
 
-**Society.** Every actor has a role crossed with a communication style. A world names its K tracked people; a cast
-template generates N untracked high-fidelity and M low-fidelity agents.
+Every transfer creates an acquisition record for the receiving person, with its source and artifact. Beliefs cite
+evidence.
 
-**Institutions as processes** (`simulator/institutions/`). Organizations are staffed from BLS OEWS occupational
-shares. Reusable process types, configured per institution type (hospital, university, energy trading), cover
-meeting series with obligations (mandatory, expected, optional), regrets, cancellations, delegation to deputies,
-minutes and action items. Duties set availability. Nursing and resident rotas run 12-hour shifts, handoffs travel on
-an unobserved channel, and each absence triggers a coverage request to the off-shift pool. Every configured value
-names its source and evidence level in `docs/evidence/processes.yaml`.
+Every claim in a proposed email is checked against the sender's own evidence before the email is written. A person
+can relay something false they were told, but cannot assert a true fact they never learned.
 
-**Behavioral calibration** (`calibration/`). Activation, response, latency, recipients and thread engagement
-(continuation and reply-all) are fitted on the training partition of Enron and Apache. The response model is a
-logistic regression; language models only write and read. A send-time audit checks every language-model email
-against its sender's evidence and falls back to a certified template when regeneration fails.
+### Reading
 
-**Worlds** (`simulator/scenario/scenarios/`).
+Code: [`simulator/society/`](simulator/society/) and [`simulator/slots/`](simulator/slots/).
 
-| World | Setting | K / N / M |
-|---|---|---|
-| `meridian_2001_staffed` | Houston energy-trading firm, August 2001, specified to resemble Enron | 50 / 135 / 585 |
-| `gulfstar_2026_staffed` | Three Houston hospitals, December 2025 to January 2026 | 50 / 143 / 494 |
-| `academic_va_2026_staffed` | A research collaboration across three Virginia universities, spring 2026 | 14 / 34 / 231 |
+Email is plain text. A recipient scans the inbox, opens some messages and reads them. Only the claims the reader
+recovers from the text enter their evidence.
 
-## 3. The tests
+### Society
 
-| Test | Result | Files |
-|---|---|---|
-| Epistemic correctness, 500 randomized worlds | Unsupported-assertion rate 0.000 (global-context society 0.508, flat ledger 0.560) at task utility 1.000; 0 of 500 paired hidden worlds leak | `results/e1_population.json` |
-| Invariant in a hospital run (Gulfstar, seed 1000) | 1,038 shift-boundary handoffs, 4,423 handoff acts, 12,385 acquisition records, none in the mail corpus; 187 absences each with exactly one outcome; UAR 0 over 18,799 claims | `results/exp13/rota_gulfstar_s1000.json` |
-| Language-model run (Academia, 5 days) | 0 emails committed with a failed send-time check; 6,983 acquisition records, none missing a parent; 95.3% of intended claims understood | `results/exp13/smoke_check.json` |
-| Writer backends (22, Academia, 35 days, 3 seeds) | Measured GPU-hours, throughput and cost range next to conveyance, fallbacks and writer defects | `results/phase1/ledger.json`, `results/phase1/prices.json` |
-| Five-population triangulation | At conversation scale Meridian is 0.18 from Enron A and 0.29 from Enron B, against 0.41 from Gulfstar and 0.32 from Academia (Enron A–B drift 0.27); Gulfstar and Academia separate (0.40 mailbox, 0.18 conversation) | `results/exp13/tri_v11_staffed_all.json` |
-| Conversation cascades (Meridian vs Enron) | 10+ message conversations 0.143% vs 0.114%; largest 29 vs 32; 0.3 reply-all storms per run, no caps | `results/exp12/cascades_r1.json` |
-| Counterfactual ground truth, 500 paired runs | Causal-descendant F1 0.987 vs 0.198 for a temporal baseline | `results/counterfactual.json` |
-| Engine freeze | Test suite 543 passed, 1 skipped; regenerated runs byte-identical to the stored runs | `results/exp13/pytest_engine-v11.log`, `results/exp13/repro_engine-v11.txt` |
+Every person has a role and a communication style. A world names its k tracked people. A cast template adds n
+untracked people at high fidelity and m at low fidelity.
 
-The triangulation compares five populations: Enron A (July–September 2001, `D_G-dev`), Enron B (February–April 2001,
-`D_G-train`), Meridian, Gulfstar and Academia, with structure energy distances and 95% cluster-bootstrap intervals over
-40 test seeds per world. No evaluator trains on Enron. The diagnosis of the model without processes is in
-`results/exp10/` and `results/exp11/`.
+### Institutions as processes
 
-Every result file has a `.manifest.json` with the code commit, command and seeds that produced it.
+Code: [`simulator/institutions/`](simulator/institutions/).
 
-## 4. Running
+Organizations are staffed from occupational shares. Process types are configured per institution type: hospital,
+university or energy trading. They cover:
+- meeting series;
+- attendance obligations, regrets, cancellations and delegation;
+- minutes and action items;
+- duties that set availability;
+- shift rotas with handoffs and coverage requests.
+
+Each configured value names its source in [`docs/evidence/processes.yaml`](docs/evidence/processes.yaml).
+
+### Behavioral calibration
+
+Code: [`calibration/`](calibration/). Profiles: [`calibration/profiles/`](calibration/profiles/).
+
+When people are active, whom they write to, whether and how fast they reply, and how threads continue are fitted on
+the Enron corpus and Apache mailing lists. Language models only write and read the mail.
+
+## Generating a world
+
+A world starts from a brief: a short JSON description of the organizations, people and events. Examples are in
+[`simulator/scenario/briefs/`](simulator/scenario/briefs/). The builder turns a brief into a staffed world file:
 
 ```
-git submodule update --init
+python -m simulator.scenario.builders.multi_world my_brief.json --out my_world.yaml
+```
+
+## Worlds
+
+Three worlds come with the repository, in [`simulator/scenario/scenarios/`](simulator/scenario/scenarios/). Their
+people, organizations and events are invented.
+
+| World | Setting | Period | k / n / m |
+|---|---|---|---|
+| [Meridian](simulator/scenario/scenarios/meridian_2001_staffed.yaml) | A Houston energy-trading firm | August 2001, 30 days | 50 / 135 / 585 |
+| [Gulfstar](simulator/scenario/scenarios/gulfstar_2026_staffed.yaml) | Three Houston hospitals | December 2025 to January 2026, 40 days | 50 / 143 / 494 |
+| [Academia](simulator/scenario/scenarios/academic_va_2026_staffed.yaml) | A research collaboration across three Virginia universities | February to March 2026, 35 days | 14 / 34 / 231 |
+
+## Running
+
+```
+git clone --recurse-submodules https://github.com/soumyaxyz/Epistemic-Society.git && cd Epistemic-Society
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 export PYTHONPATH=vendor/tinytroupe:. OPENAI_API_KEY=dummy OPENAI_BASE_URL=http://127.0.0.1:8000/v1
-.venv/bin/python -m pytest tests/
-```
 
-One rule-mode run of a world:
-
-```
 .venv/bin/python -m simulator.generate simulator/scenario/scenarios/gulfstar_2026_staffed.yaml \
-    --seed 1000 --out runs/v11/gulfstar_2026/s1000 --no-index \
-    --calibration enron_v6 --archetypes sampled --behavior v11
+    --seed 1000 --out runs/gulfstar --calibration enron_v6 --archetypes sampled --behavior v11
 ```
 
-Each run writes per-person maildirs, `messages.jsonl`, the answer key, `stats.json` and a manifest. Language-model
-mode adds `--writer llm --reader llm --llm-url URL --llm-model NAME` and `--sendtime-audit`.
+A run writes each person's mailbox as `.eml` files and the answer key to `runs/gulfstar/`.
 
-The triangulation: generate seeds 1000–1039 of the three staffed worlds as above, then
-
-```
-.venv/bin/python simulator/evaluation/triangulation.py --out tri.json --workers 4 --threads conv --scale drift \
-    --corpus meridian_2001 "runs/v11/meridian_2001/s1*" --corpus gulfstar_2026 "runs/v11/gulfstar_2026/s1*" \
-    --corpus academic_va_2026 "runs/v11/academic_va_2026/s1*"
-.venv/bin/python results/exp13/tri5.py tri.json
-.venv/bin/python results/exp13/fig5.py fig.png v1.0=tri.json
-```
-
-## 5. Data
-
-Enron and the Apache mailing lists are public corpora and are not redistributed here. `calibration/parse_enron.py`
-and `calibration/fetch_apache.py` build them. Canonicalization groups duplicate copies and quoted descendants and
-reconstructs threads, and the corpus is split by actor, thread and duplicate family into `D_G-train` (fitting),
-`D_G-dev` (sealed: measured, never fitted), `D_A-train` (auditors) and `D_final` (opened once). Real messages calibrate
-behavior and never enter a simulated world as facts.
-
-## Layout
+To write and read the mail with a language model, add:
 
 ```
-simulator/      engine, epistemics, society, institutions, channels, scenarios, slots, tracking, evaluation, benchmark
-calibration/    corpus parsing, partitioning, deidentification, model fitting, fitted profiles, LoRA training
-tests/          test suite
-results/        result files and the scripts that produce them
-paper/          figure and table scripts
-ops/            scenario-builder inputs for gulfstar_2026
-vendor/         TinyTroupe (pinned submodule, MIT)
+--writer llm --reader llm --llm-url URL --llm-model NAME --sendtime-audit
 ```
 
-OrgForge (MIT) is a design reference and is not executed.
+`URL` is any OpenAI-compatible endpoint. Without these options the `OPENAI_*` values are never used.
+
+## Data
+
+Enron and the Apache mailing lists are public and are not redistributed here.
+[`calibration/parse_enron.py`](calibration/parse_enron.py) and
+[`calibration/fetch_apache.py`](calibration/fetch_apache.py) build them.
+
+## Acknowledgments
+
+Epistemic Society builds on [TinyTroupe](https://github.com/microsoft/TinyTroupe) (Microsoft), included as a pinned
+submodule in [`vendor/`](vendor/).
+
+## License
+
+This project is licensed under the MIT License. See [`LICENSE`](LICENSE) for details.

@@ -9,7 +9,7 @@ import yaml
 from simulator.engine import life as L
 from simulator.scenario import org_archetypes as OA
 
-ACA = "simulator/scenario/scenarios/academic_va_2026.yaml"
+ACA = "simulator/scenario/scenarios/academic_va_2026_staffed.yaml"
 
 
 def _rt(behavior, level=0.5, rate=2.0):

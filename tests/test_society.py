@@ -15,8 +15,8 @@ from simulator.society import conduct as SC
 from simulator.society import roles as R
 from simulator.society import styles as S
 
-GUL = "simulator/scenario/scenarios/gulfstar_2026.yaml"
-MER = "simulator/scenario/scenarios/meridian_2001.yaml"
+GUL = "simulator/scenario/scenarios/gulfstar_2026_staffed.yaml"
+MER = "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
 
 
 def calibrated(path=GUL, behavior=BEHAVIOR_V10, override=None, seed=1000):

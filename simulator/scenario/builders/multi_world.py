@@ -22,7 +22,7 @@ The tie weights are parameters of the world: `--tie cd=0.9` (or tie_weights={"cd
 with id cd, so one world can be run with a strong or a weak link between two people.
 
 The composed world is staffed (simulator/institutions/staffing.py): every member of a modeled organization
-holds a position. `--staffing off` writes the unstaffed world (the v10 baseline scenarios).
+holds a position. `--staffing off` writes the world without staffing.
 
 Run: python -m simulator.scenario.builders.multi_world BRIEF.json --out SPEC.yaml [--seed 0] [--tie ID=W ...]
        [--staffing on|off] [--staffing-seed N]

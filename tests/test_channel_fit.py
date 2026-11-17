@@ -11,8 +11,8 @@ from simulator.scenario.calibration import apply_calibration
 from simulator.scenario.loader import build, load_spec
 from simulator.society import conduct as SC
 
-GUL = "simulator/scenario/scenarios/gulfstar_2026.yaml"
-ACA = "simulator/scenario/scenarios/academic_va_2026.yaml"
+GUL = "simulator/scenario/scenarios/gulfstar_2026_staffed.yaml"
+ACA = "simulator/scenario/scenarios/academic_va_2026_staffed.yaml"
 
 
 def calibrated(path=GUL, behavior=DIAG, seed=1000):

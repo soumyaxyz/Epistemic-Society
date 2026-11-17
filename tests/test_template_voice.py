@@ -11,7 +11,7 @@ from simulator.slots.extractor import ANY_MARK
 from simulator.slots.writer import PHRASE_BANKS, RenderContext, TemplateWriter, draw_habits, draw_voice
 from simulator.tracking.corpus import duplicate_stats, write_corpus
 
-SCEN = "simulator/scenario/scenarios/gulfstar_2026.yaml"
+SCEN = "simulator/scenario/scenarios/gulfstar_2026_staffed.yaml"
 CLAIM = "The pipeline inspection moved to Friday"
 
 

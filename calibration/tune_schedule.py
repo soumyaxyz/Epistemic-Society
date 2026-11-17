@@ -22,7 +22,7 @@ import numpy as np
 
 from simulator.evaluation import structural as S
 
-SCENARIO = Path("simulator/scenario/scenarios/meridian_2001.yaml")
+SCENARIO = Path("simulator/scenario/scenarios/meridian_2001_staffed.yaml")
 
 
 def run_one(args: tuple) -> str:

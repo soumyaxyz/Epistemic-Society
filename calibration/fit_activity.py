@@ -40,7 +40,7 @@ from calibration.tune_schedule import compare, run_one, stats
 from simulator.evaluation import structural as S
 
 PROFILES = Path("calibration/profiles")
-SCENARIO = "simulator/scenario/scenarios/meridian_2001.yaml"
+SCENARIO = "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
 NAMES = ("shift_sd", "day_sd_median", "weekend_sigma", "busy_sigma", "rhythm_flatten")
 FIXED = {"day_sd_sigma": 0.4, "rhythm_kappa": 300}
 

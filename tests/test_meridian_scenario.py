@@ -13,7 +13,7 @@ from simulator.scenario.schema import all_agent_entries
 from simulator.scenario.validator import validate
 
 ROOT = Path(__file__).resolve().parents[1]
-MER = ROOT / "simulator/scenario/scenarios/meridian_2001.yaml"
+MER = ROOT / "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
 
 
 @pytest.fixture(scope="module")

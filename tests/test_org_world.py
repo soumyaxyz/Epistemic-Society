@@ -15,8 +15,9 @@ BRIEF = ROOT / "simulator/scenario/briefs/meridian_2001.json"
 
 
 def test_meridian_brief_reproduces_the_committed_scenario():
-    spec = build_world(load_brief(BRIEF))
-    committed = yaml.safe_load((ROOT / "simulator/scenario/scenarios/meridian_2001.yaml").read_text())
+    from simulator.institutions.staffing import staff
+    spec = staff(build_world(load_brief(BRIEF)), 0)
+    committed = yaml.safe_load((ROOT / "simulator/scenario/scenarios/meridian_2001_staffed.yaml").read_text())
     assert spec == committed
 
 
