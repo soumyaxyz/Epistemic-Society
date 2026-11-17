@@ -857,7 +857,7 @@ def dump_spec(spec: dict, out: Path, header: str) -> None:
 
 # ---- staffing: part of building a world (simulator/institutions/staffing.py)
 # Every builder entry point that writes a final spec staffs it after building and before validation, so every
-# member of a modeled organization holds a position. `--staffing off` reproduces the unstaffed (v10) builds.
+# member of a modeled organization holds a position. `--staffing off` writes the world without staffing.
 
 def add_staffing_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--staffing", choices=("on", "off"), default="on",

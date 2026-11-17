@@ -13,10 +13,10 @@ of low-fidelity contacts; department and firm-wide lists and automated
 broadcast senders; a sparse, partly one-way tracked-to-tracked network.
 
 The world is staffed (simulator/institutions/staffing.py): every member of a modeled organization holds a
-position. The committed meridian_2001.yaml is the unstaffed v10 baseline: rebuild it with `--staffing off`.
+position. `--staffing off` writes the world without staffing.
 
 Run: python -m simulator.scenario.builders.meridian_2001 [--k 100] [--seed 0]
-       [--out simulator/scenario/scenarios/meridian_2001.yaml] [--staffing on|off] [--staffing-seed N]
+       [--out simulator/scenario/scenarios/meridian_2001_staffed.yaml] [--staffing on|off] [--staffing-seed N]
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from simulator.scenario.builders.org_world import (add_staffing_args, apply_staf
 
 ROOT = Path(__file__).resolve().parents[3]
 BRIEF = ROOT / "simulator/scenario/briefs/meridian_2001.json"
-OUT = ROOT / "simulator/scenario/scenarios/meridian_2001.yaml"
+OUT = ROOT / "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
 
 
 def build(k: int = 50, seed: int = 0, n_internal_per_dept: int = 150, p_in: float = 0.07,

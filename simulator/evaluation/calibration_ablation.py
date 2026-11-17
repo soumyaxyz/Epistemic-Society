@@ -21,7 +21,7 @@ drift reference (D_G-train's last dense three months against D_G-dev's core)
 runs the same auditors.
 
 Run: python -m simulator.evaluation.calibration_ablation --seeds 20 --text \
-       [--scenario simulator/scenario/scenarios/meridian_2001.yaml] [--llm-url URL ...]
+       [--scenario simulator/scenario/scenarios/meridian_2001_staffed.yaml] [--llm-url URL ...]
 Outputs: results/calibration_ablation[_<scenario>].json (+ .manifest.json);
 raw corpora under results/calibration_ablation/raw/ (gitignored).
 """
@@ -38,7 +38,7 @@ import numpy as np
 from simulator.evaluation import structural as S
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENARIO = "simulator/scenario/scenarios/meridian_2001.yaml"
+SCENARIO = "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
 ARMS = {
     "uncalibrated": [],
     "structural": ["--calibration", "enron_v1"],

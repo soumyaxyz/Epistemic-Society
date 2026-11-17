@@ -11,7 +11,7 @@ from simulator.scenario.loader import build, load_spec
 from simulator.slots.writer import LLMWriter
 from simulator.tracking.corpus import write_corpus
 
-SCEN = "simulator/scenario/scenarios/gulfstar_2026.yaml"
+SCEN = "simulator/scenario/scenarios/gulfstar_2026_staffed.yaml"
 
 
 def fake_chat(drop_first: bool = False):

@@ -73,7 +73,7 @@ from simulator.evaluation.soft_report import expected_halfwidth, soft_metrics, s
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results/sealed_e2e"
-SCENARIO = "simulator/scenario/scenarios/meridian_2001.yaml"
+SCENARIO = "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
 N_RUNS = 40
 CAP = 400
 SEED_TEST, SEED_AUDIT = 1000, 2000

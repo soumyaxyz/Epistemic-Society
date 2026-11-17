@@ -11,7 +11,7 @@ from simulator.scenario.calibration import apply_calibration
 from simulator.scenario.loader import build, load_spec
 from simulator.slots.decision import DecisionState, StatisticalDecision, features_es_v1, fit_weights
 
-SCEN = "simulator/scenario/scenarios/gulfstar_2026.yaml"
+SCEN = "simulator/scenario/scenarios/gulfstar_2026_staffed.yaml"
 
 
 def _block(shape_peak: int, vol: list[float], resp: float = 1.0) -> dict:

@@ -13,6 +13,7 @@ from simulator.slots.writer import LLMWriter
 from simulator.tracking.corpus import write_corpus
 
 SCEN = Path(__file__).resolve().parents[1] / "simulator/scenario/scenarios"
+FIX = Path(__file__).resolve().parent / "fixtures"
 
 
 def wchat(url, model, prompt, max_tokens, seed, *a, **k):
@@ -28,7 +29,7 @@ def rchat(url, model, prompt, max_tokens, seed, *a, **k):
 
 def test_live_run_prepare_and_score(tmp_path):
     w, r = LLMWriter("http://stub", chat=wchat), LLMReader("http://stub", chat=rchat)
-    res = build(load_spec(SCEN / "dmv.yaml"), seed=1, days=3, writer=w, reader=r)
+    res = build(load_spec(FIX / "dmv.yaml"), seed=1, days=3, writer=w, reader=r)
     res.sim.run(until=res.end)
     out = tmp_path / "c"
     write_corpus(res, out)

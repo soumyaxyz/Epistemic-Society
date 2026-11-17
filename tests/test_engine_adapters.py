@@ -267,7 +267,7 @@ def test_cli_llm_slots_require_an_endpoint(tmp_path):
     from pathlib import Path
 
     from simulator.generate import main
-    scen = Path(__file__).resolve().parents[1] / "simulator/scenario/scenarios/dmv.yaml"
+    scen = Path(__file__).resolve().parents[1] / "tests/fixtures/dmv.yaml"
     with pytest.raises(SystemExit):
         main([str(scen), "--out", str(tmp_path / "x"), "--writer", "llm", "--no-index"])
 

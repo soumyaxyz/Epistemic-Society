@@ -22,7 +22,7 @@ SCEN = Path(__file__).resolve().parents[1] / "simulator/scenario/scenarios"
 @pytest.fixture(scope="module")
 def corpus(tmp_path_factory):
     out = tmp_path_factory.mktemp("bench") / "oil"
-    generate([str(SCEN / "gulfstar_2026.yaml"), "--seed", "2", "--days", "10", "--out", str(out),
+    generate([str(SCEN / "gulfstar_2026_staffed.yaml"), "--seed", "2", "--days", "10", "--out", str(out),
               "--reader", "noisy", "--p-misread", "0.1", "--no-index"])
     return out
 

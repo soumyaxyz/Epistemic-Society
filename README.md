@@ -1,106 +1,117 @@
 # Epistemic Society
 
 Epistemic Society simulates the email of an institution, such as a company, a hospital system or a research
-collaboration. Each run produces two things:
-- the mail itself;
-- an answer key recording who knew what, when, and how they learned it.
-
-No simulated email asserts something its sender could not have known.
+collaboration. Each run produces the mail together with an answer key of who knew what, when, and how they learned
+it. No simulated email asserts something its sender could not have known.
 
 Paper: *Epistemic Society: Who Knew What, When?* — arXiv link to be added (`arXiv:XXXX.XXXXX`).
 
 The released engine is the tag `engine-v11`, which the paper calls v1.0.
 
-## Install
+## The simulator
 
-Tested with Python 3.14.
+### Epistemic model
+
+Code: [`simulator/epistemics/`](simulator/epistemics/) and [`simulator/engine/`](simulator/engine/).
+
+The world holds versioned facts. Knowledge moves by email or by an unobserved channel:
+- a meeting;
+- a shift handoff;
+- a shared workspace;
+- news;
+- word of mouth.
+
+Every transfer creates an acquisition record for the receiving person, with its source and artifact. Beliefs cite
+evidence.
+
+Every claim in a proposed email is checked against the sender's own evidence before the email is written. A person
+can relay something false they were told, but cannot assert a true fact they never learned.
+
+### Reading
+
+Code: [`simulator/society/`](simulator/society/) and [`simulator/slots/`](simulator/slots/).
+
+Email is plain text. A recipient scans the inbox, opens some messages and reads them. Only the claims the reader
+recovers from the text enter their evidence.
+
+### Society
+
+Every person has a role and a communication style. A world names its k tracked people. A cast template adds n
+untracked people at high fidelity and m at low fidelity.
+
+### Institutions as processes
+
+Code: [`simulator/institutions/`](simulator/institutions/).
+
+Organizations are staffed from occupational shares. Process types are configured per institution type: hospital,
+university or energy trading. They cover:
+- meeting series;
+- attendance obligations, regrets, cancellations and delegation;
+- minutes and action items;
+- duties that set availability;
+- shift rotas with handoffs and coverage requests.
+
+Each configured value names its source in [`docs/evidence/processes.yaml`](docs/evidence/processes.yaml).
+
+### Behavioral calibration
+
+Code: [`calibration/`](calibration/). Profiles: [`calibration/profiles/`](calibration/profiles/).
+
+When people are active, whom they write to, whether and how fast they reply, and how threads continue are fitted on
+the Enron corpus and Apache mailing lists. Language models only write and read the mail.
+
+## Generating a world
+
+A world starts from a brief: a short JSON description of the organizations, people and events. Examples are in
+[`simulator/scenario/briefs/`](simulator/scenario/briefs/). The builder turns a brief into a staffed world file:
 
 ```
-git clone --recurse-submodules https://github.com/soumyaxyz/Epistemic-Society.git
-cd Epistemic-Society
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-export PYTHONPATH=vendor/tinytroupe:. OPENAI_API_KEY=dummy OPENAI_BASE_URL=http://127.0.0.1:8000/v1
+python -m simulator.scenario.builders.multi_world my_brief.json --out my_world.yaml
 ```
-
-The two `OPENAI_*` variables must be set, but any value works unless you use a language-model writer or reader.
-
-## Quick start
-
-A one-week motor-vehicle office, which takes a few seconds:
-
-```
-.venv/bin/python -m simulator.generate simulator/scenario/scenarios/dmv.yaml --seed 0 --out runs/dmv
-```
-
-A hospital world with fitted behavior, here limited to 3 days (about 10 seconds):
-
-```
-.venv/bin/python -m simulator.generate simulator/scenario/scenarios/gulfstar_2026_staffed.yaml \
-    --seed 1000 --out runs/gulfstar --days 3 --calibration enron_v6 --archetypes sampled --behavior v11
-```
-
-Each run prints a summary line: emails sent, reply rate, and the unsupported-assertion rate (`uar`). The `uar` is
-always 0.
 
 ## Worlds
 
-The worlds are in `simulator/scenario/scenarios/`:
+Three worlds come with the repository, in [`simulator/scenario/scenarios/`](simulator/scenario/scenarios/). Their
+people, organizations and events are invented.
 
-| File | World | Start | Days |
+| World | Setting | Period | k / n / m |
 |---|---|---|---|
-| `meridian_2001_staffed.yaml` | Meridian, a fictional Houston energy-trading firm | 2001-08-06 | 30 |
-| `gulfstar_2026_staffed.yaml` | Gulfstar, three fictional Houston hospitals | 2025-12-08 | 40 |
-| `academic_va_2026_staffed.yaml` | A research collaboration across three fictional Virginia universities | 2026-02-02 | 35 |
-| `dmv.yaml` | A small motor-vehicle office | 2025-03-03 | 7 |
+| [Meridian](simulator/scenario/scenarios/meridian_2001_staffed.yaml) | A Houston energy-trading firm | August 2001, 30 days | 50 / 135 / 585 |
+| [Gulfstar](simulator/scenario/scenarios/gulfstar_2026_staffed.yaml) | Three Houston hospitals | December 2025 to January 2026, 40 days | 50 / 143 / 494 |
+| [Academia](simulator/scenario/scenarios/academic_va_2026_staffed.yaml) | A research collaboration across three Virginia universities | February to March 2026, 35 days | 14 / 34 / 231 |
 
-The worlds without `_staffed` are the same three worlds without occupational staffing.
-
-People, organizations and events in every world are invented. To build a new world:
-1. Write a brief like those in `simulator/scenario/briefs/`.
-2. Generate the world with `python -m simulator.scenario.builders.multi_world <brief>.json`.
-
-## Output
+## Running
 
 ```
-runs/gulfstar/
-  mailboxes/<person>/inbox/*.eml, sent/*.eml, messages.jsonl
-  answer_key/            messages, acquisitions (knowledge.jsonl), reads, meetings, provenance, world facts, audit
-  stats.json             run summary
-  manifest.json          code commit, command and seed
-  scenario.frozen.yaml   the exact scenario that ran
+git clone --recurse-submodules https://github.com/soumyaxyz/Epistemic-Society.git && cd Epistemic-Society
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+export PYTHONPATH=vendor/tinytroupe:. OPENAI_API_KEY=dummy OPENAI_BASE_URL=http://127.0.0.1:8000/v1
+
+.venv/bin/python -m simulator.generate simulator/scenario/scenarios/gulfstar_2026_staffed.yaml \
+    --seed 1000 --out runs/gulfstar --calibration enron_v6 --archetypes sampled --behavior v11
 ```
 
-Rule mode, the default, is reproducible from the scenario and the seed.
+A run writes each person's mailbox as `.eml` files and the answer key to `runs/gulfstar/`.
 
-## Language-model writer and reader
-
-Any OpenAI-compatible endpoint works, for example vLLM:
+To write and read the mail with a language model, add:
 
 ```
-.venv/bin/python -m simulator.generate <scenario> --seed 0 --out runs/llm \
-    --writer llm --reader llm --llm-url http://127.0.0.1:8000/v1 --llm-model <model> --sendtime-audit
+--writer llm --reader llm --llm-url URL --llm-model NAME --sendtime-audit
 ```
 
-`--sendtime-audit` checks every generated email against what its sender knows. If the email still fails after
-regeneration, it is replaced with a template. `python -m simulator.generate --help` lists all options.
-
-## Tests
-
-```
-.venv/bin/python -m pytest tests/
-```
-
-## Paper results
-
-The result files behind the paper are in `results/`, and the figure scripts are in `paper/`. Every result file has
-a `.manifest.json` with the commit, command and seeds that produced it.
+`URL` is any OpenAI-compatible endpoint. Without these options the `OPENAI_*` values are never used.
 
 ## Data
 
-The fitted behavior profiles are in `calibration/profiles/`. They were fitted on the Enron corpus and Apache mailing
-lists. Those corpora are public and are not redistributed here. Rebuild them with `calibration/parse_enron.py` and
-`calibration/fetch_apache.py`.
+Enron and the Apache mailing lists are public and are not redistributed here.
+[`calibration/parse_enron.py`](calibration/parse_enron.py) and
+[`calibration/fetch_apache.py`](calibration/fetch_apache.py) build them.
 
-## Third-party code
+## Acknowledgments
 
-TinyTroupe (Microsoft, MIT license) is included as a pinned submodule in `vendor/`.
+Epistemic Society builds on [TinyTroupe](https://github.com/microsoft/TinyTroupe) (Microsoft), included as a pinned
+submodule in [`vendor/`](vendor/).
+
+## License
+
+This project is licensed under the MIT License. See [`LICENSE`](LICENSE) for details.

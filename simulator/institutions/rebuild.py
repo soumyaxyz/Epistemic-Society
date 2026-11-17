@@ -1,6 +1,5 @@
 """Rebuild the worlds with staffing: brief -> deterministic world builder ->
-staffing -> simulator/scenario/scenarios/<world>_staffed.yaml. The unstaffed scenarios stay as they are (the v10
-baseline); the v10 engine runs on the staffed worlds too, so every v11 result has a same-world v10 control.
+staffing -> simulator/scenario/scenarios/<world>_staffed.yaml.
 
 Staffing is the builders' own staffing path (`staffing_seed`, the `--staffing` flag of the builder CLIs); this
 module only names the worlds and writes the *_staffed.yaml files.
