@@ -160,17 +160,14 @@ def test_people_on_duty_rarely_communicate(run):
         assert on / dur_on < 0.5 * off / dur_off
 
 
-def test_low_fidelity_work_resumes_after_the_duty(run, request):
-    if request.node.callspec.params["run"] == "gulfstar":
-        # a low-fidelity owner's meeting action item completes at a random time with no duty check
-        # (simulator/institutions/meetings.py, `done`), so on Gulfstar one task_done email falls inside a duty
-        request.node.add_marker(pytest.mark.xfail(strict=True, reason="action-item completion ignores duties"))
+def test_low_fidelity_work_resumes_after_the_duty(run):
     sim = run.sim
     for a, lst in (sim.__dict__.get("duties") or {}).items():
         if a in sim.lofi and sim.lofi[a].promoted_at is None:
             for x in sim.acts.values():
                 if x.sender == a and not (x.intent or "").startswith("proc_") and x.channel == "email":
-                    assert not any(s <= x.t < e for s, e, _, _ in lst), (a, x.intent, x.t)
+                    tc = x.composed_at if x.composed_at is not None else x.t  # written (a held email may leave later)
+                    assert not any(s <= tc < e for s, e, _, _ in lst), (a, x.intent, tc)
 
 
 def test_unmet_demand_is_recorded(run):

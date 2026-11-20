@@ -40,6 +40,15 @@ processes:
     absence: {rate: 0.037, notice_h: [1, 12]}
     coverage: {p_volunteer: 0.25, recent_penalty: 0.5, wait_h: 4, reply_median_h: 0.5}
     media: {absence: direct, coverage: email, confirm: direct}
+  - id: physician_call  # [evidence: physician_call]
+    type: on_call
+    name: "{scope} attending on call"
+    members: {positions: [physician]}
+    min_members: 2
+    period: {days: 7, weekday: Mon, hour: 7.0}
+    hours: off
+    remit: {categories: [crisis, operations, medical, staffing]}
+    interrupt: 0.3
   - id: unit_huddle  # [evidence: huddle]
     type: meeting_series
     name: "{scope} safety huddle"

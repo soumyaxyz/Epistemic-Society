@@ -89,6 +89,7 @@ class Simulation(DiscreteEventScheduler):
         self.certified_writer: Writer = TemplateWriter()
         self.default_reader: Reader = IdentityReader()
         self.writers: dict[str, Writer] = {}
+        self.outbox: dict[str, SemanticAct] = {}  # composed, held for a later send (society/sending.py)
         self.readers: dict[str, Reader] = {}
         self.names: dict[str, str] = {}
         self.styles: dict[str, str] = {}
@@ -581,6 +582,8 @@ class Simulation(DiscreteEventScheduler):
         if act.channel == "email":
             if not self._send_email(act):
                 return None
+            if act.status == "queued":
+                return act
         else:
             channel = self.channels.get(act.channel)
             if channel is None:
@@ -793,6 +796,39 @@ class Simulation(DiscreteEventScheduler):
             self.world.record(Event(f"drop.{act.act_id}", t, "ACT_DROPPED", (act.sender,), act.recipients,
                                     act.claims, (act.sender,), channel="email", act_id=act.act_id))
             return False
+        act.composed_at = t
+        if act.decided_at is None:
+            act.decided_at = t
+        if "outbox" in getattr(self, "behavior", ()):
+            from simulator.society import sending as _SD
+            ts = _SD.send_time(self, act)
+            if ts > t:  # held: written now, sent at the sender's chosen time
+                drafted = _SD.drafted_commitments(self, act)
+                for c in drafted:
+                    c.data["drafted"] = act.act_id
+                act.status = "queued"
+                self.outbox[act.act_id] = act
+                self.at(ts, lambda: self._release(act, rendered, parent, drafted))
+                return True
+        return self._post_email(act, rendered, parent)
+
+    def _release(self, act: SemanticAct, rendered, parent: Message | None, drafted: list) -> None:
+        """A held email at its send time: out as written, or withdrawn (society/sending.py)."""
+        from simulator.society import sending as _SD
+        self.outbox.pop(act.act_id, None)
+        for c in drafted:
+            c.data.pop("drafted", None)
+        t = self.env.now
+        if _SD.withdraw(self, act, drafted) or not self.is_active(act.sender, t):
+            act.status = "withdrawn"
+            self.world.record(Event(f"withdraw.{act.act_id}", t, "ACT_WITHDRAWN", (act.sender,), act.recipients,
+                                    act.claims, (act.sender,), channel="email", act_id=act.act_id))
+            return
+        act.status, act.t = "proposed", t
+        self._post_email(act, rendered, parent)
+
+    def _post_email(self, act: SemanticAct, rendered, parent: Message | None) -> bool:
+        t = act.t
         mid = f"<{self.nid('m', act.sender).split('.', 1)[1]}@{self.domains.get(act.sender, self.domain)}>"
         thread_id = parent.thread_id if parent is not None else mid
         msg = Message(
@@ -803,6 +839,7 @@ class Simulation(DiscreteEventScheduler):
             writer=rendered.writer,
             meta={"speech_act": act.speech_act, "task": act.task, "meeting": act.meeting, "topics": list(act.topics),
                   "category": act.category, "forward": act.forward_of is not None,
+                  "decided_at": act.decided_at, "composed_at": act.composed_at,
                   # the harness record of what the message conveys (D1): never in the text
                   "claims": list(act.claims), "refs": list(act.refs),
                   **({"headers": rendered.meta["headers"]} if (rendered.meta or {}).get("headers") else {})},

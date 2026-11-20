@@ -8,7 +8,7 @@ Configuration (configs/<archetype>.yaml, one per context archetype of org_archet
               `workspace` is any unobserved written medium (shared drive, record system, course system, chat):
               recipients acquire what they open there, nothing reaches a mailbox
   read_workspace   P(a recipient opens a workspace item)
-  processes   process instances by type (meetings.py: meeting_series)
+  processes   process instances by type (meetings.py: meeting_series; rota.py: rota; oncall.py: on_call)
 
 Membership selectors (any process part):
   positions: [..] | any       position classes
@@ -157,6 +157,7 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
                 and a["id"] not in sim.lists:
             members.setdefault(oid, []).append(a["id"])
     record = {"organizations": {}}
+    placed: dict[str, tuple] = {}  # agent -> (organization archetype, position), for the workload planner
     for oid, o in orgs.items():
         arch = OA.archetype_of(o)
         cfg = load_config(arch)
@@ -164,6 +165,7 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
             continue
         rules = cfg.get("positions") or []
         pos = {a: given.get(a) or position_of(sim.profiles[a].role, rules) for a in members[oid]}
+        placed.update({a: (arch, p) for a, p in pos.items()})
         ws = sim.channels["workspace"]
         for a in members[oid]:
             ws.read_p[a] = float(cfg.get("read_workspace", 0.5))
@@ -175,9 +177,16 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
         for proc in procs:
             if proc.get("type") == "meeting_series":
                 n += M.install_series(sim, cfg, proc, oid, members[oid], pos, start, end, depts, o.get("domain"))
+        if "working_time" in getattr(sim, "behavior", ()):
+            from simulator.institutions import oncall as OC
+            for proc in [p for p in procs if p.get("type") == "on_call"]:
+                n += OC.install_oncall(sim, cfg, proc, oid, members[oid], pos, start, end, depts)
         record["organizations"][oid] = {"archetype": arch, "instances": n,
                                         "positions": dict(sorted(_count(pos.values()).items()))}
     sim.__dict__["process_record"] = record
+    if "workload" in getattr(sim, "behavior", ()):
+        from simulator.society import workload as WL
+        record["workload"] = WL.install(sim, spec, start, end, placed)
     return record
 
 

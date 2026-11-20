@@ -49,6 +49,15 @@ processes:
     quorum: 0.0
     cancel_empty: 0.15
     action_items: {per_meeting: [0, 2], due_days: 7}
+  - id: desk_call  # [evidence: desk_call]
+    type: on_call
+    name: "{scope} desk on call"
+    members: {positions: [trader, manager]}
+    min_members: 3
+    period: {days: 7, weekday: Mon, hour: 7.0}
+    hours: off
+    remit: {categories: [market, operations, crisis]}
+    interrupt: 0.3
   - id: risk_committee  # [evidence: risk_committee]
     type: meeting_series
     name: "Risk management committee"

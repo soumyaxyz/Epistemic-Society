@@ -115,6 +115,11 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     tax_topics = (spec.get("taxonomy") or {}).get("topics", {})
     nouns = {t: (v or {}).get("nouns", []) for t, v in tax_topics.items()} if isinstance(tax_topics, dict) else {}
     orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
+    from simulator.scenario import org_archetypes as _OA
+    sim.org_archetype = {oid: _OA.archetype_of(o) for oid, o in orgs.items()}  # society/sending.py
+    sim.start_year = int(start_d.year)
+    if st.get("send_later_adoption") is not None:  # world override of the era's send-later adoption
+        sim.send_later_adoption = float(st["send_later_adoption"])
     defaults = spec.get("defaults") or {}
     d_traits = defaults.get("traits") or {}
     d_sched = _merge(AUTHOR_PRIORS_SCHEDULE, defaults.get("schedule"))

@@ -74,6 +74,9 @@ class SemanticAct:
     evidence: dict[str, list[str]] = field(default_factory=dict)
     receptions: dict[str, Reception] = field(default_factory=dict)
     note: str = ""
+    # email timing (simulator/society/sending.py): t is when it was sent
+    decided_at: float | None = None  # when the wish or obligation to write arose
+    composed_at: float | None = None  # when it was written
 
     @property
     def recipients(self) -> tuple[str, ...]:

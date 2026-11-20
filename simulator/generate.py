@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> dict:
             if pf.exists():  # the engine behavior the profile was fitted with
                 a.behavior = json.loads(pf.read_text()).get("behavior", "")
         if a.behavior:
-            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11, BEHAVIOR_V12
             want = []
             for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
                 if tok == "none":
@@ -256,6 +256,8 @@ def main(argv: list[str] | None = None) -> dict:
                     want += list(BEHAVIOR_V10)
                 elif tok == "v11":
                     want += list(BEHAVIOR_V11)
+                elif tok == "v12":
+                    want += list(BEHAVIOR_V12)
                 elif tok.startswith("-"):
                     want = [w for w in want if w != tok[1:]]
                 elif tok in BEHAVIOR_ALL:

@@ -218,3 +218,21 @@ coverage_requests:
   status: prior
   sensitivity: p_volunteer halved and doubled; wait 2-12 h
   note: The 11 h rest borrows the EU Working Time Directive minimum (no US federal rule).
+physician_call:
+  claim: Attending physicians cover nights and weekends by a call schedule rotating among the department's
+    attendings (commonly in week-long blocks); the physician on call answers for the service's patients and
+    is reached at home for urgent matters; who is on call is set by the department, not by the person.
+  sources: [ACGME Common Program Requirements (at-home call definitions, for residents' supervising attendings);
+    hospital medical staff rules and regulations on call coverage]
+  level: E3
+  status: prior
+  sensitivity: period 1-7 days; interrupt threshold 0.2-0.5
+desk_call:
+  claim: Power and gas trading desks keep someone reachable outside trading hours because physical schedules
+    and real-time markets run every day; the duty rotates among the desk's traders and managers, and the
+    person on call answers for market and operations problems.
+  sources: [Industry descriptions of energy trading operations (real-time and scheduling desks operate around
+    the clock; NERC/ISO day-ahead and real-time scheduling runs seven days a week)]
+  level: E3
+  status: prior
+  sensitivity: period 1-7 days; interrupt threshold 0.2-0.5; members traders only

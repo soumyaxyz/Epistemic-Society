@@ -1,0 +1,181 @@
+# Evidence registry for the causal day, working time and workload (simulator/society/daylife.py, workload.py,
+# configs/workload.yaml; simulator/engine/life.py behaviors causal_day, working_time, workload).
+# level: E1 measured on this population, E2 published and applied, E3 author prior.
+# status: verified (the source was read and says this) | to_verify (believed; not yet read) | prior (no source; the
+# value is the author's prior, with the sensitivity range given). Enron is never a source.
+
+# ---- the day ---------------------------------------------------------------------------------------------
+working_day_by_industry:
+  claim: Start and end of the working day per industry, fitted to the morning rise and afternoon fall of the share
+    at work by hour (start of each hour, days worked).
+  sources: [BLS ATUS 2005-09 Table A-5]
+  level: E2
+  status: verified
+lunch:
+  claim: Lunch starts ~ Normal(11.9, 0.6) h, away from work with P 0.63, 45 min; m and P solve the 12 PM and 1 PM
+    dips (0.271 and 0.156 of the interpolated baseline) of the management snapshots.
+  sources: [BLS ATUS 2005-09 Table A-4, management, business and financial operations]
+  level: E2
+  status: verified
+  note: The spread (0.6 h) and the length (45 min) are priors; sensitivity spread 0.4-0.8 h, length 30-60 min.
+chronotype:
+  claim: Workday mid-sleep 2.91 +- 0.83 h, free-day mid-sleep 3.78 h.
+  sources: [MCTQ, Estonian adults N=681 (PMC8056704)]
+  level: E2
+  status: verified
+
+# ---- working time ----------------------------------------------------------------------------------------
+working_time_styles:
+  claim: Of management, professional and related workers 17% take work home every week unpaid (0.8 x 10.19 M of
+    47.85 M); of the unpaid, 47.8% under 8 h a week, 21.9% 8 h or more, 29.6% varying -> conventional 83%, flexible
+    11.7%, engaged 5.3%; mean unpaid hours 6.8 a week -> engaged 15.2 h.
+  sources: [BLS USDL 05-1768, Work at Home in 2004 (May 2004 CPS supplement)]
+  level: E2
+  status: verified
+flexible_hours:
+  claim: A flexible worker works 3 h a week outside the working day (the BLS bin is "under 8 h").
+  level: E3
+  status: prior
+  sensitivity: 1.5-6 h
+evening_weekend_split:
+  claim: Half of off-schedule hours fall on workday evenings in sessions of 1.5 h starting at least 1.5 h after
+    leaving work; the rest on weekends.
+  level: E3
+  status: prior
+  sensitivity: evening share 0.3-0.7; session 1-2.5 h
+  validation: The generated population has about half the 7-8 PM work ATUS A-5 reports (finance 0.07/0.03 vs
+    0.13/0.10 of the plateau). Not tuned; BLS weekly hours and ATUS diaries disagree on evening work.
+weekend_place:
+  claim: Weekend work hours of management and professional workers, 2003-07 - 62.0% at the workplace, 30.7% at
+    home, 7.3% elsewhere; share working on a weekend day 28.1% (managers).
+  sources: [BLS Monthly Labor Review 2019, "Where did workers perform their jobs?"; BLS ATUS Table 5 (2025)]
+  level: E2
+  status: verified
+checking_habit:
+  claim: Looking at work mail outside work - frequent/occasional/rare/never 16/10/25/49% of work emailers (2001
+    era), 36/27/16/21% (2026 era); check-in level outside work relative to at work 0.60/0.25/0.08/0.01.
+  sources: [Pew Internet 2002 (work emailers); Gallup 2017 (employed with work email)]
+  level: E2
+  status: verified
+  note: The levels 0.60/0.25/0.08/0.01 are priors (sensitivity x0.5 to x1.5). Checking is access, not work.
+remote_access:
+  claim: In 2001 remote access to corporate mail was held by the people who checked mail at home; in 2026 by every
+    habit with a phone.
+  level: E3
+  status: prior
+shift_mail_window:
+  claim: Shift staff read and write work mail in 30 min before and after a shift (handover, charting).
+  level: E3
+  status: prior
+  sensitivity: 15-60 min; also whether staff read mail during a shift's quieter periods
+  open: Gulfstar reply latency (KS 0.354 against Enron) is dominated by this window; to be replaced by evidence on
+    when ward staff read email.
+on_call:
+  claim: See processes.yaml physician_call and desk_call.
+  level: E3
+  status: prior
+
+# ---- workload: positions ---------------------------------------------------------------------------------
+power_trading_day:
+  claim: The day-ahead market fixes the trader's morning - bids and quantities due by mid-morning (ERCOT QSE inputs
+    by 10:00; European day-ahead by noon); a morning team meeting reviews price drivers.
+  sources: [ERCOT Day-Ahead Market Operations training; Next Kraftwerke trader's day]
+  level: E2
+  status: verified
+  note: Trading from 7.0 +- 0.3 h for 3 h, mail glance, is the author's reading of these sources.
+manager_time:
+  claim: Managers and executives spend most of their time with others - CEOs 69% in meetings, 22% desk work, 6%
+    telephone (Mintzberg 1973); general managers about 25% alone (Kotter). Unscheduled conversations of 1.5 h
+    (managers) and 2.5 h (leaders) a day on top of the scheduled meetings of institutions/.
+  sources: [Mintzberg 1973, The Nature of Managerial Work (via Oshagbemi 1995, Table); Kotter 1982/1999]
+  level: E2
+  status: to_verify
+physician_time:
+  claim: In clinic, physicians spend 27% of time face to face with patients and 49% on EHR and desk work; 1-2 h
+    of after-hours EHR work a night.
+  sources: [Sinsky et al. 2016, Ann Intern Med 165:753 (57 physicians, 430 h observed)]
+  level: E2
+  status: verified
+  note: Clinic sessions of 4 h on 3 +- 0.8 days a week and 1 h rounds are priors.
+surgeon_or_days:
+  claim: Surgeons have a median of 2 elective operating days a week worldwide, 2.5 in North America.
+  sources: [International survey of general and upper GI surgeons, 47 countries]
+  level: E2
+  status: to_verify
+  note: An operating day of 7.5 h from 7:30 is a prior.
+nurse_time:
+  claim: Ward nurses spend 19% of time on medication tasks and 20-25% on direct care; documentation is a minor
+    share.
+  sources: [Westbrook et al. 2011, BMC Health Serv Res 11:319]
+  level: E2
+  status: to_verify
+faculty_time:
+  claim: Faculty work about 61 h a week, about 40% of it teaching-related, 17% meetings, about 30% administration.
+  sources: [Ziker 2014, Boise State faculty time-use study (N=30, not random)]
+  level: E2
+  status: to_verify
+  note: Class sessions of 1.5 h on 3 days, office hours 2 days, focus share 0.45 are priors.
+knowledge_work_time:
+  claim: Focus shares (0.15-0.60 by position) and block lengths (0.5-2 h) of the position's own substantive work.
+  level: E3
+  status: prior
+  sensitivity: shares x0.5 to x1.5; block lengths x0.5 to x2
+effort_hours:
+  claim: Hours of focus work a request, task or action item takes, by position (medians 0.3 h for an assistant's
+    request to 4 h for a legal task, lognormal sigma 0.7-0.9).
+  level: E3
+  status: prior
+  sensitivity: medians x0.5 to x2
+  validation: Meridian requests are delivered a median 28 h after they are made (q90 123 h).
+shift_admin_time:
+  claim: Shift staff do non-clinical work (requests, action items) in about 30 min of a shift.
+  level: E3
+  status: prior
+  sensitivity: 15-90 min
+
+# ---- workload: email time --------------------------------------------------------------------------------
+composition_speed:
+  claim: Composition at about 19 words a minute (transcription 32.5).
+  sources: [Karat et al. 1999, CHI]
+  level: E2
+  status: to_verify
+email_words:
+  claim: Words written per message - acknowledgement 8, answer 40, deliverable 70, new 60 (medians).
+  sources: [Kooti et al. 2015 (Yahoo; median reply 43 words, mode 5)]
+  level: E3
+  status: prior
+reading_time:
+  claim: Reading a message takes a median of 0.5 min.
+  sources: [Jackson, Dawson & Wilson 2003 (most new mail attended to within seconds)]
+  level: E3
+  status: prior
+email_sitting:
+  claim: A look at mail lasts a median of 15 min at the desk and 3 min at focused work; what it does not reach waits.
+  level: E3
+  status: prior
+  sensitivity: x0.5 to x2
+  note: Logged email time is about 30 min a day (Mark et al. 2016; DeskTime 2022), surveys report 2.6 h (McKinsey
+    2012); the sitting lengths should be checked against the logged totals.
+
+# ---- life roles ------------------------------------------------------------------------------------------
+parents_share:
+  claim: 36.9% of employed persons have own children under 18; 15.5% a youngest child under 6 (49.77 M and 20.86 M
+    of 135.0 M employed, 2001); employed women are 49% of employed parents.
+  sources: [BLS, Employment Characteristics of Families 2001, Table 5]
+  level: E2
+  status: verified
+  note: The 2026 worlds use the 2001 shares (prior).
+atus_parents:
+  claim: Married parents both employed full time, hours a day - childcare 2.00 / 1.35 (youngest under 6, mothers /
+    fathers), 0.71 / 0.47 (youngest 6-17); household activities plus purchasing 2.58 / 1.72.
+  sources: [BLS ATUS 2005-09 Table A-7]
+  level: E2
+  status: verified
+  note: No sex is assigned; a person is the primary or secondary carer with the employed-women share. Non-parents'
+    household hours (1.6 / 1.2), the weekday share of care (0.6), the morning share (0.4) and block lengths are
+    priors.
+life_scope:
+  claim: Household activities are modelled only as far as they take people away from mail (duties); they carry no
+    knowledge and send no mail of their own. Low-fidelity contacts (family, friends) have no day plans.
+  level: E3
+  status: prior
