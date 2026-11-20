@@ -190,7 +190,9 @@ blockers:
   level: E3
   status: prior
   sensitivity: overlap 0.2-0.5; review 0.15-1 h; two hops
-  note: Decided from the person's own beliefs and colleagues' roles only; no delay is drawn.
+  note: Decided from the person's own beliefs and colleagues' roles only; no delay is drawn. Topics within the person's
+    own concerns (overlap >= 0.3) count as known (expertise); a dependency arises only outside one's area. An answer
+    after an information wait passes on what the colleague told them first.
 approvals:
   claim: Energy trading reserves market and regulatory work for approval below manager level (deal and filing
     sign-off); hospitals reserve staffing changes for nurse leads, physicians and leaders.
@@ -218,3 +220,11 @@ home_intents:
     lapses when the person is back at work; it is not carried to the work account.
   level: E3
   status: prior
+wrapup:
+  claim: Most important work email is answered by the end of the day - 82% of work emailers reply to most of their
+    important email by the end of the day (2002). In the last 45 min of the working day no new focus work starts and
+    owed items (deferred replies, answers, follow-ups) are cleared in a longer sitting (median 30 min).
+  sources: [Pew Internet & American Life Project 2002, Email at Work]
+  level: E2
+  status: to_verify
+  note: The 45 min and the 30 min sitting are priors (sensitivity 20-90 min).

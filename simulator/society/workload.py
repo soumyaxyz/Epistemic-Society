@@ -178,14 +178,16 @@ def plan_person(sim, rt, arch: str | None, position: str | None, start: float, e
                     _add(sim, a, slot, f["name"], f.get("mail", "none"), "work")
                     hours["work"] += ln / 60
             fo = spec.get("focus")
-            if fo:
-                free = sum(e - s for s, e in _free(_busy(sim, a, ws, we), ws, we))
+            we_f = we - float(catalog()["email"].get("wrapup_min", 0))  # no focus work started in the wrap-up
+            if fo and we_f > ws:
+                ws_f = ws
+                free = sum(e - s for s, e in _free(_busy(sim, a, ws_f, we_f), ws_f, we_f))
                 left = float(fo["share"]) * free
                 for _ in range(12):
                     if left < 15:
                         break
                     ln = min(max(lognorm(r, fo["block_h"]) * 60, 15), left)
-                    slot = _place(sim, a, ws, we, ws + r.random() * (we - ws), ln)
+                    slot = _place(sim, a, ws, we_f, ws + r.random() * (we_f - ws), ln)
                     if not slot:
                         break
                     _add(sim, a, slot, "focus", fo.get("mail", "glance"), "work")
@@ -304,6 +306,20 @@ def read_cost_min(sim, agent_id: str, key: str) -> float:
 
 def sitting_min(sim, agent_id: str, kind: str, t: float) -> float:
     return lognorm(_rng(sim.run_seed, "sitting", agent_id, int(t)), catalog()["email"]["sitting_min"][kind])
+
+
+def in_wrapup(sim, rt, t: float) -> bool:
+    """In the last wrapup_min minutes of the person's working day (their day's end, shifted as the day is)."""
+    act = rt.activity
+    day = (getattr(act, "spec", None) or {}).get("day") if act else None
+    if day is None or rt.shifts():
+        return False
+    local = sim.calendar.local(t, rt.p.schedule.tz)
+    if local.weekday() >= 5:
+        return False
+    end_h = day["end"] + act._day(local.date())[0]
+    h = local.hour + local.minute / 60.0
+    return end_h - float(catalog()["email"].get("wrapup_min", 0)) / 60.0 <= h < end_h
 
 
 def install(sim, spec: dict, start: float, end: float, positions: dict[str, tuple[str | None, str | None]]) -> dict:

@@ -22,6 +22,8 @@ email:  # [evidence: composition_speed, reading_time, email_words]
   sitting_min:                # how long a look at mail lasts before returning to the work at hand [E3]
     desk: [15, 0.6]
     glance: [3, 0.5]
+    wrapup: [30, 0.5]         # the last look before leaving [E3]
+  wrapup_min: 45              # the end-of-day wrap-up: the last minutes of the working day [E3; evidence: wrapup]
 
 default:  # a knowledge worker without a configured position [evidence: knowledge_work_time]
   focus: {share: 0.35, block_h: [1.0, 0.5], mail: glance}

@@ -116,6 +116,9 @@ BEHAVIOR_V12 = BEHAVIOR_V11 + ("outbox", "causal_day", "compose_later", "offhour
 #                    activities (scheduled, focus, life roles), each with its own duration; requests and tasks
 #                    take hours of focus work before the deliverable goes out (a quick acknowledgement at once);
 #                    reading and writing take minutes, and a look at mail is a sitting of limited length.
+#                    In the last minutes of the working day people wrap up: no new focus work, and what they owe
+#                    (deferred replies, answers, follow-ups) is cleared before they leave (Pew 2002: most important
+#                    work email is answered by the end of the day).
 #   blockers         substantive work waits on real dependencies (society/blockers.py): an answer on topics the
 #                    person holds no belief about waits on asking a colleague whose work covers them; a request's
 #                    work waits on the input it needs; work in a category the organization reserves for approval
@@ -606,8 +609,9 @@ class AgentRuntime:
         acted = 0
         done = set()
         wl = wt and "workload" in sim.behavior
-        cap = _WL.sitting_min(sim, self.id, "glance" if (self._focus or mode != "working") else "desk", t) if wl \
-            else None
+        wrap = wl and mode == "working" and self._session == "regular" and _WL.in_wrapup(sim, self, t)
+        cap = _WL.sitting_min(sim, self.id, "wrapup" if wrap else "glance" if (self._focus or mode != "working")
+                              else "desk", t) if wl else None
         self._spent = 0.0
         for item in ranked:
             if acted >= budget or (cap is not None and acted and self._spent >= cap):
@@ -615,6 +619,8 @@ class AgentRuntime:
             th = self._item_threshold(item, mode, thr, duty) if wt else thr
             if wl and self._focus:
                 th = max(th, self.threshold("off_hours"))  # at focused work: only what cannot wait
+            if wrap and item.kind in ("deferred", "commitment", "followup"):
+                budget = max(budget, acted + 1)  # before leaving: what is owed today is cleared (Pew 2002)
             if self.rng.random() < p_act(item.prio, th):
                 if wl and item.kind in ("mail", "deferred", "chat"):
                     self._spent += _WL.read_cost_min(sim, self.id, f"{t}:{id(item)}")
@@ -1035,6 +1041,9 @@ class AgentRuntime:
                 return
         if c.kind == "question":
             claims = self.select_claims(c.topics, t, exclude_source=c.counterpart, k=3)
+            if c.data.get("unblocked"):  # waited for information: pass on what the colleague said first
+                got = _BK.learned_from(self, c, t)
+                claims = tuple(dict.fromkeys(got + tuple(claims)))[:3]
             if c.counterpart in sim.mailboxes:  # any agent, full or low fidelity, or an automated identity
                 self.send([c.counterpart], "answer", cc=self._reply_cc(ref), claims=claims, topics=c.topics,
                           in_reply_to=c.ref_act, intent="answer", channel=reply_channel)
@@ -1424,7 +1433,8 @@ class AgentRuntime:
                 else:
                     cc = (self.rng.choice(sorted(cands)),)
         cc = tuple(a for a in cc if a != self.id and a not in to)
-        if (channel == "email" and "home_routing" in getattr(self.sim, "behavior", ()) and category in ("social", "personal")
+        if (channel == "email" and "home_routing" in getattr(self.sim, "behavior", ())
+                and (category in ("social", "personal") or intent == "check_on")
                 and to and all((self.p.relationships.get(r) is not None and self.p.relationships[r].type in PERSONAL_TIES)
                                for r in (*to, *cc))
                 and not self._at_work(self.sim.env.now) and "direct" in self.sim.channels

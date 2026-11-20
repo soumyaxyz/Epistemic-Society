@@ -33,6 +33,9 @@ def knows_about(rt, topics, t: float, asker: str | None = None) -> bool:
     ts = set(topics)
     if not ts:
         return True
+    floor = float((WL.catalog().get("blockers") or {}).get("min_overlap", 0.3))
+    if rt.p.concern_overlap(topics) >= floor:
+        return True  # the person's own area of work: they answer from expertise, not from a stored claim
     sim = rt.sim
     for cid in sim.beliefs.B(rt.id, t):
         c = sim.world.claims.get(cid)
@@ -111,4 +114,22 @@ def still_waiting(sim, agent_id: str, c, t: float) -> bool:
     return False
 
 
-__all__ = ["knows_about", "source_for", "needs_approval", "wait_on", "still_waiting"]
+def learned_from(rt, c, t: float, k: int = 3) -> tuple[str, ...]:
+    """Claims on c's topics the person learned from the colleague they waited on, since they asked."""
+    sim = rt.sim
+    ts = set(c.topics)
+    out = []
+    for u in c.data.get("unblocked", ()):
+        if u["what"] not in ("information", "input"):
+            continue
+        for cid in sim.beliefs.B(rt.id, t):
+            cl = sim.world.claims.get(cid)
+            rec = sim.ledger.provenance(rt.id, cid)
+            if cl is None or rec is None or rec.source_agent != u["on"] or (ts and not ts & set(cl.topics)):
+                continue
+            if cid not in out and rt._shareable(cid):
+                out.append(cid)
+    return tuple(out[:k])
+
+
+__all__ = ["learned_from", "knows_about", "source_for", "needs_approval", "wait_on", "still_waiting"]
