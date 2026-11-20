@@ -258,7 +258,10 @@ def effort_h(sim, agent_id: str, c) -> float:
         return c.data["effort_h"]
     wl = sim.__dict__.get("workload_spec", {}).get(agent_id) or catalog()["default"]
     kind = "action_item" if (c.task and ":ai" in str(c.task)) else ("task" if c.kind == "task" else "request")
-    d = (wl.get("effort_h") or catalog()["default"]["effort_h"])[kind]
+    if str(c.data.get("noun") or "").startswith("approval of"):  # a review of someone's work (society/blockers.py)
+        d = (catalog().get("blockers") or {}).get("review_h", [0.3, 0.6])
+    else:
+        d = (wl.get("effort_h") or catalog()["default"]["effort_h"])[kind]
     r = _rng(sim.run_seed, "effort", c.commitment_id)
     c.data["effort_h"] = max(lognorm(r, d) * max(int(c.effort or 1), 1), 0.1)
     c.data.setdefault("hours_done", 0.0)
@@ -270,7 +273,7 @@ def accrue(sim, agent_id: str, minutes: float) -> None:
     t = sim.env.now
     open_ = [c for c in sim.commitments.C(agent_id, t) if c.kind in ("request", "task") and c.resolved_at is None
              and not c.data.get("ready") and (c.data.get("not_before") is None or t >= c.data["not_before"])
-             and not c.data.get("held")]
+             and not c.data.get("held") and not c.data.get("waiting")]
     if not open_:
         return
     open_.sort(key=lambda c: (c.deadline if c.deadline is not None else float("inf"), c.established_at))
@@ -312,6 +315,7 @@ def install(sim, spec: dict, start: float, end: float, positions: dict[str, tupl
             continue
         arch, pos = positions.get(a, (None, None))
         sim.__dict__["workload_spec"][a] = spec_for(arch, pos, rt.p.role)
+        sim.__dict__.setdefault("workload_position", {})[a] = (arch, pos)
         summary[a] = {"archetype": arch, "position": pos, **plan_person(sim, rt, arch, pos, start, end),
                       **{k: v for k, v in life_roles(sim, a).items()}}
     sim.__dict__["workload_record"] = summary

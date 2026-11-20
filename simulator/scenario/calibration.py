@@ -268,7 +268,22 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
         year = int(str((spec.get("setting") or {}).get("start", "2001"))[:4])
         _orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
 
-        def _industry(a):  # the ATUS industry of the person's organization (daylife.INDUSTRY_OF), else all industries
+        from simulator.institutions import engine as _PE
+
+        def _position(a):  # the person's position in their organization (institutions/configs), if any
+            o = _orgs.get(a.get("org"))
+            if not o:
+                return None, None
+            arch = _OA.archetype_of(o)
+            cfg = _PE.load_config(arch) if arch else None
+            pos = a.get("position") or (_PE.position_of(a.get("role"), cfg.get("positions") or []) if cfg else None)
+            return arch, pos
+
+        def _industry(a):  # the ATUS occupation of the person's position, else their organization's industry
+            arch, pos = _position(a)
+            occ = DL.occupation_key(arch, pos)
+            if occ:
+                return occ
             o = _orgs.get(a.get("org"))
             return DL.INDUSTRY_OF.get(_OA.archetype_of(o), "total") if o else "total"
     applied = {}
@@ -293,7 +308,7 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
         rates = np.asarray(b["weekly_rates"], dtype=float)
         if causal_day:  # the person's own day; the profile keeps only the weekly check-in total
             a["_day"] = {"key": f"{seed}:day:{a['id']}", "year": year, "work_rate": _work_rate(rates, spop, wmean),
-                         "industry": _industry(a)}
+                         "industry": _industry(a), "position": _position(a)[1]}
             DL.realize(a, None)
         elif spop:
             # acting follows the person's sampled activity level (life.py Activity); looking at mail
@@ -326,7 +341,7 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
             # checkin_total: the pooled weekly check-in total, used if the person is promoted to a full agent
             a["_day"] = {"key": f"{seed}:day:{a['id']}", "year": year,
                          "work_rate": _work_rate(np.asarray(pooled["weekly_rates"], float), spop, wmean),
-                         "industry": _industry(a)}
+                         "industry": _industry(a), "position": _position(a)[1]}
             DL.realize(a, None, lofi=True)
     if lofi:
         cal["lofi"], cal["lofi_profile"] = apply_lofi(lofi, P, cal.get("lofi_profile"),

@@ -95,7 +95,7 @@ BEHAVIOR_DIAGNOSTIC = ("channel_fit", "channel_pref")
 BEHAVIOR_V11 = BEHAVIOR_V10 + ("processes", "engagement")
 # v1.0 release: email timing as decide / compose / send (simulator/society/sending.py)
 BEHAVIOR_V12 = BEHAVIOR_V11 + ("outbox", "causal_day", "compose_later", "offhours_events", "home_routing",
-                               "working_time", "workload")
+                               "working_time", "workload", "blockers")
 #   compose_later    reading, deciding and composing are separate: a reply decided on reading is written at once or
 #                    later (P_DEFER_*); a deferred reply competes with other work at later check-ins and expires
 #                    unwritten after drop_after_min (abandoned)
@@ -116,6 +116,10 @@ BEHAVIOR_V12 = BEHAVIOR_V11 + ("outbox", "causal_day", "compose_later", "offhour
 #                    activities (scheduled, focus, life roles), each with its own duration; requests and tasks
 #                    take hours of focus work before the deliverable goes out (a quick acknowledgement at once);
 #                    reading and writing take minutes, and a look at mail is a sitting of limited length.
+#   blockers         substantive work waits on real dependencies (society/blockers.py): an answer on topics the
+#                    person holds no belief about waits on asking a colleague whose work covers them; a request's
+#                    work waits on the input it needs; work in a category the organization reserves for approval
+#                    waits on the manager's review. A quick acknowledgement still goes out at once.
 # Deferral of composition [E2]: 26% of replies and forwards happen in a later session than the first read
 # (Sarrafzadeh et al. 2019, WSDM, enterprise Outlook logs); people defer responding to 37% of messages that need
 # a reply (Dabbish & Kraut 2006, cited there). Reading itself is quick: 70% of new mail was attended to within six
@@ -136,6 +140,8 @@ SHIFT_MAIL_AFTER_MIN = 30.0
 OWN_WORK_ITEMS = ("commitment", "deferred", "followup")  # what an evening or weekend session is spent on
 from simulator.institutions import oncall as _OC  # noqa: E402
 from simulator.society import workload as _WL  # noqa: E402
+from simulator.society import blockers as _BK  # noqa: E402
+ASKING_INTENTS = ("ask_for_info", "ask_for_input", "seek_approval")  # a request made to unblock one's own work
 
 
 class Activity:
@@ -206,8 +212,10 @@ class Activity:
     def session(self, local) -> str | None:
         """The work session at this moment: regular (the working day), extra (an evening or weekend session), or
         None (off work)."""
-        if (self.weekend_work and self.weekend_at(local)) or (self.evening and self.evening_at(local)):
+        if self.weekend_work and self.weekend_at(local):
             return "extra"
+        if self.evening and self.evening_at(local):  # an evening of own work, or a physician's inbox evening
+            return self.evening.get("kind", "extra")
         return "regular" if self.level(local) >= 0.5 else None
 
     def weekend_at(self, local) -> bool:
@@ -510,6 +518,8 @@ class AgentRuntime:
             return None
         if c.data.get("in_progress") and not c.data.get("ready"):  # workload: being worked on in focus time
             return None
+        if c.data.get("waiting") and _BK.still_waiting(self.sim, self.id, c, t):  # blockers: on someone else
+            return None
         if c.kind == "awaiting_reply":
             if self.known_deadline(c, t) is not None and t >= self.known_deadline(c, t):
                 return Item("followup", c, priority(0.35, 1.0, 0.0), 0.35, 1.0)
@@ -616,6 +626,8 @@ class AgentRuntime:
             self._busy_until = t + self._spent
         if wt and mode == "off_hours":
             self._acquire(t, [i for i in ranked if i.kind == "mail" and id(i) not in done][:budget])
+        if wt and mode == "working" and self._session == "regular":  # back at work: home impulses not acted on lapse
+            self.intents = [i for i in self.intents if not i.data.get("home")]
         self._expire(t)
         self.checkins.append((t, mode, acted))
         if acted:
@@ -629,6 +641,8 @@ class AgentRuntime:
         if duty is not None and mode == "off_hours" and self._in_remit(item, duty):
             a = duty.get("act_threshold")
             return float(a) if a is not None else self.threshold("working")
+        if item.kind == "intent" and item.ref.data.get("home") and mode == "off_hours":
+            return self.threshold("working")  # a personal impulse at home is acted on at home (home_routing)
         held = item.kind == "deferred" and item.ref.message_id in self._held  # read off duty: still new mail
         if mode == "working" and self._session == "extra" and (item.kind not in OWN_WORK_ITEMS or held):
             return self.threshold("off_hours")
@@ -847,7 +861,21 @@ class AgentRuntime:
                                status="reply" if act.in_reply_to else ("forward" if act.forward_of else "new"),
                                t=t, mode=mode, item=item, topics=act.topics, category=act.category, sent_at=act.t)
                 if self.rng.random() >= self.decision.respond(s).p:
-                    for c in new:
+                    if (act.intent in ASKING_INTENTS and "blockers" in self.sim.behavior and "direct" in self.sim.channels
+                            and self.sim._channel_policy(self.id, "direct", (msg.sender,), t)):
+                        # asked for what someone's work needs: no emailed answer means an answer in person or by
+                        # phone (the calibrated reply rate counts emailed answers only), off the record
+                        for c in new:
+                            c.data["reply_channel"] = "direct"
+                        new = []  # handled below as owed, through the direct channel
+                        for c in self.sim.commitments.C(self.id, t):
+                            if c.data.get("message_id") == msg.message_id and c.resolved_at is None:
+                                new.append(c)
+                    else:
+                        new = None
+                if new is None:
+                    for c in [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") ==
+                              msg.message_id and c.resolved_at is None]:
                         if c.kind == "rsvp":
                             self._silent_rsvp(c)
                         else:
@@ -987,7 +1015,8 @@ class AgentRuntime:
         if c.resolved_at is not None:
             return
         ref = sim.acts.get(c.ref_act) if c.ref_act else None
-        reply_channel = ref.channel if ref is not None and ref.channel in ("email", "chat", "direct") else "email"
+        reply_channel = c.data.get("reply_channel") or (
+            ref.channel if ref is not None and ref.channel in ("email", "chat", "direct") else "email")
         if (c.kind in ("question", "request") and ref is not None and "handoff" in getattr(sim, "behavior", ())
                 and c.progress == 0 and "handoff_checked" not in c.data):
             c.data["handoff_checked"] = True
@@ -998,6 +1027,11 @@ class AgentRuntime:
                           task=dict(ref.task) if ref.task else None, intent="handoff",
                           channel="direct" if reply_channel == "direct" else "email")
                 sim.complete_commitment(c, f"handoff.{self.id}", outcome="handed_off")
+                return
+        if "blockers" in getattr(sim, "behavior", ()) and c.kind in ("question", "request"):
+            if c.data.get("waiting") and _BK.still_waiting(sim, self.id, c, t):
+                return
+            if self._blocked(c, ref, reply_channel, t):
                 return
         if c.kind == "question":
             claims = self.select_claims(c.topics, t, exclude_source=c.counterpart, k=3)
@@ -1015,6 +1049,17 @@ class AgentRuntime:
                     self.send([c.counterpart], "accept", cc=self._reply_cc(ref), topics=c.topics,
                               in_reply_to=c.ref_act, intent="accept", channel=reply_channel)
                 return
+            if ("blockers" in getattr(sim, "behavior", ()) and c.data.get("ready") and "approval" not in c.data
+                    and not (ref is not None and ref.intent in ASKING_INTENTS)):
+                appr = _BK.needs_approval(self, c)
+                c.data["approval"] = appr
+                if appr:  # the organization reserves this kind of work for approval: the manager reviews it first
+                    noun = c.data.get("noun") or c.description or "the work"
+                    self.send([appr], "request", topics=c.topics, category=ref.category if ref else "routine",
+                              intent="seek_approval", task={"noun": f"approval of {noun}",
+                                                            "due": self._due_in_days(t, 1), "effort": 1})
+                    _BK.wait_on(self, c, appr, t, "approval", self._last_act_id(appr, t))
+                    return
             c.progress = c.effort if c.data.get("ready") else c.progress + 1
             if c.progress >= c.effort:
                 noun = c.data.get("noun") or c.description
@@ -1066,6 +1111,41 @@ class AgentRuntime:
         if ok and "meeting" in self.sim.channels:
             self.sim.channels["meeting"].rsvp(self.sim, m.get("meeting_id"), self.id, True)
         self.sim.complete_commitment(c, f"rsvp_silent.{self.id}", outcome="accept" if ok else "decline")
+
+    def _blocked(self, c, ref, reply_channel: str, t: float) -> bool:
+        """blockers: before a substantive answer or starting a request, the knowledge it needs. Without any belief
+        on the topics, ask the colleague whose work covers them and wait; a request is acknowledged at once. A
+        request made to unblock someone else's work is answered with what one has (one hop) [E3]."""
+        if c.data.get("dep_checked"):
+            return False
+        c.data["dep_checked"] = True
+        if (ref is not None and ref.intent in ASKING_INTENTS) or _BK.knows_about(self, c.topics, t, c.counterpart):
+            return False
+        src = _BK.source_for(self, c.topics, exclude=(c.counterpart,))
+        if src is None:
+            return False
+        cat = ref.category if ref is not None else "routine"
+        if c.kind == "request" and "accepted" not in c.data:
+            c.data["accepted"] = True
+            self.send([c.counterpart], "accept", cc=self._reply_cc(ref), topics=c.topics, in_reply_to=c.ref_act,
+                      intent="accept", channel=reply_channel)
+        if c.kind == "question":
+            out = self.send([src], "question", topics=c.topics, category=cat, intent="ask_for_info")
+            what = "information"
+        else:
+            noun = c.data.get("noun") or c.description or "the figures"
+            out = self.send([src], "request", topics=c.topics, category=cat, intent="ask_for_input",
+                            task={"noun": f"input for {noun}", "due": self._due_in_days(t, 2), "effort": 1})
+            what = "input"
+        _BK.wait_on(self, c, src, t, what, self._last_act_id(src, t))
+        return True
+
+    def _last_act_id(self, to: str, t: float) -> str | None:
+        """The act just sent to `to` (for waits on asks made in person)."""
+        for a in reversed(list(self.sim.acts.values())[-50:]):
+            if a.sender == self.id and to in a.to and abs(a.t - t) < 1e-6:
+                return a.act_id
+        return None
 
     def _follow_up(self, c, t: float) -> None:
         if c.resolved_at is not None:  # answered (or abandoned) since the follow-up item was queued

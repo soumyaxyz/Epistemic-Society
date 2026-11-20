@@ -122,6 +122,13 @@ positions:
       focus: {share: 0.15, block_h: [0.5, 0.5], mail: glance}
       effort_h: {request: [0.4, 0.8], task: [0.5, 0.8], action_item: [0.4, 0.8]}
 
+blockers:  # [evidence: blockers]
+  min_overlap: 0.3       # a colleague is someone to ask when their concerns cover the topics this much [E3]
+  review_h: [0.3, 0.6]   # a manager's review of work submitted for approval, hours [E3]
+approvals:   # categories an organization reserves for approval, and the positions that need none [evidence: approvals]
+  energy_trading: {categories: [market, regulatory], exempt: [leader, manager, legal]}
+  hospital: {categories: [staffing], exempt: [leader, nurse_lead, physician]}
+
 life:  # [evidence: parents_share, atus_parents]
   # employed persons with own children under 18 (BLS, Employment Characteristics of Families 2001, Table 5):
   # 49.77 M of 135.0 M employed; youngest under 6: 20.86 M

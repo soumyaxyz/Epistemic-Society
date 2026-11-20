@@ -75,6 +75,32 @@ ATUS_A5 = {  # 5   6     7     8     9     10    11  |  15    16    17    18    
     "food_service":     (6.5, 12.2, 18.9, 30.0, 37.1, 45.0, 51.1, 40.8, 42.1, 43.9, 42.3, 39.0, 33.8),
     "public_admin":     (6.2, 12.5, 29.7, 62.5, 72.4, 71.2, 73.1, 68.4, 54.6, 23.7, 13.3, 9.2, 9.3),
 }
+# by occupation (ATUS 2005-09 Table A-4, same hours and measure): the people of an organization work the day of
+# their occupation; an industry's curve averages over occupations the organization may not have (tellers, clerks)
+ATUS_A5.update({  # 5   6     7     8     9     10    11  |  15    16    17    18    19    20
+    "occ:management":       (4.0, 9.4, 25.1, 51.7, 70.4, 74.7, 74.8, 71.5, 65.3, 43.0, 23.6, 13.6, 11.1),
+    "occ:business_finance": (1.9, 4.9, 18.5, 51.8, 75.0, 76.5, 79.9, 73.3, 61.1, 35.2, 15.6, 9.7, 6.5),
+    "occ:legal":            (0.3, 2.1, 10.4, 33.9, 61.5, 76.1, 73.2, 73.1, 62.6, 40.8, 22.0, 10.4, 7.0),
+    "occ:science":          (4.5, 5.5, 15.5, 46.1, 69.2, 74.7, 73.7, 67.5, 60.1, 33.6, 12.5, 11.8, 7.8),
+    "occ:education":        (0.6, 3.0, 15.9, 50.7, 67.4, 69.1, 65.4, 55.0, 36.1, 19.1, 11.0, 10.7, 9.9),
+    "occ:health_practice":  (9.5, 14.9, 29.5, 50.1, 66.3, 66.1, 70.2, 65.9, 54.9, 34.9, 23.9, 19.3, 15.1),
+    "occ:office_support":   (4.8, 8.7, 21.5, 49.7, 68.6, 70.7, 72.2, 65.0, 55.9, 26.3, 14.4, 9.7, 7.7),
+})
+# institution position (institutions/configs) -> ATUS occupation [E3: SOC classification; energy traders are
+# classified with financial specialists here (SOC 13-2099), not with sales agents (41-3031), whose ATUS curve is
+# dominated by retail]
+OCCUPATION_OF = {
+    "energy_trading": {"trader": "business_finance", "analyst": "business_finance", "manager": "management",
+                       "leader": "management", "legal": "legal", "admin": "office_support"},
+    "hospital": {"physician": "health_practice", "nurse_lead": "health_practice", "leader": "management",
+                 "admin": "office_support", "safety": "science", "research": "science"},
+    "university": {"faculty": "education", "trainee": "education", "researcher": "science", "leader": "management",
+                   "admin": "office_support"},
+}
+# physicians answer their inbox in the evening: clinic physicians report 1-2 h of EHR work a night (Sinsky et al.
+# 2016, diaries) and most primary-care inbox time falls outside scheduled hours (AMA / JAMIA inbox studies) [E2];
+# P(an evening inbox session on a workday) and its length are the author's reading of these [E3]
+PHYSICIAN_INBOX = {"p": 0.8, "hours": 1.0}
 # organization archetype (scenario/org_archetypes.py) -> ATUS industry [E3: classification]
 INDUSTRY_OF = {
     "energy_trading": "finance", "bank": "finance", "investment_capital": "finance",
@@ -161,7 +187,13 @@ def _era(year: int) -> int:
     return min(HABIT_MIX, key=lambda k: abs(k - int(year)))
 
 
-def draw(key: str, year: int, s: dict | None = None, industry: str | None = None) -> dict:
+def occupation_key(arch: str | None, position: str | None) -> str | None:
+    occ = (OCCUPATION_OF.get(arch) or {}).get(position)
+    return f"occ:{occ}" if occ else None
+
+
+def draw(key: str, year: int, s: dict | None = None, industry: str | None = None,
+         position: str | None = None) -> dict:
     """One person's day: times in hours (workday reference), habit, weekend propensity. `s`: the person's
     organization settings (org_archetypes.draw: start_h, offhours, weekend), neutral when None."""
     s = s or {}
@@ -188,10 +220,18 @@ def draw(key: str, year: int, s: dict | None = None, industry: str | None = None
     pw = min(P_WEEKEND_PLACE * float(s.get("weekend", 1.0)), 0.95)
     a = pw * P_WEEKEND_CONC
     lunch = r.normal(*LUNCH_H) if r.random() < P_LUNCH else -99.0  # -99: lunch at the desk
-    return {"start": start, "end": start + length, "lunch": lunch, "wake_w": wake_w,
+    evening_h = EVENING_H
+    remote = habit in REMOTE_HABITS[_era(year)]
+    if position == "physician":  # the evening inbox (PHYSICIAN_INBOX), from home through the record system
+        p_evening, evening_h, remote = max(p_evening, PHYSICIAN_INBOX["p"]), PHYSICIAN_INBOX["hours"], True
+        evening_kind = "inbox"
+    else:
+        evening_kind = "extra"
+    return {"start": start, "end": start + length, "lunch": lunch, "wake_w": wake_w, "evening_h": evening_h,
+            "evening_kind": evening_kind,
             "onset": onset, "wake_f": msf + sleep_f / 2.0, "onset_f": msf - sleep_f / 2.0,
             "habit": habit, "style": style, "p_evening": p_evening, "p_home": p_home,
-            "remote": habit in REMOTE_HABITS[_era(year)],
+            "remote": remote,
             "p_place": float(r.beta(a, P_WEEKEND_CONC - a)) if 0 < a < P_WEEKEND_CONC else pw,
             "weekend_h": float(np.exp(r.normal(math.log(WEEKEND_H[0]), WEEKEND_H[1]))),
             "weekend_mid": float(r.uniform(0.35, 0.65))}
@@ -273,8 +313,9 @@ def shapes(d: dict, block: bool = True) -> tuple[np.ndarray, np.ndarray]:
         weekend = day >= 5
         if not weekend:
             lo, hi = evening_window(d, day)
-            span = max(hi - lo, EVENING_H)
-            ps = d["p_evening"] * float(d.get("remote", False)) * min(EVENING_H / span, 1.0) if block else 0.0
+            eh = d.get("evening_h", EVENING_H)
+            span = max(hi - lo, eh)
+            ps = d["p_evening"] * float(d.get("remote", False)) * min(eh / span, 1.0) if block else 0.0
         else:
             lo, hi = weekend_block(d, day)
             ps = p_weekend(d) * p_email_block(d) if block else 0.0
@@ -316,7 +357,8 @@ def activity_spec(d: dict, work_rate: float | None = None) -> dict:
             "weekend_work": {"p": round(p_weekend(d), 4), "p_email": round(p_email_block(d), 4),
                              "blocks": [[round(x, 3) for x in weekend_block(d, day)] for day in (5, 6)],
                              "work_rate": work_rate},
-            "evening": {"p": round(d["p_evening"], 4), "p_email": float(d.get("remote", False)), "len": EVENING_H,
+            "evening": {"p": round(d["p_evening"], 4), "p_email": float(d.get("remote", False)),
+                        "len": d.get("evening_h", EVENING_H), "kind": d.get("evening_kind", "extra"),
                         "windows": [[round(x, 3) for x in evening_window(d, day)] for day in range(5)]},
             "style": STYLES[d["style"]],
             "day": {k: round(float(d[k]), 3) for k in ("start", "end", "lunch", "wake_w", "wake_f", "onset",
@@ -343,7 +385,7 @@ def realize(a: dict, s: dict | None, *, lofi: bool = False) -> None:
     meta = a.get("_day")
     if not meta:
         return
-    d = draw(meta["key"], meta["year"], s, meta.get("industry"))
+    d = draw(meta["key"], meta["year"], s, meta.get("industry"), meta.get("position"))
     if lofi:
         a.setdefault("reactive", {})["weekly_shape"] = send_shape(d)
         return
