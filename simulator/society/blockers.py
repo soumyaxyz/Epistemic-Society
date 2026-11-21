@@ -122,7 +122,7 @@ def learned_from(rt, c, t: float, k: int = 3) -> tuple[str, ...]:
     for u in c.data.get("unblocked", ()):
         if u["what"] not in ("information", "input"):
             continue
-        for cid in sim.beliefs.B(rt.id, t):
+        for cid in sorted(sim.beliefs.B(rt.id, t)):  # sorted: no dependence on set order
             cl = sim.world.claims.get(cid)
             rec = sim.ledger.provenance(rt.id, cid)
             if cl is None or rec is None or rec.source_agent != u["on"] or (ts and not ts & set(cl.topics)):

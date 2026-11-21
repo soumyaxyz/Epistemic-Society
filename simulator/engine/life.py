@@ -623,7 +623,9 @@ class AgentRuntime:
                 budget = max(budget, acted + 1)  # before leaving: what is owed today is cleared (Pew 2002)
             if self.rng.random() < p_act(item.prio, th):
                 if wl and item.kind in ("mail", "deferred", "chat"):
-                    self._spent += _WL.read_cost_min(sim, self.id, f"{t}:{id(item)}")
+                    ref = item.ref
+                    key = getattr(ref, "message_id", None) or getattr(ref, "act_id", None) or item.kind
+                    self._spent += _WL.read_cost_min(sim, self.id, f"{t}:{key}")  # seeded by the message itself
                 self.handle(item, t, mode, th)
                 acted += 1
                 done.add(id(item))
