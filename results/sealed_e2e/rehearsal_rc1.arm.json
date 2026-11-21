@@ -1,0 +1,1 @@
+{"note": "runs pre-generated with --calibration enron_v6 --archetypes sampled --behavior v12 (sealed_e2e has no --behavior flag and reuses existing runs); test = meridian_2001_staffed seeds 1000-1039, audit = 2000-2039", "engine": "v1.0-rc1 55d7d86"}
