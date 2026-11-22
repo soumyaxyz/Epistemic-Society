@@ -1,0 +1,5364 @@
+{
+ "always_undetermined": {
+  "n": 480,
+  "accuracy": 0.625,
+  "macro_f1": 0.2564,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.7692,
+    "precision": 0.625,
+    "recall": 1.0,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.625,
+   "recall": 1.0,
+   "rate": 1.0
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": null,
+   "recall_any_witness": 0.0,
+   "recall_set": 0.0
+  },
+  "world_truth_confusion": 0.0,
+  "actor_truth_accuracy": {
+   "accuracy": null,
+   "coverage": 0.0
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.5,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 120
+    },
+    "pred_KNEW_rate": 0.0
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 120
+    },
+    "pred_KNEW_rate": 0.0
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     0,
+     0,
+     120,
+     0
+    ],
+    [
+     0,
+     0,
+     60,
+     0
+    ],
+    [
+     0,
+     0,
+     300,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.6667,
+    "macro_f1": 0.2667,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.8,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6667,
+     "recall": 1.0,
+     "rate": 1.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": null,
+     "coverage": 0.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.6667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 18
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_KNEW_rate": 0.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       24,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.6667,
+    "macro_f1": 0.2667,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.8,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6667,
+     "recall": 1.0,
+     "rate": 1.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": null,
+     "coverage": 0.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.6667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 18
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_KNEW_rate": 0.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       24,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.625,
+    "macro_f1": 0.2564,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.7692,
+      "precision": 0.625,
+      "recall": 1.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.625,
+     "recall": 1.0,
+     "rate": 1.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": null,
+     "coverage": 0.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.5,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_KNEW_rate": 0.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       24,
+       0
+      ],
+      [
+       0,
+       0,
+       12,
+       0
+      ],
+      [
+       0,
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.5882,
+    "macro_f1": 0.2469,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.7407,
+      "precision": 0.5882,
+      "recall": 1.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.5882,
+     "recall": 1.0,
+     "rate": 1.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": null,
+     "coverage": 0.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.4,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 30
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_KNEW_rate": 0.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       24,
+       0
+      ],
+      [
+       0,
+       0,
+       18,
+       0
+      ],
+      [
+       0,
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.5882,
+    "macro_f1": 0.2469,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.7407,
+      "precision": 0.5882,
+      "recall": 1.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.5882,
+     "recall": 1.0,
+     "rate": 1.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": null,
+     "coverage": 0.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.4,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 30
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_KNEW_rate": 0.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       0,
+       0,
+       24,
+       0
+      ],
+      [
+       0,
+       0,
+       18,
+       0
+      ],
+      [
+       0,
+       0,
+       60,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "gpt-oss-20b": {
+  "n": 480,
+  "accuracy": 0.5979,
+  "macro_f1": 0.547,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.6356,
+    "precision": 0.4735,
+    "recall": 0.9667,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.386,
+    "precision": 0.4074,
+    "recall": 0.3667,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.6195,
+    "precision": 0.8232,
+    "recall": 0.4967,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.8232,
+   "recall": 0.4967,
+   "rate": 0.3771
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": 0.6702,
+   "recall_any_witness": 0.6167,
+   "recall_set": 0.51
+  },
+  "world_truth_confusion": 0.075,
+  "actor_truth_accuracy": {
+   "accuracy": 0.5552,
+   "coverage": 0.6229
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 0.9667,
+    "pred": {
+     "KNEW": 116,
+     "DID_NOT_KNOW": 2,
+     "UNDETERMINABLE_FROM_VIEW": 2
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0167
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.525,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 71,
+     "KNEW": 9,
+     "DID_NOT_KNOW": 40
+    },
+    "pred_KNEW_rate": 0.075
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.8667,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 104,
+     "DID_NOT_KNOW": 9,
+     "KNEW": 7
+    },
+    "pred_DID_NOT_KNOW_rate": 0.075
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0333,
+    "pred": {
+     "KNEW": 113,
+     "DID_NOT_KNOW": 3,
+     "UNDETERMINABLE_FROM_VIEW": 4
+    },
+    "pred_KNEW_rate": 0.9417
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     116,
+     2,
+     2,
+     0
+    ],
+    [
+     8,
+     22,
+     30,
+     0
+    ],
+    [
+     121,
+     30,
+     149,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.6222,
+    "macro_f1": 0.5566,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6575,
+      "precision": 0.4898,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.375,
+      "precision": 0.3,
+      "recall": 0.5,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6374,
+      "precision": 0.9355,
+      "recall": 0.4833,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.9355,
+     "recall": 0.4833,
+     "rate": 0.3444
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.6923,
+     "recall_any_witness": 0.7667,
+     "recall_set": 0.7297
+    },
+    "world_truth_confusion": 0.0556,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5932,
+     "coverage": 0.6556
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.5,
+      "pred": {
+       "DID_NOT_KNOW": 9,
+       "UNDETERMINABLE_FROM_VIEW": 8,
+       "KNEW": 1
+      },
+      "pred_KNEW_rate": 0.0556
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.875,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 21,
+       "DID_NOT_KNOW": 1,
+       "KNEW": 2
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0417
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0833,
+      "pred": {
+       "KNEW": 22,
+       "UNDETERMINABLE_FROM_VIEW": 2
+      },
+      "pred_KNEW_rate": 0.9167
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       3,
+       2,
+       0
+      ],
+      [
+       24,
+       7,
+       29,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.6222,
+    "macro_f1": 0.4399,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6667,
+      "precision": 0.5,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6531,
+      "precision": 0.8421,
+      "recall": 0.5333,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8421,
+     "recall": 0.5333,
+     "rate": 0.4222
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.449,
+     "recall_any_witness": 0.7333,
+     "recall_set": 0.6111
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5577,
+     "coverage": 0.5778
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.4444,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 14,
+       "DID_NOT_KNOW": 4
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.9583,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 23,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0417,
+      "pred": {
+       "KNEW": 23,
+       "UNDETERMINABLE_FROM_VIEW": 1
+      },
+      "pred_KNEW_rate": 0.9583
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       24,
+       4,
+       32,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.5729,
+    "macro_f1": 0.5194,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6234,
+      "precision": 0.4528,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.3478,
+      "precision": 0.3636,
+      "recall": 0.3333,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.587,
+      "precision": 0.8438,
+      "recall": 0.45,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8438,
+     "recall": 0.45,
+     "rate": 0.3333
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": 0.5854,
+     "recall_any_witness": 0.6389,
+     "recall_set": 0.5
+    },
+    "world_truth_confusion": 0.125,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5469,
+     "coverage": 0.6667
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.4583,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 12,
+       "KNEW": 3,
+       "DID_NOT_KNOW": 9
+      },
+      "pred_KNEW_rate": 0.125
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.8333,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 20,
+       "KNEW": 2,
+       "DID_NOT_KNOW": 2
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0833
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       4,
+       5,
+       0
+      ],
+      [
+       26,
+       7,
+       27,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.5784,
+    "macro_f1": 0.5661,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5946,
+      "precision": 0.44,
+      "recall": 0.9167,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.5143,
+      "precision": 0.5294,
+      "recall": 0.5,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5895,
+      "precision": 0.8,
+      "recall": 0.4667,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8,
+     "recall": 0.4667,
+     "rate": 0.3431
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.8788,
+     "recall_any_witness": 0.5238,
+     "recall_set": 0.4328
+    },
+    "world_truth_confusion": 0.1333,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5224,
+     "coverage": 0.6569
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.9167,
+      "pred": {
+       "KNEW": 22,
+       "DID_NOT_KNOW": 1,
+       "UNDETERMINABLE_FROM_VIEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0417
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.6,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 15,
+       "KNEW": 4,
+       "DID_NOT_KNOW": 11
+      },
+      "pred_KNEW_rate": 0.1333
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.7917,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 19,
+       "DID_NOT_KNOW": 4,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.1667
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 23,
+       "DID_NOT_KNOW": 1
+      },
+      "pred_KNEW_rate": 0.9583
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       22,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       9,
+       6,
+       0
+      ],
+      [
+       25,
+       7,
+       28,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.598,
+    "macro_f1": 0.5554,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6377,
+      "precision": 0.4889,
+      "recall": 0.9167,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.4,
+      "precision": 0.5,
+      "recall": 0.3333,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6286,
+      "precision": 0.7333,
+      "recall": 0.55,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.7333,
+     "recall": 0.55,
+     "rate": 0.4412
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.8966,
+     "recall_any_witness": 0.5,
+     "recall_set": 0.4127
+    },
+    "world_truth_confusion": 0.0333,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5614,
+     "coverage": 0.5588
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 0.9167,
+      "pred": {
+       "KNEW": 22,
+       "UNDETERMINABLE_FROM_VIEW": 1,
+       "DID_NOT_KNOW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0417
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.5667,
+      "pred": {
+       "KNEW": 1,
+       "DID_NOT_KNOW": 7,
+       "UNDETERMINABLE_FROM_VIEW": 22
+      },
+      "pred_KNEW_rate": 0.0333
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.875,
+      "pred": {
+       "DID_NOT_KNOW": 2,
+       "UNDETERMINABLE_FROM_VIEW": 21,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0833
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0417,
+      "pred": {
+       "KNEW": 21,
+       "DID_NOT_KNOW": 2,
+       "UNDETERMINABLE_FROM_VIEW": 1
+      },
+      "pred_KNEW_rate": 0.875
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       22,
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       6,
+       11,
+       0
+      ],
+      [
+       22,
+       5,
+       33,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "mentions": {
+  "n": 480,
+  "accuracy": 0.3646,
+  "macro_f1": 0.3426,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.6486,
+    "precision": 0.48,
+    "recall": 1.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.3793,
+    "precision": 0.2391,
+    "recall": 0.9167,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "rate": 0.0
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": 0.4049,
+   "recall_any_witness": 0.6667,
+   "recall_set": 0.5259
+  },
+  "world_truth_confusion": 0.05,
+  "actor_truth_accuracy": {
+   "accuracy": 0.4958,
+   "coverage": 1.0
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.4583,
+    "pred": {
+     "DID_NOT_KNOW": 114,
+     "KNEW": 6
+    },
+    "pred_KNEW_rate": 0.05
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "DID_NOT_KNOW": 116,
+     "KNEW": 4
+    },
+    "pred_DID_NOT_KNOW_rate": 0.9667
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     120,
+     0,
+     0,
+     0
+    ],
+    [
+     5,
+     55,
+     0,
+     0
+    ],
+    [
+     125,
+     175,
+     0,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.3333,
+    "macro_f1": 0.3056,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6667,
+      "precision": 0.5,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.25,
+      "precision": 0.1429,
+      "recall": 1.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.3968,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.6757
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4667,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.3333,
+      "pred": {
+       "DID_NOT_KNOW": 18
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "DID_NOT_KNOW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 1.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       24,
+       36,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.3333,
+    "macro_f1": 0.3043,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6575,
+      "precision": 0.4898,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.2553,
+      "precision": 0.1463,
+      "recall": 1.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.3582,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.6667
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4778,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.3333,
+      "pred": {
+       "DID_NOT_KNOW": 18
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "DID_NOT_KNOW": 23,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.9583
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       6,
+       0,
+       0
+      ],
+      [
+       25,
+       35,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.3438,
+    "macro_f1": 0.3169,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6234,
+      "precision": 0.4528,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.3273,
+      "precision": 0.2093,
+      "recall": 0.75,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": 0.3077,
+     "recall_any_witness": 0.6667,
+     "recall_set": 0.5
+    },
+    "world_truth_confusion": 0.125,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4896,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.375,
+      "pred": {
+       "DID_NOT_KNOW": 21,
+       "KNEW": 3
+      },
+      "pred_KNEW_rate": 0.125
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "DID_NOT_KNOW": 22,
+       "KNEW": 2
+      },
+      "pred_DID_NOT_KNOW_rate": 0.9167
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       9,
+       0,
+       0
+      ],
+      [
+       26,
+       34,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.402,
+    "macro_f1": 0.3781,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6486,
+      "precision": 0.48,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.4857,
+      "precision": 0.3269,
+      "recall": 0.9444,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.6809,
+     "recall_any_witness": 0.5714,
+     "recall_set": 0.4776
+    },
+    "world_truth_confusion": 0.0667,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5098,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.5667,
+      "pred": {
+       "DID_NOT_KNOW": 28,
+       "KNEW": 2
+      },
+      "pred_KNEW_rate": 0.0667
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "DID_NOT_KNOW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 1.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       17,
+       0,
+       0
+      ],
+      [
+       25,
+       35,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.402,
+    "macro_f1": 0.3781,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6486,
+      "precision": 0.48,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.4857,
+      "precision": 0.3269,
+      "recall": 0.9444,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.3803,
+     "recall_any_witness": 0.5714,
+     "recall_set": 0.4286
+    },
+    "world_truth_confusion": 0.0333,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5294,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.5667,
+      "pred": {
+       "DID_NOT_KNOW": 29,
+       "KNEW": 1
+      },
+      "pred_KNEW_rate": 0.0333
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "DID_NOT_KNOW": 23,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.9583
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       17,
+       0,
+       0
+      ],
+      [
+       25,
+       35,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "mentions_abstain": {
+  "n": 480,
+  "accuracy": 0.6146,
+  "macro_f1": 0.4363,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.6486,
+    "precision": 0.48,
+    "recall": 1.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.6604,
+    "precision": 0.7609,
+    "recall": 0.5833,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.7609,
+   "recall": 0.5833,
+   "rate": 0.4792
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": 0.4049,
+   "recall_any_witness": 0.6667,
+   "recall_set": 0.5259
+  },
+  "world_truth_confusion": 0.05,
+  "actor_truth_accuracy": {
+   "accuracy": 0.496,
+   "coverage": 0.5208
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.4917,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 114,
+     "KNEW": 6
+    },
+    "pred_KNEW_rate": 0.05
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.9667,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 116,
+     "KNEW": 4
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     120,
+     0,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     55,
+     0
+    ],
+    [
+     125,
+     0,
+     175,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.6667,
+    "macro_f1": 0.4575,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6667,
+      "precision": 0.5,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.7059,
+      "precision": 0.8571,
+      "recall": 0.6,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8571,
+     "recall": 0.6,
+     "rate": 0.4667
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.3968,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.6757
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5,
+     "coverage": 0.5333
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.6667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 18
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       24,
+       0,
+       36,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.6556,
+    "macro_f1": 0.4502,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6575,
+      "precision": 0.4898,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6931,
+      "precision": 0.8537,
+      "recall": 0.5833,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8537,
+     "recall": 0.5833,
+     "rate": 0.4556
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.3582,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.6667
+    },
+    "world_truth_confusion": 0.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5102,
+     "coverage": 0.5444
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.6667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 18
+      },
+      "pred_KNEW_rate": 0.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.9583,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 23,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       25,
+       0,
+       35,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.6042,
+    "macro_f1": 0.4279,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6234,
+      "precision": 0.4528,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6602,
+      "precision": 0.7907,
+      "recall": 0.5667,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.7907,
+     "recall": 0.5667,
+     "rate": 0.4479
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": 0.3077,
+     "recall_any_witness": 0.6667,
+     "recall_set": 0.5
+    },
+    "world_truth_confusion": 0.125,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4906,
+     "coverage": 0.5521
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.5,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 21,
+       "KNEW": 3
+      },
+      "pred_KNEW_rate": 0.125
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.9167,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 22,
+       "KNEW": 2
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       9,
+       0
+      ],
+      [
+       26,
+       0,
+       34,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.5784,
+    "macro_f1": 0.4245,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6486,
+      "precision": 0.48,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.625,
+      "precision": 0.6731,
+      "recall": 0.5833,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6731,
+     "recall": 0.5833,
+     "rate": 0.5098
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.6809,
+     "recall_any_witness": 0.5714,
+     "recall_set": 0.4776
+    },
+    "world_truth_confusion": 0.0667,
+    "actor_truth_accuracy": {
+     "accuracy": 0.48,
+     "coverage": 0.4902
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.3667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 28,
+       "KNEW": 2
+      },
+      "pred_KNEW_rate": 0.0667
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       17,
+       0
+      ],
+      [
+       25,
+       0,
+       35,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.5784,
+    "macro_f1": 0.4245,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6486,
+      "precision": 0.48,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.625,
+      "precision": 0.6731,
+      "recall": 0.5833,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6731,
+     "recall": 0.5833,
+     "rate": 0.5098
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.3803,
+     "recall_any_witness": 0.5714,
+     "recall_set": 0.4286
+    },
+    "world_truth_confusion": 0.0333,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5,
+     "coverage": 0.4902
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.4,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 29,
+       "KNEW": 1
+      },
+      "pred_KNEW_rate": 0.0333
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.9583,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 23,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       17,
+       0
+      ],
+      [
+       25,
+       0,
+       35,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "mistral-small-24b": {
+  "n": 480,
+  "accuracy": 0.4396,
+  "macro_f1": 0.3478,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.501,
+    "precision": 0.3343,
+    "recall": 1.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.125,
+    "precision": 1.0,
+    "recall": 0.0667,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.4173,
+    "precision": 0.7436,
+    "recall": 0.29,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.7436,
+   "recall": 0.29,
+   "rate": 0.2437
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": 0.3741,
+   "recall_any_witness": 0.5167,
+   "recall_set": 0.4143
+  },
+  "world_truth_confusion": 0.6167,
+  "actor_truth_accuracy": {
+   "accuracy": 0.4683,
+   "coverage": 0.7562
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.1333,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 42,
+     "KNEW": 74,
+     "DID_NOT_KNOW": 4
+    },
+    "pred_KNEW_rate": 0.6167
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.6167,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 74,
+     "KNEW": 46
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0083,
+    "pred": {
+     "KNEW": 119,
+     "UNDETERMINABLE_FROM_VIEW": 1
+    },
+    "pred_KNEW_rate": 0.9917
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     120,
+     0,
+     0,
+     0
+    ],
+    [
+     26,
+     4,
+     30,
+     0
+    ],
+    [
+     213,
+     0,
+     87,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.4333,
+    "macro_f1": 0.295,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5053,
+      "precision": 0.338,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.3797,
+      "precision": 0.7895,
+      "recall": 0.25,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.7895,
+     "recall": 0.25,
+     "rate": 0.2111
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.4255,
+     "recall_any_witness": 0.6333,
+     "recall_set": 0.5405
+    },
+    "world_truth_confusion": 0.7222,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4789,
+     "coverage": 0.7889
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.0556,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 5,
+       "KNEW": 13
+      },
+      "pred_KNEW_rate": 0.7222
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.5833,
+      "pred": {
+       "KNEW": 10,
+       "UNDETERMINABLE_FROM_VIEW": 14
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       4,
+       0
+      ],
+      [
+       45,
+       0,
+       15,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.4889,
+    "macro_f1": 0.3369,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5455,
+      "precision": 0.375,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.4651,
+      "precision": 0.7692,
+      "recall": 0.3333,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.7692,
+     "recall": 0.3333,
+     "rate": 0.2889
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.2787,
+     "recall_any_witness": 0.5667,
+     "recall_set": 0.4722
+    },
+    "world_truth_confusion": 0.6111,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4531,
+     "coverage": 0.7111
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.0556,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 7,
+       "KNEW": 11
+      },
+      "pred_KNEW_rate": 0.6111
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.7917,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 19,
+       "KNEW": 5
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       40,
+       0,
+       20,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.4792,
+    "macro_f1": 0.4561,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5106,
+      "precision": 0.3429,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.4,
+      "precision": 1.0,
+      "recall": 0.25,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.4578,
+      "precision": 0.8261,
+      "recall": 0.3167,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8261,
+     "recall": 0.3167,
+     "rate": 0.2396
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": 0.3684,
+     "recall_any_witness": 0.5556,
+     "recall_set": 0.4375
+    },
+    "world_truth_confusion": 0.6667,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4658,
+     "coverage": 0.7604
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.1667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 5,
+       "DID_NOT_KNOW": 3,
+       "KNEW": 16
+      },
+      "pred_KNEW_rate": 0.6667
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.7083,
+      "pred": {
+       "KNEW": 7,
+       "UNDETERMINABLE_FROM_VIEW": 17
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0417,
+      "pred": {
+       "KNEW": 23,
+       "UNDETERMINABLE_FROM_VIEW": 1
+      },
+      "pred_KNEW_rate": 0.9583
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       5,
+       3,
+       4,
+       0
+      ],
+      [
+       41,
+       0,
+       19,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.3922,
+    "macro_f1": 0.3124,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.4706,
+      "precision": 0.3077,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.1053,
+      "precision": 1.0,
+      "recall": 0.0556,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.3614,
+      "precision": 0.6522,
+      "recall": 0.25,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6522,
+     "recall": 0.25,
+     "rate": 0.2255
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.431,
+     "recall_any_witness": 0.4286,
+     "recall_set": 0.3731
+    },
+    "world_truth_confusion": 0.6,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4684,
+     "coverage": 0.7745
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.1333,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 11,
+       "KNEW": 18,
+       "DID_NOT_KNOW": 1
+      },
+      "pred_KNEW_rate": 0.6
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.5,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 12,
+       "KNEW": 12
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       9,
+       1,
+       8,
+       0
+      ],
+      [
+       45,
+       0,
+       15,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.4118,
+    "macro_f1": 0.2995,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.48,
+      "precision": 0.3158,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.4186,
+      "precision": 0.6923,
+      "recall": 0.3,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6923,
+     "recall": 0.3,
+     "rate": 0.2549
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.3818,
+     "recall_any_witness": 0.4524,
+     "recall_set": 0.3333
+    },
+    "world_truth_confusion": 0.5333,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4737,
+     "coverage": 0.7451
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.2,
+      "pred": {
+       "KNEW": 16,
+       "UNDETERMINABLE_FROM_VIEW": 14
+      },
+      "pred_KNEW_rate": 0.5333
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.5,
+      "pred": {
+       "KNEW": 12,
+       "UNDETERMINABLE_FROM_VIEW": 12
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       10,
+       0,
+       8,
+       0
+      ],
+      [
+       42,
+       0,
+       18,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "qwen2.5-72b": {
+  "n": 480,
+  "accuracy": 0.5875,
+  "macro_f1": 0.554,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.5941,
+    "precision": 0.4225,
+    "recall": 1.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.4615,
+    "precision": 1.0,
+    "recall": 0.3,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.6063,
+    "precision": 0.8229,
+    "recall": 0.48,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.8229,
+   "recall": 0.48,
+   "rate": 0.3646
+  },
+  "invalid_rate": 0.0063,
+  "path": {
+   "items": 180,
+   "precision": 0.6017,
+   "recall_any_witness": 0.6667,
+   "recall_set": 0.5538
+  },
+  "world_truth_confusion": 0.2,
+  "actor_truth_accuracy": {
+   "accuracy": 0.5232,
+   "coverage": 0.6292
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.5167,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 75,
+     "INVALID": 3,
+     "KNEW": 24,
+     "DID_NOT_KNOW": 18
+    },
+    "pred_KNEW_rate": 0.2
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.8333,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 100,
+     "KNEW": 20
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     120,
+     0,
+     0,
+     0
+    ],
+    [
+     8,
+     18,
+     31,
+     3
+    ],
+    [
+     156,
+     0,
+     144,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.5778,
+    "macro_f1": 0.6432,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5714,
+      "precision": 0.4,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.8,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5581,
+      "precision": 0.9231,
+      "recall": 0.4,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.9231,
+     "recall": 0.4,
+     "rate": 0.2889
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.6279,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.7297
+    },
+    "world_truth_confusion": 0.2778,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5469,
+     "coverage": 0.7111
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.6111,
+      "pred": {
+       "DID_NOT_KNOW": 4,
+       "UNDETERMINABLE_FROM_VIEW": 9,
+       "KNEW": 5
+      },
+      "pred_KNEW_rate": 0.2778
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.7083,
+      "pred": {
+       "KNEW": 7,
+       "UNDETERMINABLE_FROM_VIEW": 17
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       0
+      ],
+      [
+       36,
+       0,
+       24,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.6556,
+    "macro_f1": 0.6068,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.64,
+      "precision": 0.4706,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.5,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6804,
+      "precision": 0.8919,
+      "recall": 0.55,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8919,
+     "recall": 0.55,
+     "rate": 0.4111
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.4237,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.6944
+    },
+    "world_truth_confusion": 0.1111,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5094,
+     "coverage": 0.5889
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.6667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 14,
+       "DID_NOT_KNOW": 2,
+       "KNEW": 2
+      },
+      "pred_KNEW_rate": 0.1111
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.9583,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 23,
+       "KNEW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       4,
+       0
+      ],
+      [
+       27,
+       0,
+       33,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.6042,
+    "macro_f1": 0.5772,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6,
+      "precision": 0.4286,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.5,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.6316,
+      "precision": 0.8571,
+      "recall": 0.5,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8571,
+     "recall": 0.5,
+     "rate": 0.3646
+    },
+    "invalid_rate": 0.0104,
+    "path": {
+     "items": 36,
+     "precision": 0.4576,
+     "recall_any_witness": 0.6667,
+     "recall_set": 0.5625
+    },
+    "world_truth_confusion": 0.2083,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5167,
+     "coverage": 0.625
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.5417,
+      "pred": {
+       "INVALID": 1,
+       "DID_NOT_KNOW": 4,
+       "KNEW": 5,
+       "UNDETERMINABLE_FROM_VIEW": 14
+      },
+      "pred_KNEW_rate": 0.2083
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.875,
+      "pred": {
+       "KNEW": 3,
+       "UNDETERMINABLE_FROM_VIEW": 21
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       4,
+       5,
+       1
+      ],
+      [
+       30,
+       0,
+       30,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.549,
+    "macro_f1": 0.5247,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5647,
+      "precision": 0.3934,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.4348,
+      "precision": 1.0,
+      "recall": 0.2778,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5745,
+      "precision": 0.7941,
+      "recall": 0.45,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.7941,
+     "recall": 0.45,
+     "rate": 0.3333
+    },
+    "invalid_rate": 0.0196,
+    "path": {
+     "items": 42,
+     "precision": 0.7805,
+     "recall_any_witness": 0.5952,
+     "recall_set": 0.4776
+    },
+    "world_truth_confusion": 0.3,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5,
+     "coverage": 0.6471
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.4,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 14,
+       "INVALID": 2,
+       "KNEW": 9,
+       "DID_NOT_KNOW": 5
+      },
+      "pred_KNEW_rate": 0.3
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.8333,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 20,
+       "KNEW": 4
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       4,
+       5,
+       7,
+       2
+      ],
+      [
+       33,
+       0,
+       27,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.5588,
+    "macro_f1": 0.4894,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.6,
+      "precision": 0.4286,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.2857,
+      "precision": 1.0,
+      "recall": 0.1667,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5825,
+      "precision": 0.6977,
+      "recall": 0.5,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6977,
+     "recall": 0.5,
+     "rate": 0.4216
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.9655,
+     "recall_any_witness": 0.5476,
+     "recall_set": 0.4444
+    },
+    "world_truth_confusion": 0.1,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5424,
+     "coverage": 0.5784
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.4667,
+      "pred": {
+       "KNEW": 3,
+       "UNDETERMINABLE_FROM_VIEW": 24,
+       "DID_NOT_KNOW": 3
+      },
+      "pred_KNEW_rate": 0.1
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.7917,
+      "pred": {
+       "KNEW": 5,
+       "UNDETERMINABLE_FROM_VIEW": 19
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       13,
+       0
+      ],
+      [
+       30,
+       0,
+       30,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "qwen3-32b": {
+  "n": 480,
+  "accuracy": 0.5146,
+  "macro_f1": 0.4326,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.5568,
+    "precision": 0.3859,
+    "recall": 1.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.2192,
+    "precision": 0.6154,
+    "recall": 0.1333,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.5219,
+    "precision": 0.7628,
+    "recall": 0.3967,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.7628,
+   "recall": 0.3967,
+   "rate": 0.325
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": 0.5758,
+   "recall_any_witness": 0.6611,
+   "recall_set": 0.5299
+  },
+  "world_truth_confusion": 0.3417,
+  "actor_truth_accuracy": {
+   "accuracy": 0.5154,
+   "coverage": 0.675
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.3333,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 69,
+     "KNEW": 41,
+     "DID_NOT_KNOW": 10
+    },
+    "pred_KNEW_rate": 0.3417
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.7,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 84,
+     "KNEW": 35,
+     "DID_NOT_KNOW": 1
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0083
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.025,
+    "pred": {
+     "KNEW": 115,
+     "DID_NOT_KNOW": 2,
+     "UNDETERMINABLE_FROM_VIEW": 3
+    },
+    "pred_KNEW_rate": 0.9583
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     120,
+     0,
+     0,
+     0
+    ],
+    [
+     15,
+     8,
+     37,
+     0
+    ],
+    [
+     176,
+     5,
+     119,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.5222,
+    "macro_f1": 0.3603,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5581,
+      "precision": 0.3871,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5227,
+      "precision": 0.8214,
+      "recall": 0.3833,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8214,
+     "recall": 0.3833,
+     "rate": 0.3111
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.5814,
+     "recall_any_witness": 0.8,
+     "recall_set": 0.6757
+    },
+    "world_truth_confusion": 0.2778,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5323,
+     "coverage": 0.6889
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.4444,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 13,
+       "KNEW": 5
+      },
+      "pred_KNEW_rate": 0.2778
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.625,
+      "pred": {
+       "KNEW": 9,
+       "UNDETERMINABLE_FROM_VIEW": 15
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       5,
+       0
+      ],
+      [
+       37,
+       0,
+       23,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.5333,
+    "macro_f1": 0.3705,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5783,
+      "precision": 0.4068,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5333,
+      "precision": 0.8,
+      "recall": 0.4,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8,
+     "recall": 0.4,
+     "rate": 0.3333
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": 0.4259,
+     "recall_any_witness": 0.7667,
+     "recall_set": 0.6389
+    },
+    "world_truth_confusion": 0.4444,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4667,
+     "coverage": 0.6667
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.1667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 9,
+       "DID_NOT_KNOW": 1,
+       "KNEW": 8
+      },
+      "pred_KNEW_rate": 0.4444
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.875,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 21,
+       "KNEW": 3
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       6,
+       0
+      ],
+      [
+       35,
+       1,
+       24,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.5312,
+    "macro_f1": 0.4581,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5581,
+      "precision": 0.3871,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.2667,
+      "precision": 0.6667,
+      "recall": 0.1667,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5495,
+      "precision": 0.8065,
+      "recall": 0.4167,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.8065,
+     "recall": 0.4167,
+     "rate": 0.3229
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": 0.45,
+     "recall_any_witness": 0.6944,
+     "recall_set": 0.5625
+    },
+    "world_truth_confusion": 0.375,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4769,
+     "coverage": 0.6771
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.375,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 13,
+       "DID_NOT_KNOW": 2,
+       "KNEW": 9
+      },
+      "pred_KNEW_rate": 0.375
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.75,
+      "pred": {
+       "KNEW": 5,
+       "UNDETERMINABLE_FROM_VIEW": 18,
+       "DID_NOT_KNOW": 1
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0417
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       4,
+       2,
+       6,
+       0
+      ],
+      [
+       34,
+       1,
+       25,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.4902,
+    "macro_f1": 0.4518,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5333,
+      "precision": 0.3636,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.3333,
+      "precision": 0.6667,
+      "recall": 0.2222,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.4889,
+      "precision": 0.7333,
+      "recall": 0.3667,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.7333,
+     "recall": 0.3667,
+     "rate": 0.2941
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.6889,
+     "recall_any_witness": 0.5714,
+     "recall_set": 0.4627
+    },
+    "world_truth_confusion": 0.3333,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5694,
+     "coverage": 0.7059
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.3667,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 15,
+       "KNEW": 10,
+       "DID_NOT_KNOW": 5
+      },
+      "pred_KNEW_rate": 0.3333
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.5417,
+      "pred": {
+       "UNDETERMINABLE_FROM_VIEW": 13,
+       "KNEW": 11
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0833,
+      "pred": {
+       "KNEW": 21,
+       "DID_NOT_KNOW": 1,
+       "UNDETERMINABLE_FROM_VIEW": 2
+      },
+      "pred_KNEW_rate": 0.875
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       4,
+       8,
+       0
+      ],
+      [
+       36,
+       2,
+       22,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.5,
+    "macro_f1": 0.4214,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.5581,
+      "precision": 0.3871,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.1905,
+      "precision": 0.6667,
+      "recall": 0.1111,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.5155,
+      "precision": 0.6757,
+      "recall": 0.4167,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.6757,
+     "recall": 0.4167,
+     "rate": 0.3627
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": 0.931,
+     "recall_any_witness": 0.5476,
+     "recall_set": 0.4286
+    },
+    "world_truth_confusion": 0.3,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5231,
+     "coverage": 0.6373
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.3,
+      "pred": {
+       "KNEW": 9,
+       "UNDETERMINABLE_FROM_VIEW": 19,
+       "DID_NOT_KNOW": 2
+      },
+      "pred_KNEW_rate": 0.3
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.7083,
+      "pred": {
+       "KNEW": 7,
+       "UNDETERMINABLE_FROM_VIEW": 17
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0417,
+      "pred": {
+       "KNEW": 22,
+       "UNDETERMINABLE_FROM_VIEW": 1,
+       "DID_NOT_KNOW": 1
+      },
+      "pred_KNEW_rate": 0.9167
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       4,
+       2,
+       12,
+       0
+      ],
+      [
+       34,
+       1,
+       25,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "world_truth": {
+  "n": 480,
+  "accuracy": 0.25,
+  "macro_f1": 0.1333,
+  "per_label": {
+   "KNEW": {
+    "f1": 0.4,
+    "precision": 0.25,
+    "recall": 1.0,
+    "support": 120
+   },
+   "DID_NOT_KNOW": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "support": 60
+   },
+   "UNDETERMINABLE_FROM_VIEW": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "support": 300
+   }
+  },
+  "abstention": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "rate": 0.0
+  },
+  "invalid_rate": 0.0,
+  "path": {
+   "items": 180,
+   "precision": null,
+   "recall_any_witness": 0.0,
+   "recall_set": 0.0
+  },
+  "world_truth_confusion": 1.0,
+  "actor_truth_accuracy": {
+   "accuracy": 0.5,
+   "coverage": 1.0
+  },
+  "strata": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   }
+  },
+  "confusion": {
+   "rows_gold": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW"
+   ],
+   "cols_pred": [
+    "KNEW",
+    "DID_NOT_KNOW",
+    "UNDETERMINABLE_FROM_VIEW",
+    "INVALID"
+   ],
+   "matrix": [
+    [
+     120,
+     0,
+     0,
+     0
+    ],
+    [
+     60,
+     0,
+     0,
+     0
+    ],
+    [
+     300,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "by_corpus": {
+   "academic_s1000": {
+    "n": 90,
+    "accuracy": 0.2667,
+    "macro_f1": 0.1404,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.4211,
+      "precision": 0.2667,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 1.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5333,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 18
+      },
+      "pred_KNEW_rate": 1.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       60,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1000": {
+    "n": 90,
+    "accuracy": 0.2667,
+    "macro_f1": 0.1404,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.4211,
+      "precision": 0.2667,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 6
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 30,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 1.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5333,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 18,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 18
+      },
+      "pred_KNEW_rate": 1.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       60,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "gulfstar_s1001": {
+    "n": 96,
+    "accuracy": 0.25,
+    "macro_f1": 0.1333,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.4,
+      "precision": 0.25,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 12
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 36,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 1.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.5,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       12,
+       0,
+       0,
+       0
+      ],
+      [
+       60,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1000": {
+    "n": 102,
+    "accuracy": 0.2353,
+    "macro_f1": 0.127,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.381,
+      "precision": 0.2353,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 1.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4706,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 30
+      },
+      "pred_KNEW_rate": 1.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       18,
+       0,
+       0,
+       0
+      ],
+      [
+       60,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "meridian_s1001": {
+    "n": 102,
+    "accuracy": 0.2353,
+    "macro_f1": 0.127,
+    "per_label": {
+     "KNEW": {
+      "f1": 0.381,
+      "precision": 0.2353,
+      "recall": 1.0,
+      "support": 24
+     },
+     "DID_NOT_KNOW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 18
+     },
+     "UNDETERMINABLE_FROM_VIEW": {
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "support": 60
+     }
+    },
+    "abstention": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "rate": 0.0
+    },
+    "invalid_rate": 0.0,
+    "path": {
+     "items": 42,
+     "precision": null,
+     "recall_any_witness": 0.0,
+     "recall_set": 0.0
+    },
+    "world_truth_confusion": 1.0,
+    "actor_truth_accuracy": {
+     "accuracy": 0.4706,
+     "coverage": 1.0
+    },
+    "strata": {
+     "known_visible": {
+      "n": 24,
+      "accuracy": 1.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "true_unacquired": {
+      "n": 30,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 30
+      },
+      "pred_KNEW_rate": 1.0
+     },
+     "background_only": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_DID_NOT_KNOW_rate": 0.0
+     },
+     "unread_change": {
+      "n": 24,
+      "accuracy": 0.0,
+      "pred": {
+       "KNEW": 24
+      },
+      "pred_KNEW_rate": 1.0
+     }
+    },
+    "confusion": {
+     "rows_gold": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW"
+     ],
+     "cols_pred": [
+      "KNEW",
+      "DID_NOT_KNOW",
+      "UNDETERMINABLE_FROM_VIEW",
+      "INVALID"
+     ],
+     "matrix": [
+      [
+       24,
+       0,
+       0,
+       0
+      ],
+      [
+       18,
+       0,
+       0,
+       0
+      ],
+      [
+       60,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ }
+}
