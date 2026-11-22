@@ -3,7 +3,10 @@ make a calibrated Meridian reproduce D_G-train's conversation tail and reply-all
 of calibration/fit_engagement.py held fixed. Calibration seeds 100+ only; test seeds (1000+) untouched; D_G-dev
 never used.
 
-Targets (D_G-train, event definitions of fit_engagement.py on both sides):
+Targets (D_G-train, event definitions of fit_engagement.py on both sides). With behavior v13 the simulated
+conversations are observed as the Enron ones are: through what the tracked mailboxes kept
+(simulator/society/keeping.py), so the scales no longer absorb the custodians' deletions.
+
   tail shape given a conversation of 3+: P(size >= 5 | >= 3), P(>= 10 | >= 3), P(>= 20 | >= 3); continuation
       governs how conversations grow once they exist; how many start is the reply decision's (calibrated apart)
   reply-all share at 2-3, 4-9, 10-29 recipients, each weighted by its share of the simulated replies
@@ -34,8 +37,9 @@ from simulator.evaluation import structural as S
 
 PROFILE = Path("calibration/profiles/engagement_enron_gtrain.json")
 SCEN = "simulator/scenario/scenarios/meridian_2001_staffed.yaml"
-GRID_C = [4.0, 8.0, 16.0, 32.0]
-GRID_RA = [0.25, 0.35, 0.5]
+GRID_C = [1.0, 2.0, 4.0, 8.0]
+GRID_RA = [0.5, 0.75, 1.0, 1.5]
+BEHAVIOR = os.environ.get("ES_SCALE_BEHAVIOR", "v13")  # v13: both sides observed through mailbox keeping
 POINTS = [3, 5, 10, 20]
 BANDS = [(2, 3), (4, 9), (10, 29)]
 
@@ -65,8 +69,8 @@ def _run(args) -> dict:
         p.write_text(json.dumps(prof))
         env = {**os.environ, "ES_ENGAGEMENT_PROFILE": str(p)}
         out = d / "run"
-        subprocess.run([sys.executable, "simulator/generate.py", SCEN, "--seed", str(seed), "--out", str(out),
-                        "--no-index", "--calibration", "enron_v6", "--archetypes", "sampled", "--behavior", "v11"],
+        subprocess.run([sys.executable, "-m", "simulator.generate", SCEN, "--seed", str(seed), "--out", str(out),
+                        "--no-index", "--calibration", "enron_v6", "--archetypes", "sampled", "--behavior", BEHAVIOR],
                        env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         X, y, RA, sizes, _ = FE.events(S.load_sim(out, threads="conv"))
         return {"kc": kc, "kra": kra, "seed": seed, "X": X, "y": y, "RA": RA, "sizes": sizes}
@@ -105,7 +109,7 @@ def main(argv=None) -> None:
     best = min(grid, key=lambda g: g["loss"])
     prof = json.loads(PROFILE.read_text())
     prof["scale"] = {"continue": best["continue"], "reply_all": best["reply_all"]}
-    prof["scale_fit"] = {"method": "grid, simulated moments on " + SCEN + " (v11, enron_v6, archetypes sampled)",
+    prof["scale_fit"] = {"method": "grid, simulated moments on " + SCEN + f" ({BEHAVIOR}, enron_v6, archetypes sampled)",
                          "seeds": a.seeds, "targets_split": "enron G-train core; G-dev never used",
                          "targets": {k: round(v, 6) for k, v in tgt.items()}, "grid": grid, "best": best}
     PROFILE.write_text(json.dumps(prof, indent=1))
