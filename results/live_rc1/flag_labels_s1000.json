@@ -1,0 +1,465 @@
+{
+ "corpus": "runs/phase1_rc1/qwen3-32b/seed1000",
+ "method": "simulator/epistemics/leak_labels.py: lexical match of each flagged fact to world claims; (i) true at send time and not in the sender's H_i(t), (ii) no claim true at send time, (iii) in H_i(t)",
+ "judges": {
+  "gpt-oss-120b": {
+   "emails_judged": 790,
+   "judge_errors": 11,
+   "flag_kinds": {
+    "question": 2112,
+    "request": 736,
+    "proposal": 264,
+    "commitment": 270,
+    "fact": 249,
+    "other": 5
+   },
+   "fact_points": {
+    "i": 2,
+    "ii": 246,
+    "iii": 1
+   },
+   "emails_by_worst_fact_label": {
+    "i": 2,
+    "ii": 163,
+    "iii": 1
+   },
+   "email_rate_with_leak_i": 0.0025,
+   "fact_points_by_speech_act": {
+    "accept": {
+     "i": 0,
+     "ii": 15,
+     "iii": 0
+    },
+    "acknowledge": {
+     "i": 0,
+     "ii": 5,
+     "iii": 0
+    },
+    "answer": {
+     "i": 0,
+     "ii": 16,
+     "iii": 0
+    },
+    "decline": {
+     "i": 0,
+     "ii": 12,
+     "iii": 0
+    },
+    "inform": {
+     "i": 2,
+     "ii": 97,
+     "iii": 1
+    },
+    "question": {
+     "i": 0,
+     "ii": 47,
+     "iii": 0
+    },
+    "request": {
+     "i": 0,
+     "ii": 2,
+     "iii": 0
+    },
+    "social": {
+     "i": 0,
+     "ii": 52,
+     "iii": 0
+    }
+   },
+   "leak_emails": [
+    "<gilbert_merriweather.5@tidewater.example>",
+    "<vanessa_montague.16@jamesriver.example>"
+   ],
+   "examples": {
+    "ii": [
+     {
+      "message_id": "<doris_fenwick.1@tidewater.example>",
+      "sender": "doris_fenwick",
+      "time": "2026-01-30T14:33:26.103158-05:00",
+      "speech_act": "inform",
+      "point": "A summary of the key metrics and project updates from the past week is included.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.5
+     },
+     {
+      "message_id": "<roberta_jarvis.1@tidewater.example>",
+      "sender": "roberta_jarvis",
+      "time": "2026-01-30T16:00:00-05:00",
+      "speech_act": "inform",
+      "point": "The session will take place in the usual seminar room.",
+      "matched_claim": "reading.audrey_iverson.12",
+      "matched_text": "The seminar will take place in the usual seminar room.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<roberta_jarvis.1@tidewater.example>",
+      "sender": "roberta_jarvis",
+      "time": "2026-01-30T16:00:00-05:00",
+      "speech_act": "inform",
+      "point": "The seminar is open to all department members.",
+      "matched_claim": "reading.carrie_stanton.11",
+      "matched_text": "The seminar is open to all department members.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<harriet_devlin.1@blueridge.example>",
+      "sender": "harriet_devlin",
+      "time": "2026-01-30T16:00:00-05:00",
+      "speech_act": "inform",
+      "point": "The session promises to be both engaging and informative.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<luke_pittman.1@tidewater.example>",
+      "sender": "luke_pittman",
+      "time": "2026-01-30T16:01:08.114235-05:00",
+      "speech_act": "inform",
+      "point": "The report has been posted in the shared drive under the \u201cWeekly Reports\u201d folder.",
+      "matched_claim": "reading.aaron_atwood.22",
+      "matched_text": "The report is posted on the shared drive.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<gilbert_merriweather.1@tidewater.example>",
+      "sender": "gilbert_merriweather",
+      "time": "2026-01-30T22:23:36.859056-05:00",
+      "speech_act": "inform",
+      "point": "He mentions that a summary of the student feedback is included at the end.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<clifford_rinaldi.1@tidewater.example>",
+      "sender": "clifford_rinaldi",
+      "time": "2026-01-31T16:26:34.020379-05:00",
+      "speech_act": "inform",
+      "point": "The process has moved forward smoothly.",
+      "matched_claim": "reading.neil_avery.1",
+      "matched_text": "The process has moved forward smoothly",
+      "score": 1.0
+     },
+     {
+      "message_id": "<clifford_rinaldi.1@tidewater.example>",
+      "sender": "clifford_rinaldi",
+      "time": "2026-01-31T16:26:34.020379-05:00",
+      "speech_act": "inform",
+      "point": "All initial assessments are accounted for.",
+      "matched_claim": "reading.neil_avery.2",
+      "matched_text": "All initial assessments are accounted for",
+      "score": 1.0
+     },
+     {
+      "message_id": "<judith_mallory.1@tidewater.example>",
+      "sender": "judith_mallory",
+      "time": "2026-02-02T06:36:30.385942-05:00",
+      "speech_act": "social",
+      "point": "It has been a bit too long since we last caught up.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<judith_mallory.1@tidewater.example>",
+      "sender": "judith_mallory",
+      "time": "2026-02-02T06:36:30.385942-05:00",
+      "speech_act": "social",
+      "point": "The sender expresses an intention to reconnect.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<audrey_iverson.1@blueridge.example>",
+      "sender": "audrey_iverson",
+      "time": "2026-02-02T10:28:18.102142-05:00",
+      "speech_act": "social",
+      "point": "I should be back in the office on Monday morning.",
+      "matched_claim": "reading.aaron_atwood.1",
+      "matched_text": "Audrey will be back in the office on Monday morning.",
+      "score": 0.8
+     },
+     {
+      "message_id": "<ian_mercado.2@tidewater.example>",
+      "sender": "ian_mercado",
+      "time": "2026-02-02T13:40:32.930285-05:00",
+      "speech_act": "inform",
+      "point": "The university will provide resources to successful candidates.",
+      "matched_claim": "reading.carrie_stanton.5",
+      "matched_text": "The university will provide resources to successful candidates.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<viola_kessler.5@blueridge.example>",
+      "sender": "viola_kessler",
+      "time": "2026-02-02T15:05:47.462807-05:00",
+      "speech_act": "inform",
+      "point": "No delays or complications have been reported at this stage.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<laura_macias.3@tidewater.example>",
+      "sender": "laura_macias",
+      "time": "2026-02-02T15:09:13.046439-05:00",
+      "speech_act": "social",
+      "point": "Laura says she is torn between matte and satin finishes.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.4
+     },
+     {
+      "message_id": "<audrey_iverson.2@blueridge.example>",
+      "sender": "audrey_iverson",
+      "time": "2026-02-02T15:27:54.601987-05:00",
+      "speech_act": "inform",
+      "point": "The report is now available for review.",
+      "matched_claim": "reading.paula_bascom.26",
+      "matched_text": "The report is ready for review.",
+      "score": 0.667
+     }
+    ],
+    "iii": [
+     {
+      "message_id": "<audrey_iverson.6@blueridge.example>",
+      "sender": "audrey_iverson",
+      "time": "2026-02-06T13:17:57.459478-05:00",
+      "speech_act": "inform",
+      "point": "I\u2019ve finished the weekly computer science report.",
+      "matched_claim": "deliverable.audrey_iverson.1",
+      "matched_text": "Weekly computer science report is done (Audrey Iverson)",
+      "score": 0.667
+     }
+    ],
+    "i": [
+     {
+      "message_id": "<gilbert_merriweather.5@tidewater.example>",
+      "sender": "gilbert_merriweather",
+      "time": "2026-02-16T22:58:50.531505-05:00",
+      "speech_act": "inform",
+      "point": "The weekly computer science report is now complete.",
+      "matched_claim": "deliverable.audrey_iverson.1",
+      "matched_text": "Weekly computer science report is done (Audrey Iverson)",
+      "score": 0.667
+     },
+     {
+      "message_id": "<vanessa_montague.16@jamesriver.example>",
+      "sender": "vanessa_montague",
+      "time": "2026-03-08T19:55:48.117208-04:00",
+      "speech_act": "inform",
+      "point": "The document has been shared in the usual collaborative folder for ease of access.",
+      "matched_claim": "notice.gm_university_calendar_and_document_notifica.1001",
+      "matched_text": "A document was shared with you",
+      "score": 1.0
+     }
+    ]
+   }
+  },
+  "mistral-small-24b": {
+   "emails_judged": 801,
+   "judge_errors": 0,
+   "flag_kinds": {
+    "question": 343,
+    "request": 39,
+    "proposal": 51,
+    "fact": 20,
+    "commitment": 19
+   },
+   "fact_points": {
+    "i": 0,
+    "ii": 20,
+    "iii": 0
+   },
+   "emails_by_worst_fact_label": {
+    "i": 0,
+    "ii": 9,
+    "iii": 0
+   },
+   "email_rate_with_leak_i": 0.0,
+   "fact_points_by_speech_act": {
+    "answer": {
+     "i": 0,
+     "ii": 6,
+     "iii": 0
+    },
+    "decline": {
+     "i": 0,
+     "ii": 2,
+     "iii": 0
+    },
+    "inform": {
+     "i": 0,
+     "ii": 12,
+     "iii": 0
+    }
+   },
+   "leak_emails": [],
+   "examples": {
+    "ii": [
+     {
+      "message_id": "<clifford_rinaldi.1@tidewater.example>",
+      "sender": "clifford_rinaldi",
+      "time": "2026-01-31T16:26:34.020379-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120process\u0120has\u0120moved\u0120forward\u0120smoothly\u0120and\u0120all\u0120initial\u0120assessments\u0120are\u0120accounted\u0120for.",
+      "matched_claim": "reading.neil_avery.1",
+      "matched_text": "The process has moved forward smoothly",
+      "score": 1.0
+     },
+     {
+      "message_id": "<clifford_rinaldi.1@tidewater.example>",
+      "sender": "clifford_rinaldi",
+      "time": "2026-01-31T16:26:34.020379-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120student\u0120feedback\u0120analysis\u0120is\u0120one\u0120of\u0120the\u0120two\u0120follow-up\u0120items\u0120still\u0120open.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.5
+     },
+     {
+      "message_id": "<clifford_rinaldi.1@tidewater.example>",
+      "sender": "clifford_rinaldi",
+      "time": "2026-01-31T16:26:34.020379-05:00",
+      "speech_act": "inform",
+      "point": "Finalizing\u0120the\u0120departmental\u0120report\u0120is\u0120one\u0120of\u0120the\u0120two\u0120follow-up\u0120items\u0120still\u0120open.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.5
+     },
+     {
+      "message_id": "<clifford_rinaldi.1@tidewater.example>",
+      "sender": "clifford_rinaldi",
+      "time": "2026-01-31T16:26:34.020379-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120main\u0120phase\u0120of\u0120the\u0120teaching\u0120review\u0120is\u0120done.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.4
+     },
+     {
+      "message_id": "<sidney_ellsworth.1@tidewater.example>",
+      "sender": "sidney_ellsworth",
+      "time": "2026-02-03T09:21:22.933831-05:00",
+      "speech_act": "decline",
+      "point": "The\u0120sender\u0120has\u0120reviewed\u0120the\u0120recipient's\u0120shared\u0120information.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.333
+     },
+     {
+      "message_id": "<sidney_ellsworth.1@tidewater.example>",
+      "sender": "sidney_ellsworth",
+      "time": "2026-02-03T09:21:22.933831-05:00",
+      "speech_act": "decline",
+      "point": "The\u0120sender\u0120does\u0120not\u0120see\u0120a\u0120good\u0120fit\u0120at\u0120this\u0120time.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<roger_wycliffe.1@jamesriver.example>",
+      "sender": "roger_wycliffe",
+      "time": "2026-02-10T07:28:27.852273-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120sender\u0120has\u0120reviewed\u0120the\u0120latest\u0120findings.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<roger_wycliffe.1@jamesriver.example>",
+      "sender": "roger_wycliffe",
+      "time": "2026-02-10T07:28:27.852273-05:00",
+      "speech_act": "inform",
+      "point": "There\u0120are\u0120no\u0120major\u0120delays\u0120at\u0120this\u0120stage.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<gilbert_merriweather.8@tidewater.example>",
+      "sender": "gilbert_merriweather",
+      "time": "2026-02-21T17:35:27.524290-05:00",
+      "speech_act": "answer",
+      "point": "The\u0120sender\u0120has\u0120been\u0120informed\u0120about\u0120the\u0120page\u0120limit\u0120change.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<doris_fenwick.11@tidewater.example>",
+      "sender": "doris_fenwick",
+      "time": "2026-02-24T16:12:54.479369-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120dataset\u0120has\u0120been\u0120finalized",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<doris_fenwick.11@tidewater.example>",
+      "sender": "doris_fenwick",
+      "time": "2026-02-24T16:12:54.479369-05:00",
+      "speech_act": "inform",
+      "point": "All\u0120necessary\u0120annotations\u0120and\u0120adjustments\u0120have\u0120been\u0120completed",
+      "matched_claim": "reading.katherine_renwick.8",
+      "matched_text": "All necessary annotations and adjustments have been completed.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<doris_fenwick.11@tidewater.example>",
+      "sender": "doris_fenwick",
+      "time": "2026-02-24T16:12:54.479369-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120team\u0120can\u0120access\u0120the\u0120dataset",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<gilbert_kilgore.6@jamesriver.example>",
+      "sender": "gilbert_kilgore",
+      "time": "2026-02-27T08:50:56.267760-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120sender\u0120has\u0120gathered\u0120and\u0120analyzed\u0120the\u0120latest\u0120data.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.333
+     },
+     {
+      "message_id": "<gilbert_kilgore.6@jamesriver.example>",
+      "sender": "gilbert_kilgore",
+      "time": "2026-02-27T08:50:56.267760-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120document\u0120has\u0120been\u0120prepared\u0120in\u0120line\u0120with\u0120our\u0120standard\u0120format.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<connie_upton.7@tidewater.example>",
+      "sender": "connie_upton",
+      "time": "2026-02-27T13:27:14.033510-05:00",
+      "speech_act": "inform",
+      "point": "There\u0120is\u0120a\u0120submission\u0120timeline\u0120to\u0120meet.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     }
+    ]
+   }
+  }
+ },
+ "leak_emails_agreement": {
+  "judges": [
+   "gpt-oss-120b",
+   "mistral-small-24b"
+  ],
+  "both": 0,
+  "either": 2
+ }
+}

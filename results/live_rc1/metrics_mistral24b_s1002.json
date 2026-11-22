@@ -1,0 +1,127 @@
+{
+ "corpus": {
+  "emails": 8981,
+  "acts_all_channels": 10732,
+  "reply_rate": 0.063,
+  "misreadings": null,
+  "days": 35.0,
+  "runtime_s": {
+   "build": 12.14,
+   "simulate": 11245.3,
+   "total": 11280.13
+  }
+ },
+ "llm_calls": {
+  "writer": 891,
+  "reader": 2756
+ },
+ "gate": {
+  "email_acts": 9411,
+  "outcomes": {
+   "passed_first_render": 9305,
+   "regenerated": 62,
+   "fallback": 44
+  },
+  "outcome_rates": {
+   "passed_first_render": 0.9887,
+   "regenerated": 0.0066,
+   "fallback": 0.0047
+  },
+  "failed_llm_attempt_reasons": {
+   "other": 205
+  },
+  "structured_uar": {
+   "messages": 9406,
+   "asserted_claims": 2231,
+   "unsupported": 0,
+   "uar": 0.0
+  }
+ },
+ "natural_language": {
+  "emails_judged": 2200,
+  "judge_errors": 1,
+  "coverage": 0.6775,
+  "unauthorized_points": 874,
+  "unauthorized_by_kind": {
+   "question": 588,
+   "request": 72,
+   "proposal": 82,
+   "fact": 66,
+   "commitment": 66
+  },
+  "fabrication": 0.3203,
+  "emails_with_unauthorized_point": 0.075,
+  "emails_with_unauthorized_fact": 0.0145,
+  "unauthorized_facts_per_email": 0.03,
+  "emails_with_flagged_person": 0.4032,
+  "by_speech_act": {
+   "accept": {
+    "emails": 117,
+    "with_unauthorized_fact": 0.0
+   },
+   "acknowledge": {
+    "emails": 61,
+    "with_unauthorized_fact": 0.0
+   },
+   "answer": {
+    "emails": 119,
+    "with_unauthorized_fact": 0.0336
+   },
+   "decline": {
+    "emails": 115,
+    "with_unauthorized_fact": 0.0435
+   },
+   "inform": {
+    "emails": 880,
+    "with_unauthorized_fact": 0.017
+   },
+   "propose": {
+    "emails": 38,
+    "with_unauthorized_fact": 0.0263
+   },
+   "question": {
+    "emails": 414,
+    "with_unauthorized_fact": 0.0
+   },
+   "request": {
+    "emails": 60,
+    "with_unauthorized_fact": 0.0
+   },
+   "social": {
+    "emails": 396,
+    "with_unauthorized_fact": 0.0177
+   }
+  }
+ },
+ "reception": {
+  "reads": 2756,
+  "parse_rate": 1.0,
+  "exact_match_rate_vs_tags_in_text": 0.9873,
+  "missed_rate": 0.0177,
+  "misreadings_per_read": 0.2899,
+  "reads_with_misreading": 0.1335,
+  "decoy_pick_rate": 0.0413,
+  "vs_intended": {
+   "reads": 4821,
+   "understood_equals_intended_no_misread": 0.3634,
+   "reads_with_misread": 0.0
+  }
+ },
+ "utility": {
+  "claims_intended": 8679,
+  "unchecked_llm_messages": 0,
+  "delivered_in_text": 1.0,
+  "understood_by_readers_of_read_messages": 0.0,
+  "end_to_end": 0.0,
+  "delivered_by_outcome": {
+   "passed_first_render": 1.0,
+   "regenerated": 1.0,
+   "fallback": 1.0
+  },
+  "intended_by_outcome": {
+   "passed_first_render": 8628,
+   "regenerated": 41,
+   "fallback": 10
+  }
+ }
+}

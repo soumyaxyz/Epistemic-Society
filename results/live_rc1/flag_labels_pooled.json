@@ -1,0 +1,38 @@
+{
+ "seeds": [
+  1000,
+  1001,
+  1002
+ ],
+ "judges": {
+  "gpt-oss-120b": {
+   "emails_judged": 2169,
+   "judge_errors": 32,
+   "fact_points": {
+    "i": 7,
+    "ii": 794,
+    "iii": 4
+   },
+   "emails_by_worst_fact_label": {
+    "i": 7,
+    "ii": 522,
+    "iii": 4
+   }
+  },
+  "mistral-small-24b": {
+   "emails_judged": 2200,
+   "judge_errors": 1,
+   "fact_points": {
+    "i": 0,
+    "ii": 66,
+    "iii": 0
+   },
+   "emails_by_worst_fact_label": {
+    "i": 0,
+    "ii": 32,
+    "iii": 0
+   }
+  }
+ },
+ "note": "per-seed label_flags with per-seed judge files, summed"
+}
