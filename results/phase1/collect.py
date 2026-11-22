@@ -26,8 +26,15 @@ import smoke_check  # noqa: E402
 
 REMOTE = os.environ.get("ES_REMOTE_HOST", "")
 B = os.environ.get("ES_REMOTE_BASE", "")
-LOCAL = Path(os.environ.get("ES_RUNS", "runs")) / "phase1_v11"
+# ES_PHASE1_DIR: the matrix being collected (phase1_v11 = engine-v11, phase1_rc1 = v1.0-rc1); ES_PHASE1_MINJOB: its
+# first job id, so a failed rerun never falls back to an older engine's job. Hardware references (label + "_h100")
+# measure GPUs, not the engine, and stay in phase1_v11.
+RUNDIR = os.environ.get("ES_PHASE1_DIR", "phase1_v11")
+MINJOB = int(os.environ.get("ES_PHASE1_MINJOB", "0"))
+LOCAL_ROOT = Path(os.environ.get("ES_RUNS", "runs"))
+LOCAL = LOCAL_ROOT / RUNDIR
 OUT = ROOT / "results/phase1"
+LEDGER = OUT / ("ledger.json" if RUNDIR == "phase1_v11" else f"ledger_{RUNDIR.removeprefix('phase1_')}.json")
 GPU_OF = {"rtxp6000": "rtx-pro-6000", "h100": "h100-80gb"}
 SIZE = re.compile(r"(\d+(?:\.\d+)?)b")
 PHI4_B = 14.0
@@ -51,6 +58,10 @@ def size_b(label: str) -> float:
     return float(m.group(1)) if m else float("nan")
 
 
+def rundir(label: str) -> str:
+    return "phase1_v11" if label.endswith("_h100") else RUNDIR
+
+
 def jobs() -> dict:
     """The last COMPLETED job per p1-* name (pilot and resubmissions superseded)."""
     rows = ssh("sacct -u $USER -X -S 2026-11-15 -n -P -o JobID,JobName%60,Partition,Elapsed,AllocTRES%80,NodeList,State")
@@ -60,6 +71,8 @@ def jobs() -> dict:
         if len(f) < 7 or not f[1].startswith("p1-") or f[6] != "COMPLETED":
             continue
         label = f[1][3:]
+        if not label.endswith("_h100") and int(f[0]) < MINJOB:
+            continue
         if label not in best or int(f[0]) > int(best[label]["job"]):
             gpus = int(re.search(r"gres/gpu=(\d+)", f[4]).group(1)) if "gres/gpu" in f[4] else 1
             gpu = next((v for k, v in GPU_OF.items() if f[2].startswith(k)), f[2])
@@ -69,7 +82,7 @@ def jobs() -> dict:
 
 
 def metrics(label: str) -> dict:
-    txt = ssh(f"cat {B}/results/phase1_v11/{label}/metrics.txt")  # login shell is csh: no 2>/dev/null
+    txt = ssh(f"cat {B}/results/{rundir(label)}/{label}/metrics.txt")  # login shell is csh: no 2>/dev/null
     g = lambda k: sum(float(x) for x in re.findall(rf"^vllm:{k}\S*\s+(\S+)$", txt, re.M))  # noqa: E731
     return {"prompt_tokens": g("prompt_tokens_total"), "generated_tokens": g("generation_tokens_total"),
             "requests": g("request_success_total"),
@@ -103,10 +116,11 @@ def main() -> None:
     prices = json.loads((OUT / "prices.json").read_text())
     js = jobs()
     if a.fetch:
-        LOCAL.mkdir(parents=True, exist_ok=True)
+        for d in {rundir(x) for x in js}:
+            (LOCAL_ROOT / d).mkdir(parents=True, exist_ok=True)
         for label in js:
             subprocess.run(["rsync", "-az", "--exclude", "*.cache.jsonl", "--exclude", "snapshots.jsonl",
-                            "--exclude", "events.jsonl", f"{REMOTE}:{B}/results/phase1_v11/{label}", str(LOCAL)],
+                            "--exclude", "events.jsonl", f"{REMOTE}:{B}/results/{rundir(label)}/{label}", str(LOCAL_ROOT / rundir(label))],
                            capture_output=True, timeout=1800)
     rows = {}
     for label, j in sorted(js.items()):
@@ -118,9 +132,15 @@ def main() -> None:
                        "usd_est_low": round(gh * p.get("spot_per_gpu_hour", float("nan")), 2),
                        "usd_est_high": round(gh * p.get("on_demand_per_gpu_hour", float("nan")), 2),
                        "quality": None if label.endswith("_h100") else quality(label)}
-    # paired references: wall-time ratio rtx/h100 (same model, seeds, settings) per model size
-    refs = []
-    for label, r in rows.items():
+    # paired references: wall-time ratio rtx/h100 (same model, seeds, settings, engine) per model size. A rerun matrix
+    # (RUNDIR != phase1_v11) has no H100 reruns of its own: it takes the references measured on engine-v11, where both
+    # halves of each pair ran on the same engine, and drops the H100 rows from its table.
+    if RUNDIR != "phase1_v11":
+        rows = {k: v for k, v in rows.items() if not k.endswith("_h100")}
+        refs = json.loads((OUT / "ledger.json").read_text())["references"]
+    else:
+        refs = []
+    for label, r in rows.items() if RUNDIR == "phase1_v11" else ():
         if label.endswith("_h100") and label[:-5] in rows and rows[label[:-5]]["gpu_type"] == "rtx-pro-6000":
             base = rows[label[:-5]]
             refs.append({"model": label[:-5], "size_b": base["size_b"], "rtx_wall_s": base["wall_s"],
@@ -137,8 +157,10 @@ def main() -> None:
         r["rtx_equiv_band"] = [round(r["gpu_hours"] * min(ratios), 3), round(r["gpu_hours"] * max(ratios), 3)]
         r["rtx_equiv_note"] = (f"approximate: nearest reference {near['model']} ({near['size_b']}B); "
                                f"band over {len(refs)} paired references")
-    out = {"prices": "results/phase1/prices.json", "references": refs, "backends": rows}
-    (OUT / "ledger.json").write_text(json.dumps(out, indent=1))
+    out = {"prices": "results/phase1/prices.json", "matrix": RUNDIR, "min_job": MINJOB,
+           "references": refs, "references_from": "results/phase1/ledger.json" if RUNDIR != "phase1_v11" else RUNDIR,
+           "backends": rows}
+    LEDGER.write_text(json.dumps(out, indent=1))
     print(f"{'backend':32s} {'gpu':12s} {'wall h':>7s} {'GPU-h':>6s} {'tok/s':>6s} {'USD est':>13s} "
           f"{'echo':>5s} {'hdr':>5s} {'sig':>5s} {'words':>5s} {'fallbk':>6s} {'conv':>5s}")
     for label, r in rows.items():

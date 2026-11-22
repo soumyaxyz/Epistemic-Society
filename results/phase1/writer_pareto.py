@@ -43,9 +43,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cw-dir", default=None, help="closed-world judge outputs of the v3 grid (*.cw.jsonl)")
     ap.add_argument("--out", type=Path, default=Path("results/phase1/writer_pareto.json"))
+    ap.add_argument("--ledger", type=Path, default=Path("results/phase1/ledger.json"), help="Phase 1 ledger (collect.py)")
+    ap.add_argument("--repair", type=Path, default=Path("results/phase1/repair_burden.json"), help="repair_burden.py output")
     a = ap.parse_args()
-    led = json.loads(Path("results/phase1/ledger.json").read_text())["backends"]
-    rb = json.loads(Path("results/phase1/repair_burden.json").read_text())["backends"]
+    led = json.loads(a.ledger.read_text())["backends"]
+    rb = json.loads(a.repair.read_text())["backends"]
     rf = json.loads(Path("results/phase1/realism_filtered.json").read_text())["cells"]
     by_backend = {v["backend"]: (k, v) for k, v in rf.items()}
     cw = None
