@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> dict:
             if pf.exists():  # the engine behavior the profile was fitted with
                 a.behavior = json.loads(pf.read_text()).get("behavior", "")
         if a.behavior:
-            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11, BEHAVIOR_V12
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11, BEHAVIOR_V12, BEHAVIOR_V13
             want = []
             for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
                 if tok == "none":
@@ -258,6 +258,8 @@ def main(argv: list[str] | None = None) -> dict:
                     want += list(BEHAVIOR_V11)
                 elif tok == "v12":
                     want += list(BEHAVIOR_V12)
+                elif tok == "v13":
+                    want += list(BEHAVIOR_V13)
                 elif tok.startswith("-"):
                     want = [w for w in want if w != tok[1:]]
                 elif tok in BEHAVIOR_ALL:
@@ -278,6 +280,7 @@ def main(argv: list[str] | None = None) -> dict:
             deferred = slots.pop("writer")  # simulate with the template writer; the LLM writes afterwards
             slots.pop("lofi_writer", None)
         res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
+        res.sim.run_seed = a.seed  # keyed draws that never touch the simulation's random streams
         judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
         conveyance = make_conveyance_reader(a, res.sim) if a.conveyance_url else None
         from simulator.agents.profile import AUTHOR_PRIORS

@@ -233,6 +233,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     if sim.behavior & {"offchannel", "graymail", "inbox_triage"}:  # simulator/society: era of the world
         from simulator.society import conduct as SC
         sim.era_year = int(start_d.year)
+        sim.collection_lag_days = float(st.get("collection_lag_days", 0) or 0)  # society/keeping.py
         sim.era_shift = SC.era_shift(sim.era_year, st.get("era_offchannel"))
     if "processes" in sim.behavior:  # v11: institutional processes (simulator/institutions)
         from simulator.institutions import engine as PE

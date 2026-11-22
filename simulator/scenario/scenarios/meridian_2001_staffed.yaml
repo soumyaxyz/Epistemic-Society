@@ -21,6 +21,7 @@ setting:
     same_department: false
     same_org: false
     reciprocal: false
+  collection_lag_days: 252
 taxonomy:
   topics:
     gas_trading:

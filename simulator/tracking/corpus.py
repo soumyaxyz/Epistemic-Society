@@ -127,8 +127,14 @@ def write_answer_key(sim, res, out: Path) -> dict:
             for e in sim.mailboxes[a].entries:
                 if a not in in_box[e.message_id]:
                     in_box[e.message_id].append(a)
+    keep = None
+    if "mailbox_keeping" in getattr(sim, "behavior", ()):
+        from simulator.society import keeping as KP
+        keep = KP.kept(sim, res.tracked, seed=getattr(sim, "run_seed", 0), start=res.start, end=res.end,
+                       lag_days=getattr(sim, "collection_lag_days", 0.0))
     _jsonl(ak / "messages.jsonl", (
         {**m.to_dict(), "time": _iso(sim, m.date), "tracked_mailbox": in_box.get(m.message_id, []),
+         **({"kept_mailbox": keep.get(m.message_id, [])} if keep is not None else {}),
          "intended_claims": list(sim.acts[m.act_id].claims), "refs": list(sim.acts[m.act_id].refs),
          "extracted_claims": sorted(sim.extractor.extract(m.body).asserted),
          "evidence": sim.acts[m.act_id].evidence, "audit": audit_by_act.get(m.act_id, {}).get("outcome")}

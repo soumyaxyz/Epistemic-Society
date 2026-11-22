@@ -779,6 +779,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     }
     if not spec["setting"]["holidays"]:
         spec["setting"].pop("holidays")
+    if st.get("collection_lag_days") is not None:  # when the corpus is taken (simulator/society/keeping.py)
+        spec["setting"]["collection_lag_days"] = st["collection_lag_days"]
     return spec
 
 

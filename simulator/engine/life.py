@@ -129,7 +129,9 @@ BEHAVIOR_V12 = BEHAVIOR_V11 + ("outbox", "causal_day", "compose_later", "offhour
 # seconds of arrival in an early-2000s office (Jackson, Dawson & Wilson 2003, IJIM).
 P_DEFER_NEED_REPLY = 0.37
 P_DEFER_REPLY = 0.26
-BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V12 + BEHAVIOR_DIAGNOSTIC))
+# evaluation after v1.0-rc1: what a mailbox still holds at collection (simulator/society/keeping.py)
+BEHAVIOR_V13 = BEHAVIOR_V12 + ("mailbox_keeping",)
+BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V13 + BEHAVIOR_DIAGNOSTIC))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
