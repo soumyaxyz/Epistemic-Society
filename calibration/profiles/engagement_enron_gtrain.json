@@ -59,8 +59,8 @@
  },
  "observation_caveat": "received mail partly deleted by custodians: exposure counts retained messages",
  "scale": {
-  "continue": 3.0,
-  "reply_all": 0.5
+  "continue": 1.0,
+  "reply_all": 1.0
  },
  "scale_fit": {
   "method": "grid, simulated moments on simulator/scenario/scenarios/meridian_2001_staffed.yaml (v13, enron_v6, archetypes sampled)",
@@ -284,5 +284,13 @@
     "w10-29": 6.0
    }
   }
+ },
+ "removed_class_c_scale": {
+  "value": {
+   "continue": 3.0,
+   "reply_all": 0.5
+  },
+  "commit": "48bb183",
+  "note": "simulated-moments odds scales fitted to Enron conversation statistics; removed under the evidence hierarchy (C never)"
  }
 }

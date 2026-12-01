@@ -1,4 +1,8 @@
-"""Simulated-moments step for thread engagement: the two person-level odds scales (continuation, reply-all) that
+"""CLASS C UNDER THE EVIDENCE HIERARCHY (2026-12-01): this step sets engine scalars so that simulations reproduce
+Enron statistics. The generic simulator no longer uses its output (profile enron_v10, calibration/
+make_profile_b_only.py); the script is kept to reproduce earlier results.
+
+Simulated-moments step for thread engagement: the two person-level odds scales (continuation, reply-all) that
 make a calibrated Meridian reproduce D_G-train's conversation tail and reply-all shares, with the fitted slopes
 of calibration/fit_engagement.py held fixed. Calibration seeds 100+ only; test seeds (1000+) untouched; D_G-dev
 never used.

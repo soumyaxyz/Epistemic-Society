@@ -130,6 +130,9 @@ BEHAVIOR_V12 = BEHAVIOR_V11 + ("outbox", "causal_day", "compose_later", "offhour
 P_DEFER_NEED_REPLY = 0.37
 P_DEFER_REPLY = 0.26
 # evaluation after v1.0-rc1: what a mailbox still holds at collection (simulator/society/keeping.py)
+# v13 is an evaluation record: its pre-2002 30-day purge is contradicted by the Enron maildir and was added to
+# match Enron (Class C); the generic configuration runs v12 (no keeping model) until delivered/stored/collected
+# layers are designed from evidence.
 BEHAVIOR_V13 = BEHAVIOR_V12 + ("mailbox_keeping",)
 BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V13 + BEHAVIOR_DIAGNOSTIC))
 INTEGRATE_STEP_MIN = 30.0

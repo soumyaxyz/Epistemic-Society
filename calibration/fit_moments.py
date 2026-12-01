@@ -1,4 +1,8 @@
-"""Simulated-moments step of the structural calibration.
+"""CLASS C UNDER THE EVIDENCE HIERARCHY (2026-12-01): this step sets engine scalars so that simulations reproduce
+Enron statistics. The generic simulator no longer uses its output (profile enron_v10, calibration/
+make_profile_b_only.py); the script is kept to reproduce earlier results.
+
+Simulated-moments step of the structural calibration.
 
 Three engine scalars have no closed-form corpus counterpart, because the
 statistic they govern emerges from the whole life loop. Each is set so a
