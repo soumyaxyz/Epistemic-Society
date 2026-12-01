@@ -7,101 +7,147 @@
 # needed numbers not yet read; gap = no source found yet.
 
 volume_2001_general:
-  parameter: B1 (sent and received per work emailer per day, 2001 era)
+  parameter: >-
+    B1 (sent and received per work emailer per day, 2001 era)
   claim: >-
     US work emailers, April-May 2002: 78% send 10 or fewer messages on an average day, 11% send more than 20;
     60% receive 10 or fewer, 23% more than 20, 6% more than 50.
   sources: >-
     Pew Internet & American Life Project, "Email at Work" (Fallows), December 2002; telephone survey, 1,003 work emailers
-  level: E2 (self-report, US, all occupations pooled)
-  status: verified (report summary)
-  use: absolute between-person distribution of daily volume for a 2001 world; bands need a continuous fit (E3)
-  limits: no occupation split beyond power vs standard emailers; counts all mail, not only self-initiated
+  level: >-
+    E2 (self-report, US, all occupations pooled)
+  status: >-
+    verified (report summary)
+  use: >-
+    absolute between-person distribution of daily volume for a 2001 world; bands need a continuous fit (E3)
+  limits: >-
+    no occupation split beyond power vs standard emailers; counts all mail, not only self-initiated
 
 volume_2026_general:
-  parameter: B1 (2026 era)
-  claim: Average business user sends and receives about 122 emails per day (2015), projected 126 by 2019.
+  parameter: >-
+    B1 (2026 era)
+  claim: >-
+    Average business user sends and receives about 122 emails per day (2015), projected 126 by 2019.
   sources: >-
     Radicati Group, Email Statistics Report 2015-2019, executive summary
-  level: E2 (vendor estimate and forecast; sent and received combined; worldwide business users)
-  status: verified (executive summary)
-  limits: no sent/received split, no distribution, no occupation; later reports change the definition
+  level: >-
+    E2 (vendor estimate and forecast; sent and received combined; worldwide business users)
+  status: >-
+    verified (executive summary)
+  limits: >-
+    no sent/received split, no distribution, no occupation; later reports change the definition
 
 volume_faculty:
-  parameter: B1 (university faculty)
-  claim: Faculty received about 15 emails per week and sent about 7 (n = 257, one campus).
+  parameter: >-
+    B1 (university faculty)
+  claim: >-
+    Faculty received about 15 emails per week and sent about 7 (n = 257, one campus).
   sources: >-
     EDUCAUSE Review 2008, "E-Mail in Academia: Expectations, Use, and Instructional Impact"
-  level: E2
-  status: to_verify (secondary summary read; scope of "emails" - all mail or student mail - not checked)
+  level: >-
+    E2
+  status: >-
+    to_verify (secondary summary read; scope of "emails" - all mail or student mail - not checked)
 
 volume_hospital_staff:
-  parameter: B1 (nurses, physicians)
-  claim: none yet. Physician in-basket burden studies exist (workload.yaml physician_inbox) but measure EHR
+  parameter: >-
+    B1 (nurses, physicians)
+  claim: >-
+    none yet. Physician in-basket burden studies exist (workload.yaml physician_inbox) but measure EHR
     messages, not email. A UK NHS staff survey (2020-2021) of work-related digital communication is a candidate.
-  level: -
-  status: gap
+  level: >-
+    none
+  status: >-
+    gap
 
 checking_2001_general:
-  parameter: B2 (checking at work)
+  parameter: >-
+    B2 (checking at work)
   claim: >-
     88% of US work emailers check email at least once a day; of those, 70% check several times a day; 22% say
     they check "constantly" (2002).
   sources: >-
     Pew Internet & American Life Project, "Email at Work", December 2002
-  level: E2 (self-report, categorical)
-  status: verified (report summary)
-  use: absolute distribution of checking habits at work; mapping categories to rates per hour is E3
-  limits: occupations pooled
+  level: >-
+    E2 (self-report, categorical)
+  status: >-
+    verified (report summary)
+  use: >-
+    absolute distribution of checking habits at work; mapping categories to rates per hour is E3
+  limits: >-
+    occupations pooled
 
 checking_logged:
-  parameter: B2
-  claim: Logged information workers check email about 74 times a day (secondary citations); 40 information
+  parameter: >-
+    B2
+  claim: >-
+    Logged information workers check email about 74 times a day (secondary citations); 40 information
     workers logged over 12 workdays (Mark, Iqbal, Czerwinski et al. 2016) report email duration and batching.
   sources: >-
     Mark, Iqbal, Czerwinski, Johns, Sano 2016 CHI "Email duration, batching and self-interruption"; the 74-per-day figure is cited there to earlier logging work
-  level: E1 (logging, small samples)
-  status: to_verify (original counts not yet read)
+  level: >-
+    E1 (logging, small samples)
+  status: >-
+    to_verify (original counts not yet read)
 
 checking_hospital_staff:
-  parameter: B2 (nurses)
-  claim: none peer-reviewed found; vendor survey (Firstup 2026, 1,000 US hospital nurses) reports email as the
+  parameter: >-
+    B2 (nurses)
+  claim: >-
+    none peer-reviewed found; vendor survey (Firstup 2026, 1,000 US hospital nurses) reports email as the
     main channel and difficulty checking during shifts.
-  level: E3 at best
-  status: gap
+  level: >-
+    E3 at best
+  status: >-
+    gap
 
 reply_share:
-  parameter: B6 (whether a received message is answered)
-  claim: Respondents kept about half of new messages in the inbox and replied to about a third (121 people,
+  parameter: >-
+    B6 (whether a received message is answered)
+  claim: >-
+    Respondents kept about half of new messages in the inbox and replied to about a third (121 people,
     581 messages); importance and action requests predict handling; social factors matter beyond importance.
   sources: >-
     Dabbish, Kraut, Fussell, Kiesler 2005, CHI, "Understanding email use: predicting action on a message"
-  level: E2
-  status: verified (abstract); to_verify (predictor coefficients, full text)
+  level: >-
+    E2
+  status: >-
+    verified (abstract); to_verify (predictor coefficients, full text)
 
 reply_timing_2002:
-  parameter: B6 and latency
+  parameter: >-
+    B6 and latency
   claim: >-
     Of email they should answer, US work emailers answer most immediately (44%), by the end of the day (38%),
     within a few days (10%), never (3%); power emailers answer immediately 48% vs 43%.
   sources: >-
     Pew Internet & American Life Project, "Email at Work", December 2002
-  level: E2 (self-report)
-  status: verified (report summary)
+  level: >-
+    E2 (self-report)
+  status: >-
+    verified (report summary)
 
 reply_timing_2015:
-  parameter: B6 and latency (2026 era)
-  claim: In 16 billion Yahoo Mail messages (2 million users), the most likely reply time is about two minutes and
+  parameter: >-
+    B6 and latency (2026 era)
+  claim: >-
+    In 16 billion Yahoo Mail messages (2 million users), the most likely reply time is about two minutes and
     half of replies come within about an hour; older users answer a smaller fraction of what they receive.
   sources: >-
     Kooti, Aiello, Grbovic, Lerman, Mantrach 2015, WWW, "Evolution of conversations in the age of email overload"
-  level: E1 (logs; consumer mail; dyads with 5+ exchanges)
-  status: verified (press summary); to_verify (reply fractions, full text)
+  level: >-
+    E1 (logs; consumer mail; dyads with 5+ exchanges)
+  status: >-
+    verified (press summary); to_verify (reply fractions, full text)
 
 reply_rhythms:
-  parameter: B6
-  claim: Responsiveness expectations are read from cues and vary over time (interviews, observation).
+  parameter: >-
+    B6
+  claim: >-
+    Responsiveness expectations are read from cues and vary over time (interviews, observation).
   sources: >-
     Tyler & Tang 2003, ECSCW, "When can I expect an email response?"
-  level: qualitative
-  status: verified (no absolute values: cannot set a level)
+  level: >-
+    qualitative
+  status: >-
+    verified (no absolute values: cannot set a level)
