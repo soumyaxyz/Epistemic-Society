@@ -5,8 +5,9 @@
 participation_structure:
   claim: Meetings differ by purpose; attendance can be mandatory, expected or optional; regrets, deputies and
     minutes serve absentees.
-  sources: [Allen, Lehmann-Willenbrock & Rogelberg (eds.) 2015, The Cambridge Handbook of Meeting Science;
-    Rogelberg 2019, The Surprising Science of Meetings]
+  sources:
+    - "Allen, Lehmann-Willenbrock & Rogelberg (eds.) 2015, The Cambridge Handbook of Meeting Science"
+    - "Rogelberg 2019, The Surprising Science of Meetings"
   level: E2
   status: to_verify
 participation_magnitudes:
@@ -18,9 +19,9 @@ participation_magnitudes:
 huddle:
   claim: Safety huddles last no more than 10-15 minutes, at a consistent time at the beginning of each major
     shift on inpatient units, with the interdisciplinary team.
-  sources: [AHRQ PSNet primer "Improving patient safety and team communication through daily huddles" (citing
-    the IHI huddle toolkit and the AHRQ Daily Huddle Component Kit); Goldenhar et al. 2013, BMJ Qual Saf 22:899
-    (mechanisms: information sharing, accountability, situation awareness)]
+  sources:
+    - "AHRQ PSNet primer \"Improving patient safety and team communication through daily huddles\" (citing the IHI huddle toolkit and the AHRQ Daily Huddle Component Kit)"
+    - "Goldenhar et al. 2013, BMJ Qual Saf 22:899 (mechanisms: information sharing, accountability, situation awareness)"
   level: E2
   status: verified
   note: The day-shift huddle only, until the rota process gives shifts (the night-shift huddle needs a rota).
@@ -28,8 +29,9 @@ bylaws_attendance:
   claim: Medical staff bylaws commonly contain attendance and quorum rules for department and committee
     meetings. Thresholds vary between hospitals. The Joint Commission does not require attendance, but holds
     staffs to their own bylaws; HFAP-accredited organizations must keep attendance and quorum language.
-  sources: [Credentialing Resource Center, "Include meeting attendance and quorum requirements in your medical
-    staff bylaws"; published bylaws (e.g. Munson Healthcare, GBMC) with attendance sections]
+  sources:
+    - "Credentialing Resource Center, \"Include meeting attendance and quorum requirements in your medical staff bylaws\""
+    - "published bylaws (e.g. Munson Healthcare, GBMC) with attendance sections"
   level: E2
   status: verified
   consequence: Department meetings are expected, not mandatory, by default. Mandatory attendance is a bylaw
@@ -54,7 +56,9 @@ media_hospital:
   claim: Hospital calendars are integrated with email (invitations, responses and cancellations arrive as
     mail); clinical coordination runs through the EHR and in person; formal minutes are kept in a document
     system.
-  sources: [Arndt et al. 2017, Ann Fam Med 15:419; Tai-Seale et al. 2017, Health Aff 36:655 (EHR in-basket work)]
+  sources:
+    - "Arndt et al. 2017, Ann Fam Med 15:419"
+    - "Tai-Seale et al. 2017, Health Aff 36:655 (EHR in-basket work)"
   level: E2 (EHR), E3 (minutes medium)
   status: to_verify
 faculty_meeting:
@@ -81,7 +85,8 @@ media_university:
   status: prior
 faculty_time_use:
   claim: Faculty spend about 17% of the workweek in meetings and 13% on email (61 h/week reported).
-  sources: [Ziker 2014, Boise State TAWKS time-diary study (30 faculty, 166 days; not representative)]
+  sources:
+    - "Ziker 2014, Boise State TAWKS time-diary study (30 faculty, 166 days; not representative)"
   level: E2 (weak)
   status: verified (as reported in Inside Higher Ed, Chronicle of Higher Education, AcademeBlog 2014)
   use: communication capacity, not yet used
@@ -108,7 +113,8 @@ staffing_hospital:
     hospital employment, registered nurses 30.61%, licensed practical nurses 1.49%, physicians 3.32%, surgeons
     0.18%, nurse practitioners 1.08%, nursing assistants 7.19%, medical secretaries 3.04%, office supervisors
     0.74%, health services managers 2.58%. These are renormalized over a clinical department's occupations.
-  sources: [BLS OEWS May 2023, NAICS 622100 national industry-specific estimates (bls.gov/oes/2023/may/naics4_622100.htm)]
+  sources:
+    - "BLS OEWS May 2023, NAICS 622100 national industry-specific estimates (bls.gov/oes/2023/may/naics4_622100.htm)"
   level: E2
   status: verified
   caveats: >-
@@ -119,7 +125,8 @@ staffing_hospital:
 staffing_university:
   claim: An academic department has more graduate students than faculty, plus postdocs, researchers and a few staff
     (faculty 30, graduate students 45, researchers 12, staff 8, leaders 5).
-  sources: [CRA Taulbee Survey (computing departments; ratios not yet extracted)]
+  sources:
+    - "CRA Taulbee Survey (computing departments; ratios not yet extracted)"
   level: E3
   status: to_verify
 staffing_energy:
@@ -136,7 +143,8 @@ distribution_lists:
   sensitivity: LIST_MIN 5 and 20
 standup_regrets:
   claim: Nobody announces absence from a shift stand-up (huddle, desk morning meeting); it is for whoever is on.
-  sources: [AHRQ PSNet huddle primer (huddles at the start of each major shift, for the team on shift)]
+  sources:
+    - "AHRQ PSNet huddle primer (huddles at the start of each major shift, for the team on shift)"
   level: E2 (structure), E3 (no notice)
   status: verified (structure)
 engagement_reply:
@@ -145,8 +153,9 @@ engagement_reply:
     logistic coefficients: depth -0.062, log(1+recipients) -0.721, prior participation +1.191,
     log(1+exposure) +0.528, in To +0.442, intercept -2.037. Reply rate is 14.1% at one recipient, 9.6% at
     2-3, 5.9% at 4-9, 1.9% at 10-29 and 0.8% at 30+.
-  sources: [calibration/fit_engagement.py on calibration/processed/structural_enron.jsonl, split G-train (core
-    window, de-duplicated); D_G-dev never used]
+  sources:
+    - "calibration/fit_engagement.py on calibration/processed/structural_enron.jsonl, split G-train (core window, de-duplicated)"
+    - "D_G-dev never used"
   level: E1
   status: verified (fitted)
   caveats: >-
@@ -156,13 +165,15 @@ engagement_reply_all:
   claim: Share of replies sent to all of the parent's other recipients is 30.0% at 2-3, 28.9% at 4-9, 10.8% at
     10-29 and 3.1% at 30+ recipients. Fitted slope -0.733 per log(1+recipients), applied as an odds shift on the
     person's own reply-all propensity.
-  sources: [calibration/fit_engagement.py, G-train, 3,151 replies]
+  sources:
+    - "calibration/fit_engagement.py, G-train, 3,151 replies"
   level: E1
   status: verified (fitted)
 conversation_tail:
   claim: Conversation sizes in D_G-train (reconstructed conversations, 102,394 threads). 14.8% reach 2
     messages, 5.4% reach 3, 1.2% reach 5, 0.11% reach 10 and 0.015% reach 20; the largest has 32.
-  sources: [calibration/fit_engagement.py descriptives]
+  sources:
+    - "calibration/fit_engagement.py descriptives"
   level: E1
   status: verified (validation target, not fitted directly)
 exposure_fatigue:
@@ -176,8 +187,10 @@ storm_protection:
     Exchange Online reply-all storm protection (2020): 10 reply-alls to more than 5,000 recipients within 60
     minutes blocks further reply-alls to the conversation for 4 hours. The recipient minimum became
     configurable in 2021 (reportedly default 2,500). Absent in 2001.
-  sources: [Microsoft Exchange Team blog "Reply All Storm Protection in Exchange Online" (2020) and "customizable
-    settings" (2021); The Register 2020-05-08; Petri]
+  sources:
+    - "Microsoft Exchange Team blog \"Reply All Storm Protection in Exchange Online\" (2020) and \"customizable settings\" (2021)"
+    - "The Register 2020-05-08"
+    - "Petri"
   level: E2
   status: verified (launch thresholds); to_verify (2021 default, block duration)
   assumption: Institutions in 2026 worlds run Microsoft 365 (E3).
@@ -193,20 +206,23 @@ engagement_scale:
 nurse_shifts:
   claim: Hospital nurses mostly work 12-hour shifts (65% work 12-13 h, 26% work 8-9 h); 3 shifts a week (36 h),
     day 07:00-19:00 and night 19:00-07:00; a third of shifts are nights.
-  sources: [Stimpfel, Sloane & Aiken 2012, Health Affairs 31(11):2501 (22,275 RNs)]
+  sources:
+    - "Stimpfel, Sloane & Aiken 2012, Health Affairs 31(11):2501 (22,275 RNs)"
   level: E2 (shift length), E3 (3 per week, night share, start times)
   status: verified (shift length)
 resident_hours:
   claim: Residents work at most 80 h a week averaged over four weeks, with one day in seven free and in-house
     call no more often than every third night; modeled as 5.5 twelve-hour shifts a week (66 h), a fifth of them
     nights.
-  sources: [ACGME Common Program Requirements Section VI, as stated in institutional GME work-hour policies]
+  sources:
+    - "ACGME Common Program Requirements Section VI, as stated in institutional GME work-hour policies"
   level: E2 (limits), E3 (pattern)
   status: verified (limits, via institutional policies)
 absence_rate:
   claim: Healthcare practitioners and technical occupations are absent from work 3.5-4.1% of the time, most of it
     illness or injury; modeled as P(missing a scheduled shift) = 0.037, known 1-12 h before the start.
-  sources: [BLS CPS annual averages, table 47 (2022 4.1%, 2024 3.5%, 2025 3.7%)]
+  sources:
+    - "BLS CPS annual averages, table 47 (2022 4.1%, 2024 3.5%, 2025 3.7%)"
   level: E2 (rate), E3 (notice)
   status: verified (rate)
 coverage_requests:
@@ -222,8 +238,9 @@ physician_call:
   claim: Attending physicians cover nights and weekends by a call schedule rotating among the department's
     attendings (commonly in week-long blocks); the physician on call answers for the service's patients and
     is reached at home for urgent matters; who is on call is set by the department, not by the person.
-  sources: [ACGME Common Program Requirements (at-home call definitions, for residents' supervising attendings);
-    hospital medical staff rules and regulations on call coverage]
+  sources:
+    - "ACGME Common Program Requirements (at-home call definitions, for residents' supervising attendings)"
+    - "hospital medical staff rules and regulations on call coverage"
   level: E3
   status: prior
   sensitivity: period 1-7 days; interrupt threshold 0.2-0.5
@@ -231,8 +248,8 @@ desk_call:
   claim: Power and gas trading desks keep someone reachable outside trading hours because physical schedules
     and real-time markets run every day; the duty rotates among the desk's traders and managers, and the
     person on call answers for market and operations problems.
-  sources: [Industry descriptions of energy trading operations (real-time and scheduling desks operate around
-    the clock; NERC/ISO day-ahead and real-time scheduling runs seven days a week)]
+  sources:
+    - "Industry descriptions of energy trading operations (real-time and scheduling desks operate around the clock; NERC/ISO day-ahead and real-time scheduling runs seven days a week)"
   level: E3
   status: prior
   sensitivity: period 1-7 days; interrupt threshold 0.2-0.5; members traders only
