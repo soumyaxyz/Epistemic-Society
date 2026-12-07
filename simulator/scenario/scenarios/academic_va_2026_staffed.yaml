@@ -8727,6 +8727,17 @@ generation:
   writer: template
   reader: identity
 calibration: {}
+timeline_files:
+- path: simulator/scenario/timelines/norfolk_2026.yaml
+  topics:
+    weather:
+    - teaching
+calendars:
+  proposal_deadlines:
+  - '2026-02-17'
+  - '2026-03-03'
+  midterm_grades:
+  - '2026-03-06'
 staffing:
   seed: 0
   organizations:

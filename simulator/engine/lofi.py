@@ -347,6 +347,10 @@ class ReactiveAgent:
         if "inbox_triage" in getattr(sim, "behavior", ()) and act.channel == "email":
             from simulator.society import inbox as IB
             p *= 1.0 - IB.bulk_of(sim, self.id, act.message_id)
+        if "work_processes" in getattr(sim, "behavior", ()):
+            from simulator.institutions import work as _W
+            if _W.assigned(act, self.id):
+                p = 1.0  # v14 assigned work: the handler's job, not discretionary mail
         if self.rng.random() >= p:
             for c in new:
                 sim.complete_commitment(c, f"unanswered.{self.id}",

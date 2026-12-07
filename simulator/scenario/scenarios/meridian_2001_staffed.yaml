@@ -26431,6 +26431,14 @@ generation:
   writer: template
   reader: identity
 calibration: {}
+timeline_files:
+- path: simulator/scenario/timelines/houston_2001.yaml
+  topics:
+    market_henry_hub_gas:
+    - gas_trading
+    - market_data
+    weather:
+    - power_trading
 staffing:
   seed: 0
   organizations:

@@ -142,3 +142,74 @@ reports_to:  # position -> positions of the supervisor inside the department (el
   nurse: [nurse_lead]
   support: [nurse_lead]
   trainee: [physician]
+
+# ---- work processes (institutions/work.py, engine v14 `work_processes`). Evidence keys: docs/evidence/processes.yaml
+# Clinical orders, consults and results live in the electronic health record (medium: workspace, unobserved):
+# they still create work and acquisition, never a mailbox entry [evidence: media_hospital].
+work:
+  - id: daily_staffing_report  # [evidence: staffing_report]
+    type: cycle
+    scope: department
+    owner: {positions: [nurse_lead], n: 1}
+    per: scope
+    to: supervisor
+    cadence: {freq: daily, hour: 10.0}
+    lead_h: 2
+    task: "staffing and census report for {scope}, {date}"
+    deliverable: "{scope} staffing and census for {date}: beds filled, open shifts, staff called in"
+  - id: weekly_schedule  # [evidence: staffing_schedule]
+    type: cycle
+    scope: department
+    owner: {positions: [nurse_lead, admin], n: 1}
+    per: scope
+    to: department
+    cadence: {freq: weekly, weekday: Thu, hour: 14.0}
+    lead_h: 24
+    task: "next week's staffing schedule for {scope}"
+    deliverable: "{scope} staffing schedule for the week after {date} is posted"
+  - id: consults  # [evidence: consult_requests]
+    type: queue
+    scope: department
+    handler: {positions: [physician]}
+    requesters: {positions: [physician, trainee]}
+    rate_per_day: 0.5
+    sla_h: 8
+    medium: workspace
+    nouns: ["a consult on a {t} patient", "your read on a {t} case"]
+  - id: unit_requests  # [evidence: unit_requests]
+    type: queue
+    scope: department
+    handler: {positions: [admin]}
+    requesters: {positions: [nurse_lead, physician]}
+    rate_per_day: 0.2
+    sla_h: 24
+    nouns: ["a restock order for {t} supplies", "a work order for broken {t} equipment",
+            "the paperwork for a new {t} hire"]
+  - id: quality_metrics  # [evidence: quality_reporting]
+    type: cycle
+    owner: {positions: [safety], n: 1}
+    per: scope
+    to: {positions: [leader]}
+    cadence: {freq: monthly, weekday: Mon, week_of_month: 2, hour: 10.0}
+    lead_h: 48
+    task: "monthly quality and safety metrics for {date}"
+    deliverable: "Monthly quality and safety metrics ({date}): falls, infections, incident reports by unit"
+  - id: policy_revision  # [evidence: policy_approval]
+    type: circulation
+    author: {positions: [safety, nurse_lead], n: 1}
+    per: scope
+    chain: [supervisor, {positions: [leader], n: 1}]
+    distribute: {positions: [nurse_lead, leader]}
+    cadence: {freq: monthly, weekday: Tue, week_of_month: 1, hour: 9.0}
+    draft_days: 5
+    review_days: 3
+    document: "revised unit policy ({date})"
+event_responses:  # [evidence: event_response_hospital]
+  - id: surge_status
+    categories: [crisis, weather, staffing, medical]
+    min_severity: 0.5
+    responder: {positions: [nurse_lead, leader]}
+    to: supervisor
+    due_h: 4
+    task: "staffing and supply status given {event}"
+    deliverable: "Status from {name}: staffing, beds and supplies on the unit after {event}"

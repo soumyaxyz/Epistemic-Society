@@ -277,6 +277,8 @@ class RenderContext:
     own_examples: tuple[str, ...] = ()  # the sender's own last emails (voice examples), oldest first
     run_seed: int = 0  # the run's seed (template voice: habits and per-email draws)
     voice_params: dict | None = None  # the run's writer-voice parameters (generation.writer_voice)
+    persona: dict | None = None  # v14 writer context (slots/persona.py): sender, recipients, work, situation, style
+    manner: str | None = None  # v14: how this person writes (persona.manner; E3 fallback lines)
 
 
 @dataclass
@@ -631,7 +633,13 @@ class LLMWriter:
         if act.task and act.task.get("noun"):
             due = act.task.get("due")
             task = f"\nIt asks the recipient for {act.task['noun']}" + (f" by {ctx.when(due)}." if due else ".")
-        if ctx.voice is not None:
+        context = None
+        if ctx.persona is not None:  # v14 writer context; Enron voice cards only as an explicit adaptation condition
+            from simulator.slots.persona import context_text
+            context = context_text(ctx.persona, ctx.manner)
+            style = (voice_summary(ctx.voice) if ctx.voice is not None and (ctx.voice_params or {}).get("source")
+                     == "enron_cards" else None)
+        elif ctx.voice is not None:
             style = voice_summary(ctx.voice)
         else:
             card = self.cards.get(ctx.style)
@@ -641,7 +649,7 @@ class LLMWriter:
                           style, list(ctx.avoid or ()),
                           ctx.parent.body if ctx.parent is not None else None,
                           want_subject=ctx.parent is None and ctx.forwarded is None,
-                          examples=list(ctx.own_examples) or None)
+                          examples=list(ctx.own_examples) or None, context=context)
 
     @staticmethod
     def split_subject(text: str) -> tuple[str | None, str]:

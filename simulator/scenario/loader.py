@@ -197,6 +197,15 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     hawkes = bool(gen.get("hawkes", False) if hawkes is None else hawkes)
     # engine behavior switches (generation.behavior; simulator/engine/life.py BEHAVIOR_V5); empty = sim-v1.2
     sim.behavior = frozenset(gen.get("behavior") or ())
+    sim.__dict__["org_info"] = orgs
+    if "writer_context" in sim.behavior:  # v14: the writer's view of the sender, snapshot when the act is committed
+        from simulator.slots import persona as _PS
+        personas = sim.__dict__.setdefault("personas", {})
+
+        def _snap(act, sim=sim, personas=personas):
+            if act.channel == "email" and act.sender in sim.profiles and sim.actor_types.get(act.sender, "human") == "human":
+                personas[act.act_id] = _PS.persona(sim, act)
+        sim.act_listeners.append(_snap)
     sim.promote_decision = make_decision_model(gen_decision, sim.agents)
     if lofi_reader == "auto":
         lofi_reader = None if _is_llm(reader) else reader
@@ -238,6 +247,9 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     if "processes" in sim.behavior:  # v11: institutional processes (simulator/institutions)
         from simulator.institutions import engine as PE
         res.processes = PE.install(sim, spec, sim.warmup_end - warm * 1440.0, end)
+    if "motivated_deletion" in sim.behavior:  # v14: stored = delivered less motivated deletions (society/storage.py)
+        from simulator.society import storage as _ST
+        _ST.install(sim, spec)
     if "graymail" in sim.behavior:
         from simulator.society import graymail as GM
         srcs = GM.plan(spec, seed, int(start_d.year))
@@ -307,7 +319,22 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     gms = {"global": GameMaster("global", sim.world, sim)}
     for oid in orgs:
         gms[oid] = GameMaster(oid, sim.world, sim)
-    for ev in spec.get("timeline", []) or []:
+    events = list(spec.get("timeline", []) or [])
+    sources = {ev["id"]: ev.get("source") or {"kind": "scenario"} for ev in events}
+    if "world_conditions" in getattr(sim, "behavior", ()) and spec.get("timeline_files"):
+        # v14: sourced public series and events (scenario/timeline.py); conditions live in W(t)
+        from simulator.scenario import timeline as TL
+        lo = cal.local(sim.warmup_end - warm * 1440.0, tz).date().isoformat()
+        hi = cal.local(end, tz).date().isoformat()
+        imported, conditions = TL.load_files(spec, Path(__file__).resolve().parents[2], lo, hi)
+        sim.world.__dict__["conditions"] = conditions
+        known = {ev["id"] for ev in events}
+        for ev in imported:
+            if ev["id"] not in known:
+                events.append(ev)
+                sources[ev["id"]] = ev.get("source") or {"kind": "timeline_file"}
+    sim.__dict__["event_sources"] = sources
+    for ev in events:
         _schedule_event(sim, gms, ev, cal, tz, profiles, orgs, res)
 
     # ---- scripted acts

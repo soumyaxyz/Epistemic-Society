@@ -643,13 +643,25 @@ class Simulation(DiscreteEventScheduler):
             voice = self.voice_of(act.sender)
             if getattr(writer, "wants_examples", True):
                 examples = self.own_examples(act.sender, act.act_id, writer.name)
+        ps = man = None
+        if ("writer_context" in self.behavior and getattr(writer, "wants_voice", False)
+                and act.sender in self.profiles and self.actor_types.get(act.sender, "human") == "human"):
+            from simulator.slots import persona as _PS  # v14: snapshot at commit (deferred render), else now
+            personas = self.__dict__.setdefault("personas", {})
+            ps = personas.get(act.act_id)
+            if ps is None:
+                ps = personas[act.act_id] = _PS.persona(self, act)
+            if getattr(writer, "chat", None) is not None and getattr(writer, "url", None):
+                man = _PS.manner(self, act.sender, ps, chat=writer.chat, url=writer.url, model=writer.model,
+                                 seed=self.run_seed)
         return RenderContext(
             act=act, sender_name=self.names.get(act.sender, act.sender),
             recipient_names=[self.names.get(r, r) for r in act.to], claim_text=claim_text,
             style=self.styles.get(act.sender, "neutral"), parent=parent, forwarded=forwarded,
             when=(cal.describe if cal is not None else (lambda t: f"t={t:.0f}")), attempt=attempt,
             quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "", avoid=tuple(avoid),
-            voice=voice, own_examples=examples, run_seed=self.run_seed, voice_params=self.voice_params)
+            voice=voice, own_examples=examples, run_seed=self.run_seed, voice_params=self.voice_params,
+            persona=ps, manner=man)
 
     def voice_of(self, agent_id: str) -> dict:
         """The agent's writing voice (slots.writer.draw_voice), drawn once from its own derived stream."""

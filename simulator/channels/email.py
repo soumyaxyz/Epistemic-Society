@@ -53,6 +53,7 @@ class MailboxEntry:
     dismissed: bool = False  # passed over in the list view, or buried in Other: never read
     surfaced_at: float | None = None  # an Other message its owner chose to open on a look into that folder
     opened_at: float | None = None  # clicked; read_at is set only if it was then read through
+    deleted_at: float | None = None  # v14 motivated deletion (society/storage.py): gone from the stored mailbox
 
 
 class Mailbox:

@@ -1,0 +1,58 @@
+# Writer voice: evidence for how a person's occupation, seniority, relationship and personality shape their
+# writing (engine v14 writer_context, simulator/slots/persona.py). Decision 2 (2026-12-07): an authoritative
+# source where one exists; otherwise the writer model writes a few lines about the person (E3 fallback, logged in
+# answer_key/manners.jsonl). Enron-derived voice cards remain an explicitly labeled adaptation condition only.
+#
+# status: to_verify = title and venue known, content not yet checked for the use below. Nothing here is consumed
+# as a number yet; entries say which prompt element each source would ground.
+
+genre:  # what a job's messages contain and how they are organized
+  sbar_handoff:
+    claim: Clinical handoff and escalation communication is structured as Situation, Background, Assessment,
+      Recommendation.
+    sources: [Institute for Healthcare Improvement, SBAR Tool: Situation-Background-Assessment-Recommendation]
+    use: nurse and physician message structure (purpose line of the writer context)
+    status: to_verify
+  ipass_handoff:
+    claim: I-PASS structured handoff (illness severity, patient summary, action list, situation awareness,
+      synthesis) reduced medical errors in residency programs.
+    sources: [Starmer et al. 2014, New England Journal of Medicine 371:1803]
+    use: resident and nurse handoff wording
+    status: to_verify
+  onet_work_activities:
+    claim: O*NET lists each occupation's work activities and the importance of communicating with supervisors,
+      peers, subordinates and people outside the organization.
+    sources: [O*NET OnLine, U.S. Department of Labor, Work Activities by occupation]
+    use: what a person's work mail is about (purpose and current work); not style
+    status: to_verify
+  register_variation:
+    claim: Register (situation, participants, purpose) systematically changes linguistic features.
+    sources: [Biber & Conrad 2009, Register, Genre, and Style, Cambridge University Press]
+    use: framing of situation and relationship in the writer context
+    status: to_verify
+personal:  # personal manner (personal archetype)
+  personality_language:
+    claim: Linguistic style is a stable individual difference associated with personality.
+    sources: [Pennebaker & King 1999, Journal of Personality and Social Psychology 77:1296 (student essays)]
+    use: personal style line; independent of Enron
+    status: to_verify
+  personality_blogs:
+    claim: Big Five traits correlate with word use in blogs.
+    sources: [Yarkoni 2010, Journal of Research in Personality 44:363]
+    status: to_verify
+  age_gender_personality_social_media:
+    claim: Age, gender and personality are predictable from open-vocabulary language in social media.
+    sources: [Schwartz et al. 2013, PLoS ONE 8:e73791]
+    status: to_verify
+relationship:  # seniority and the relationship to the recipient
+  power_coordination:
+    claim: People coordinate their language more toward those with more power.
+    sources: [Danescu-Niculescu-Mizil et al. 2012, WWW (Wikipedia talk pages, US Supreme Court)]
+    use: relation-to-recipient line (manager, report, outside contact)
+    status: to_verify
+fallback:
+  manner_lines:
+    claim: Where no source above grounds a person's manner, the writer model describes in two or three sentences
+      how a person of that occupation, organization type, seniority and personal style writes work email.
+    level: E3
+    status: in use (simulator/slots/persona.manner), generated once per person per run and logged

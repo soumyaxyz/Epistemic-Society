@@ -21264,6 +21264,16 @@ generation:
   writer: template
   reader: identity
 calibration: {}
+timeline_files:
+- path: simulator/scenario/timelines/houston_2025.yaml
+  topics:
+    market_wti_crude:
+    - oil_seizures
+    - supply_chain
+    market_henry_hub_gas:
+    - energy_prices
+    weather:
+    - medical_operations
 staffing:
   seed: 0
   organizations:

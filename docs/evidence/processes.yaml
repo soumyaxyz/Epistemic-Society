@@ -236,3 +236,100 @@ desk_call:
   level: E3
   status: prior
   sensitivity: period 1-7 days; interrupt threshold 0.2-0.5; members traders only
+
+# ---- v14 work processes (institutions/work.py). Process TYPES are the v11 specification's build steps 4-5;
+# the rates, leads and deadlines below are author priors unless a source is named.
+eod_position_report:
+  claim: Traders report end-of-day positions and P&L to their desk head daily after the close.
+  level: E3
+  status: prior
+  sensitivity: daily vs only on change; lead 1-3 h
+trade_confirmation:
+  claim: Deals are confirmed with counterparties by the back office (settlements, confirmations) after the trader
+    books them; traders ask the back office about confirms.
+  level: E3
+  status: prior
+  sensitivity: rate_per_day 0.1-1.0 per trader; sla 8-48 h
+credit_approval:
+  claim: Credit officers approve new counterparties and limit changes requested by traders.
+  level: E3
+  status: prior
+  sensitivity: rate_per_day 0.03-0.3
+counterparty_coordination:
+  claim: Outside counterparties ask traders for prices, volumes and nomination corrections.
+  level: E3
+  status: prior
+  sensitivity: rate_per_day 0.02-0.3 per outside contact
+risk_report:
+  claim: A risk function reports value at risk and limit usage weekly to senior commercial officers.
+  level: E3
+  status: prior
+month_end_close:
+  claim: Managers draft month-end P&L and variance reports that their superior reviews before distribution.
+  level: E3
+  status: prior
+regulatory_filing:
+  claim: Regulatory affairs drafts filings that legal and the commercial head review before submission.
+  level: E3
+  status: prior
+event_response_energy:
+  claim: Desk managers brief their desk on market moves; regulatory staff summarize regulatory news for the heads.
+  level: E3
+  status: prior
+  sensitivity: min_severity 0.3-0.6
+staffing_report:
+  claim: Nurse leads report unit staffing and census to their director daily.
+  level: E3
+  status: prior
+staffing_schedule:
+  claim: Unit schedules for the next period are posted weekly by the unit lead or scheduler.
+  level: E3
+  status: prior
+consult_requests:
+  claim: Physicians request consults from colleagues through orders in the electronic health record.
+  level: E3
+  status: prior
+  sensitivity: rate_per_day 0.2-1.0; medium workspace (unobserved)
+unit_requests:
+  claim: Unit leads and physicians ask unit administrative staff for supplies, repairs and hiring paperwork.
+  level: E3
+  status: prior
+quality_reporting:
+  claim: Quality and safety staff compile monthly metrics for the hospital's leaders.
+  level: E3
+  status: prior
+policy_approval:
+  claim: Revised unit policies pass through the author's director and a senior leader before distribution.
+  level: E3
+  status: prior
+event_response_hospital:
+  claim: In a surge, crisis or severe weather, unit leads report staffing, beds and supplies to their director.
+  level: E3
+  status: prior
+  sensitivity: min_severity 0.4-0.7
+advising:
+  claim: Graduate students ask their faculty advisers for feedback, meetings and letters.
+  level: E3
+  status: prior
+  sensitivity: rate_per_day 0.05-0.3 per student; sla 1-7 days
+grant_administration:
+  claim: Faculty request budgets and forms from research administrators before proposal deadlines; proposals are
+    routed through the department chair and the research office before submission.
+  level: E3
+  status: prior
+peer_review:
+  claim: Journals and conferences ask faculty and researchers to review manuscripts with deadlines of weeks.
+  level: E3
+  status: prior
+grade_deadlines:
+  claim: Faculty submit midterm grades by a registrar deadline in the course system.
+  level: E3
+  status: prior
+department_announcements:
+  claim: Department administrators circulate weekly announcements to the department list.
+  level: E3
+  status: prior
+event_response_university:
+  claim: Department chairs tell their department how classes and deadlines change after a closure.
+  level: E3
+  status: prior

@@ -781,6 +781,9 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
         spec["setting"].pop("holidays")
     if st.get("collection_lag_days") is not None:  # when the corpus is taken (simulator/society/keeping.py)
         spec["setting"]["collection_lag_days"] = st["collection_lag_days"]
+    for k in ("timeline_files", "calendars"):  # v14 world sections (scenario/timeline.py, institutions/work.py)
+        if b.get(k):
+            spec[k] = json.loads(json.dumps(b[k]))
     return spec
 
 

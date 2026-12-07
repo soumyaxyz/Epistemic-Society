@@ -48,6 +48,8 @@ DEFAULT_NOUNS = ["the latest {t} numbers", "a {t} summary", "the {t} schedule", 
 CC_INTENTS = {"routine_request", "fyi", "status_update", "coordinate", "question", "inform", "deliver"}
 # new-mail intents whose handler fixes the recipients; a calibrated To distribution tops them up
 TOPUP_INTENTS = {"social", "status_update", "task_done", "inform", "coordinate"}
+# v14 work_processes: generic work intents that migrate into the processes that cause them (process spec §6)
+MIGRATED_INTENTS = ("routine_request", "status_update", "schedule_meeting")
 
 
 # Engine behavior switches (generation.behavior). Each fixes a defect found in the 2026-11-12 audit
@@ -134,7 +136,22 @@ P_DEFER_REPLY = 0.26
 # match Enron (Class C); the generic configuration runs v12 (no keeping model) until delivered/stored/collected
 # layers are designed from evidence.
 BEHAVIOR_V13 = BEHAVIOR_V12 + ("mailbox_keeping",)
-BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V13 + BEHAVIOR_DIAGNOSTIC))
+# v14 (2026-12-07 consolidated plan): completes the original architecture on top of v12 (no keeping model)
+#   work_processes   institutional work creates reasons to communicate (institutions/work.py): reporting cycles
+#                    and deadline calendars, work queues with escalation, document circulation through approval
+#                    chains, and organizational responses to outside events taken on by responders who acquired
+#                    them; the generic work intents (MIGRATED_INTENTS) leave the spontaneous mix of placed people
+#   goals            G_i (society/goals.py): a person's open obligations shape what their own spontaneous
+#                    messages are about, alongside their concerns
+#   world_conditions recurring world conditions from a sourced timeline file (scenario/timeline.py): weather and
+#                    market series in W(t); anomalies become dated public events through the thin GameMaster
+#   motivated_deletion  stored = delivered less deletions an actor makes for a scenario-declared motive after
+#                    acquiring its trigger (society/storage.py); nothing is deleted by default
+#   writer_context   the writer receives who is writing, to whom, about what work, in what situation and in what
+#                    personal manner (slots/persona.py); the claim list is unchanged. Rendering only: rule-mode
+#                    simulation is unaffected
+BEHAVIOR_V14 = BEHAVIOR_V12 + ("work_processes", "goals", "world_conditions", "motivated_deletion", "writer_context")
+BEHAVIOR_ALL = tuple(dict.fromkeys(BEHAVIOR_V7 + BEHAVIOR_V13 + BEHAVIOR_V14 + BEHAVIOR_DIAGNOSTIC))
 INTEGRATE_STEP_MIN = 30.0
 INTEGRATE_MAX_MIN = 7 * 1440.0
 PERSONAL_TIES = ("family", "friend")
@@ -148,6 +165,8 @@ SHIFT_MAIL_AFTER_MIN = 30.0
 OWN_WORK_ITEMS = ("commitment", "deferred", "followup")  # what an evening or weekend session is spent on
 from simulator.institutions import oncall as _OC  # noqa: E402
 from simulator.society import workload as _WL  # noqa: E402
+from simulator.society import goals as _GO  # noqa: E402
+from simulator.institutions import work as _W  # noqa: E402
 from simulator.society import blockers as _BK  # noqa: E402
 ASKING_INTENTS = ("ask_for_info", "ask_for_input", "seek_approval")  # a request made to unblock one's own work
 
@@ -444,6 +463,9 @@ class AgentRuntime:
     def on_acquire(self, rec, first: bool) -> None:
         if not first:
             return
+        if "motivated_deletion" in getattr(self.sim, "behavior", ()) and self.id in getattr(self.sim, "motives", {}):
+            from simulator.society import storage as _ST  # a declared motive becomes active on learning its trigger
+            _ST.on_acquire(self.sim, self.id, rec.fact_id, rec.learned_at)
         claim = self.sim.world.claims.get(rec.fact_id)
         ev = (claim.effect or {}).get("event") if claim is not None else None
         if not ev:
@@ -457,6 +479,9 @@ class AgentRuntime:
             self.recent_impact = (imp, t)
         if imp >= PRIORS["intent_impact"]:
             self._impact_intents(rec.fact_id, claim, ev, imp, t)
+        if "work_processes" in getattr(self.sim, "behavior", ()) and self.id in getattr(self.sim, "event_duties", {}):
+            from simulator.institutions import work as _W  # the responder learned of it: their duty starts now
+            _W.respond(self.sim, self.id, rec.fact_id, claim, ev, t, impact=imp)
         if imp >= PRIORS["disrupt_impact"]:
             for c in self.sim.commitments.C(self.id, t):
                 if c.kind == "appointment" and c.deadline is not None and 0 <= c.deadline - t <= 3 * 1440:
@@ -736,18 +761,41 @@ class AgentRuntime:
 
     def _draw_intents(self, n: int, mix: dict, mode: str, t: float) -> None:
         kinds, weights = list(mix), list(mix.values())
+        # v14 work_processes: for a person placed in a configured institution, the work intents migrate into the
+        # processes that cause them (requests -> queues, status updates -> reporting cycles, meeting proposals ->
+        # meetings); their share of the spontaneous mix is removed, not redistributed (no quota)
+        migrated = (MIGRATED_INTENTS if "work_processes" in getattr(self.sim, "behavior", ())
+                    and self.id in getattr(self.sim, "placed", {}) else ())
         for _ in range(n):
             kind = self.rng.choices(kinds, weights)[0]
-            topic = self._pick_topic()
+            if kind in migrated:
+                continue
+            topic = self._pick_topic(t)
             imp = INTENT_IMPORTANCE.get(kind, 0.4) + (0.15 if kind == "social" and mode == "off_hours" else 0.0)
             self.intents.append(Intent(kind, t, imp, (topic,) if topic else (), "social" if kind == "social"
                                        else "routine"))
 
-    def _pick_topic(self) -> str | None:
-        if not self.p.concerns:
+    def _pick_topic(self, t: float | None = None) -> str | None:
+        """A topic for a spontaneous message: the person's concerns; with v14 `goals`, also what their own open
+        obligations are about (G_i: owned process work, requests and tasks), the two weighted equally [E3]."""
+        if t is None or "goals" not in getattr(self.sim, "behavior", ()):  # v12 path, unchanged draws
+            if not self.p.concerns:
+                return None
+            topics, ws = zip(*self.p.concerns.items())
+            return self.rng.choices(topics, ws)[0]
+        w: dict[str, float] = {}
+        if self.p.concerns:
+            tot = sum(self.p.concerns.values()) or 1.0
+            for k, v in self.p.concerns.items():
+                w[k] = v / tot
+        g = _GO.goal_topics(self, t)
+        tot = sum(g.values())
+        for k, v in g.items():
+            w[k] = w.get(k, 0.0) + v / tot
+        if not w:
             return None
-        topics, w = zip(*self.p.concerns.items())
-        return self.rng.choices(topics, w)[0]
+        topics, ws = zip(*w.items())
+        return self.rng.choices(topics, ws)[0]
 
     def _spawn_recurring(self, t: float) -> None:
         cal = self.sim.calendar
@@ -866,7 +914,9 @@ class AgentRuntime:
         self._maybe_forward(self.sim.acts[msg.act_id], tuple(res.understood))
         if res.perceived_act in OBLIGATING_ACTS or res.perceived_act == "propose":
             new = [c for c in self.sim.commitments.C(self.id, t) if c.data.get("message_id") == msg.message_id]
-            if new and getattr(self.decision, "gate", False):
+            assigned_work = ("work_processes" in getattr(self.sim, "behavior", ())
+                             and _W.assigned(self.sim.acts[msg.act_id], self.id))  # v14: my job, not discretionary
+            if new and getattr(self.decision, "gate", False) and not assigned_work:
                 # calibrated reply rate: whether this question/request/invitation gets an emailed answer at all
                 act = self.sim.acts[msg.act_id]
                 s = self.state(item_kind="mail", speech_act=res.perceived_act, sender=msg.sender,
@@ -1095,6 +1145,19 @@ class AgentRuntime:
                 return
             c.progress = c.effort if c.data.get("ready") else c.progress + 1
             if c.progress >= c.effort:
+                if c.data.get("deliverable"):  # v14 work process: the deliverable goes to the process's recipients
+                    cid = sim.originate(self.id, c.data["deliverable"], kind="deliverable", topics=c.topics)
+                    to = [a for a in c.data.get("deliver_to") or () if a != self.id and a in sim.mailboxes]
+                    out = None
+                    if to:
+                        out = self.send(to, "inform", claims=(cid,), topics=c.topics,
+                                        intent=c.data.get("intent", "proc_deliver"),
+                                        channel=c.data.get("medium", "email"), importance=c.weight)
+                    sim.complete_commitment(c, f"task.{self.id}")
+                    hook = getattr(sim, "work_hooks", {}).pop(c.commitment_id, None)
+                    if hook is not None:
+                        hook(out)
+                    return
                 cid = sim.originate(self.id, f"{c.description} is done ({self.p.name})", kind="deliverable",
                                     topics=c.topics)
                 if c.counterpart and c.counterpart != self.id:

@@ -78,7 +78,7 @@ AUTHOR_PRIORS = {
 }
 
 TOP_LEVEL = {"staffing", "scenario", "setting", "taxonomy", "organizations", "defaults", "agents", "groups", "claims",
-             "timeline", "scripted", "generation", "calibration"}
+             "timeline", "scripted", "generation", "calibration", "timeline_files", "calendars", "motives"}
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
                 "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates",

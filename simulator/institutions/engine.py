@@ -181,9 +181,14 @@ def install(sim, spec: dict, start: float, end: float) -> dict:
             from simulator.institutions import oncall as OC
             for proc in [p for p in procs if p.get("type") == "on_call"]:
                 n += OC.install_oncall(sim, cfg, proc, oid, members[oid], pos, start, end, depts)
+        if "work_processes" in getattr(sim, "behavior", ()):  # v14: cycles, queues, circulation, event responses
+            from simulator.institutions import work as W
+            n += W.install(sim, cfg, oid, members[oid], pos, start, end, depts, spec.get("calendars") or {},
+                           o.get("domain"))
         record["organizations"][oid] = {"archetype": arch, "instances": n,
                                         "positions": dict(sorted(_count(pos.values()).items()))}
     sim.__dict__["process_record"] = record
+    sim.__dict__["placed"] = placed  # agent -> (organization archetype, position): who works in a configured institution
     if "workload" in getattr(sim, "behavior", ()):
         from simulator.society import workload as WL
         record["workload"] = WL.install(sim, spec, start, end, placed)
