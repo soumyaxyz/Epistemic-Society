@@ -6,7 +6,10 @@ per-condition table compares every arm against that model's base arm (the
 no-exposure control). The retrieval surface ("rag") is what the rag and
 combined arms insert into the prompt; "lora" is the adapter training set.
 
-    python -m simulator.evaluation.copy_audit_writer_grid [out.json] [--no-apache]
+    python -m simulator.evaluation.copy_audit_writer_grid [out.json] [--no-apache] [--grid-dir DIR]
+
+--grid-dir reads another directory of <model>.jsonl rows, e.g. simulation runs converted by
+simulator.evaluation.rundir_to_jsonl.
 """
 
 from __future__ import annotations
@@ -23,9 +26,9 @@ ROOT = copy_audit.ROOT
 GRID = ROOT / "results/writer_grid"
 
 
-def load_writer_grid() -> list[dict]:
+def load_writer_grid(grid: Path | None = None) -> list[dict]:
     rows = []
-    for path in sorted(GRID.glob("*.jsonl")):
+    for path in sorted((grid or GRID).glob("*.jsonl")):
         if path.name.endswith(".prerepair.jsonl"):
             continue
         model = path.stem
@@ -54,15 +57,22 @@ def summarize(out: dict) -> dict:
 
 
 def main() -> None:
-    include_apache = "--no-apache" not in sys.argv
-    paths = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv = sys.argv[1:]
+    include_apache = "--no-apache" not in argv
+    grid = GRID
+    if "--grid-dir" in argv:
+        i = argv.index("--grid-dir")
+        grid = Path(argv[i + 1])
+        del argv[i:i + 2]
+    paths = [a for a in argv if not a.startswith("--")]
     out_path = Path(paths[0]) if paths else ROOT / "results/copy_audit_writer_grid.json"
-    inputs = [str(p) for p in sorted(GRID.glob("*.jsonl")) if not p.name.endswith(".prerepair.jsonl")]
+    inputs = [str(p) for p in sorted(grid.glob("*.jsonl")) if not p.name.endswith(".prerepair.jsonl")]
     with Run("copy_audit_writer_grid",
-             config={"ngram": copy_audit.N, "rare_max": copy_audit.RARE_MAX, "include_apache": include_apache},
+             config={"ngram": copy_audit.N, "rare_max": copy_audit.RARE_MAX, "include_apache": include_apache,
+                     "grid_dir": str(grid)},
              inputs=inputs, models={},
              manifest_path=str(out_path.with_suffix(".manifest.json"))) as run:
-        copy_audit.load_generated = load_writer_grid
+        copy_audit.load_generated = lambda: load_writer_grid(grid)
         out = copy_audit.audit(include_apache)
         for s in out["surfaces"].values():
             s.pop("exact_match_detail", None)
