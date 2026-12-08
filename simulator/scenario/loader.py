@@ -117,6 +117,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
     from simulator.scenario import org_archetypes as _OA
     sim.org_archetype = {oid: _OA.archetype_of(o) for oid, o in orgs.items()}  # society/sending.py
+    sim.org_exposure = {oid: dict(o['exposure']) for oid, o in orgs.items() if o.get('exposure')}  # society/exposure.py
     sim.start_year = int(start_d.year)
     if st.get("send_later_adoption") is not None:  # world override of the era's send-later adoption
         sim.send_later_adoption = float(st["send_later_adoption"])
@@ -423,6 +424,8 @@ def _schedule_event(sim, gms, ev: dict, cal: Calendar, tz: str, profiles, orgs, 
     meta_event = {"severity": sev, "scope": ev.get("scope", "world"), "places": list(ev.get("places", [])),
                   "topics": list(ev.get("topics", [])), "orgs": list(ev.get("orgs", [])),
                   "teams": list(ev.get("teams", [])), "affected": list(ev.get("affected", []))}
+    if ev.get("exposure"):  # indirect channels (society/exposure.py); absent: the event is unchanged
+        meta_event["exposure"] = {c: float(v) for c, v in ev["exposure"].items()}
     cat = ev.get("category", "routine")
     claims = []
     for c in ev.get("claims", []) or []:

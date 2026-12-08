@@ -6,6 +6,7 @@ Behavior model:
     relevance(i, x)   = tie(i, sender) for x's category  (+)  concern overlap(i, x's topics)
     urgency(x, i, t)  = sum over commitments c in C_i(t) related to x: w_c * f(deadline_c - t)
     impact(e, i)      = severity(e) * closeness(e, i)
+    closeness(e, i)   = max(scope, concerns, places, people, exposure of i's organization)
 
 Everything is on [0, 1]; (+) is the probabilistic OR 1-(1-a)(1-b).
 Importance decays with age. Urgency uses only deadlines the agent KNOWS (its
@@ -78,9 +79,11 @@ def p_act(prio: float, threshold: float, temperature: float | None = None) -> fl
     return 1.0 / (1.0 + math.exp(-z))
 
 
-def closeness(event: dict, profile, *, same_org: bool = False, same_team: bool = False) -> float:
+def closeness(event: dict, profile, *, same_org: bool = False, same_team: bool = False,
+              exposure: float = 0.0) -> float:
     """How close an event is to an agent: the max of scope, concern
-    overlap, ties to the places affected, and ties to the people affected."""
+    overlap, ties to the places affected, ties to the people affected, and
+    the indirect exposure of the agent's organization (society/exposure.py)."""
     sc = PRIORS["scope_closeness"]
     scope = event.get("scope", "world")
     affected = set(event.get("affected", ()))
@@ -100,7 +103,7 @@ def closeness(event: dict, profile, *, same_org: bool = False, same_team: bool =
     concern = profile.concern_overlap(event.get("topics", ()))
     place = 1.0 if set(event.get("places", ())) & set(profile.ties_places) else 0.0
     people = max((profile.tie(a) for a in affected if a != profile.agent_id), default=0.0)
-    return max(s, concern, place, people)
+    return max(s, concern, place, people, exposure)
 
 
 def impact(event: dict, profile, **kw) -> float:

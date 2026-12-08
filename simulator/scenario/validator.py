@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from simulator.society import exposure as _EXP
 from simulator.agents.profile import REL_TYPES
 from simulator.scenario.schema import (
     AGENT_FIELDS, CHANNELS, COMMITMENT_KINDS, FIDELITY, GROUP_KINDS, REACTIVE_FIELDS, SCOPES, TOP_LEVEL,
@@ -71,6 +72,7 @@ def validate(spec: dict) -> list[str]:
         if o["id"] in orgs:
             errs.append(f"duplicate organization id {o['id']!r}")
         orgs[o["id"]] = o
+        errs += _EXP.check(f"org {o['id']}", o.get("exposure"))
 
     claim_ids: set[str] = set()
 
@@ -217,6 +219,7 @@ def validate(spec: dict) -> list[str]:
             errs.append(f"timeline {eid}: scope must be one of {sorted(SCOPES)}")
         if not 0 <= float(ev.get("severity", 0.3)) <= 1:
             errs.append(f"timeline {eid}: severity must be in [0,1]")
+        errs += _EXP.check(f"timeline {eid}", ev.get("exposure"))
         check_cat(f"timeline {eid}", ev.get("category"))
         check_topics(f"timeline {eid}", ev.get("topics"))
         if ev.get("channel") == "records" and ev.get("store") not in store_ids:

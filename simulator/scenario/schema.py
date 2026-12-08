@@ -8,7 +8,8 @@ A scenario is one YAML file. Sections:
   taxonomy     topics ({topic: {nouns: [...]}} or a list) and categories:
                ONE shared vocabulary for concerns, claims, events and
                relationship relevance
-  organizations  containers: id, name, domain, departments, records
+  organizations  containers: id, name, domain, departments, records, exposure
+               ({diaspora|energy|supply|attention: sensitivity}, society/exposure.py)
                (stores with readers/writers/watchers), standing_meetings
   defaults     overrides of the author priors below (traits, schedule)
   agents       tracked agents (K) and any other individually listed people
@@ -20,7 +21,8 @@ A scenario is one YAML file. Sections:
   claims       world content: id, content, topics, category, kind, true,
                protected, codename, implies
   timeline     exogenous events (GameMaster): id, at, category, severity,
-               scope, topics, places, orgs, teams, affected, channel
+               scope, topics, places, orgs, teams, affected, exposure
+               ({diaspora|energy|supply|attention: intensity}, society/exposure.py), channel
                (news | records | direct | org), store, visibility, reach,
                claims (new claims), changes (version changes:
                {old, id, content, effect})

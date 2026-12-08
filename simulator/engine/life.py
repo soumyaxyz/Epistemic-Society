@@ -166,6 +166,7 @@ OWN_WORK_ITEMS = ("commitment", "deferred", "followup")  # what an evening or we
 from simulator.institutions import oncall as _OC  # noqa: E402
 from simulator.society import workload as _WL  # noqa: E402
 from simulator.society import goals as _GO  # noqa: E402
+from simulator.society import exposure as _EX  # noqa: E402
 from simulator.institutions import work as _W  # noqa: E402
 from simulator.society import blockers as _BK  # noqa: E402
 ASKING_INTENTS = ("ask_for_info", "ask_for_input", "seek_approval")  # a request made to unblock one's own work
@@ -472,7 +473,8 @@ class AgentRuntime:
             return
         prof = self.p
         imp = impact(ev, prof, same_org=prof.org is not None and prof.org in ev.get("orgs", ()),
-                     same_team=prof.department is not None and prof.department in ev.get("teams", ()))
+                     same_team=prof.department is not None and prof.department in ev.get("teams", ()),
+                     exposure=_EX.of_member(self.sim, prof.org, ev))
         t = rec.learned_at
         self.impacts.append({"claim": rec.fact_id, "t": t, "impact": imp, "channel": rec.channel})
         if imp > self.recent_impact[0] * decay(t - self.recent_impact[1], 12 * 60.0):

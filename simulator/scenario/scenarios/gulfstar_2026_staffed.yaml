@@ -103,6 +103,11 @@ organizations:
   - bayou_internal
   - bayou_executive
   archetype: hospital
+  exposure:
+    diaspora: 0.5
+    energy: 0.25
+    supply: 0.25
+    attention: 0.25
 - id: delta_medical_detachment
   name: Delta Medical Detachment
   domain: deltamedicaldetachment.example.gov
@@ -152,6 +157,11 @@ organizations:
   - westbury_cardiology
   - westbury_scheduling
   archetype: hospital
+  exposure:
+    diaspora: 0.25
+    energy: 0.25
+    supply: 0.25
+    attention: 0.25
 - id: blue_shield_of_texas
   name: Blue Shield of Texas
   domain: blueshieldoftexas.example
@@ -201,6 +211,11 @@ organizations:
   - clinton_occupational
   - clinton_pediatrics
   archetype: hospital
+  exposure:
+    diaspora: 0.75
+    energy: 0.5
+    supply: 0.25
+    attention: 0.25
 - id: 101st_medical_support_unit
   name: 101st Medical Support Unit
   domain: 101stmedicalsupportunit.example.gov
@@ -21174,6 +21189,9 @@ timeline:
   channel: news
   places:
   - Venezuela
+  exposure:
+    energy: 0.5
+    attention: 0.25
 - id: ev-blockade-announced
   at: 2025-12-16T12:00
   category: crisis
@@ -21187,6 +21205,10 @@ timeline:
   channel: news
   places:
   - Venezuela
+  exposure:
+    energy: 0.75
+    supply: 0.25
+    attention: 0.5
 - id: ev-oil-seizure-2
   at: 2025-12-20T12:00
   category: crisis
@@ -21200,6 +21222,9 @@ timeline:
   channel: news
   places:
   - Venezuela
+  exposure:
+    energy: 0.5
+    attention: 0.25
 - id: ev-maduro-strike
   at: 2026-01-03T06:00
   category: crisis
@@ -21213,6 +21238,10 @@ timeline:
   channel: news
   places:
   - Venezuela
+  exposure:
+    diaspora: 1.0
+    energy: 0.5
+    attention: 1.0
 - id: ev-maduro-pleads
   at: 2026-01-05T12:00
   category: crisis
@@ -21226,6 +21255,9 @@ timeline:
   channel: news
   places:
   - Venezuela
+  exposure:
+    diaspora: 0.5
+    attention: 0.5
 - id: ev-holiday-staffing
   at: 2025-12-25T09:00
   category: operations

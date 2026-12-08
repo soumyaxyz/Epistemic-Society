@@ -522,7 +522,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
 
         # ---- low fidelity: external organizations
         orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts,
-                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {})}]
+                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {}),
+                 **({"exposure": dict(b["org"]["exposure"])} if b["org"].get("exposure") else {})}]
         org_name_of = {org_id: org_name}
         ext: dict[str, list[str]] = {}
         gm: dict[str, list[str]] = {}
@@ -569,7 +570,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
         internal = {d: [] for d in depts}
         m1 = []
         orgs = [{"id": org_id, "name": org_name, "domain": st["domain"], "departments": depts,
-                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {})}]
+                 **({"archetype": b["org"]["archetype"]} if b["org"].get("archetype") else {}),
+                 **({"exposure": dict(b["org"]["exposure"])} if b["org"].get("exposure") else {})}]
         org_name_of = {org_id: org_name}
         ext, gm, gid_order, used_oids = {}, {}, [], {org_id}
         cast_population(cast)

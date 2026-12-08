@@ -78,7 +78,13 @@
     "id": "bayou",
     "name": "Bayou City Medical Center",
     "short": "Bayou City Medical",
-    "archetype": "hospital"
+    "archetype": "hospital",
+    "exposure": {
+     "diaspora": 0.5,
+     "energy": 0.25,
+     "supply": 0.25,
+     "attention": 0.25
+    }
    },
    "departments": {
     "bayou_emergency": {
@@ -555,7 +561,13 @@
     "id": "westbury",
     "name": "Westbury Regional Hospital",
     "short": "Westbury",
-    "archetype": "hospital"
+    "archetype": "hospital",
+    "exposure": {
+     "diaspora": 0.25,
+     "energy": 0.25,
+     "supply": 0.25,
+     "attention": 0.25
+    }
    },
    "departments": {
     "westbury_emergency": {
@@ -1012,7 +1024,13 @@
     "id": "clinton",
     "name": "Clinton Park County Hospital",
     "short": "Clinton Park",
-    "archetype": "hospital"
+    "archetype": "hospital",
+    "exposure": {
+     "diaspora": 0.75,
+     "energy": 0.5,
+     "supply": 0.25,
+     "attention": 0.25
+    }
    },
    "departments": {
     "clinton_emergency": {
@@ -1550,7 +1568,11 @@
    "channel": "news",
    "places": [
     "Venezuela"
-   ]
+   ],
+   "exposure": {
+    "energy": 0.5,
+    "attention": 0.25
+   }
   },
   {
    "id": "ev-blockade-announced",
@@ -1570,7 +1592,12 @@
    "channel": "news",
    "places": [
     "Venezuela"
-   ]
+   ],
+   "exposure": {
+    "energy": 0.75,
+    "supply": 0.25,
+    "attention": 0.5
+   }
   },
   {
    "id": "ev-oil-seizure-2",
@@ -1590,7 +1617,11 @@
    "channel": "news",
    "places": [
     "Venezuela"
-   ]
+   ],
+   "exposure": {
+    "energy": 0.5,
+    "attention": 0.25
+   }
   },
   {
    "id": "ev-maduro-strike",
@@ -1610,7 +1641,12 @@
    "channel": "news",
    "places": [
     "Venezuela"
-   ]
+   ],
+   "exposure": {
+    "diaspora": 1.0,
+    "energy": 0.5,
+    "attention": 1.0
+   }
   },
   {
    "id": "ev-maduro-pleads",
@@ -1630,7 +1666,11 @@
    "channel": "news",
    "places": [
     "Venezuela"
-   ]
+   ],
+   "exposure": {
+    "diaspora": 0.5,
+    "attention": 0.5
+   }
   },
   {
    "id": "ev-holiday-staffing",
