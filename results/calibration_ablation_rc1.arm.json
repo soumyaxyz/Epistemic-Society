@@ -1,0 +1,1 @@
+{"note": "arms pre-generated with --behavior v12 (calibration_ablation.py has no behavior flag and reuses runs); profile enron_v6; seeds 0-19; LLM-writer arm not run (Phase 2)", "engine": "v1.0-rc1 55d7d86"}

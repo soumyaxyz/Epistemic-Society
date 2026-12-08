@@ -81,6 +81,8 @@ def write_mailboxes(sim, tracked, out: Path, *, include_warmup: bool = False, st
             msg = sim.messages[e.message_id]
             if msg.warmup and not include_warmup:
                 continue
+            if getattr(e, "deleted_at", None) is not None:  # v14: deleted for a motive; kept in the answer key
+                continue
             n[e.folder] += 1
             (base / e.folder / f"{n[e.folder]:05d}.eml").write_bytes(bytes(_eml(sim, msg, strip)))
             rows.append({"folder": e.folder, "message_id": msg.message_id, "date": _iso(sim, msg.date),
@@ -127,8 +129,14 @@ def write_answer_key(sim, res, out: Path) -> dict:
             for e in sim.mailboxes[a].entries:
                 if a not in in_box[e.message_id]:
                     in_box[e.message_id].append(a)
+    keep = None
+    if "mailbox_keeping" in getattr(sim, "behavior", ()):
+        from simulator.society import keeping as KP
+        keep = KP.kept(sim, res.tracked, seed=getattr(sim, "run_seed", 0), start=res.start, end=res.end,
+                       lag_days=getattr(sim, "collection_lag_days", 0.0))
     _jsonl(ak / "messages.jsonl", (
         {**m.to_dict(), "time": _iso(sim, m.date), "tracked_mailbox": in_box.get(m.message_id, []),
+         **({"kept_mailbox": keep.get(m.message_id, [])} if keep is not None else {}),
          "intended_claims": list(sim.acts[m.act_id].claims), "refs": list(sim.acts[m.act_id].refs),
          "extracted_claims": sorted(sim.extractor.extract(m.body).asserted),
          "evidence": sim.acts[m.act_id].evidence, "audit": audit_by_act.get(m.act_id, {}).get("outcome")}
@@ -155,6 +163,15 @@ def write_answer_key(sim, res, out: Path) -> dict:
         with (ak / "processes.jsonl").open("w", encoding="utf-8") as f:
             for row in sim.process_log:
                 f.write(json.dumps(row, default=str) + "\n")
+    if getattr(sim, "deletion_log", None) is not None:  # v14 delivered vs stored (society/storage.py)
+        _jsonl(ak / "deletions.jsonl", sim.deletion_log)
+    if getattr(sim, "event_sources", None):  # v14: the source of every world event (scenario or public record)
+        (ak / "event_sources.json").write_text(json.dumps(sim.event_sources, indent=1, default=str))
+    if getattr(sim, "manner_log", None):  # v14 writer context: the E3 manner lines, once per person
+        _jsonl(ak / "manners.jsonl", sim.manner_log)
+    if "work_processes" in getattr(sim, "behavior", ()):  # v14: queue outcomes, channel observability, displacement
+        from simulator.institutions import work as _W
+        (ak / "work.json").write_text(json.dumps(_W.summary(sim), indent=1, default=str))
     (ak / "bounces.json").write_text(json.dumps([{**b, "time": _iso(sim, b["t"])} for b in sim.bounces], indent=1))
     g = sim.provenance
     (ak / "provenance.json").write_text(json.dumps({

@@ -166,6 +166,9 @@ def build_multi(mb: dict, seed: int = 0, tie_weights: dict[str, float] | None = 
         "generation": parts[0]["generation"],
         "calibration": dict(mb.get("calibration") or {}),
     }
+    for k in ("timeline_files", "calendars"):  # v14 world sections (scenario/timeline.py, institutions/work.py)
+        if mb.get(k):
+            spec[k] = json.loads(json.dumps(mb[k]))
     for e in spec["timeline"]:
         if "promote" in e and isinstance(e["promote"], str):
             e["promote"] = [e["promote"]]

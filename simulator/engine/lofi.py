@@ -347,6 +347,10 @@ class ReactiveAgent:
         if "inbox_triage" in getattr(sim, "behavior", ()) and act.channel == "email":
             from simulator.society import inbox as IB
             p *= 1.0 - IB.bulk_of(sim, self.id, act.message_id)
+        if "work_processes" in getattr(sim, "behavior", ()):
+            from simulator.institutions import work as _W
+            if _W.assigned(act, self.id):
+                p = 1.0  # v14 assigned work: the handler's job, not discretionary mail
         if self.rng.random() >= p:
             for c in new:
                 sim.complete_commitment(c, f"unanswered.{self.id}",
@@ -561,7 +565,7 @@ class ReactiveAgent:
     # ------------------------------------------------------------ sending
     def send(self, to, speech_act: str, *, cc=(), claims=(), refs=(), topics=(), category: str = "routine",
              in_reply_to: str | None = None, forward_of: str | None = None, task: dict | None = None,
-             intent: str = "lofi", channel: str = "email"):
+             intent: str = "lofi", channel: str = "email", decided_at: float | None = None):
         to = tuple(dict.fromkeys(a for a in to if a != self.id))
         if not to or not self.sim.is_active(self.id):
             return None
@@ -575,7 +579,7 @@ class ReactiveAgent:
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to, cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
                           category=category, in_reply_to=in_reply_to, forward_of=forward_of, task=task,
-                          intent=intent)
+                          intent=intent, decided_at=decided_at)
         out = self.sim.submit(act)
         if out is not None:
             self.counters["sent"] += 1

@@ -47,7 +47,7 @@ import yaml
 from simulator.agents.profile import REL_TYPES
 from simulator.scenario.builders.names import Names, lognorm_int
 
-DEFAULT_SCALE = {"k": 100, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
+DEFAULT_SCALE = {"k": 50, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
                  "hub_out": 20}
 
 BRIEF_SCHEMA: dict = {
@@ -779,6 +779,11 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
     }
     if not spec["setting"]["holidays"]:
         spec["setting"].pop("holidays")
+    if st.get("collection_lag_days") is not None:  # when the corpus is taken (simulator/society/keeping.py)
+        spec["setting"]["collection_lag_days"] = st["collection_lag_days"]
+    for k in ("timeline_files", "calendars"):  # v14 world sections (scenario/timeline.py, institutions/work.py)
+        if b.get(k):
+            spec[k] = json.loads(json.dumps(b[k]))
     return spec
 
 

@@ -29,7 +29,9 @@ A scenario is one YAML file. Sections:
   generation   seed, decision, writer, reader, hawkes, writer_voice (sim-v1.1:
                base_corpus, length_sigma, rate_sd, questions_cap, temp_mean,
                temp_sd, temp_min, temp_max, examples, example_words; defaults
-               in slots/writer.py VOICE_DEFAULTS)
+               in slots/writer.py VOICE_DEFAULTS; v14: source = archetype
+               (default with writer_context) | enron_cards (labeled
+               adaptation condition))
   calibration  profile (name under calibration/profiles or a path), archetypes
                (off | sampled | by_role), role_map {role substring: archetype},
                seed: an empirical overlay applied at build time
@@ -78,7 +80,7 @@ AUTHOR_PRIORS = {
 }
 
 TOP_LEVEL = {"staffing", "scenario", "setting", "taxonomy", "organizations", "defaults", "agents", "groups", "claims",
-             "timeline", "scripted", "generation", "calibration"}
+             "timeline", "scripted", "generation", "calibration", "timeline_files", "calendars", "motives"}
 AGENT_FIELDS = {"id", "name", "tracked", "org", "department", "role", "manager", "timezone", "city", "schedule",
                 "concerns", "relationships", "commitments", "recurring", "knowledge", "personal_facts", "traits",
                 "style", "ties_places", "decision", "intent_mix", "nouns", "rules", "kind", "archetype", "weekly_rates",

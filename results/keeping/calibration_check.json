@@ -1,0 +1,10 @@
+{
+ "what": "reply rate per kept exposure (fitted) vs per read message before deletion (keeping model)",
+ "profile": "calibration/profiles/engagement_enron_gtrain.json",
+ "reply_rate_kept": 0.05802,
+ "p_filed_answered": 0.29,
+ "p_filed_read": 0.28,
+ "reply_rate_read": 0.05613,
+ "relative_change": -0.0325,
+ "reply_all_and_latency": "unbiased: whether an answered message is filed does not depend on how it was answered"
+}

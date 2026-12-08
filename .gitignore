@@ -25,6 +25,7 @@ CODE_VERSION
 results/writer_grid/*.jsonl
 results/writer_grid_v2/*.jsonl*
 results/writer_grid_v2_cw/*.jsonl*
+results/writer_grid_v3/*.jsonl
 
 # benchmark items and predictions carry generated email text and raw model output
 results/benchmark/*.jsonl

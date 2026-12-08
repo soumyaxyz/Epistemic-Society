@@ -1,18 +1,18 @@
 {
- "run_id": "structural_table-20261112T172144-113168",
+ "run_id": "structural_table-20261120T190430-1731411",
  "kind": "structural_table",
  "status": "ok",
  "error": null,
- "started": "2026-11-12T17:21:44-0500",
- "wall_seconds": 85.4,
- "command": "calibration/structural_table.py --corpus enron --workers 8",
+ "started": "2026-11-20T19:04:30-0500",
+ "wall_seconds": 150.4,
+ "command": "calibration/structural_table.py --corpus enron --workers 4",
  "config": {
   "corpus": "enron",
-  "workers": 8,
+  "workers": 4,
   "dedup": "physical"
  },
  "code": {
-  "commit": "5d04e6a7458140486a71cb6082c661d68fc06976",
+  "commit": "581f8dc3164b74566685af4b96cb2e1eef57299b",
   "dirty": true,
   "branch": "dev"
  },
@@ -32,8 +32,8 @@
  },
  "outputs": {
   "calibration/processed/structural_enron.jsonl": {
-   "sha256": "864716ceba6c3a7762d552e834afe179946939bcee8cc5450046b5e5152631df",
-   "bytes": 109891255
+   "sha256": "934f4799b6635862801d2e4cd530bd95cf59dd5eb047ac6bfb5dd665f4429898",
+   "bytes": 109896647
   },
   "calibration/processed/structural_apache.jsonl": {
    "sha256": "2453d7bbb5f1af3c2e3e03e56d8cabc152a9358b40055140f50c5e728839b41d",
@@ -45,6 +45,10 @@
    "rows": 252691,
    "custodians": 147,
    "notes_shift_h": 5,
+   "season_shift_h": {
+    "dst": 0,
+    "std": 1
+   },
    "dedup": "physical",
    "duplicates": {
     "physical_copy": 263668

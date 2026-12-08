@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> dict:
             if pf.exists():  # the engine behavior the profile was fitted with
                 a.behavior = json.loads(pf.read_text()).get("behavior", "")
         if a.behavior:
-            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11
+            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11, BEHAVIOR_V12, BEHAVIOR_V13, BEHAVIOR_V14
             want = []
             for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
                 if tok == "none":
@@ -256,6 +256,12 @@ def main(argv: list[str] | None = None) -> dict:
                     want += list(BEHAVIOR_V10)
                 elif tok == "v11":
                     want += list(BEHAVIOR_V11)
+                elif tok == "v12":
+                    want += list(BEHAVIOR_V12)
+                elif tok == "v13":
+                    want += list(BEHAVIOR_V13)
+                elif tok == "v14":
+                    want += list(BEHAVIOR_V14)
                 elif tok.startswith("-"):
                     want = [w for w in want if w != tok[1:]]
                 elif tok in BEHAVIOR_ALL:
@@ -276,6 +282,7 @@ def main(argv: list[str] | None = None) -> dict:
             deferred = slots.pop("writer")  # simulate with the template writer; the LLM writes afterwards
             slots.pop("lofi_writer", None)
         res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
+        res.sim.run_seed = a.seed  # keyed draws that never touch the simulation's random streams
         judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
         conveyance = make_conveyance_reader(a, res.sim) if a.conveyance_url else None
         from simulator.agents.profile import AUTHOR_PRIORS
@@ -315,6 +322,13 @@ def main(argv: list[str] | None = None) -> dict:
                                                                    for k in {d["kind"] for d in dl}}.items())),
                                "unread_arrived_during": sum(d["unread_arrived_during"] for d in dl),
                                "low_fidelity_deferrals": dict(sorted((res.sim.__dict__.get("duty_deferrals") or {}).items()))}
+        if "work_processes" in getattr(res.sim, "behavior", ()):  # v14: queues, observability, displacement
+            from simulator.institutions import work as _W
+            ws = _W.summary(res.sim)
+            stats["work"] = {"queues": ws["queues"], "channels": ws["channels"], "observation": ws["observation"],
+                             "assigned_work_hours": ws["assigned_work_hours"],
+                             "displaced_exposure_hours": ws["displaced_exposure_hours"]}
+            run.notes["observed_channel_share"] = ws["channels"]["observed_share"]
         if getattr(res.sim, "channel_fit_log", None):  # v11: acts whose channel could not carry them
             stats["channel_fit"] = dict(sorted(res.sim.channel_fit_log.items()))
         if a.reader == "llm":

@@ -95,3 +95,67 @@ titles:
 reports_to:
   trainee: [faculty]
   researcher: [faculty]
+
+# ---- work processes (institutions/work.py, engine v14 `work_processes`). Evidence keys: docs/evidence/processes.yaml
+# Course material and grades live in the course system (medium: workspace, unobserved).
+work:
+  - id: advising  # [evidence: advising]
+    type: queue
+    handler: {positions: [faculty]}
+    requesters: {positions: [trainee]}
+    rate_per_day: 0.15
+    sla_h: 72
+    nouns: ["feedback on my {t} draft", "a meeting about my {t} results", "a letter of support for a {t} fellowship"]
+  - id: proposal_budget  # [evidence: grant_administration]
+    type: queue
+    handler: {positions: [admin]}
+    requesters: {positions: [faculty, researcher]}
+    rate_per_day: 0.05
+    sla_h: 72
+    nouns: ["a budget for the {t} proposal", "the facilities statement for the {t} proposal",
+            "the subaward paperwork for the {t} project"]
+  - id: peer_review  # [evidence: peer_review]
+    type: queue
+    handler: {positions: [faculty, researcher]}
+    outside: [institution]
+    rate_per_day: 0.02
+    sla_h: 504
+    nouns: ["a review of a {t} manuscript", "a review of a {t} conference paper"]
+  - id: proposal_routing  # [evidence: grant_administration]
+    type: circulation
+    author: {positions: [faculty]}
+    per: person
+    chain: [supervisor, {positions: [admin], n: 1}]
+    distribute: none
+    cadence: {calendar: proposal_deadlines, hour: 17.0}
+    draft_days: 5
+    review_days: 2
+    document: "proposal routing form for the {date} deadline"
+  - id: midterm_grades  # [evidence: grade_deadlines]
+    type: cycle
+    owner: {positions: [faculty]}
+    per: person
+    to: {positions: [admin], n: 1}
+    medium: workspace
+    cadence: {calendar: midterm_grades, hour: 17.0}
+    lead_h: 72
+    task: "midterm grades due {date}"
+    deliverable: "Midterm grades submitted by {name} ({date})"
+  - id: department_announcements  # [evidence: department_announcements]
+    type: cycle
+    owner: {positions: [admin], n: 1}
+    per: scope
+    to: list
+    cadence: {freq: weekly, weekday: Mon, hour: 9.0}
+    lead_h: 4
+    task: "department announcements for the week of {date}"
+    deliverable: "Department announcements for the week of {date}: deadlines, seminars and room changes"
+event_responses:  # [evidence: event_response_university]
+  - id: closure_plan
+    categories: [operations, weather]
+    min_severity: 0.4
+    responder: {positions: [leader]}
+    to: department
+    due_h: 3
+    task: "plan for the department given {event}"
+    deliverable: "Plan from {name} after {event}: classes, labs and deadlines"

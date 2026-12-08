@@ -26,7 +26,8 @@ D_G-train), drawn on the log scale, or a shift in hours:
 
 `draw(archetype, key)` gives one organization's settings (mean + sd * z with
 z ~ N(0, 1) seeded by the key); departments and people add their own draws
-with smaller spreads (DEPT_SCALE, PERSON_SCALE of the archetype's spread).
+with smaller spreads (DEPT_SCALE, PERSON_SCALE of the archetype's spread). Timing settings (TIMING) take the
+archetype's centre without a spread.
 """
 
 from __future__ import annotations
@@ -42,6 +43,10 @@ SETTINGS = ("volume", "responsiveness", "external", "cc", "recipients", "start_h
 LOG_SETTINGS = {"volume", "responsiveness", "external", "cc", "offhours", "weekend", "reply_all", "continuation",
                 "forward", "reply", "latency"}
 DEPT_SCALE = 0.4
+# Timing settings move the centre only: the calibrated per-person rhythm (calibration.py: shift_sd, rhythm_kappa,
+# weekend_sigma) already carries how people differ in when they work, so organization, department and person
+# draws of start_h, offhours and weekend would spread the same variation twice (engine v1.0).
+TIMING = ("start_h", "offhours", "weekend")
 PERSON_SCALE = 0.6
 WORK_HOURS = (8, 18)
 
@@ -234,7 +239,7 @@ def draw(arch: str, key: str, scale: float = 1.0, centre: dict | None = None) ->
     out = {}
     for s in SETTINGS:
         z = _z(f"{key}:{s}")
-        sd = A["spread"][s] * scale
+        sd = 0.0 if s in TIMING else A["spread"][s] * scale
         out[s] = (c[s] * math.exp(sd * z - 0.5 * sd * sd)) if s in LOG_SETTINGS else (c[s] + sd * z)
     return out
 
@@ -298,6 +303,10 @@ def realize_full(a: dict, s: dict, *, reshape_activity: bool = False, threads: b
         t["responsiveness"] = round(float(t["responsiveness"]) / s["latency"], 5)
     t["n_to_dist"] = tilt(t.get("n_to_dist"), s["recipients"])
     t["n_cc_dist"] = tilt(t.get("n_cc_dist"), s["recipients"])
+    if a.get("_day"):  # behavior causal_day: the organization's settings enter the person's day itself
+        from simulator.society import daylife as DL
+        DL.realize(a, s)
+        return
     if a.get("weekly_rates") is not None:
         a["weekly_rates"] = [[round(float(x), 5) for x in row]
                              for row in reshape_week(np.asarray(a["weekly_rates"]), s)]
@@ -319,8 +328,11 @@ def realize_lofi(a: dict, s: dict, *, lofi_shared: dict | None = None, threads: 
     r["latency_mult"] = round(s["latency"] / s["responsiveness"], 5)
     if threads and lofi_shared and lofi_shared.get("fatigue") is not None:
         r["fatigue"] = longer_chains(float(lofi_shared["fatigue"]), s["continuation"])
+    if a.get("_day"):  # behavior causal_day
+        from simulator.society import daylife as DL
+        DL.realize(a, s, lofi=True)
     if lofi_shared:
-        ws = lofi_shared.get("weekly_shape")
+        ws = None if a.get("_day") else lofi_shared.get("weekly_shape")
         if ws is not None and np.asarray(ws).shape == (7, 24):
             r["weekly_shape"] = [[round(float(x), 5) for x in row]
                                  for row in reshape_week(np.asarray(ws, float), s)]

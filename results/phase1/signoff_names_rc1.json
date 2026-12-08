@@ -1,0 +1,256 @@
+{
+ "granite3.3-8b-simlora": {
+  "wrong_signoffs": 8,
+  "enron_first_name_share": 0.0,
+  "distinct": 8,
+  "top": [
+   "make",
+   "galaxy",
+   "style",
+   "install",
+   "sun",
+   "are",
+   "converter",
+   "qw"
+  ]
+ },
+ "mistral-7b": {
+  "wrong_signoffs": 3,
+  "enron_first_name_share": 0.0,
+  "distinct": 2,
+  "top": [
+   "associate",
+   "assistant"
+  ]
+ },
+ "mistral-7b-simlora": {
+  "wrong_signoffs": 595,
+  "enron_first_name_share": 0.716,
+  "distinct": 253,
+  "top": [
+   "jeff",
+   "mike",
+   "susan",
+   "sarah",
+   "matt",
+   "dave",
+   "decline",
+   "allison"
+  ]
+ },
+ "mistral-small-24b": {
+  "wrong_signoffs": 4,
+  "enron_first_name_share": 0.5,
+  "distinct": 4,
+  "top": [
+   "zach",
+   "lawrence",
+   "walter",
+   "vanessa"
+  ]
+ },
+ "mistral-small-24b-simlora": {
+  "wrong_signoffs": 309,
+  "enron_first_name_share": 0.621,
+  "distinct": 174,
+  "top": [
+   "amanda",
+   "paul",
+   "mike",
+   "lisa",
+   "connie",
+   "chris",
+   "amy",
+   "harriet"
+  ]
+ },
+ "olmo2-13b-simlora": {
+  "wrong_signoffs": 333,
+  "enron_first_name_share": 0.784,
+  "distinct": 186,
+  "top": [
+   "mark",
+   "mike",
+   "rick",
+   "beth",
+   "curt",
+   "eric",
+   "matt",
+   "john"
+  ]
+ },
+ "olmo2-7b": {
+  "wrong_signoffs": 4,
+  "enron_first_name_share": 0.25,
+  "distinct": 3,
+  "top": [
+   "formal",
+   "felix",
+   "gilbert"
+  ]
+ },
+ "olmo2-7b-simlora": {
+  "wrong_signoffs": 239,
+  "enron_first_name_share": 0.803,
+  "distinct": 141,
+  "top": [
+   "scott",
+   "mark",
+   "joan",
+   "bob",
+   "patrick",
+   "linda",
+   "roger",
+   "dave"
+  ]
+ },
+ "phi-4": {
+  "wrong_signoffs": 1,
+  "enron_first_name_share": 0.0,
+  "distinct": 1,
+  "top": [
+   "irene"
+  ]
+ },
+ "phi-4-simlora": {
+  "wrong_signoffs": 473,
+  "enron_first_name_share": 0.74,
+  "distinct": 218,
+  "top": [
+   "connie",
+   "matt",
+   "neil",
+   "joyce",
+   "joe",
+   "jane",
+   "vibhuti",
+   "mike"
+  ]
+ },
+ "qwen2.5-14b": {
+  "wrong_signoffs": 2,
+  "enron_first_name_share": 0.5,
+  "distinct": 2,
+  "top": [
+   "eleanor",
+   "roger"
+  ]
+ },
+ "qwen2.5-72b": {
+  "wrong_signoffs": 10,
+  "enron_first_name_share": 0.4,
+  "distinct": 9,
+  "top": [
+   "judith",
+   "viola",
+   "frances",
+   "pauline",
+   "gilbert",
+   "audrey",
+   "abigail",
+   "clifford"
+  ]
+ },
+ "qwen3-14b": {
+  "wrong_signoffs": 7,
+  "enron_first_name_share": 0.286,
+  "distinct": 6,
+  "top": [
+   "texas",
+   "frances",
+   "emma",
+   "ian",
+   "lucas",
+   "ramona"
+  ]
+ },
+ "qwen3-14b-simlora": {
+  "wrong_signoffs": 441,
+  "enron_first_name_share": 0.823,
+  "distinct": 125,
+  "top": [
+   "cindy",
+   "david",
+   "john",
+   "lynn",
+   "mark",
+   "scott",
+   "steve",
+   "linda"
+  ]
+ },
+ "qwen3-32b": {
+  "wrong_signoffs": 8,
+  "enron_first_name_share": 0.75,
+  "distinct": 7,
+  "top": [
+   "paula",
+   "neil",
+   "allison",
+   "pauline",
+   "rosa",
+   "theodore",
+   "felix"
+  ]
+ },
+ "qwen3-32b-simlora": {
+  "wrong_signoffs": 416,
+  "enron_first_name_share": 0.671,
+  "distinct": 146,
+  "top": [
+   "mark",
+   "jenny",
+   "katie",
+   "kevin",
+   "lori",
+   "matthew",
+   "ian",
+   "renate"
+  ]
+ },
+ "qwen3-8b": {
+  "wrong_signoffs": 11,
+  "enron_first_name_share": 0.636,
+  "distinct": 10,
+  "top": [
+   "rosalind",
+   "noah",
+   "allison",
+   "matthew",
+   "clara",
+   "margaret",
+   "whitney",
+   "jared"
+  ]
+ },
+ "qwen3-8b-simfull": {
+  "wrong_signoffs": 370,
+  "enron_first_name_share": 0.805,
+  "distinct": 146,
+  "top": [
+   "kim",
+   "mark",
+   "melissa",
+   "kathy",
+   "michael",
+   "scott",
+   "rob",
+   "kelli"
+  ]
+ },
+ "qwen3-8b-simlora": {
+  "wrong_signoffs": 270,
+  "enron_first_name_share": 0.737,
+  "distinct": 118,
+  "top": [
+   "emma",
+   "claire",
+   "ian",
+   "allison",
+   "dana",
+   "adam",
+   "audrey",
+   "peter"
+  ]
+ }
+}

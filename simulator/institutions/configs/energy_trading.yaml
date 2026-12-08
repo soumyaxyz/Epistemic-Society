@@ -49,6 +49,15 @@ processes:
     quorum: 0.0
     cancel_empty: 0.15
     action_items: {per_meeting: [0, 2], due_days: 7}
+  - id: desk_call  # [evidence: desk_call]
+    type: on_call
+    name: "{scope} desk on call"
+    members: {positions: [trader, manager]}
+    min_members: 3
+    period: {days: 7, weekday: Mon, hour: 7.0}
+    hours: off
+    remit: {categories: [market, operations, crisis]}
+    interrupt: 0.3
   - id: risk_committee  # [evidence: risk_committee]
     type: meeting_series
     name: "Risk management committee"
@@ -83,3 +92,85 @@ titles:
 reports_to:
   trader: [manager]
   analyst: [manager]
+
+# ---- work processes (institutions/work.py, engine v14 `work_processes`). Evidence keys: docs/evidence/processes.yaml
+work:
+  - id: eod_position_report  # [evidence: eod_position_report]
+    type: cycle
+    owner: {positions: [trader]}
+    per: person
+    to: supervisor
+    cadence: {freq: daily, hour: 16.5}
+    lead_h: 1.5
+    task: "end-of-day position and P&L report for {date}"
+    deliverable: "{name} end-of-day positions and P&L for {date}: book marked to the closing curves"
+  - id: deal_confirmations  # [evidence: trade_confirmation]
+    type: queue
+    handler: {title: "settlement|confirm|operations|scheduler|back office"}
+    requesters: {positions: [trader]}
+    rate_per_day: 0.4
+    sla_h: 24
+    nouns: ["the confirmation for today's {t} deal", "a corrected confirm on the {t} trade",
+            "the counterparty's signed confirm for the {t} deal"]
+  - id: credit_approval  # [evidence: credit_approval]
+    type: queue
+    handler: {title: "credit"}
+    requesters: {positions: [trader]}
+    rate_per_day: 0.1
+    sla_h: 24
+    nouns: ["credit approval for a new {t} counterparty", "a higher credit limit for a {t} counterparty",
+            "the credit terms for a {t} deal"]
+  - id: counterparty_requests  # [evidence: counterparty_coordination]
+    type: queue
+    handler: {positions: [trader]}
+    outside: [client]
+    rate_per_day: 0.08
+    sla_h: 8
+    nouns: ["a price on {t} for next month", "the delivery volumes for next week's {t}",
+            "a correction to the nominations on the {t} deal"]
+  - id: weekly_risk_report  # [evidence: risk_report]
+    type: cycle
+    owner: {title: "risk", n: 1}
+    per: scope
+    to: {positions: [leader]}
+    cadence: {freq: weekly, weekday: Mon, hour: 10.0}
+    lead_h: 6
+    task: "weekly risk report for the week of {date}"
+    deliverable: "Weekly risk report for the week of {date}: VaR, limit usage and open positions by desk"
+  - id: month_end_close  # [evidence: month_end_close]
+    type: circulation
+    author: {positions: [manager], n: 1}
+    per: scope
+    chain: [supervisor]
+    distribute: {positions: [leader, manager]}
+    cadence: {freq: monthly, weekday: Wed, week_of_month: 1, hour: 9.0}
+    draft_days: 2
+    review_days: 2
+    document: "month-end P&L and variance report ({date})"
+  - id: regulatory_filing  # [evidence: regulatory_filing]
+    type: circulation
+    author: {title: "regulatory", n: 1}
+    per: scope
+    chain: [{positions: [legal], n: 1}, supervisor]
+    distribute: {positions: [leader]}
+    cadence: {freq: monthly, weekday: Mon, week_of_month: 3, hour: 9.0}
+    draft_days: 4
+    review_days: 3
+    document: "quarterly regulatory filing draft ({date})"
+event_responses:  # [evidence: event_response_energy]
+  - id: market_note
+    categories: [market]
+    min_severity: 0.4
+    responder: {positions: [manager]}
+    to: department
+    due_h: 3
+    task: "note to the desk on {event}"
+    deliverable: "Desk note from {name}: what {event} means for our positions"
+  - id: regulatory_note
+    categories: [regulatory]
+    min_severity: 0.4
+    responder: {title: "regulatory|counsel"}
+    to: {positions: [leader, manager]}
+    due_h: 24
+    task: "summary of {event} for the commercial heads"
+    deliverable: "Regulatory summary from {name}: {event}, and the filings and exposure it affects"

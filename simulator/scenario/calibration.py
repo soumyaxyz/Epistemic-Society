@@ -220,6 +220,15 @@ def _lofi_full_base(P: dict, pooled: dict, mom: dict, threads: dict, lofi: list[
     return base
 
 
+def _work_rate(rates: np.ndarray, spop: dict | None, wmean: float) -> float:
+    """Check-ins per hour while at work under the profile's check-in rates (weekdays 09-17, after the
+    profile's flattening): what the people-level fit says about how often a person looks at mail at work.
+    behavior causal_day keeps this rate and lets the person's own day decide when they are at work."""
+    lam = float((spop or {}).get("rhythm_flatten") or 0.0)
+    r = (1.0 - lam) * rates + lam * rates.mean()
+    return round(float(r[:5, 9:17].mean()) * wmean, 5)
+
+
 def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     spec = copy.deepcopy(spec)
     cal = dict(spec.get("calibration") or {})
@@ -251,6 +260,32 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     # per-person schedules: scenario override, else the profile's fitted population (None: authored schedules)
     spop = cal.get("schedule_population", P.get("schedule_population"))
     threads = load_threads(cal)
+    behavior_set = set((spec.get("generation") or {}).get("behavior") or ())
+    causal_day = "causal_day" in behavior_set  # rhythm from sleep, work and habit (society/daylife.py)
+    if causal_day:
+        from simulator.society import daylife as DL
+        from simulator.scenario import org_archetypes as _OA
+        year = int(str((spec.get("setting") or {}).get("start", "2001"))[:4])
+        _orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
+
+        from simulator.institutions import engine as _PE
+
+        def _position(a):  # the person's position in their organization (institutions/configs), if any
+            o = _orgs.get(a.get("org"))
+            if not o:
+                return None, None
+            arch = _OA.archetype_of(o)
+            cfg = _PE.load_config(arch) if arch else None
+            pos = a.get("position") or (_PE.position_of(a.get("role"), cfg.get("positions") or []) if cfg else None)
+            return arch, pos
+
+        def _industry(a):  # the ATUS occupation of the person's position, else their organization's industry
+            arch, pos = _position(a)
+            occ = DL.occupation_key(arch, pos)
+            if occ:
+                return occ
+            o = _orgs.get(a.get("org"))
+            return DL.INDUSTRY_OF.get(_OA.archetype_of(o), "total") if o else "total"
     applied = {}
     for a in humans:
         arch = arch_of[a["id"]]
@@ -271,13 +306,21 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
         })
         a["traits"] = traits
         rates = np.asarray(b["weekly_rates"], dtype=float)
-        if spop:
+        if causal_day:  # the person's own day; the profile keeps only the weekly check-in total
+            a["_day"] = {"key": f"{seed}:day:{a['id']}", "year": year, "work_rate": _work_rate(rates, spop, wmean),
+                         "industry": _industry(a), "position": _position(a)[1]}
+            DL.realize(a, None)
+        elif spop:
             # acting follows the person's sampled activity level (life.py Activity); looking at mail
             # (check-ins) spreads wider than acting, so check-ins use the flattened shape
-            a["activity"] = sample_activity(spop, rates, f"{seed}:activity:{a['id']}")
+            # the person's own shape: the deconvolved individual shape when the profile has one
+            # (calibration/fit_individual_rhythm.py), else the pooled shape
+            ashape = np.asarray(b["activity_shape"], dtype=float) if b.get("activity_shape") else rates
+            a["activity"] = sample_activity(spop, ashape, f"{seed}:activity:{a['id']}")
             lam = float(spop.get("rhythm_flatten") or 0.0)
             rates = (1.0 - lam) * rates + lam * rates.mean()
-        a["weekly_rates"] = [[round(float(x) * wmean, 5) for x in row] for row in rates]
+        if not causal_day:
+            a["weekly_rates"] = [[round(float(x) * wmean, 5) for x in row] for row in rates]
         q = b.get("question_share_new") or pooled["question_share_new"]
         mix = dict(a.get("intent_mix") or DEFAULT_INTENT_MIX)
         ob = sum(v for k, v in mix.items() if k in OBLIGATING_INTENTS)
@@ -293,6 +336,13 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
     gen = dict(spec.get("generation") or {})
     gen["decision"] = {"type": "statistical", "weights": dec}
     spec["generation"] = gen
+    if lofi and causal_day:
+        for a in lofi:
+            # checkin_total: the pooled weekly check-in total, used if the person is promoted to a full agent
+            a["_day"] = {"key": f"{seed}:day:{a['id']}", "year": year,
+                         "work_rate": _work_rate(np.asarray(pooled["weekly_rates"], float), spop, wmean),
+                         "industry": _industry(a), "position": _position(a)[1]}
+            DL.realize(a, None, lofi=True)
     if lofi:
         cal["lofi"], cal["lofi_profile"] = apply_lofi(lofi, P, cal.get("lofi_profile"),
                                                       [a["id"] for a, _ in entries if a.get("tracked")])
@@ -320,6 +370,8 @@ def apply_calibration(spec: dict, profile: dict | None = None) -> dict:
                                            reshape_activity="activity_reshape" in behavior,
                                            lofi_shared=cal.get("lofi") if "lofi_archetype" in behavior else None,
                                            threads="archetype_threads" in behavior)
+    for a in humans + lofi:  # the day's draw key served the realization; not a scenario field
+        a.pop("_day", None)
     cal.update({"applied": applied, "profile_name": P.get("name"), "profile_version": P.get("version"),
                 "moments": mom, "archetypes": mode})
     cal.pop("profile_data", None)

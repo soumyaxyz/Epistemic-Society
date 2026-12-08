@@ -1,0 +1,213 @@
+# Evidence registry for person-level email behavior (evidence hierarchy, 2026-12-01).
+# Class A sources for the parameters that today come from Enron D_G-train (Class B): B1 sending volume,
+# B2 checking at work, B6 replying. Rule: A gives absolute levels where it supports them; B fills genuine gaps,
+# declared provisional; C (fitting to Enron outcomes) never. A source that gives only relative effects cannot
+# set an absolute rate. Levels: E1 measured logs, E2 survey/self-report or vendor estimate, E3 assumption.
+# Status: verified-full = numbers read in the full text; verified-summary = read in the official summary or
+# abstract; to_verify = located, numbers not yet read; gap = no source found yet.
+
+volume_2001_general:
+  parameter: >-
+    B1 (sent and received per work emailer per day, 2001 era)
+  claim: >-
+    US work emailers, April-May 2002. Sent on an average day: 63% five or fewer, 78% ten or fewer, 11% more
+    than 20. Received: 60% ten or fewer, 23% more than 20, 6% more than 50. Typical profile: about 10 incoming
+    and 5 outgoing messages and about half an hour of email a day; 73% spend an hour or less, 23% under 15
+    minutes, 4% more than 4 hours. Power emailers (about 20%): 44% send more than 20, 22% receive more than 50,
+    68% spend more than 2 hours; 66% are professionals, managers or executives. Large corporations have more
+    people receiving over 20 and sending over 10 than other workplaces (no numbers).
+  sources: >-
+    Pew Internet & American Life Project, Email at Work (Fallows), December 2002: summary, Part 1, Part 2,
+    methodology. Telephone RDD survey April 9 - May 17 2002, 2,447 internet users, 1,003 work emailers, response
+    rate 39%, margin of error 3 points for work emailers.
+  level: >-
+    E2 (self-report, US, occupations pooled)
+  status: >-
+    verified-full (report pages)
+  use: >-
+    absolute between-person distribution of daily sent and received volume for a 2001 office world. Only
+    cumulative thresholds are published: a continuous distribution through them is an E3 fit.
+  limits: >-
+    no mean or median; no occupation split except power vs standard; counts all mail, not only self-initiated;
+    one Part 1 figure (15% process more than 50 a day) conflicts with the summary unless it is sent plus received
+
+volume_2015_office_logged:
+  parameter: >-
+    B1 (2010s office, received)
+  claim: >-
+    Fisher et al. report an average of 87 emails received per day (as cited by Mark et al. 2016).
+  sources: >-
+    Fisher, Brush, Gleave, Smith 2006, CSCW, Revisiting Whittaker and Sidner's email overload ten years later
+    (cited in Mark et al. 2016)
+  level: >-
+    E1 (mailbox data, small sample)
+  status: >-
+    to_verify (secondary citation)
+
+volume_2026_general:
+  parameter: >-
+    B1 (2026 era)
+  claim: >-
+    Average business user sends and receives about 122 emails per day (2015), projected 126 by 2019.
+  sources: >-
+    Radicati Group, Email Statistics Report 2015-2019, executive summary
+  level: >-
+    E2 (vendor estimate and forecast; sent and received combined; worldwide business users)
+  status: >-
+    verified-summary
+  limits: >-
+    no sent/received split, no distribution, no occupation; later reports change the definition
+
+volume_faculty:
+  parameter: >-
+    B1 (university faculty)
+  claim: >-
+    Faculty received about 15 emails per week and sent about 7 (n = 257, one campus).
+  sources: >-
+    EDUCAUSE Review 2008, E-Mail in Academia: Expectations, Use, and Instructional Impact
+  level: >-
+    E2
+  status: >-
+    to_verify (secondary summary read; scope of the counted mail, all mail or student mail, not checked)
+
+volume_hospital_staff:
+  parameter: >-
+    B1 (nurses, physicians)
+  claim: >-
+    none yet. Physician in-basket burden studies exist (workload.yaml physician_inbox) but measure EHR messages,
+    not email. A UK NHS staff survey (2020-2021) of work-related digital communication is a candidate.
+  level: >-
+    none
+  status: >-
+    gap
+
+checking_2001_general:
+  parameter: >-
+    B2 (checking at work)
+  claim: >-
+    88% of US work emailers check email at least once a day; of those, 70% check at least several times a day;
+    nearly a quarter check constantly. Outside work: 15% check before work, 26% after work, 31% on weekends,
+    15% on vacation (2002). Power emailers check at least several times an hour.
+  sources: >-
+    Pew Internet & American Life Project, Email at Work, December 2002
+  level: >-
+    E2 (self-report, categorical, occupations pooled)
+  status: >-
+    verified-full (report pages)
+  use: >-
+    between-person distribution of checking habits; category-to-rate mapping is E3 and must account for the
+    self-report underestimate measured by Renaud et al. 2006
+
+checking_self_report_vs_logged:
+  parameter: >-
+    B2
+  claim: >-
+    Survey of 140 email users (UK, 2005; 56.5% academic, information or creative occupations): checking every
+    minute 8.6%, every 15 min 25.7%, every 30 min 15.0%, every 60 min 15.0%, every few hours 22.1%, once a day
+    9.3%, once a week 4.3%; median reported interval 60 min. Logged academics (n = 6): median interval about
+    5 min; e-mail sessions average 47 s, 56.5% shorter than 15 s; about 36 application switches per session
+    hour. Self-report understates checking by roughly an order of magnitude.
+  sources: >-
+    Renaud, Ramsay, Hair 2006, International Journal of Human-Computer Interaction 21(3), You've Got E-Mail!
+    Shall I Deal With It Now? Electronic Mail From the Recipient's Perspective
+  level: >-
+    E2 (survey) and E1 (logging, n = 6)
+  status: >-
+    verified-full
+
+checking_logged_2016:
+  parameter: >-
+    B2 (office workers, 2010s)
+  claim: >-
+    40 workers in a research division of a large corporation (administrative support, engineering, management),
+    about 12 logged workdays each: email checks per day mean 77.3, SD 63.5, median 58, range 1-408; email time
+    per day mean 1 h 23 min (SD 40 min), median 1 h 6 min; computer time about 4.5 h per day. 30.8% check
+    mainly on notifications, 41.0% on their own, 28.2% both. Higher job demands go with more checking; more
+    decision latitude with less.
+  sources: >-
+    Mark, Iqbal, Czerwinski, Johns, Sano 2016, CHI, Email Duration, Batching and Self-interruption: Patterns of
+    Email Use on Productivity and Stress (Table 2)
+  level: >-
+    E1 (computer logging; one organization; a check is an email window brought to the foreground)
+  status: >-
+    verified-full
+  use: >-
+    absolute between-person distribution of at-work checking for 2026-era office staff (with the era caveat)
+
+checking_hospital_staff:
+  parameter: >-
+    B2 (nurses)
+  claim: >-
+    none peer-reviewed found; vendor survey (Firstup 2026, 1,000 US hospital nurses) reports email as the main
+    channel and difficulty checking during shifts.
+  level: >-
+    E3 at best
+  status: >-
+    gap
+
+reply_share:
+  parameter: >-
+    B6 (whether a received message is answered)
+  claim: >-
+    Respondents kept about half of new messages in the inbox and replied to about a third (121 people, 581
+    messages); importance and action requests predict handling; social factors matter beyond importance.
+  sources: >-
+    Dabbish, Kraut, Fussell, Kiesler 2005, CHI, Understanding email use: predicting action on a message
+  level: >-
+    E2
+  status: >-
+    verified-summary (abstract); full text not reachable (ACM 403); predictor coefficients unread
+
+reply_share_by_load:
+  parameter: >-
+    B6 (2010s, consumer mail)
+  claim: >-
+    Users reply to about 25% of the emails they receive in a day at low load and to under 5% at about 100 emails
+    a day; overload grows with age; highly active users keep up better. No overall reply fraction is reported.
+  sources: >-
+    Kooti, Aiello, Grbovic, Lerman, Mantrach 2015, WWW, Evolution of Conversations in the Age of Email Overload
+    (Yahoo Mail, opt-in users, 1.3M reciprocal dyads, 16B emails)
+  level: >-
+    E1 (logs; consumer mail, commercial domains included in load)
+  status: >-
+    verified-full (text; per-bin values are only in figures)
+
+reply_timing_2002:
+  parameter: >-
+    B6 and latency (2001 era)
+  claim: >-
+    Of email they should answer, US work emailers answer most immediately (44%), by the end of the day (38%),
+    within a few days (10%), never (3%); power emailers answer immediately 48% vs 43% for others, and 90% of
+    power emailers respond by the end of the day.
+  sources: >-
+    Pew Internet & American Life Project, Email at Work, December 2002
+  level: >-
+    E2 (self-report)
+  status: >-
+    verified-full (report pages)
+
+reply_timing_2015:
+  parameter: >-
+    B6 and latency (2026 era)
+  claim: >-
+    Reply time mean 1,157 min, median 47 min, mode about 2 min; more than 90% within a day. Medians by age:
+    13 min (teens), 16 (20-35), 24 (36-50), 47 (51+); by device: phone 28, tablet 57, desktop 62 min. Weekend and
+    night-received mail is answered more slowly. Thread length mean 3.76, median 2.
+  sources: >-
+    Kooti et al. 2015, WWW (Figures 4-5, text)
+  level: >-
+    E1 (logs; reciprocal dyads with 5+ replies each way; consumer mail)
+  status: >-
+    verified-full
+
+reply_rhythms:
+  parameter: >-
+    B6
+  claim: >-
+    Responsiveness expectations are read from cues and vary over time (interviews, observation).
+  sources: >-
+    Tyler and Tang 2003, ECSCW, When can I expect an email response? A study of rhythms in email usage
+  level: >-
+    qualitative
+  status: >-
+    verified-summary (no absolute values: cannot set a level)

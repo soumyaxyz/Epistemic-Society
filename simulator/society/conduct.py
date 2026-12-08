@@ -429,6 +429,11 @@ def on_event(sim, agent_id: str, event_id: str, claims, severity: float) -> None
                 return
             ex = lo
         t = sim.env.now
+        from simulator.institutions import duties as _DU
+        busy = _DU.busy_until(sim, agent_id, t)
+        if busy is not None:  # on a duty (shift, meeting): written when it ends
+            sim.at(_DU.resume_at(sim, agent_id, busy, "event_mail"), go)
+            return
         known = tuple(c for c in claims if sim.ledger.knows(agent_id, c, t))
         if known:
             c0 = sim.world.claims[known[0]]

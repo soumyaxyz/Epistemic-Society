@@ -193,8 +193,8 @@ def load_sim(run_dir: str | Path, *, include_warmup: bool = False, observe: str 
             m = json.loads(line)
             if m.get("warmup") and not include_warmup:
                 continue
-            if observe == "tracked" and not m.get("tracked_mailbox"):
-                continue
+            if observe == "tracked" and not m.get("kept_mailbox", m.get("tracked_mailbox")):
+                continue  # kept_mailbox (behavior mailbox_keeping): what the mailboxes still hold at collection
             if (retention < 1.0 or r_ans < 1.0) and m["sender"] not in obs:
                 holders = [a for a in (m.get("tracked_mailbox") or [*m["to"], *m["cc"]]) if a in obs and a != m["sender"]]
                 if not any(_u(f"{run_dir.name}:{m['message_id']}:{a}", 0)

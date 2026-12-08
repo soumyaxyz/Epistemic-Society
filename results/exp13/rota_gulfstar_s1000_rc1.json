@@ -1,0 +1,42 @@
+{
+ "run": "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1000",
+ "code": {
+  "commit": "55d7d86547c7c771b1483a74bfd22ec3dcc37d54",
+  "dirty": false,
+  "branch": "HEAD"
+ },
+ "command": "simulator/generate.py simulator/scenario/scenarios/gulfstar_2026_staffed.yaml --seed 1000 --out runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1000 --no-index --calibration enron_v6 --archetypes sampled --behavior v12",
+ "rota_steps": {
+  "rota_install": 21,
+  "rota_absence": 187,
+  "rota_short": 76,
+  "rota_covered": 111,
+  "rota_handoff": 1038
+ },
+ "shifts": 5231,
+ "absences": 187,
+ "absence_outcomes": {
+  "covered": 111,
+  "short:no_volunteer": 62,
+  "short:no_pool": 14
+ },
+ "absences_with_more_than_one_outcome": 0,
+ "handoff_events": 1038,
+ "handoff_acts": 4423,
+ "handoff_receiver_claim_pairs": 8226,
+ "handoff_acquisition_records": 12289,
+ "pairs_without_record": 0,
+ "records_for_non_recipients": 0,
+ "record_modes": {
+  "testimony": 12289
+ },
+ "records_source_is_sender": 12289,
+ "records_in_provenance": 12289,
+ "handoff_acts_in_mail_corpus": 0,
+ "uar": {
+  "messages": 35989,
+  "asserted_claims": 18660,
+  "unsupported": 0,
+  "uar": 0.0
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "name": "enron_v10_threads",
+ "profile": "enron_v10",
+ "continue_p": 0.3543,
+ "fatigue": 0.85,
+ "reply_odds": 1.0,
+ "forward_rate": 0.003,
+ "recipient_beta": 1.0,
+ "provenance": {
+  "continue_p": {
+   "class": "B",
+   "source": "engagement reply model at engagement.REF"
+  },
+  "reply_odds": {
+   "class": "neutral"
+  },
+  "fatigue": {
+   "class": "default, inactive"
+  },
+  "recipient_beta": {
+   "class": "neutral",
+   "note": "E3 provisional"
+  },
+  "forward_rate": {
+   "class": "unverified prior",
+   "note": "kept as in enron_v6"
+  },
+  "removed_class_c": {
+   "continue_p": 0.3,
+   "reply_odds": 0.6,
+   "fatigue": 0.9,
+   "recipient_beta": 0.0
+  }
+ }
+}

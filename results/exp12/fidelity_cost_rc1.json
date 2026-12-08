@@ -1,0 +1,44 @@
+{
+ "engine": "v1.0-rc1 55d7d86",
+ "scenario": "meridian_2001_staffed seed 0, rule mode, --calibration enron_v6 --archetypes sampled --behavior v12, 30 simulated days",
+ "method": "cProfile of one run: low-fidelity CPU = inclusive time of LofiAgent.on_mail/wake/wake_direct/on_direct; high-fidelity CPU = simulate step minus that (includes shared engine work); per-agent values scaled to the unprofiled simulate time (mean of 3 cost runs)",
+ "profiled": {
+  "simulate_s": 60.87,
+  "lofi_s": 3.19,
+  "entries": {
+   "on_mail": {
+    "calls": 17902,
+    "cum_s_external": 0.88,
+    "cum_s": 0.88
+   },
+   "wake": {
+    "calls": 9736,
+    "cum_s_external": 0,
+    "cum_s": 2.207
+   },
+   "wake_direct": {
+    "calls": 1217,
+    "cum_s_external": 0,
+    "cum_s": 0.08
+   },
+   "on_direct": {
+    "calls": 1213,
+    "cum_s_external": 0.023,
+    "cum_s": 0.023
+   },
+   "_sim_run": 60.867
+  }
+ },
+ "unprofiled_simulate_s": 24.64,
+ "agents": {
+  "high": 186,
+  "low": 584,
+  "list": 39,
+  "automated": 13
+ },
+ "per_agent_cpu_per_30d": {
+  "high_s": 0.126,
+  "low_ms": 2.21
+ },
+ "ratio_low_to_high": "1/57"
+}

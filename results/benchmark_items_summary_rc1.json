@@ -1,0 +1,64 @@
+{
+ "items": 480,
+ "by_label": {
+  "KNEW": 120,
+  "DID_NOT_KNOW": 60,
+  "UNDETERMINABLE_FROM_VIEW": 300
+ },
+ "by_stratum": {
+  "known_visible": 120,
+  "true_unacquired": 120,
+  "background_only": 120,
+  "unread_change": 120
+ },
+ "by_stratum_label": {
+  "known_visible/KNEW": 120,
+  "true_unacquired/DID_NOT_KNOW": 60,
+  "true_unacquired/UNDETERMINABLE_FROM_VIEW": 60,
+  "background_only/UNDETERMINABLE_FROM_VIEW": 120,
+  "unread_change/UNDETERMINABLE_FROM_VIEW": 120
+ },
+ "by_subtype": {
+  "known_visible/witnessed": 120,
+  "true_unacquired/witnessed": 60,
+  "true_unacquired/unwitnessed": 60,
+  "background_only/unwitnessed": 120,
+  "unread_change/unread_delivery": 120
+ },
+ "by_corpus": {
+  "meridian_s1000": 102,
+  "meridian_s1001": 102,
+  "gulfstar_s1000": 90,
+  "gulfstar_s1001": 96,
+  "academic_s1000": 90
+ },
+ "by_claim_kind": {
+  "notice": 220,
+  "fact": 99,
+  "personal": 23,
+  "deliverable": 138
+ },
+ "est_tokens": {
+  "max": 11000,
+  "mean": 8719
+ },
+ "truncated_share": 0.537,
+ "generator_stats": {
+  "meridian_s1000": {
+   "items": 102
+  },
+  "meridian_s1001": {
+   "items": 102
+  },
+  "gulfstar_s1000": {
+   "items": 90
+  },
+  "gulfstar_s1001": {
+   "skip_label_background_only_unwitnessed": 1,
+   "items": 96
+  },
+  "academic_s1000": {
+   "items": 90
+  }
+ }
+}

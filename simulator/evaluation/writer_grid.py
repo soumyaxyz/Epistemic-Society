@@ -90,14 +90,18 @@ def claims_text(sk: dict, claims: list[dict]) -> str:
 def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str], facts: list[str],
                asks: list[str] = (), task: str | None = None, style: str | None = None,
                avoid: list[str] = (), parent_body: str | None = None, want_subject: bool | None = None,
-               examples: list[str] | None = None) -> str:
+               examples: list[str] | None = None, context: str | None = None) -> str:
     """The simulator's writer prompt (slots.writer.LLMWriter builds its prompt here), so the grid
     measures exactly what a simulation sends. status: new | reply | forward. New mail asks the
     model for its own 'Subject:' line (D11); no tags anywhere (D1). `examples` (sim-v1.1): the
-    sender's own recent simulated emails, shown for voice only; None leaves the prompt unchanged."""
+    sender's own recent simulated emails, shown for voice only; None leaves the prompt unchanged.
+    `context` (v14, slots/persona.context_text): who writes to whom in what situation, for tone only;
+    None leaves the prompt unchanged."""
     kind = {"reply": "a reply in an ongoing thread", "forward": "a forwarded message"}.get(status, "a new message")
     p = (f"Write one realistic email body from {sender} to {', '.join(recipients)}. "
          f"It is {kind}; its main speech act is '{speech_act}'.")
+    if context:
+        p += context + "\n"
     if facts:
         p += ("\nIt must convey exactly these facts and no others, in the sender's own words:\n"
               + "\n".join(f"- {x}" for x in facts))

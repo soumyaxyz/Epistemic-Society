@@ -1,0 +1,99 @@
+# Parameter provenance of the generic configuration (engine v14 = v12 + work_processes, goals, world_conditions,
+# motivated_deletion, writer_context; profile enron_v10, --archetypes off).
+#
+# Binding evidence hierarchy (2026-12-01, restated 2026-12-07):
+#   A    independent empirical evidence: primary source of mechanisms and absolute parameters
+#   B    Enron-derived fallback where no suitable A exists: legitimate, provisional, scope recorded
+#   E3   author assumption: explicitly identified, with uncertainty
+#   C    tuning to resemble Enron or any evaluation statistic: prohibited (tests/test_parameter_provenance.py fails)
+#   val  validation targets: read only by evaluation code, never by the engine
+#   off  present in the file but not consumed in this configuration
+#
+# Every key the engine reads from the profile files must appear here. Values live in the profiles and configs;
+# this file says where each comes from and who consumes it.
+
+profiles:
+  enron_v10:
+    targets: {class: val, consumer: evaluation only}
+    archetypes: {class: "off", consumer: "calibration.apply_calibration (only with --archetypes on; labeled Enron adaptation)"}
+    archetype_model: {class: "off", consumer: "as archetypes"}
+    moments_arch: {class: "off", consumer: "as archetypes"}
+    apache: {class: val, consumer: "evaluation only (second real corpus for structure checks)"}
+    behavior: {class: "off", consumer: "default behavior when --behavior is not given; runs pass it explicitly"}
+    pooled.n_sent: {class: B, register: B1, consumer: calibration.apply_calibration}
+    pooled.weekly_rates: {class: B, register: B2, consumer: "calibration (at-work check-in level; weekly shape replaced by causal_day)"}
+    pooled.weekend_share: {class: B, register: B2, consumer: calibration}
+    pooled.n_to_dist: {class: B, register: B3, consumer: "life.send / _n_to"}
+    pooled.cc_rate: {class: B, register: B3, consumer: life.send}
+    pooled.n_cc_dist: {class: B, register: B3, consumer: life.send}
+    pooled.question_share_new: {class: B, register: B5, consumer: "calibration (intent_mix rescale)"}
+    pooled.reply_rate: {class: B, register: B6, consumer: "decision model label rate"}
+    pooled.latency_h: {class: B, register: B2, consumer: calibration}
+    pooled.volume_per_window: {class: B, register: B1, consumer: "calibration (initiation_rate rank map)"}
+    pooled.reply_all: {class: B, register: B4, consumer: "life reply paths"}
+    pooled.reply_all_n: {class: meta}
+    pooled.decision: {class: B, register: B6, consumer: "slots/decision.py statistical reply model"}
+    moments.volume_scale: {class: B, register: B1, consumer: calibration, note: "direct Enron median new msgs per working hour (make_profile_b_only.py); upper bound"}
+    moments.responsiveness: {class: E3, consumer: calibration, note: "neutral 1.0"}
+    moments.intercept_shift: {class: E3, consumer: calibration, note: "neutral 0.0"}
+    schedule_population: {class: E3, consumer: "loader schedule draws", note: "author default D6, not fitted to Enron"}
+    provenance: {class: meta}
+    name: {class: meta}
+    version: {class: meta}
+    corpus: {class: meta}
+    split: {class: meta}
+    core_window: {class: meta}
+    time_zone_convention: {class: meta}
+    note_v5: {class: meta}
+    note_v6: {class: meta}
+  enron_v10_lofi:
+    reply: {class: B, register: B9, consumer: "engine/lofi.py reply model"}
+    latency_h_quantiles: {class: B, register: B9, consumer: engine/lofi.py}
+    quantile_levels: {class: meta}
+    inbound: {class: B, register: B9, consumer: "calibration (low-fidelity inbound volume)"}
+    name: {class: meta}
+    version: {class: meta}
+    source: {class: meta}
+  enron_v10_threads:
+    continue_p: {class: B, register: B7, consumer: "life/lofi continuation", note: "engagement logistic at its reference point, not a grid fit"}
+    fatigue: {class: E3, consumer: "life/lofi continuation"}
+    reply_odds: {class: E3, consumer: lofi, note: "neutral 1.0"}
+    forward_rate: {class: B, consumer: lofi}
+    recipient_beta: {class: E3, consumer: "life recipient sampling", note: "neutral 1.0"}
+    name: {class: meta}
+    profile: {class: meta}
+    provenance: {class: meta}
+
+# v14 additions (configs record their evidence keys; docs/evidence/processes.yaml)
+engine_v14:
+  work_processes.rates: {class: E3, where: "institutions/configs/*.yaml work: rate_per_day, sla_h, lead_h, draft/review days"}
+  work_processes.migration: {class: mechanism, where: "life.MIGRATED_INTENTS; removed share not redistributed"}
+  work_processes.assigned_work: {class: mechanism, where: "work.ASSIGNED_INTENTS bypass the discretionary reply decision"}
+  goals.topic_weight: {class: E3, where: "life._pick_topic: concerns and open obligations weighted equally"}
+  world_conditions.series: {class: A, where: "simulator/scenario/timelines/*.yaml (NOAA GHCN-daily, FRED), sources per series"}
+  world_conditions.anomaly_rules: {class: E3, where: "scenario/timeline.py MARKET_Z, HEAT_Z, RAIN_MM, SNOW_MM ..."}
+  writer_context.manner: {class: E3, where: "slots/persona.manner: writer-model fallback lines (Decision 2)"}
+  motivated_deletion: {class: mechanism, where: "society/storage.py; scenario-declared motives only"}
+  # step 1b (2026-12-07)
+  work_processes.displacement: {class: E3, where: "work.DISPLACEMENT = 1: an hour of assigned work (focus hours on process tasks and routed requests, reading assigned requests, writing process mail) removes an hour of the working exposure that drives the spontaneous intent stream (life._spawn_intents)", note: "mechanism: working hours are fixed (workload model); the 1:1 ratio is the author assumption"}
+  workload.interleaving: {class: A, where: "workload._accrue_shared: a focus block is shared among pressing items", source: "Gonzalez & Mark 2004, CHI, 'Constant, constant, multi-tasking craziness': information workers switch working spheres about every 11 minutes"}
+  workload.pressing_window_h: {class: E3, where: "workload.PRESSING_H = 24: items due within a day or overdue share focus time"}
+  workload.no_focus_plan: {class: mechanism, where: "life._focus_work: without focus blocks, work is done at the desk by check-ins"}
+  world_conditions.observation_weather: {class: mechanism, where: "society/observation.py: people whose city is the event's place observe local weather; staff without a declared city do not (not defined = not modeled)"}
+  world_conditions.observation_market_concern: {class: E3, where: "observation.MARKET_CONCERN = 0.3: a market series is on a person's work feed when its topics carry this share of their concerns"}
+  work_processes.workspace_assigned: {class: E3, where: "institutions/engine.WorkspaceChannel: an assigned item in the record system is always seen by its handler (after the usual lag) and obligates; other workspace items are opened with P = read_workspace"}
+  writer_voice.source: {class: mechanism, where: "loader: with writer_context the default is source = archetype (slots/writer._archetype_voice); Decision 3: Enron custodians are not used for anything"}
+  writer_voice.archetype_cards: {class: E3, where: "slots/writer.STYLE_ARCHETYPES (neutral, terse, warm, formal), ARCH_WORDS = 120, ARCH_QUESTIONS = 1.0; corpus-derived styles fall back to neutral"}
+  writer_voice.enron_cards: {class: "off", where: "slots/writer.VOICE_CARDS (base_corpus enron: D_G-train sender clusters)", note: "labeled adaptation condition only: generation.writer_voice.source = enron_cards; never the v14 default"}
+  writer_voice.template_habits: {class: E3, where: "slots/writer.PHRASE_BANKS, draw_habits Beta priors (author phrase banks; no corpus text)"}
+
+# Findings of the 2026-12-07 provenance review: reported, not yet changed (decision pending)
+review_flags:
+  - key: scenario.meridian_2001.scale.sociability_sigma
+    value: 1.2
+    finding: "set in f301c45 (2026-11-10) alongside measuring sim threads like Enron; reportedly chosen so the mean/median contact ratio matches Enron (about 1.8). If so it is class C. Gulfstar and Academia briefs use 1.0 (E3)."
+    proposal: "replace with an E3 value shared by all worlds (1.0) or a non-Enron source on degree heterogeneity in organizational email networks (e.g. Kossinets & Watts 2006, university email network), then rebuild meridian_2001"
+  - key: profiles.enron_v10_lofi.reply.rate
+    value: 0.0609
+    finding: "profile source field and calibration/fit_lofi.py both say split G-train (core window to 2001-06-01); no D_G-dev reply rate is stored in the repo to compare. The near-equality with a G-dev figure (0.060) is not explained by the code; G-dev stays sealed."
+    proposal: "keep class B (register B9); if the G-dev equality is confirmed from the sealed side, record it as a coincidence check, not a source"

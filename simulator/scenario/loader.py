@@ -115,6 +115,11 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     tax_topics = (spec.get("taxonomy") or {}).get("topics", {})
     nouns = {t: (v or {}).get("nouns", []) for t, v in tax_topics.items()} if isinstance(tax_topics, dict) else {}
     orgs = {o["id"]: o for o in spec.get("organizations", []) or []}
+    from simulator.scenario import org_archetypes as _OA
+    sim.org_archetype = {oid: _OA.archetype_of(o) for oid, o in orgs.items()}  # society/sending.py
+    sim.start_year = int(start_d.year)
+    if st.get("send_later_adoption") is not None:  # world override of the era's send-later adoption
+        sim.send_later_adoption = float(st["send_later_adoption"])
     defaults = spec.get("defaults") or {}
     d_traits = defaults.get("traits") or {}
     d_sched = _merge(AUTHOR_PRIORS_SCHEDULE, defaults.get("schedule"))
@@ -192,6 +197,19 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     hawkes = bool(gen.get("hawkes", False) if hawkes is None else hawkes)
     # engine behavior switches (generation.behavior; simulator/engine/life.py BEHAVIOR_V5); empty = sim-v1.2
     sim.behavior = frozenset(gen.get("behavior") or ())
+    if "writer_context" in sim.behavior and not (gen.get("writer_voice") or {}).get("source"):
+        # v14 (Decision 3): voices come from the person's own style archetype, never from Enron sender cards; the
+        # cards stay available as the labeled adaptation condition writer_voice.source = enron_cards
+        sim.voice_params["source"] = "archetype"
+    sim.__dict__["org_info"] = orgs
+    if "writer_context" in sim.behavior:  # v14: the writer's view of the sender, snapshot when the act is committed
+        from simulator.slots import persona as _PS
+        personas = sim.__dict__.setdefault("personas", {})
+
+        def _snap(act, sim=sim, personas=personas):
+            if act.channel == "email" and act.sender in sim.profiles and sim.actor_types.get(act.sender, "human") == "human":
+                personas[act.act_id] = _PS.persona(sim, act)
+        sim.act_listeners.append(_snap)
     sim.promote_decision = make_decision_model(gen_decision, sim.agents)
     if lofi_reader == "auto":
         lofi_reader = None if _is_llm(reader) else reader
@@ -228,10 +246,14 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     if sim.behavior & {"offchannel", "graymail", "inbox_triage"}:  # simulator/society: era of the world
         from simulator.society import conduct as SC
         sim.era_year = int(start_d.year)
+        sim.collection_lag_days = float(st.get("collection_lag_days", 0) or 0)  # society/keeping.py
         sim.era_shift = SC.era_shift(sim.era_year, st.get("era_offchannel"))
     if "processes" in sim.behavior:  # v11: institutional processes (simulator/institutions)
         from simulator.institutions import engine as PE
         res.processes = PE.install(sim, spec, sim.warmup_end - warm * 1440.0, end)
+    if "motivated_deletion" in sim.behavior:  # v14: stored = delivered less motivated deletions (society/storage.py)
+        from simulator.society import storage as _ST
+        _ST.install(sim, spec)
     if "graymail" in sim.behavior:
         from simulator.society import graymail as GM
         srcs = GM.plan(spec, seed, int(start_d.year))
@@ -301,8 +323,28 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     gms = {"global": GameMaster("global", sim.world, sim)}
     for oid in orgs:
         gms[oid] = GameMaster(oid, sim.world, sim)
-    for ev in spec.get("timeline", []) or []:
+    events = list(spec.get("timeline", []) or [])
+    sources = {ev["id"]: ev.get("source") or {"kind": "scenario"} for ev in events}
+    if "world_conditions" in getattr(sim, "behavior", ()) and spec.get("timeline_files"):
+        # v14: sourced public series and events (scenario/timeline.py); conditions live in W(t)
+        from simulator.scenario import timeline as TL
+        lo = cal.local(sim.warmup_end - warm * 1440.0, tz).date().isoformat()
+        hi = cal.local(end, tz).date().isoformat()
+        imported, conditions = TL.load_files(spec, Path(__file__).resolve().parents[2], lo, hi)
+        sim.world.__dict__["conditions"] = conditions
+        known = {ev["id"] for ev in events}
+        for ev in imported:
+            if ev["id"] not in known:
+                events.append(ev)
+                sources[ev["id"]] = ev.get("source") or {"kind": "timeline_file"}
+    sim.__dict__["event_sources"] = sources
+    for ev in events:
         _schedule_event(sim, gms, ev, cal, tz, profiles, orgs, res)
+    if "world_conditions" in getattr(sim, "behavior", ()) and spec.get("timeline_files"):
+        # v14: people observe sourced conditions directly (local weather; market series on their work feed)
+        from simulator.society import observation as OB
+        obs = [ev for ev in events if ev.get("series")]  # derived from a series of W(t).conditions
+        OB.install(sim, obs, {ev["id"]: cal.parse(ev["at"], ev.get("timezone", tz)) for ev in obs})
 
     # ---- scripted acts
     for i, s in enumerate(spec.get("scripted", []) or []):

@@ -1,0 +1,217 @@
+{
+ "real_G-train": {
+  "messages": 128741,
+  "reply_rate": 0.08329420213794438,
+  "reply_n": 72406,
+  "latency_p50_h": 2.35,
+  "to_new_mean": 1.9324478432950962,
+  "cc_share": 0.17278384556769114,
+  "thread_len_mean": 1.7184942935326704,
+  "external_share": 0.22860028212362143,
+  "volume_median": 15.0,
+  "weekend_share": 0.026193802387604777,
+  "reciprocity": 0.3547972424570897,
+  "clustering": 0.29302034703375984,
+  "path_length": 3.098643155693867,
+  "graph_nodes": 64.76666666666667,
+  "density": 0.06145912246001227,
+  "degree_norm_p50": 0.03508771929824561,
+  "correspondents_p50": 18.0,
+  "correspondents_mean": 32.14698162729659,
+  "correspondents_observable_mean": 3.32742782152231
+ },
+ "meridian_2001": {
+  "per_seed": [
+   {
+    "reply_rate": 0.0734669095324833,
+    "ks_latency": 0.07083283658855326,
+    "reciprocity": 0.3333333333333333,
+    "path_length": 3.3239795918367347,
+    "clustering": 0.15048590864917397,
+    "external_share": 0.23249138920780713
+   },
+   {
+    "reply_rate": 0.06202471482889734,
+    "ks_latency": 0.07405734484219781,
+    "reciprocity": 0.39436619718309857,
+    "path_length": 4.183831672203765,
+    "clustering": 0.12049382716049384,
+    "external_share": 0.17287234042553193
+   },
+   {
+    "reply_rate": 0.09250398724082935,
+    "ks_latency": 0.0721452095209235,
+    "reciprocity": 0.35,
+    "path_length": 3.395959595959596,
+    "clustering": 0.10101972101972101,
+    "external_share": 0.20394736842105263
+   },
+   {
+    "reply_rate": 0.08142596718655054,
+    "ks_latency": 0.06985879753941286,
+    "reciprocity": 0.4175824175824176,
+    "path_length": 3.5188405797101447,
+    "clustering": 0.13181661333835246,
+    "external_share": 0.21893491124260356
+   },
+   {
+    "reply_rate": 0.11122128573789457,
+    "ks_latency": 0.1277131058624053,
+    "reciprocity": 0.5142857142857142,
+    "path_length": 3.36231884057971,
+    "clustering": 0.24445699228307927,
+    "external_share": 0.14956521739130435
+   },
+   {
+    "reply_rate": 0.07067812798471824,
+    "ks_latency": 0.10159177582490465,
+    "reciprocity": 0.43103448275862066,
+    "path_length": 3.060374149659864,
+    "clustering": 0.18236004358453337,
+    "external_share": 0.17127862595419846
+   },
+   {
+    "reply_rate": 0.050029314051201874,
+    "ks_latency": 0.1879488528021887,
+    "reciprocity": 0.4444444444444444,
+    "path_length": 3.707692307692308,
+    "clustering": 0.08765432098765434,
+    "external_share": 0.2080745341614907
+   },
+   {
+    "reply_rate": 0.06269196025293586,
+    "ks_latency": 0.04118633935999259,
+    "reciprocity": 0.4946236559139785,
+    "path_length": 3.631205673758865,
+    "clustering": 0.15529100529100529,
+    "external_share": 0.15659574468085105
+   },
+   {
+    "reply_rate": 0.06072874493927125,
+    "ks_latency": 0.19538329740783728,
+    "reciprocity": 0.4878048780487805,
+    "path_length": 3.4993252361673415,
+    "clustering": 0.18825757575757576,
+    "external_share": 0.22687224669603523
+   },
+   {
+    "reply_rate": 0.05536763396831049,
+    "ks_latency": 0.08570776603838368,
+    "reciprocity": 0.5,
+    "path_length": 3.45877378435518,
+    "clustering": 0.21275252525252528,
+    "external_share": 0.1780821917808219
+   }
+  ],
+  "pooled_ks_latency": 0.06852457038863834,
+  "runs": [
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1000",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1001",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1002",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1003",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1004",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1005",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1006",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1007",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1008",
+   "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1009"
+  ]
+ },
+ "gulfstar_2026": {
+  "per_seed": [
+   {
+    "reply_rate": 0.01518008674335282,
+    "ks_latency": 0.28813655327392323,
+    "reciprocity": 0.4725581395348837,
+    "path_length": 2.53804945054945,
+    "clustering": 0.1618184955141477,
+    "external_share": 0.1840628507295174
+   },
+   {
+    "reply_rate": 0.00887419523229511,
+    "ks_latency": 0.26972082150718024,
+    "reciprocity": 0.35717238528317485,
+    "path_length": 2.5766233766233766,
+    "clustering": 0.2216170634920635,
+    "external_share": 0.1515486725663717
+   },
+   {
+    "reply_rate": 0.02909423604757548,
+    "ks_latency": 0.2771216638562396,
+    "reciprocity": 0.4153112123183691,
+    "path_length": 2.295238095238095,
+    "clustering": 0.3033338612606905,
+    "external_share": 0.1489971346704871
+   },
+   {
+    "reply_rate": 0.01429123213595983,
+    "ks_latency": 0.19698225833195157,
+    "reciprocity": 0.368796992481203,
+    "path_length": 2.6502506265664163,
+    "clustering": 0.20195061132561132,
+    "external_share": 0.17869415807560138
+   },
+   {
+    "reply_rate": 0.011997547946405115,
+    "ks_latency": 0.26053710331172153,
+    "reciprocity": 0.30756302521008405,
+    "path_length": 3.5423543123543126,
+    "clustering": 0.2283593993152817,
+    "external_share": 0.16555407209612816
+   },
+   {
+    "reply_rate": 0.01466042568223969,
+    "ks_latency": 0.35086291110387496,
+    "reciprocity": 0.4746963562753036,
+    "path_length": 2.0805860805860807,
+    "clustering": 0.34365531354167717,
+    "external_share": 0.1658711217183771
+   },
+   {
+    "reply_rate": 0.020343794354202808,
+    "ks_latency": 0.3126051575901769,
+    "reciprocity": 0.42284434490481526,
+    "path_length": 2.9632392473118276,
+    "clustering": 0.2327762746512746,
+    "external_share": 0.12321877619446772
+   },
+   {
+    "reply_rate": 0.025763271293664618,
+    "ks_latency": 0.30174761360491553,
+    "reciprocity": 0.42924086223055297,
+    "path_length": 2.8398809523809523,
+    "clustering": 0.17306033338642038,
+    "external_share": 0.19337016574585636
+   },
+   {
+    "reply_rate": 0.013800424628450107,
+    "ks_latency": 0.2976085098784485,
+    "reciprocity": 0.34378013500482163,
+    "path_length": 2.945887445887446,
+    "clustering": 0.2615673449612403,
+    "external_share": 0.16065192083818394
+   },
+   {
+    "reply_rate": 0.010250903055745388,
+    "ks_latency": 0.37283242927414706,
+    "reciprocity": 0.3891402714932127,
+    "path_length": 3.1473748473748477,
+    "clustering": 0.18622680956440546,
+    "external_share": 0.16605616605616605
+   }
+  ],
+  "pooled_ks_latency": 0.2771144766436534,
+  "runs": [
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1000",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1001",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1002",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1003",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1004",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1005",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1006",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1007",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1008",
+   "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1009"
+  ]
+ }
+}

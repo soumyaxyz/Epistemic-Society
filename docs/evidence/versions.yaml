@@ -1,0 +1,33 @@
+# Version registry. One public release number (simulator.SIM_VERSION); behavior bundles (--behavior) and calibration
+# profiles (--calibration) are internal names mapped here. v1.0 is the build that ships with the published paper.
+release:
+  current: 1.0.0-dev
+  next_tag: v1.0-rc2 (cut only at lock)
+  lines:
+    - release: 1.0.0-dev
+      status: development
+      behavior_bundle: v14
+      bundle_name: v1.0 engine
+      description: work-driven institutional processes, sourced world conditions, goals, contextual writer,
+        delivered vs stored mail (stored = the K tracked mailboxes) with motivated deletion (consolidated plan 2026-12-07)
+    - release: v1.0-rc1
+      status: earlier release candidate, superseded; kept frozen for its Phase 1 results
+      tag: v1.0-rc1
+      behavior_bundle: v12
+    - {release: engine-v11, status: historical, tag: engine-v11, behavior_bundle: v11}
+    - release: sim-v1.2
+      status: historical
+      tag: sim-v1.2
+      note: SIM_VERSION stayed "sim-v1.2" from 2026-11-11 until 2026-12-07; manifests of that period carry the git
+        commit, which identifies the code (engine-v11, v1.0-rc1 and dev runs all say sim-v1.2)
+    - {release: sim-v1.1, status: historical, tag: sim-v1.1}
+    - {release: sim-v1, status: historical, tag: sim-v1}
+behavior_bundles:
+  v14: {status: current, release: 1.0.0-dev, name: v1.0 engine}
+  v13: {status: historical, note: superseded by v14}
+  v12: {status: frozen, release: v1.0-rc1}
+  v11: {status: historical, release: engine-v11}
+  v5-v10: {status: historical}
+calibration_profiles:
+  enron_v10: {status: current, name: class-B fallback profile, note: class-C free; used with --archetypes off}
+  enron_v1-v9: {status: historical, note: earlier Enron-derived parameter files, before the class-C removal}

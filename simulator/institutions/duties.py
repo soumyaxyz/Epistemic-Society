@@ -27,11 +27,12 @@ def _reg(sim) -> dict | None:
     return sim.__dict__.get("duties")
 
 
-def add(sim, agent_id: str, start: float, end: float, kind: str, source: str) -> None:
+def add(sim, agent_id: str, start: float, end: float, kind: str, source: str, log: bool = True) -> None:
     reg = sim.__dict__.setdefault("duties", {})
     lst = reg.setdefault(agent_id, [])
     bisect.insort(lst, (start, end, kind, source))
-    sim.at(end, lambda: _close(sim, agent_id, start, end, kind, source))
+    if log:
+        sim.at(end, lambda: _close(sim, agent_id, start, end, kind, source))
 
 
 def busy_until(sim, agent_id: str, t: float) -> float | None:

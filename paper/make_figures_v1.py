@@ -5,6 +5,8 @@
   python paper/make_figures_v1.py live --metrics METRICS.json [METRICS.json ...] --judge-labels LABEL ...
   python paper/make_figures_v1.py benchmark --scores SCORES.json
 
+structure2  the same for several worlds, one row each (--row LABEL WORLD SAMPLED_GLOB NAIVE_GLOB), one shared
+            Enron rhythm.
 structure   reply-latency CDF and weekly rhythm against Enron D_G-dev; the naive arm runs the same world and seeds
             without a calibration overlay (hand-set working-window rates), the sampled arm with --calibration enron_v6
             --archetypes sampled. Both sides use conversation threads, as in the triangulation.
@@ -85,6 +87,80 @@ def structure(out: Path, world: str, sampled: list[str], naive: list[str], name:
           "offhours_share": {k: float(sum(h[d * 24 + t] for d in range(5) for t in list(range(0, 7)) + list(range(19, 24)))
                                       + h[120:].sum()) for k, h in (("enron", hr), ("sampled", hs), ("naive", hn))},
           "runs": {"sampled": sampled, "naive": naive}}
+    _dump(out, name, st)
+    return st
+
+
+def structure2(out: Path, rows: list[tuple[str, str, list[str], list[str]]], name: str = "fig_structure") -> dict:
+    """Two worlds in one figure: per row the latency CDF, the naive and the sampled rhythm; one shared Enron
+    rhythm on the right. rows = [(label, world, sampled runs, naive runs), ...]."""
+    from simulator.evaluation import structural as S
+    real = S.load_real("enron", "G-dev", threads="conv")
+    lr = np.sort(S.reply_pairs(real)["latency_h"])
+    hr = S.rhythm(real)
+    hr = hr / hr.sum()
+
+    def off(h):
+        return float(sum(h[d * 24 + t] for d in range(5) for t in list(range(0, 7)) + list(range(19, 24)))
+                     + h[120:].sum())
+
+    data = []
+    for lab, world, sampled, naive in rows:
+        samp = S.concat([S.load_sim(d, threads="conv") for d in sampled])
+        nai = S.concat([S.load_sim(d, threads="conv") for d in naive])
+        ls, ln = (np.sort(S.reply_pairs(t)["latency_h"]) for t in (samp, nai))
+        hs, hn = (h / h.sum() for h in (S.rhythm(samp), S.rhythm(nai)))
+        data.append(dict(label=lab, world=world, ls=ls, ln=ln, hs=hs, hn=hn, sampled=sampled, naive=naive,
+                         ks_s=S._ks(list(lr), list(ls)), ks_n=S._ks(list(lr), list(ln)),
+                         js_s=S._js(hr, hs), js_n=S._js(hr, hn)))
+    vmax = max([hr.max()] + [max(d["hs"].max(), d["hn"].max()) for d in data])
+    days = ["M", "T", "W", "T", "F", "S", "S"]
+    n = len(data)
+    fig = plt.figure(figsize=(COL2, 1.55 * n + 0.2))
+    gs = fig.add_gridspec(n, 4, width_ratios=[1.1, 1, 1, 1], wspace=0.32, hspace=0.75)
+
+    def heat(ax, h, title, ylab):
+        ax.imshow(h.reshape(7, 24), aspect="auto", cmap="Blues", vmin=0, vmax=vmax, interpolation="nearest")
+        ax.set_yticks(range(7), days if ylab else [""] * 7)
+        ax.set_xticks([0, 12], ["0h", "12h"])
+        ax.grid(False)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_title(title, loc="left")
+        ax.tick_params(length=0)
+
+    letters = iter("abcdefghij")
+    for i, d in enumerate(data):
+        ax = fig.add_subplot(gs[i, 0])
+        for arr, lab, c, st in ((lr, "Enron", C[0], "-"), (d["ln"], "naive", INK2, ":"), (d["ls"], "sampled", C[1], "--")):
+            ax.step(np.clip(arr, 1 / 60, None), np.arange(1, len(arr) + 1) / len(arr), where="post", color=c, ls=st,
+                    label=lab)
+        ax.set_xscale("log")
+        ax.set_xticks([1 / 60, 1, 24, 168], ["1m", "1h", "1d", "1w"])
+        ax.set_xlabel("reply latency")
+        ax.set_ylabel("cumulative share")
+        ax.set_title(f"({next(letters)}) latency, KS {d['ks_n']:.2f} / {d['ks_s']:.2f}", loc="left")
+        if i == 0:
+            ax.legend(loc="lower right", handlelength=1.5)
+        ax.text(-0.6, 0.5, d["label"], transform=ax.transAxes, rotation=90, va="center", ha="center",
+                fontweight="bold")
+        heat(fig.add_subplot(gs[i, 1]), d["hn"], f"({next(letters)}) naive, JS {d['js_n']:.3f}", True)
+        heat(fig.add_subplot(gs[i, 2]), d["hs"], f"({next(letters)}) sampled, JS {d['js_s']:.3f}", False)
+    # shared Enron rhythm, centred vertically across the rows
+    sub = gs[:, 3].subgridspec(3, 1, height_ratios=[0.5 * (n - 1), 1, 0.5 * (n - 1)] if n > 1 else [0.01, 1, 0.01])
+    heat(fig.add_subplot(sub[1]), hr, f"({next(letters)}) Enron (shared)", True)
+    base.save(fig, out, name)
+    st = {"real": "enron G-dev core window, conversation threads",
+          "enron": {"n_replies": len(lr), "latency_p50_h": float(np.median(lr)), "weekend_share": float(hr[120:].sum()),
+                    "offhours_share": off(hr)},
+          "rows": [{"label": d["label"], "world": d["world"],
+                    "ks_latency": {"sampled": d["ks_s"], "naive": d["ks_n"]},
+                    "rhythm_js": {"sampled": d["js_s"], "naive": d["js_n"]},
+                    "n_replies": {"sampled": len(d["ls"]), "naive": len(d["ln"])},
+                    "latency_p50_h": {"sampled": float(np.median(d["ls"])), "naive": float(np.median(d["ln"]))},
+                    "weekend_share": {"sampled": float(d["hs"][120:].sum()), "naive": float(d["hn"][120:].sum())},
+                    "offhours_share": {"sampled": off(d["hs"]), "naive": off(d["hn"])},
+                    "runs": {"sampled": d["sampled"], "naive": d["naive"]}} for d in data]}
     _dump(out, name, st)
     return st
 
@@ -371,7 +447,7 @@ def writer_grid(out: Path, combined: str, cw_dir: str, name: str = "fig_writer_g
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["structure", "provenance", "live", "benchmark", "writer_grid"])
+    ap.add_argument("cmd", choices=["structure", "structure2", "provenance", "live", "benchmark", "writer_grid"])
     ap.add_argument("--combined", default=str(ROOT / "results/writer_grid_v3_combined.json"))
     ap.add_argument("--cw-dir")
     ap.add_argument("--out", type=Path, default=ROOT / "paper" / "figures_v1")
@@ -379,6 +455,8 @@ def main() -> None:
     ap.add_argument("--world")
     ap.add_argument("--sampled", nargs="*")
     ap.add_argument("--naive", nargs="*")
+    ap.add_argument("--row", nargs="+", action="append",
+                    help="structure2: LABEL WORLD SAMPLED_GLOB NAIVE_GLOB (repeat per row)")
     ap.add_argument("--run")
     ap.add_argument("--fact", default="F-BUDGET")
     ap.add_argument("--metrics", nargs="*")
@@ -390,6 +468,10 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cmd == "structure":
         structure(a.out, a.world, a.sampled, a.naive, a.name or "fig_structure")
+    elif a.cmd == "structure2":
+        import glob
+        rows = [(r[0], r[1], sorted(glob.glob(r[2])), sorted(glob.glob(r[3]))) for r in a.row]
+        structure2(a.out, rows, a.name or "fig_structure")
     elif a.cmd == "provenance":
         provenance(a.out, a.run, a.fact, name=a.name or "fig_provenance")
     elif a.cmd == "live":

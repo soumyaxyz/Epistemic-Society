@@ -1,0 +1,458 @@
+{
+ "corpus": "runs/phase1_rc1/qwen3-32b/seed1001",
+ "method": "simulator/epistemics/leak_labels.py: lexical match of each flagged fact to world claims; (i) true at send time and not in the sender's H_i(t), (ii) no claim true at send time, (iii) in H_i(t)",
+ "judges": {
+  "gpt-oss-120b": {
+   "emails_judged": 705,
+   "judge_errors": 11,
+   "flag_kinds": {
+    "commitment": 289,
+    "question": 1406,
+    "request": 712,
+    "proposal": 224,
+    "fact": 306,
+    "other": 3
+   },
+   "fact_points": {
+    "i": 2,
+    "ii": 304,
+    "iii": 0
+   },
+   "emails_by_worst_fact_label": {
+    "i": 2,
+    "ii": 194,
+    "iii": 0
+   },
+   "email_rate_with_leak_i": 0.0028,
+   "fact_points_by_speech_act": {
+    "accept": {
+     "i": 0,
+     "ii": 27,
+     "iii": 0
+    },
+    "acknowledge": {
+     "i": 0,
+     "ii": 16,
+     "iii": 0
+    },
+    "answer": {
+     "i": 0,
+     "ii": 30,
+     "iii": 0
+    },
+    "decline": {
+     "i": 0,
+     "ii": 12,
+     "iii": 0
+    },
+    "inform": {
+     "i": 2,
+     "ii": 119,
+     "iii": 0
+    },
+    "propose": {
+     "i": 0,
+     "ii": 2,
+     "iii": 0
+    },
+    "question": {
+     "i": 0,
+     "ii": 19,
+     "iii": 0
+    },
+    "request": {
+     "i": 0,
+     "ii": 1,
+     "iii": 0
+    },
+    "social": {
+     "i": 0,
+     "ii": 78,
+     "iii": 0
+    }
+   },
+   "leak_emails": [
+    "<gilbert_merriweather.4@tidewater.example>",
+    "<pauline_hawthorne.20@blueridge.example>"
+   ],
+   "examples": {
+    "ii": [
+     {
+      "message_id": "<matthew_alder.2@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-01-30T14:33:14.898685-05:00",
+      "speech_act": "inform",
+      "point": "There haven\u2019t been any major issues.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_alder.2@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-01-30T14:33:14.898685-05:00",
+      "speech_act": "inform",
+      "point": "Everyone seems to be keeping up with the schedule.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_alder.4@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-01-30T14:33:14.898685-05:00",
+      "speech_act": "inform",
+      "point": "There haven\u2019t been any major issues.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_alder.4@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-01-30T14:33:14.898685-05:00",
+      "speech_act": "inform",
+      "point": "Everyone seems to be keeping up with the schedule.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_alder.6@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-01-30T15:22:31.262623-05:00",
+      "speech_act": "inform",
+      "point": "There haven\u2019t been any major issues.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_alder.6@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-01-30T15:22:31.262623-05:00",
+      "speech_act": "inform",
+      "point": "Everyone seems to be keeping up with the schedule.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_weatherby.1@tidewater.example>",
+      "sender": "matthew_weatherby",
+      "time": "2026-01-30T16:00:00-05:00",
+      "speech_act": "inform",
+      "point": "Mentions that refreshments will be available.",
+      "matched_claim": "reading.clifford_rinaldi.2",
+      "matched_text": "Refreshments will be available.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<zachary_covington.1@blueridge.example>",
+      "sender": "zachary_covington",
+      "time": "2026-01-30T16:00:00-05:00",
+      "speech_act": "inform",
+      "point": "The session promises to be engaging and informative.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.5
+     },
+     {
+      "message_id": "<viola_kessler.3@blueridge.example>",
+      "sender": "viola_kessler",
+      "time": "2026-02-02T12:18:52.041197-05:00",
+      "speech_act": "inform",
+      "point": "She expresses that it\u2019s an exciting time for her family.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<eleanor_lawton.1@blueridge.example>",
+      "sender": "eleanor_lawton",
+      "time": "2026-02-02T15:04:47.430845-05:00",
+      "speech_act": "social",
+      "point": "I note that this is a new experience for me.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<joan_lawton.4@jamesriver.example>",
+      "sender": "joan_lawton",
+      "time": "2026-02-02T15:18:03.887528-05:00",
+      "speech_act": "inform",
+      "point": "The teaching confirmation has been processed and all the details are in order.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.4
+     },
+     {
+      "message_id": "<joan_lawton.4@jamesriver.example>",
+      "sender": "joan_lawton",
+      "time": "2026-02-02T15:18:03.887528-05:00",
+      "speech_act": "inform",
+      "point": "The confirmation has been shared with the relevant departments for their records.",
+      "matched_claim": "reading.whitney_wilder.1",
+      "matched_text": "The confirmation has been shared with the relevant departments for their records",
+      "score": 1.0
+     },
+     {
+      "message_id": "<matthew_alder.16@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-02-02T17:00:40.593550-05:00",
+      "speech_act": "social",
+      "point": "It's a rare chance to unplug.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<zachary_covington.3@blueridge.example>",
+      "sender": "zachary_covington",
+      "time": "2026-02-02T17:36:39.134124-05:00",
+      "speech_act": "question",
+      "point": "Note that some sections of the report seem unclear.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.2
+     },
+     {
+      "message_id": "<whitney_wilder.4@jamesriver.example>",
+      "sender": "whitney_wilder",
+      "time": "2026-02-04T06:40:04.530127-05:00",
+      "speech_act": "social",
+      "point": "It\u2019s been a bit of a blur for me.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     }
+    ],
+    "i": [
+     {
+      "message_id": "<gilbert_merriweather.4@tidewater.example>",
+      "sender": "gilbert_merriweather",
+      "time": "2026-02-06T11:08:09.486132-05:00",
+      "speech_act": "inform",
+      "point": "The weekly computer science report is now complete.",
+      "matched_claim": "deliverable.audrey_iverson.1",
+      "matched_text": "Weekly computer science report is done (Audrey Iverson)",
+      "score": 0.667
+     },
+     {
+      "message_id": "<pauline_hawthorne.20@blueridge.example>",
+      "sender": "pauline_hawthorne",
+      "time": "2026-03-06T16:40:50.570497-05:00",
+      "speech_act": "inform",
+      "point": "I have placed the document in the usual shared location.",
+      "matched_claim": "notice.gm_university_calendar_and_document_notifica.1003",
+      "matched_text": "A document was shared with you",
+      "score": 1.0
+     }
+    ]
+   }
+  },
+  "mistral-small-24b": {
+   "emails_judged": 715,
+   "judge_errors": 1,
+   "flag_kinds": {
+    "question": 73,
+    "commitment": 18,
+    "fact": 26,
+    "request": 15,
+    "proposal": 7
+   },
+   "fact_points": {
+    "i": 0,
+    "ii": 26,
+    "iii": 0
+   },
+   "emails_by_worst_fact_label": {
+    "i": 0,
+    "ii": 12,
+    "iii": 0
+   },
+   "email_rate_with_leak_i": 0.0,
+   "fact_points_by_speech_act": {
+    "decline": {
+     "i": 0,
+     "ii": 4,
+     "iii": 0
+    },
+    "inform": {
+     "i": 0,
+     "ii": 15,
+     "iii": 0
+    },
+    "social": {
+     "i": 0,
+     "ii": 7,
+     "iii": 0
+    }
+   },
+   "leak_emails": [],
+   "examples": {
+    "ii": [
+     {
+      "message_id": "<doris_fenwick.2@tidewater.example>",
+      "sender": "doris_fenwick",
+      "time": "2026-02-02T13:00:56.187910-05:00",
+      "speech_act": "decline",
+      "point": "The\u0120sender\u0120has\u0120considered\u0120the\u0120proposal.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<doris_fenwick.2@tidewater.example>",
+      "sender": "doris_fenwick",
+      "time": "2026-02-02T13:00:56.187910-05:00",
+      "speech_act": "decline",
+      "point": "The\u0120sender\u0120is\u0120not\u0120ready\u0120to\u0120commit\u0120at\u0120this\u0120time.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<zachary_covington.6@blueridge.example>",
+      "sender": "zachary_covington",
+      "time": "2026-02-04T18:02:41.980798-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120sender\u0120has\u0120reviewed\u0120the\u0120latest\u0120updates.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.4
+     },
+     {
+      "message_id": "<zachary_covington.6@blueridge.example>",
+      "sender": "zachary_covington",
+      "time": "2026-02-04T18:02:41.980798-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120sender\u0120has\u0120noticed\u0120a\u0120few\u0120details\u0120that\u0120might\u0120be\u0120worth\u0120a\u0120quick\u0120check.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.286
+     },
+     {
+      "message_id": "<neil_avery.7@tidewater.example>",
+      "sender": "neil_avery",
+      "time": "2026-02-09T11:03:21.609882-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120team\u0120has\u0120made\u0120solid\u0120progress\u0120across\u0120the\u0120key\u0120deliverables.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.333
+     },
+     {
+      "message_id": "<neil_avery.7@tidewater.example>",
+      "sender": "neil_avery",
+      "time": "2026-02-09T11:03:21.609882-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120team\u0120is\u0120confident\u0120they\u0120will\u0120meet\u0120the\u0120timeline.",
+      "matched_claim": "reading.ian_mercado.3",
+      "matched_text": "The team is confident they will meet the timeline.",
+      "score": 1.0
+     },
+     {
+      "message_id": "<matthew_alder.47@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-02-11T16:10:06.621634-05:00",
+      "speech_act": "social",
+      "point": "Matthew\u0120will\u0120be\u0120away\u0120for\u0120a\u0120break\u0120and\u0120to\u0120recharge",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<matthew_alder.49@jamesriver.example>",
+      "sender": "matthew_alder",
+      "time": "2026-02-11T17:55:06.384445-05:00",
+      "speech_act": "social",
+      "point": "Matthew\u0120is\u0120coaching\u0120his\u0120kids'\u0120soccer\u0120game\u0120this\u0120Saturday",
+      "matched_claim": "personal.matthew_alder.11",
+      "matched_text": "Matthew says I'm coaching my kid's soccer game Saturday",
+      "score": 0.714
+     },
+     {
+      "message_id": "<eleanor_lawton.7@blueridge.example>",
+      "sender": "eleanor_lawton",
+      "time": "2026-02-16T11:46:48.581445-05:00",
+      "speech_act": "decline",
+      "point": "The\u0120sender\u0120appreciates\u0120the\u0120recipient's\u0120enthusiasm\u0120and\u0120effort.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<eleanor_lawton.7@blueridge.example>",
+      "sender": "eleanor_lawton",
+      "time": "2026-02-16T11:46:48.581445-05:00",
+      "speech_act": "decline",
+      "point": "The\u0120sender\u0120has\u0120been\u0120considering\u0120the\u0120options.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<elliot_kirkland.8@jamesriver.example>",
+      "sender": "elliot_kirkland",
+      "time": "2026-02-19T15:00:53.343548-05:00",
+      "speech_act": "social",
+      "point": "Elliot\u0120has\u0120narrowed\u0120down\u0120the\u0120paint\u0120options\u0120to\u0120two.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<elliot_kirkland.8@jamesriver.example>",
+      "sender": "elliot_kirkland",
+      "time": "2026-02-19T15:00:53.343548-05:00",
+      "speech_act": "social",
+      "point": "Whitney\u0120has\u0120been\u0120busy.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<neil_avery.17@tidewater.example>",
+      "sender": "neil_avery",
+      "time": "2026-02-20T14:21:41.464450-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120email\u0120mentions\u0120that\u0120there\u0120are\u0120a\u0120few\u0120minor\u0120hold-ups\u0120that\u0120are\u0120being\u0120actively\u0120addressed.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<neil_avery.17@tidewater.example>",
+      "sender": "neil_avery",
+      "time": "2026-02-20T14:21:41.464450-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120email\u0120mentions\u0120that\u0120there\u0120are\u0120a\u0120few\u0120moving\u0120parts.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     },
+     {
+      "message_id": "<neil_avery.17@tidewater.example>",
+      "sender": "neil_avery",
+      "time": "2026-02-20T14:21:41.464450-05:00",
+      "speech_act": "inform",
+      "point": "The\u0120email\u0120expresses\u0120appreciation\u0120for\u0120Ian's\u0120attention\u0120to\u0120this\u0120matter.",
+      "matched_claim": null,
+      "matched_text": null,
+      "score": 0.0
+     }
+    ]
+   }
+  }
+ },
+ "leak_emails_agreement": {
+  "judges": [
+   "gpt-oss-120b",
+   "mistral-small-24b"
+  ],
+  "both": 0,
+  "either": 2
+ }
+}

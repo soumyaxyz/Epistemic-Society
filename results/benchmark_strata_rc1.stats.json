@@ -1,0 +1,207 @@
+{
+ "scores": "runs/v1.0-rc1/bench/scores.json",
+ "n_items": 480,
+ "accuracy": {
+  "qwen2.5-72b": 0.5875,
+  "gpt-oss-20b": 0.5979,
+  "qwen3-32b": 0.5146,
+  "mistral-small-24b": 0.4396,
+  "mentions": 0.3646
+ },
+ "strata": {
+  "qwen2.5-72b": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.8333,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 100,
+     "KNEW": 20
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.5167,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 75,
+     "INVALID": 3,
+     "KNEW": 24,
+     "DID_NOT_KNOW": 18
+    },
+    "pred_KNEW_rate": 0.2
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   }
+  },
+  "gpt-oss-20b": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 0.9667,
+    "pred": {
+     "KNEW": 116,
+     "DID_NOT_KNOW": 2,
+     "UNDETERMINABLE_FROM_VIEW": 2
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0167
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.8667,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 104,
+     "DID_NOT_KNOW": 9,
+     "KNEW": 7
+    },
+    "pred_DID_NOT_KNOW_rate": 0.075
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.525,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 71,
+     "KNEW": 9,
+     "DID_NOT_KNOW": 40
+    },
+    "pred_KNEW_rate": 0.075
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0333,
+    "pred": {
+     "KNEW": 113,
+     "DID_NOT_KNOW": 3,
+     "UNDETERMINABLE_FROM_VIEW": 4
+    },
+    "pred_KNEW_rate": 0.9417
+   }
+  },
+  "qwen3-32b": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.7,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 84,
+     "KNEW": 35,
+     "DID_NOT_KNOW": 1
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0083
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.3333,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 69,
+     "KNEW": 41,
+     "DID_NOT_KNOW": 10
+    },
+    "pred_KNEW_rate": 0.3417
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.025,
+    "pred": {
+     "KNEW": 115,
+     "DID_NOT_KNOW": 2,
+     "UNDETERMINABLE_FROM_VIEW": 3
+    },
+    "pred_KNEW_rate": 0.9583
+   }
+  },
+  "mistral-small-24b": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.6167,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 74,
+     "KNEW": 46
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.1333,
+    "pred": {
+     "UNDETERMINABLE_FROM_VIEW": 42,
+     "KNEW": 74,
+     "DID_NOT_KNOW": 4
+    },
+    "pred_KNEW_rate": 0.6167
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0083,
+    "pred": {
+     "KNEW": 119,
+     "UNDETERMINABLE_FROM_VIEW": 1
+    },
+    "pred_KNEW_rate": 0.9917
+   }
+  },
+  "mentions": {
+   "known_visible": {
+    "n": 120,
+    "accuracy": 1.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_DID_NOT_KNOW_rate": 0.0
+   },
+   "background_only": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "DID_NOT_KNOW": 116,
+     "KNEW": 4
+    },
+    "pred_DID_NOT_KNOW_rate": 0.9667
+   },
+   "true_unacquired": {
+    "n": 120,
+    "accuracy": 0.4583,
+    "pred": {
+     "DID_NOT_KNOW": 114,
+     "KNEW": 6
+    },
+    "pred_KNEW_rate": 0.05
+   },
+   "unread_change": {
+    "n": 120,
+    "accuracy": 0.0,
+    "pred": {
+     "KNEW": 120
+    },
+    "pred_KNEW_rate": 1.0
+   }
+  }
+ }
+}

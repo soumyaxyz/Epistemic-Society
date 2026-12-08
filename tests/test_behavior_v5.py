@@ -16,7 +16,7 @@ def _rt(behavior, level=0.5, rate=2.0):
     """A bare runtime with a constant activity level, for the intent accounting only."""
     rt = L.AgentRuntime.__new__(L.AgentRuntime)
     rt.sim = SimpleNamespace(behavior=frozenset(behavior), calendar=SimpleNamespace(local=lambda t, tz: t))
-    rt.activity = SimpleNamespace(level=lambda local: level)
+    rt.activity = SimpleNamespace(level=lambda local: level, awake=lambda local: 1.0)  # awake throughout
     rt.p = SimpleNamespace(traits=SimpleNamespace(initiation_rate=rate), intent_mix={"status_update": 1.0},
                            schedule=SimpleNamespace(tz="UTC", unavailable_reason=lambda t: None), concerns=())
     rt.intents, rt.rng = [], __import__("random").Random(0)

@@ -1,0 +1,6 @@
+# 2026-11-21T14:53:20-05:00 v1.0-rc1 55d7d86547c7c771b1483a74bfd22ec3dcc37d54; md5 of answer-key files, regenerated vs the stored v1.0-rc1 Figure 4 runs
+v1.0-rc1 meridian_2001_staffed s1001 messages: fcc1e986d85a31ed15610b35259137fb vs stored fcc1e986d85a31ed15610b35259137fb IDENTICAL
+v1.0-rc1 meridian_2001_staffed s1001 acts: 9415614d023783a8b8c637b2cd041c33 vs stored 9415614d023783a8b8c637b2cd041c33 IDENTICAL
+v1.0-rc1 gulfstar_2026_staffed s1000 messages: cd75ef9e755a95152c214943b9ccf9c1 vs stored cd75ef9e755a95152c214943b9ccf9c1 IDENTICAL
+v1.0-rc1 gulfstar_2026_staffed s1000 acts: db1a8dd898dc60a06fdf5ebf2d5cb73b vs stored db1a8dd898dc60a06fdf5ebf2d5cb73b IDENTICAL
+v1.0-rc1 gulfstar_2026_staffed s1000 knowledge: 46e276eb173b498599c44c6cb05f67c3 vs stored 46e276eb173b498599c44c6cb05f67c3 IDENTICAL

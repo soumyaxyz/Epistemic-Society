@@ -1,0 +1,103 @@
+{
+ "real": "enron G-dev core window, conversation threads",
+ "enron": {
+  "n_replies": 658,
+  "latency_p50_h": 2.3725,
+  "weekend_share": 0.032745255279337075,
+  "offhours_share": 0.12269446672012832
+ },
+ "rows": [
+  {
+   "label": "Meridian (energy trading, 2001)",
+   "world": "meridian_2001",
+   "ks_latency": {
+    "sampled": 0.11049267677937454,
+    "naive": 0.2293123875424603
+   },
+   "rhythm_js": {
+    "sampled": 0.04240903424488991,
+    "naive": 0.06918031516516288
+   },
+   "n_replies": {
+    "sampled": 2559,
+    "naive": 35047
+   },
+   "latency_p50_h": {
+    "sampled": 3.1699481313758424,
+    "naive": 0.9739025236169497
+   },
+   "weekend_share": {
+    "sampled": 0.036454235510097036,
+    "naive": 0.028351241200444608
+   },
+   "offhours_share": {
+    "sampled": 0.09257802255441908,
+    "naive": 0.06168210448314189
+   },
+   "runs": {
+    "sampled": [
+     "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1000",
+     "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1001",
+     "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1002",
+     "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1003",
+     "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1004",
+     "runs/v1.0-rc1/meridian_2001_staffed_sampled/s1005"
+    ],
+    "naive": [
+     "runs/v1.0-rc1/meridian_2001_staffed_naive/s1000",
+     "runs/v1.0-rc1/meridian_2001_staffed_naive/s1001",
+     "runs/v1.0-rc1/meridian_2001_staffed_naive/s1002",
+     "runs/v1.0-rc1/meridian_2001_staffed_naive/s1003",
+     "runs/v1.0-rc1/meridian_2001_staffed_naive/s1004",
+     "runs/v1.0-rc1/meridian_2001_staffed_naive/s1005"
+    ]
+   }
+  },
+  {
+   "label": "Gulfstar (hospitals, 2026)",
+   "world": "gulfstar_2026",
+   "ks_latency": {
+    "sampled": 0.3126018522482412,
+    "naive": 0.1268993838232929
+   },
+   "rhythm_js": {
+    "sampled": 0.05829854490290429,
+    "naive": 0.07395771275304153
+   },
+   "n_replies": {
+    "sampled": 1065,
+    "naive": 38940
+   },
+   "latency_p50_h": {
+    "sampled": 13.270557769139607,
+    "naive": 1.3613732412788604
+   },
+   "weekend_share": {
+    "sampled": 0.07940399849113541,
+    "naive": 0.03117043438006327
+   },
+   "offhours_share": {
+    "sampled": 0.2221803093172388,
+    "naive": 0.07187716997145281
+   },
+   "runs": {
+    "sampled": [
+     "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1000",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1001",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1002",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1003",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1004",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_sampled/s1005"
+    ],
+    "naive": [
+     "runs/v1.0-rc1/gulfstar_2026_staffed_naive/s1000",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_naive/s1001",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_naive/s1002",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_naive/s1003",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_naive/s1004",
+     "runs/v1.0-rc1/gulfstar_2026_staffed_naive/s1005"
+    ]
+   }
+  }
+ ]
+}

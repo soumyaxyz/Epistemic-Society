@@ -122,6 +122,26 @@ def estimate_notes_shift(recs) -> int:
     return int(best)
 
 
+def estimate_season_shift(recs, shift: int) -> dict[str, int]:
+    """Hours to add to zero-seconds (Notes-era) stamps in daylight-saving and in standard time, after the overall
+    `shift`. A single shift cannot be right in both seasons when the conversion mishandled daylight saving: on
+    custodian-sent D_G-train mail the standard-time weekday profile sits one hour earlier than the daylight-saving
+    one (mean send hour 12.16 vs 13.21). The anchor is behavioural and internal to the corpus: the weekday lunch
+    dip (the minimum of 11 AM-2 PM) falls at local noon; each season is moved by the whole hours that put it there.
+    """
+    prof = {True: np.zeros(24), False: np.zeros(24)}
+    for r in recs:
+        if r["split"] != "G-train" or not r["custodian"] or not r["sec0"]:
+            continue
+        loc = datetime.fromtimestamp(r["t"] + shift * 3600.0, timezone.utc).astimezone(ENRON_TZ)
+        if loc.weekday() < 5:
+            prof[bool(loc.dst())][loc.hour] += 1
+    out = {}
+    for dst, v in prof.items():
+        out["dst" if dst else "std"] = 12 - (11 + int(np.argmin(v[11:15]))) if v.sum() else 0
+    return out
+
+
 def custodian_addresses(recs) -> dict[str, str]:
     """Maildir owner -> address: the most frequent sender among messages
     whose first copy sits in one of the owner's sent folders."""
@@ -188,12 +208,15 @@ def build_enron(workers: int, dedup: str = "physical") -> dict:
     for r in recs:
         r["custodian"] = r["sender"] in custodians
     shift = estimate_notes_shift(recs)
-    print(f"enron: {len(owners)} maildir owners, {len(custodians)} custodian addresses, notes shift {shift:+d} h",
-          flush=True)
+    season = estimate_season_shift(recs, shift)
+    print(f"enron: {len(owners)} maildir owners, {len(custodians)} custodian addresses, notes shift {shift:+d} h, "
+          f"season shifts {season}", flush=True)
     with (PROC / "structural_enron.jsonl").open("w", encoding="utf-8") as out:
         for r in recs:
             if r["sec0"]:
                 r["t"] += shift * 3600.0
+                dst = bool(datetime.fromtimestamp(r["t"], timezone.utc).astimezone(ENRON_TZ).dst())
+                r["t"] += season["dst" if dst else "std"] * 3600.0
             loc = datetime.fromtimestamp(r["t"], timezone.utc).astimezone(ENRON_TZ)
             r["hour"], r["weekday"] = loc.hour, loc.weekday()
             del r["path"]
@@ -201,7 +224,8 @@ def build_enron(workers: int, dedup: str = "physical") -> dict:
             out.write(json.dumps(r) + "\n")
     (PROC / "enron_custodians.json").write_text(json.dumps(owners, indent=1, sort_keys=True))
     print(f"enron: wrote {len(recs)} rows", flush=True)
-    return {"rows": len(recs), "custodians": len(custodians), "notes_shift_h": shift, "dedup": dedup,
+    return {"rows": len(recs), "custodians": len(custodians), "notes_shift_h": shift, "season_shift_h": season,
+            "dedup": dedup,
             "duplicates": dict(dup)}
 
 

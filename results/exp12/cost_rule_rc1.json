@@ -1,0 +1,216 @@
+{
+ "engine": "v1.0-rc1 55d7d86; rule decisions, template writer; one process per run, runs serial; --calibration enron_v6 --archetypes sampled --behavior v12; wall/cpu/peak from /usr/bin/time",
+ "meridian_2001": {
+  "runs": [
+   {
+    "seed": 0,
+    "wall": 65.62,
+    "cpu": 71.16,
+    "mb": 1416.9,
+    "emails": 8454,
+    "checkins": 118400,
+    "days": 30.0,
+    "runtime_s": {
+     "build": 9.66,
+     "simulate": 27.44,
+     "total": 62.49
+    },
+    "fidelity": {
+     "automated": 13,
+     "high": 186,
+     "low": 584,
+     "list": 39
+    }
+   },
+   {
+    "seed": 1,
+    "wall": 61.83,
+    "cpu": 67.6,
+    "mb": 1374.8,
+    "emails": 7189,
+    "checkins": 107742,
+    "days": 30.0,
+    "runtime_s": {
+     "build": 9.82,
+     "simulate": 24.96,
+     "total": 58.82
+    },
+    "fidelity": {
+     "low": 584,
+     "high": 186,
+     "automated": 13,
+     "list": 39
+    }
+   },
+   {
+    "seed": 2,
+    "wall": 58.72,
+    "cpu": 64.28,
+    "mb": 1371.5,
+    "emails": 7630,
+    "checkins": 52175,
+    "days": 30.0,
+    "runtime_s": {
+     "build": 9.78,
+     "simulate": 21.52,
+     "total": 55.74
+    },
+    "fidelity": {
+     "high": 186,
+     "list": 39,
+     "low": 584,
+     "automated": 13
+    }
+   }
+  ],
+  "mean": {
+   "wall": 62.06,
+   "cpu": 67.68,
+   "mb": 1387.73,
+   "emails": 7757.67,
+   "checkins": 92772.33
+  }
+ },
+ "gulfstar_2026": {
+  "runs": [
+   {
+    "seed": 0,
+    "wall": 68.59,
+    "cpu": 74.36,
+    "mb": 1037.7,
+    "emails": 35711,
+    "checkins": 56925,
+    "days": 40.0,
+    "runtime_s": {
+     "build": 12.91,
+     "simulate": 27.32,
+     "total": 65.42
+    },
+    "fidelity": {
+     "low": 494,
+     "high": 193,
+     "list": 57,
+     "automated": 24
+    }
+   },
+   {
+    "seed": 1,
+    "wall": 66.68,
+    "cpu": 72.35,
+    "mb": 1021.8,
+    "emails": 35204,
+    "checkins": 51552,
+    "days": 40.0,
+    "runtime_s": {
+     "build": 12.83,
+     "simulate": 26.16,
+     "total": 63.62
+    },
+    "fidelity": {
+     "low": 494,
+     "high": 193,
+     "automated": 24,
+     "list": 57
+    }
+   },
+   {
+    "seed": 2,
+    "wall": 66.28,
+    "cpu": 71.59,
+    "mb": 1011.9,
+    "emails": 32891,
+    "checkins": 45642,
+    "days": 40.0,
+    "runtime_s": {
+     "build": 12.78,
+     "simulate": 26.03,
+     "total": 63.05
+    },
+    "fidelity": {
+     "automated": 24,
+     "high": 193,
+     "low": 494,
+     "list": 57
+    }
+   }
+  ],
+  "mean": {
+   "wall": 67.18,
+   "cpu": 72.77,
+   "mb": 1023.8,
+   "emails": 34602,
+   "checkins": 51373
+  }
+ },
+ "academic_va_2026": {
+  "runs": [
+   {
+    "seed": 0,
+    "wall": 18.85,
+    "cpu": 24.47,
+    "mb": 512.2,
+    "emails": 9089,
+    "checkins": 13671,
+    "days": 35.0,
+    "runtime_s": {
+     "build": 4.56,
+     "simulate": 5.44,
+     "total": 16.83
+    },
+    "fidelity": {
+     "low": 231,
+     "automated": 18,
+     "high": 48,
+     "list": 20
+    }
+   },
+   {
+    "seed": 1,
+    "wall": 19.46,
+    "cpu": 25.05,
+    "mb": 524.6,
+    "emails": 10188,
+    "checkins": 10345,
+    "days": 35.0,
+    "runtime_s": {
+     "build": 4.54,
+     "simulate": 5.55,
+     "total": 17.45
+    },
+    "fidelity": {
+     "low": 231,
+     "high": 48,
+     "list": 20,
+     "automated": 18
+    }
+   },
+   {
+    "seed": 2,
+    "wall": 17.88,
+    "cpu": 23.36,
+    "mb": 509.4,
+    "emails": 8884,
+    "checkins": 6352,
+    "days": 35.0,
+    "runtime_s": {
+     "build": 4.52,
+     "simulate": 4.65,
+     "total": 15.82
+    },
+    "fidelity": {
+     "low": 231,
+     "list": 20,
+     "high": 48,
+     "automated": 18
+    }
+   }
+  ],
+  "mean": {
+   "wall": 18.73,
+   "cpu": 24.29,
+   "mb": 515.4,
+   "emails": 9387,
+   "checkins": 10122.67
+  }
+ }
+}

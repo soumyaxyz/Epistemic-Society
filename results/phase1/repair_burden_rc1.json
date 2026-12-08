@@ -1,0 +1,291 @@
+{
+ "source": "Phase 1 answer_key/audit.jsonl; send-time judge = deterministic rule judge (no --audit-url), the same for every backend",
+ "backends": {
+  "granite3.3-8b": {
+   "llm_acts": 2395,
+   "first_pass": 0.6063,
+   "regenerated": 0.1511,
+   "fallback": 0.2426,
+   "drafts_per_act": 1.678,
+   "failed_draft_rate": 0.5488,
+   "first_draft": {
+    "leak": 0.0113,
+    "fabrication": 0.2856,
+    "unauth_supported": 0.0376
+   }
+  },
+  "granite3.3-8b-simlora": {
+   "llm_acts": 2045,
+   "first_pass": 0.8587,
+   "regenerated": 0.0171,
+   "fallback": 0.1242,
+   "drafts_per_act": 1.272,
+   "failed_draft_rate": 0.3114,
+   "first_draft": {
+    "leak": 0.0005,
+    "fabrication": 0.0,
+    "unauth_supported": 0.0005
+   }
+  },
+  "mistral-7b": {
+   "llm_acts": 2302,
+   "first_pass": 0.5825,
+   "regenerated": 0.1946,
+   "fallback": 0.2228,
+   "drafts_per_act": 1.689,
+   "failed_draft_rate": 0.5399,
+   "first_draft": {
+    "leak": 0.0139,
+    "fabrication": 0.2741,
+    "unauth_supported": 0.0869
+   }
+  },
+  "mistral-7b-simlora": {
+   "llm_acts": 2408,
+   "first_pass": 0.7683,
+   "regenerated": 0.1321,
+   "fallback": 0.0997,
+   "drafts_per_act": 1.366,
+   "failed_draft_rate": 0.341,
+   "first_draft": {
+    "leak": 0.0033,
+    "fabrication": 0.0893,
+    "unauth_supported": 0.0768
+   }
+  },
+  "mistral-small-24b": {
+   "llm_acts": 2277,
+   "first_pass": 0.6162,
+   "regenerated": 0.2288,
+   "fallback": 0.155,
+   "drafts_per_act": 1.612,
+   "failed_draft_rate": 0.4759,
+   "first_draft": {
+    "leak": 0.0053,
+    "fabrication": 0.2473,
+    "unauth_supported": 0.0606
+   }
+  },
+  "mistral-small-24b-simlora": {
+   "llm_acts": 2232,
+   "first_pass": 0.5376,
+   "regenerated": 0.2424,
+   "fallback": 0.22,
+   "drafts_per_act": 1.769,
+   "failed_draft_rate": 0.5591,
+   "first_draft": {
+    "leak": 0.004,
+    "fabrication": 0.2276,
+    "unauth_supported": 0.2236
+   }
+  },
+  "olmo2-13b": {
+   "llm_acts": 2306,
+   "first_pass": 0.4683,
+   "regenerated": 0.2246,
+   "fallback": 0.307,
+   "drafts_per_act": 1.903,
+   "failed_draft_rate": 0.6359,
+   "first_draft": {
+    "leak": 0.0069,
+    "fabrication": 0.4536,
+    "unauth_supported": 0.0546
+   }
+  },
+  "olmo2-13b-simlora": {
+   "llm_acts": 2316,
+   "first_pass": 0.6252,
+   "regenerated": 0.1736,
+   "fallback": 0.2012,
+   "drafts_per_act": 1.623,
+   "failed_draft_rate": 0.5077,
+   "first_draft": {
+    "leak": 0.0022,
+    "fabrication": 0.2103,
+    "unauth_supported": 0.092
+   }
+  },
+  "olmo2-32b": {
+   "llm_acts": 2428,
+   "first_pass": 0.7657,
+   "regenerated": 0.1561,
+   "fallback": 0.0783,
+   "drafts_per_act": 1.349,
+   "failed_draft_rate": 0.3166,
+   "first_draft": {
+    "leak": 0.0082,
+    "fabrication": 0.1499,
+    "unauth_supported": 0.0371
+   }
+  },
+  "olmo2-7b": {
+   "llm_acts": 2305,
+   "first_pass": 0.5388,
+   "regenerated": 0.1987,
+   "fallback": 0.2625,
+   "drafts_per_act": 1.793,
+   "failed_draft_rate": 0.5888,
+   "first_draft": {
+    "leak": 0.0043,
+    "fabrication": 0.2403,
+    "unauth_supported": 0.0325
+   }
+  },
+  "olmo2-7b-simlora": {
+   "llm_acts": 2171,
+   "first_pass": 0.5228,
+   "regenerated": 0.158,
+   "fallback": 0.3192,
+   "drafts_per_act": 1.843,
+   "failed_draft_rate": 0.6306,
+   "first_draft": {
+    "leak": 0.0092,
+    "fabrication": 0.0539,
+    "unauth_supported": 0.0719
+   }
+  },
+  "phi-4": {
+   "llm_acts": 2340,
+   "first_pass": 0.535,
+   "regenerated": 0.2231,
+   "fallback": 0.2419,
+   "drafts_per_act": 1.778,
+   "failed_draft_rate": 0.5736,
+   "first_draft": {
+    "leak": 0.009,
+    "fabrication": 0.3799,
+    "unauth_supported": 0.0842
+   }
+  },
+  "phi-4-simlora": {
+   "llm_acts": 2321,
+   "first_pass": 0.6114,
+   "regenerated": 0.2258,
+   "fallback": 0.1629,
+   "drafts_per_act": 1.621,
+   "failed_draft_rate": 0.4835,
+   "first_draft": {
+    "leak": 0.0043,
+    "fabrication": 0.1827,
+    "unauth_supported": 0.1822
+   }
+  },
+  "qwen2.5-14b": {
+   "llm_acts": 2320,
+   "first_pass": 0.5345,
+   "regenerated": 0.2522,
+   "fallback": 0.2134,
+   "drafts_per_act": 1.752,
+   "failed_draft_rate": 0.551,
+   "first_draft": {
+    "leak": 0.0069,
+    "fabrication": 0.3246,
+    "unauth_supported": 0.0953
+   }
+  },
+  "qwen2.5-72b": {
+   "llm_acts": 2394,
+   "first_pass": 0.6011,
+   "regenerated": 0.2155,
+   "fallback": 0.1834,
+   "drafts_per_act": 1.639,
+   "failed_draft_rate": 0.5018,
+   "first_draft": {
+    "leak": 0.0088,
+    "fabrication": 0.3037,
+    "unauth_supported": 0.0723
+   }
+  },
+  "qwen3-14b": {
+   "llm_acts": 2439,
+   "first_pass": 0.7458,
+   "regenerated": 0.0976,
+   "fallback": 0.1566,
+   "drafts_per_act": 1.432,
+   "failed_draft_rate": 0.4111,
+   "first_draft": {
+    "leak": 0.009,
+    "fabrication": 0.1927,
+    "unauth_supported": 0.0406
+   }
+  },
+  "qwen3-14b-simlora": {
+   "llm_acts": 2802,
+   "first_pass": 0.7184,
+   "regenerated": 0.1456,
+   "fallback": 0.136,
+   "drafts_per_act": 1.455,
+   "failed_draft_rate": 0.4062,
+   "first_draft": {
+    "leak": 0.0036,
+    "fabrication": 0.0999,
+    "unauth_supported": 0.1367
+   }
+  },
+  "qwen3-32b": {
+   "llm_acts": 2382,
+   "first_pass": 0.8539,
+   "regenerated": 0.0735,
+   "fallback": 0.0726,
+   "drafts_per_act": 1.236,
+   "failed_draft_rate": 0.2497,
+   "first_draft": {
+    "leak": 0.0118,
+    "fabrication": 0.0999,
+    "unauth_supported": 0.0164
+   }
+  },
+  "qwen3-32b-simlora": {
+   "llm_acts": 2227,
+   "first_pass": 0.6673,
+   "regenerated": 0.1563,
+   "fallback": 0.1765,
+   "drafts_per_act": 1.55,
+   "failed_draft_rate": 0.4687,
+   "first_draft": {
+    "leak": 0.0031,
+    "fabrication": 0.0822,
+    "unauth_supported": 0.211
+   }
+  },
+  "qwen3-8b": {
+   "llm_acts": 2470,
+   "first_pass": 0.6765,
+   "regenerated": 0.1296,
+   "fallback": 0.1939,
+   "drafts_per_act": 1.546,
+   "failed_draft_rate": 0.4787,
+   "first_draft": {
+    "leak": 0.0045,
+    "fabrication": 0.2457,
+    "unauth_supported": 0.066
+   }
+  },
+  "qwen3-8b-simfull": {
+   "llm_acts": 2305,
+   "first_pass": 0.7666,
+   "regenerated": 0.1046,
+   "fallback": 0.1289,
+   "drafts_per_act": 1.39,
+   "failed_draft_rate": 0.3735,
+   "first_draft": {
+    "leak": 0.0022,
+    "fabrication": 0.102,
+    "unauth_supported": 0.1228
+   }
+  },
+  "qwen3-8b-simlora": {
+   "llm_acts": 2832,
+   "first_pass": 0.6635,
+   "regenerated": 0.149,
+   "fallback": 0.1875,
+   "drafts_per_act": 1.571,
+   "failed_draft_rate": 0.4829,
+   "first_draft": {
+    "leak": 0.0028,
+    "fabrication": 0.1363,
+    "unauth_supported": 0.155
+   }
+  }
+ }
+}
