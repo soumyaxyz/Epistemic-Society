@@ -47,7 +47,7 @@ import yaml
 from simulator.agents.profile import REL_TYPES
 from simulator.scenario.builders.names import Names, lognorm_int
 
-DEFAULT_SCALE = {"k": 100, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
+DEFAULT_SCALE = {"k": 50, "internal_per_dept": 150, "p_in": 0.07, "p_out": 0.003, "p_head": 0.8, "hubs": 8,
                  "hub_out": 20}
 
 BRIEF_SCHEMA: dict = {

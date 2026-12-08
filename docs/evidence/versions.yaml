@@ -9,7 +9,7 @@ release:
       behavior_bundle: v14
       bundle_name: v1.0 engine
       description: work-driven institutional processes, sourced world conditions, goals, contextual writer,
-        delivered vs retained mail with motivated deletion (consolidated plan 2026-12-07)
+        delivered vs stored mail (stored = the K tracked mailboxes) with motivated deletion (consolidated plan 2026-12-07)
     - release: v1.0-rc1
       status: earlier release candidate, superseded; kept frozen for its Phase 1 results
       tag: v1.0-rc1
