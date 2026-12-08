@@ -27,6 +27,30 @@ from simulator.evaluation.writer_grid import PERSONAS, SIM_ACT, SIM_STATUS, _FIR
 STATUS = {"new": "new", "reply": "reply", "forward": "forward", **SIM_STATUS}
 
 
+def load_cards() -> dict:
+    return {p.stem: json.loads(p.read_text()) for p in PERSONAS.glob("*.json")}
+
+
+def sim_row(p: dict, cl: list[dict] | None, cards: dict) -> dict | None:
+    """One D_G-train pair (build_lora_data / membership_audit.build_pair fields) in the simulator's writer format,
+    given its extracted claims; None without claims. Also used for membership-audit non-members."""
+    if not cl:
+        return None
+    rng = random.Random(p["message_id"])
+    sender, *rec = rng.sample(_FIRST, 2 + (rng.random() < 0.3))
+    status = STATUS.get(p["status"], "new")
+    card = cards.get(p["archetype"])
+    instr = sim_prompt(status, SIM_ACT.get(p["act"], p["act"]), sender, rec,
+                       [c["text"] for c in cl if c.get("act") not in ("request", "question")],
+                       [c["text"] for c in cl if c.get("act") in ("request", "question")],
+                       style=style_summary(card) if card else None)
+    target = p["normalized_realization"]
+    if status != "new" and target.startswith("Subject:"):
+        target = target.split("\n\n", 1)[-1]
+    return {"message_id": p["message_id"], "archetype": p["archetype"], "status": status,
+            "instruction": instr, "completion": target}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pairs", type=Path, required=True)
@@ -38,28 +62,16 @@ def main() -> None:
         c = json.loads(l)
         if c.get("note") == "ok" and c.get("claims"):
             claims[c["message_id"]] = c["claims"]
-    cards = {p.stem: json.loads(p.read_text()) for p in PERSONAS.glob("*.json")}
+    cards = load_cards()
     n = dropped = 0
     with a.out.open("w", encoding="utf-8") as f:
         for l in a.pairs.open(encoding="utf-8"):
             p = json.loads(l)
-            cl = claims.get(p.get("message_id"))
-            if not cl:
+            row = sim_row(p, claims.get(p.get("message_id")), cards)
+            if row is None:
                 dropped += 1
                 continue
-            rng = random.Random(p["message_id"])
-            sender, *rec = rng.sample(_FIRST, 2 + (rng.random() < 0.3))
-            status = STATUS.get(p["status"], "new")
-            card = cards.get(p["archetype"])
-            instr = sim_prompt(status, SIM_ACT.get(p["act"], p["act"]), sender, rec,
-                               [c["text"] for c in cl if c.get("act") not in ("request", "question")],
-                               [c["text"] for c in cl if c.get("act") in ("request", "question")],
-                               style=style_summary(card) if card else None)
-            target = p["normalized_realization"]
-            if status != "new" and target.startswith("Subject:"):
-                target = target.split("\n\n", 1)[-1]
-            f.write(json.dumps({"message_id": p["message_id"], "archetype": p["archetype"], "status": status,
-                                "instruction": instr, "completion": target}) + "\n")
+            f.write(json.dumps(row) + "\n")
             n += 1
     print(f"wrote {a.out}: {n} pairs ({dropped} without claims dropped)")
 

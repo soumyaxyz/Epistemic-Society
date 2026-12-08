@@ -186,3 +186,98 @@ def test_prebuilt_sets_roundtrip_and_cluster_run(tmp_path, monkeypatch):
     assert set(res["corpora"]) == {"enron", "apache"} and "min_k_pp" in res["notes"]
     man = json.loads(out.with_suffix(".manifest.json").read_text())
     assert man["inputs"][str(sets_path)] == runlog.sha256(sets_path)
+
+
+# ------------------------------------------------------------ chat templates and sim-format sets (2026-12-08)
+
+class _FakeTok:
+    """A chat template with a system turn, like Qwen2.5's: 'S|' + 'U:<user>|' [+ 'A:' (gen) | 'A:<asst>#']."""
+
+    def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=False):
+        out = "S|"
+        for m in msgs:
+            out += f"U:{m['content']}|" if m["role"] == "user" else f"A:{m['content']}#"
+        return out + ("A:" if add_generation_prompt else "")
+
+
+def test_hf_template_renders_like_train_lora_and_reads_sim_rows():
+    t = ma.HFTemplate(tokenizer=_FakeTok())
+    legacy_row = _row("the body")
+    pre, ans = t.render(legacy_row)
+    assert pre == f"S|U:{ma.to_instruction(legacy_row)}|A:" and ans == "the body#"
+    sim = {"archetype": "enron_a_0", "instruction": "WRITE THIS", "completion": "real mail"}
+    assert t.render(sim) == ("S|U:WRITE THIS|A:", "real mail#")
+    assert ma.Qwen25Template().render(sim)[0].endswith("<|im_start|>user\nWRITE THIS<|im_end|>\n<|im_start|>assistant\n")
+
+
+def test_hf_template_refuses_a_generation_prompt_that_is_not_a_prefix():
+    class Bad(_FakeTok):
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=False):
+            return ("X" if add_generation_prompt else "") + super().apply_chat_template(msgs, tokenize, False)
+    import pytest
+    with pytest.raises(ValueError):
+        ma.HFTemplate(tokenizer=Bad()).render(_row("b"))
+
+
+def test_qwen25_path_is_byte_identical_to_the_qwen25_chat_template():
+    """The hard-coded path equals Qwen2.5-14B-Instruct's own template, so --template qwen2.5 and --template hf
+    give the same text, hence the same tokens, for Qwen2.5 bases (legacy and sim-format rows)."""
+    import pytest
+    tr = pytest.importorskip("transformers")
+    try:
+        tok = tr.AutoTokenizer.from_pretrained("Qwen/Qwen2.5-14B-Instruct")
+    except Exception as e:  # offline and not cached
+        pytest.skip(f"Qwen2.5 tokenizer not available: {e}")
+    hf, old = ma.HFTemplate(tokenizer=tok), ma.Qwen25Template()
+    for ex in (_row("Hi Mark,\nthe numbers are in.\n-J"),
+               {"archetype": "enron_a_0", "instruction": "You are writing an email.\nFacts:\n- x", "completion": "Done."}):
+        assert hf.render(ex) == old.render(ex)
+        assert tok("".join(hf.render(ex)))["input_ids"] == tok("".join(old.render(ex)))["input_ids"]
+
+
+def _sim_train(tmp_path, train):
+    """train_sim.jsonl rows (build_sim_sft fields) for the same members."""
+    path = tmp_path / "train_sim.jsonl"
+    with path.open("w") as f:
+        for t in train:
+            f.write(json.dumps({"message_id": t["message_id"], "archetype": t["archetype"], "status": "new",
+                                "instruction": f"PROMPT {t['message_id']}",
+                                "completion": t["normalized_realization"]}) + "\n")
+    return path
+
+
+def test_build_sets_reads_a_sim_train_file_and_excludes_members_by_id(tmp_path):
+    train, dev_texts = _corpus_fixture(tmp_path)
+    sim = _sim_train(tmp_path, train)
+    mids = {t["message_id"] for t in train}
+    s = ma.build_sets("enron", sim, tmp_path / "partition.jsonl",
+                      ma.CorpusPaths(tmp_path / "enron_messages.jsonl", tmp_path / "enron_roles.json"),
+                      n=30, n_population=20)
+    assert len(s.members) == len(s.non_members) == 30
+    assert all(m["instruction"].startswith("PROMPT") for m in s.members)
+    assert not ({r["message_id"] for r in s.non_members + s.population} & mids)
+    assert not ({r["normalized_realization"] for r in s.non_members} & dev_texts)
+
+
+def test_sim_sets_converts_non_members_through_build_sim_sft(tmp_path):
+    from calibration.build_sim_sft import sim_row
+    train, _ = _corpus_fixture(tmp_path)
+    sim = _sim_train(tmp_path, train)
+    s = ma.build_sets("enron", sim, tmp_path / "partition.jsonl",
+                      ma.CorpusPaths(tmp_path / "enron_messages.jsonl", tmp_path / "enron_roles.json"),
+                      n=20, n_population=10)
+    claims = {r["message_id"]: [{"text": f"fact of {r['message_id']}", "act": "inform"}]
+              for r in s.non_members[1:] + s.population}  # the first non-member has no claims
+    out = ma.sim_sets({"enron": s}, claims, cards={})["enron"]
+    assert out.members == s.members
+    assert len(out.non_members) == 19 and out.stats["non_members_dropped_no_claims"] == 1
+    assert len(out.population) == len(s.population)
+    x = s.non_members[1]
+    assert out.non_members[0] == sim_row(x, claims[x["message_id"]], {})
+    assert all(r["instruction"] and r["completion"] for r in out.non_members + out.population)
+    import pytest
+    with pytest.raises(ValueError):  # members from the archetype train file are not sim rows
+        legacy = ma.build_sets("enron", tmp_path / "train.jsonl", tmp_path / "partition.jsonl",
+                               ma.CorpusPaths(tmp_path / "enron_messages.jsonl", tmp_path / "enron_roles.json"),
+                               n=5, n_population=5)
+        ma.sim_sets({"enron": legacy}, claims, cards={})

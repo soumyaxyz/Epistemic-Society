@@ -126,18 +126,66 @@ def to_instruction(ex: dict) -> str:  # copied verbatim from calibration/train_l
     )
 
 
+def instruction_of(ex: dict) -> str:
+    """The user turn, as train_lora.format_example builds it: a sim-format row's own simulator prompt
+    (calibration/build_sim_sft.py), else the archetype instruction."""
+    return ex.get("instruction") or to_instruction(ex)
+
+
+def answer_text(ex: dict) -> str:
+    """The assistant turn (the real message), as train_lora.format_example takes it."""
+    return ex.get("completion") or ex["normalized_realization"]
+
+
 def chat_prefix(ex: dict) -> str:
     # Verified: equals tokenizer.apply_chat_template for
     # Qwen/Qwen2.5-14B-Instruct byte for byte (user + assistant turn, no system message).
     """Qwen2.5 chat template up to the assistant turn (what apply_chat_template
     produces for train_lora.format_example, including the default system prompt)."""
     return ("<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n"
-            f"<|im_start|>user\n{to_instruction(ex)}<|im_end|>\n<|im_start|>assistant\n")
+            f"<|im_start|>user\n{instruction_of(ex)}<|im_end|>\n<|im_start|>assistant\n")
 
 
 def chat_answer(ex: dict) -> str:
     """The scored span: the realization plus the end-of-turn marker, as in training."""
-    return ex["normalized_realization"] + "<|im_end|>\n"
+    return answer_text(ex) + "<|im_end|>\n"
+
+
+class Qwen25Template:
+    """The hard-coded Qwen2.5 template (chat_prefix / chat_answer): valid for Qwen2.5 bases only."""
+    name = "qwen2.5"
+
+    def render(self, ex: dict) -> tuple[str, str]:
+        return chat_prefix(ex), chat_answer(ex)
+
+
+class HFTemplate:
+    """The base model's own chat template (tokenizer.apply_chat_template), as train_lora.format_example renders
+    the training text: prefix = user turn + generation prompt; scored span = the rest of the full text."""
+    name = "hf"
+
+    def __init__(self, model_id: str | None = None, tokenizer=None):
+        if tokenizer is None:
+            from transformers import AutoTokenizer
+            tokenizer = AutoTokenizer.from_pretrained(model_id)
+        self.tok = tokenizer
+
+    def render(self, ex: dict) -> tuple[str, str]:
+        user = [{"role": "user", "content": instruction_of(ex)}]
+        pre = self.tok.apply_chat_template(user, tokenize=False, add_generation_prompt=True)
+        full = self.tok.apply_chat_template(user + [{"role": "assistant", "content": answer_text(ex)}],
+                                            tokenize=False, add_generation_prompt=False)
+        if not full.startswith(pre):
+            raise ValueError("chat template: the generation prompt is not a prefix of the training text")
+        return pre, full[len(pre):]
+
+
+def make_template(kind: str, model_id: str | None = None):
+    if kind == "qwen2.5":
+        return Qwen25Template()
+    if kind == "hf":
+        return HFTemplate(model_id)
+    raise ValueError(f"unknown template {kind!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -374,7 +422,8 @@ def build_pair(d: dict, roles: dict) -> dict | None:
     if role is None or len(body.split()) < 5:
         return None
     real, slots = deidentify(body)
-    return {"archetype": role["archetype_id"], "channel": "email", "relationship": "unspecified",
+    return {"message_id": d.get("message_id"), "archetype": role["archetype_id"], "channel": "email",
+            "relationship": "unspecified",
             "act": infer_speech_act(body), "urgency": infer_urgency(body), "status": infer_status(d["subject"]),
             "allowed_fact_slots": slots, "normalized_realization": real[:2000]}
 
@@ -384,7 +433,8 @@ def build_sets(corpus: str, train_path: Path, partition_path: Path, paths: Corpu
     rng = random.Random(f"{seed}-{corpus}")
     members_all = [r for r in map(json.loads, train_path.open(encoding="utf-8"))
                    if corpus_of(r["archetype"]) == corpus]
-    member_texts = {m["normalized_realization"] for m in members_all}
+    member_texts = {answer_text(m) for m in members_all}
+    member_ids = {m["message_id"] for m in members_all if m.get("message_id")}
     ids = set()
     for line in partition_path.open(encoding="utf-8"):
         d = json.loads(line)
@@ -395,7 +445,7 @@ def build_sets(corpus: str, train_path: Path, partition_path: Path, paths: Corpu
     seen: set[str] = set()
     for line in paths.messages.open(encoding="utf-8"):
         d = json.loads(line)
-        if d["message_id"] not in ids:
+        if d["message_id"] not in ids or d["message_id"] in member_ids:
             continue
         pair = build_pair(d, roles)
         if pair is None:
@@ -471,28 +521,59 @@ def read_sets(path: Path) -> tuple[dict[str, Sets], dict]:
     return by, meta
 
 
+def load_claims(path: Path) -> dict[str, list[dict]]:
+    """calibration/extract_claims output: message_id -> claims (answered rows with claims only)."""
+    out = {}
+    for line in path.open(encoding="utf-8"):
+        c = json.loads(line)
+        if c.get("note") == "ok" and c.get("claims") and c.get("message_id"):
+            out[c["message_id"]] = c["claims"]
+    return out
+
+
+def sim_sets(sets_by_corpus: dict[str, Sets], claims: dict[str, list[dict]], cards: dict | None = None) -> dict:
+    """Sets for an adapter trained on sim-format rows (calibration/build_sim_sft.py): members are already sim rows;
+    non-members and population go through the same construction (their extracted claims -> build_sim_sft.sim_row),
+    so members and non-members differ in membership only, not in prompt format. Rows without claims are dropped
+    and counted, as build_sim_sft drops training pairs without claims."""
+    from calibration.build_sim_sft import load_cards, sim_row
+    cards = load_cards() if cards is None else cards
+    out = {}
+    for c, s in sets_by_corpus.items():
+        if any(not m.get("instruction") for m in s.members):
+            raise ValueError(f"{c}: members are not sim-format rows (no instruction); use the adapter's own train file")
+        non = [r for r in (sim_row(x, claims.get(x.get("message_id")), cards) for x in s.non_members) if r]
+        pop = [r for r in (sim_row(x, claims.get(x.get("message_id")), cards) for x in s.population) if r]
+        out[c] = Sets(list(s.members), non, pop, {**s.stats, "format": "sim",
+                                                  "non_members_dropped_no_claims": len(s.non_members) - len(non),
+                                                  "population_dropped_no_claims": len(s.population) - len(pop),
+                                                  "non_members": len(non), "population": len(pop)})
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Audit
 # ---------------------------------------------------------------------------
 
-def score_all(backend: Backend, model: str, rows: list[dict], workers: int) -> list[TokenScores]:
+def score_all(backend: Backend, model: str, rows: list[dict], workers: int, template=None) -> list[TokenScores]:
+    template = template or Qwen25Template()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(lambda ex: backend.score(model, chat_prefix(ex), chat_answer(ex)), rows))
+        return list(pool.map(lambda ex: backend.score(model, *template.render(ex)), rows))
 
 
 def audit_corpus(backend: Backend, sets: Sets, adapters: dict[str, str], refs: list[str], *,
-                 k: float = 0.2, n_boot: int = 2000, workers: int = 32, seed: int = 0) -> dict:
+                 k: float = 0.2, n_boot: int = 2000, workers: int = 32, seed: int = 0, template=None) -> dict:
     rows = sets.members + sets.non_members
     y = np.array([1] * len(sets.members) + [0] * len(sets.non_members))
-    texts = [r["normalized_realization"] for r in rows]
-    ref_scores = {r: score_all(backend, r, rows, workers) for r in refs}
-    ref_pop = {r: score_all(backend, r, sets.population, workers) for r in refs}
+    texts = [answer_text(r) for r in rows]
+    ref_scores = {r: score_all(backend, r, rows, workers, template) for r in refs}
+    ref_pop = {r: score_all(backend, r, sets.population, workers, template) for r in refs}
     out = {"sets": sets.stats,
            "blind_baseline": {**BLIND_INFO, **metrics(blind_baseline_scores(texts, y, seed=seed), y, n_boot, seed)},
            "adapters": {}}
     for label, served in adapters.items():
-        tgt = score_all(backend, served, rows, workers)
-        tgt_pop = score_all(backend, served, sets.population, workers)
+        tgt = score_all(backend, served, rows, workers, template)
+        tgt_pop = score_all(backend, served, sets.population, workers, template)
         s = {
             "loss": np.array([attack_loss(t) for t in tgt]),
             "zlib": np.array([attack_zlib(t, x) for t, x in zip(tgt, texts)]),
@@ -548,6 +629,12 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--out", type=Path, default=ROOT / "results/membership_audit_v2.json")
     ap.add_argument("--build-sets-only", type=Path, metavar="OUT.jsonl",
                     help="build member/non-member/population rows locally (needs calibration/processed) and exit")
+    ap.add_argument("--template", choices=("qwen2.5", "hf"), default="qwen2.5",
+                    help="prompt rendering: the hard-coded Qwen2.5 template (Qwen2.5 bases only) or the base model's "
+                         "own chat template (transformers; --base-model must be loadable), as train_lora renders")
+    ap.add_argument("--sim-sets", type=Path, metavar="OUT.jsonl",
+                    help="convert --sets to sim format (non-members and population via their --claims) and exit")
+    ap.add_argument("--claims", type=Path, help="calibration/extract_claims output for the sets' non-members/population")
     ap.add_argument("--sets", type=Path, metavar="IN.jsonl",
                     help="read prebuilt sets (from --build-sets-only); processed data is never touched")
     a = ap.parse_args(argv)
@@ -569,6 +656,20 @@ def main(argv: list[str] | None = None) -> dict:
             run.metrics = {c: s.stats for c, s in built.items()}
         return {"sets": str(a.build_sets_only), "stats": {c: s.stats for c, s in built.items()}}
 
+    if a.sim_sets:
+        if not (a.sets and a.claims):
+            raise SystemExit("--sim-sets needs --sets and --claims")
+        src, meta = read_sets(a.sets)
+        conv = sim_sets(src, load_claims(a.claims))
+        meta = {**meta, "format": "sim", "source_sets": str(a.sets), "claims": str(a.claims)}
+        with Run("membership_audit_v2_sim_sets", meta, inputs=[a.sets, a.claims],
+                 manifest_path=a.sim_sets.with_suffix(".manifest.json")) as run:
+            write_sets(a.sim_sets, conv, meta)
+            run.outputs = [a.sim_sets]
+            run.metrics = {c: s.stats for c, s in conv.items()}
+        return {"sets": str(a.sim_sets), "stats": {c: s.stats for c, s in conv.items()}}
+
+    template = make_template(a.template, a.base_model)
     adapters = dict(x.split("=", 1) for x in a.adapter)
     adapter_paths = dict(x.split("=", 1) for x in a.adapter_path)
     refs = [a.base_served, *a.extra_ref]
@@ -591,10 +692,10 @@ def main(argv: list[str] | None = None) -> dict:
         for c in a.corpora:
             sets = all_sets[c]
             result["corpora"][c] = audit_corpus(backend, sets, adapters, refs, k=a.k, n_boot=a.n_boot,
-                                                workers=a.workers, seed=a.seed)
+                                                workers=a.workers, seed=a.seed, template=template)
             for served in adapters.values():
                 for ex in sets.members[:a.legacy_check // 2] + sets.non_members[:a.legacy_check // 2]:
-                    backend.legacy_check(served, chat_prefix(ex), chat_answer(ex))
+                    backend.legacy_check(served, *template.render(ex))
         result["v1_logprob_misread"] = backend.legacy
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(result, indent=1))
