@@ -11,7 +11,7 @@ group ids are prefixed with its organization id. Nothing in the simulator
 knows a world was composed: the result is one ordinary scenario spec.
 
 Composite brief:
-  id, name, description, setting {place, timezone, start, days, warmup_days, holidays, personal_domain},
+  id, name, core_idea (the author's one-line seed, verbatim), description, setting {place, timezone, start, days, warmup_days, holidays, personal_domain},
   topics, categories, nouns, calibration, defaults {traits: world-wide trait defaults},
   members: [org_world brief (its setting gives only domain, and optionally place / personal_domain) | {brief: path}]
   ties: [{id?, from: KEY, to: KEY, type, weight, both (default true)}]   cross-organization core ties
@@ -152,7 +152,8 @@ def build_multi(mb: dict, seed: int = 0, tie_weights: dict[str, float] | None = 
     if not setting["holidays"]:
         setting.pop("holidays")
     spec = {
-        "scenario": {"id": mb["id"], "name": mb["name"], "description": mb.get("description") or mb["name"]},
+        "scenario": {"id": mb["id"], "name": mb["name"], "description": mb.get("description") or mb["name"],
+                     **({"core_idea": mb["core_idea"]} if mb.get("core_idea") else {})},
         "setting": setting,
         "taxonomy": {"topics": topics, "categories": list(mb.get("categories") or parts[0]["taxonomy"]["categories"])},
         "organizations": list(orgs.values()),
