@@ -280,6 +280,9 @@ def accrue(sim, agent_id: str, minutes: float) -> None:
         return
     open_.sort(key=lambda c: (c.deadline if c.deadline is not None else float("inf"), c.established_at))
     left = minutes / 60.0
+    if "work_processes" in getattr(sim, "behavior", ()):
+        _accrue_shared(sim, agent_id, open_, left, t)
+        return
     for c in open_:
         need = effort_h(sim, agent_id, c) - c.data.get("hours_done", 0.0)
         use = min(need, left)
@@ -289,6 +292,52 @@ def accrue(sim, agent_id: str, minutes: float) -> None:
             c.data["ready"] = True
         if left <= 1e-9:
             break
+
+
+# v14 (work_processes): people interleave their pressing work (González & Mark 2004, CHI: information workers
+# switch between working spheres about every 11 minutes) instead of finishing one item before touching the next.
+# A focus block is shared equally among the items due within PRESSING_H hours or overdue (water-filling: what one
+# item does not need goes to the others); time left over goes to the rest by deadline. Without this, one large
+# overdue item absorbs every later block and everything behind it stalls for weeks. [E2 for interleaving; the
+# window is E3]
+PRESSING_H = 24.0
+
+
+def _accrue_shared(sim, agent_id: str, open_: list, left: float, t: float) -> None:
+    from simulator.institutions import work as W
+
+    def need(c):
+        return effort_h(sim, agent_id, c) - c.data.get("hours_done", 0.0)
+
+    def give(c, h):
+        c.data["hours_done"] = c.data.get("hours_done", 0.0) + h
+        if h > 0 and W.process_work(sim, c):
+            W.charge(sim, agent_id, h * 60.0)
+        if c.data["hours_done"] >= c.data["effort_h"] - 1e-9:
+            c.data["ready"] = True
+
+    pressing = [c for c in open_ if c.deadline is not None and c.deadline <= t + PRESSING_H * 60.0] or open_[:1]
+    active = [c for c in pressing if need(c) > 1e-9]
+    while active and left > 1e-9:
+        share = left / len(active)
+        nxt = []
+        for c in active:
+            use = min(need(c), share)
+            give(c, use)
+            left -= use
+            if need(c) > 1e-9:
+                nxt.append(c)
+        if len(nxt) == len(active):
+            break
+        active = nxt
+    for c in open_:
+        if left <= 1e-9:
+            break
+        if c in pressing or c.data.get("ready"):
+            continue
+        use = min(need(c), left)
+        give(c, use)
+        left -= use
 
 
 # ------------------------------------------------------------------ email time

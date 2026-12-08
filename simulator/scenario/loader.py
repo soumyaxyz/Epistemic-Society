@@ -197,6 +197,10 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     hawkes = bool(gen.get("hawkes", False) if hawkes is None else hawkes)
     # engine behavior switches (generation.behavior; simulator/engine/life.py BEHAVIOR_V5); empty = sim-v1.2
     sim.behavior = frozenset(gen.get("behavior") or ())
+    if "writer_context" in sim.behavior and not (gen.get("writer_voice") or {}).get("source"):
+        # v14 (Decision 3): voices come from the person's own style archetype, never from Enron sender cards; the
+        # cards stay available as the labeled adaptation condition writer_voice.source = enron_cards
+        sim.voice_params["source"] = "archetype"
     sim.__dict__["org_info"] = orgs
     if "writer_context" in sim.behavior:  # v14: the writer's view of the sender, snapshot when the act is committed
         from simulator.slots import persona as _PS
@@ -336,6 +340,11 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     sim.__dict__["event_sources"] = sources
     for ev in events:
         _schedule_event(sim, gms, ev, cal, tz, profiles, orgs, res)
+    if "world_conditions" in getattr(sim, "behavior", ()) and spec.get("timeline_files"):
+        # v14: people observe sourced conditions directly (local weather; market series on their work feed)
+        from simulator.society import observation as OB
+        obs = [ev for ev in events if ev.get("series")]  # derived from a series of W(t).conditions
+        OB.install(sim, obs, {ev["id"]: cal.parse(ev["at"], ev.get("timezone", tz)) for ev in obs})
 
     # ---- scripted acts
     for i, s in enumerate(spec.get("scripted", []) or []):

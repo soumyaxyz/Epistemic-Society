@@ -322,6 +322,13 @@ def main(argv: list[str] | None = None) -> dict:
                                                                    for k in {d["kind"] for d in dl}}.items())),
                                "unread_arrived_during": sum(d["unread_arrived_during"] for d in dl),
                                "low_fidelity_deferrals": dict(sorted((res.sim.__dict__.get("duty_deferrals") or {}).items()))}
+        if "work_processes" in getattr(res.sim, "behavior", ()):  # v14: queues, observability, displacement
+            from simulator.institutions import work as _W
+            ws = _W.summary(res.sim)
+            stats["work"] = {"queues": ws["queues"], "channels": ws["channels"], "observation": ws["observation"],
+                             "assigned_work_hours": ws["assigned_work_hours"],
+                             "displaced_exposure_hours": ws["displaced_exposure_hours"]}
+            run.notes["observed_channel_share"] = ws["channels"]["observed_share"]
         if getattr(res.sim, "channel_fit_log", None):  # v11: acts whose channel could not carry them
             stats["channel_fit"] = dict(sorted(res.sim.channel_fit_log.items()))
         if a.reader == "llm":

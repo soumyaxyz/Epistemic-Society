@@ -72,7 +72,7 @@ def market_events(s: dict, lo: str, hi: str, topics) -> list[dict]:
         up = chg[i] > 0
         text = (f"{s['label']} {'rose' if up else 'fell'} {abs(chg[i]):.0f}% on the day to "
                 f"{vals[i]:.2f} {s.get('unit', '')}".strip())
-        out.append({"id": f"ev-{s['id']}-{d}", "at": f"{d}T17:00", "category": "market", "channel": "news",
+        out.append({"id": f"ev-{s['id']}-{d}", "series": s["id"], "at": f"{d}T17:00", "category": "market", "channel": "news",
                     "scope": "nation", "severity": round(_clip(0.3 + 0.1 * (abs(z) - MARKET_Z), 0.3, 0.7), 2),
                     "topics": list(topics), "claims": [{"id": f"W-{s['id']}-{d}".upper(), "content": text}],
                     "source": dict(s["source"], value=vals[i], change_pct=round(chg[i], 2), z=round(z, 2))})
@@ -89,8 +89,10 @@ def weather_events(series: dict[str, dict], place: str, lo: str, hi: str, topics
         return [s["values"][k] for k in days]
 
     def ev(kind, d, text, sev, s, **extra):
-        out.append({"id": f"ev-weather-{kind}-{d}", "at": f"{d}T06:00", "category": "weather", "channel": "news",
-                    "scope": "city", "places": [place], "severity": round(sev, 2), "topics": list(topics),
+        out.append({"id": f"ev-weather-{kind}-{d}", "series": s["id"], "at": f"{d}T06:00", "category": "weather", "channel": "news",
+                    # the place as given ("Houston, TX") and its city name, which is how profiles name a city
+                    "scope": "city", "places": list(dict.fromkeys([place, place.split(",")[0].strip()])),
+                    "severity": round(sev, 2), "topics": list(topics),
                     "claims": [{"id": f"W-WEATHER-{kind}-{d}".upper(), "content": text}],
                     "source": dict(s["source"], **extra)})
 
@@ -135,7 +137,10 @@ def load_files(spec: dict, base: Path, lo: str, hi: str) -> tuple[list[dict], di
         tmap = entry.get("topics") or {}
         series = {s["id"]: s for s in doc.get("series") or []}
         for sid, s in series.items():
-            conditions[sid] = {"label": s.get("label"), "unit": s.get("unit"), "place": s.get("place"),
+            kind = s.get("kind") or ("weather" if sid.startswith("weather_") else "market")
+            conditions[sid] = {"label": s.get("label"), "unit": s.get("unit"), "kind": kind,
+                               "place": s.get("place") or (doc.get("place") if kind == "weather" else None),
+                               "topics": list(tmap.get(sid if kind == "market" else "weather", [])),
                                "source": s.get("source"), "values": dict(s["values"])}
             if s.get("kind") == "market":
                 events += market_events(s, lo, hi, tmap.get(sid, ["market_data"]))

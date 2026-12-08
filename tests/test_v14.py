@@ -185,3 +185,81 @@ def test_v12_unchanged_by_v14_code():
     assert not any((a.intent or "").startswith(("proc_queue", "proc_deliver", "proc_escalate", "proc_review"))
                    for a in sim.acts.values())
     assert not getattr(sim.world, "conditions", None)
+
+
+# ------------------------------------------------------------------ step 1b: observation, displacement, queues
+def test_observation_gated_by_place_and_work_feed(run):
+    from simulator.society import observation as OB
+    sim = run.sim
+    n = 0
+    conds = sim.world.conditions  # the source of observation: the series of W(t)
+    by_kind = {}
+    for c in conds.values():
+        by_kind.setdefault(c["kind"], set()).update(OB.observers(sim, c))
+    for recs in sim.ledger._records.values():
+        for r in recs:
+            if r.channel != "observation":
+                continue
+            n += 1
+            kind = "weather" if sim.world.claims[r.fact_id].category == "weather" else "market"
+            assert r.agent_id in by_kind.get(kind, set())
+            p = sim.profiles[r.agent_id]
+            if kind == "weather":
+                assert p.city  # a person without a declared city observes no local weather
+    plan = sim.__dict__.get("observation_plan") or {}
+    assert n <= sum(plan.values())
+
+
+def test_displacement_consumes_exposure():
+    from types import SimpleNamespace
+    sim = SimpleNamespace()
+    W.charge(sim, "a", 90.0)
+    assert W.displace(sim, "a", 1.0) == 0.0  # 1.5 h owed, 1 h of exposure: none left
+    assert abs(W.displace(sim, "a", 1.0) - 0.5) < 1e-9  # the remaining 0.5 h carried over
+    assert W.displace(sim, "a", 1.0) == 1.0
+    assert abs(sim.__dict__["displaced_hours"]["a"] - 1.5) < 1e-9
+
+
+def test_queue_resolved_implies_acknowledged(run):
+    items = run.sim.__dict__.get("queue_items") or {}
+    assert items
+    for rec in items.values():
+        if rec["resolved_t"] is not None:
+            assert rec["ack_t"] is not None and rec["ack_t"] <= rec["resolved_t"]
+    for q in W.queue_summary(run.sim)["queues"]:
+        assert q["resolved_share"] <= q["acknowledged_share"]
+
+
+def test_workspace_assigned_work_obligates(run):
+    sim = run.sim
+    ws = {a.act_id: a for a in sim.acts.values() if a.intent == "proc_queue" and a.channel == "workspace"}
+    if not ws:
+        pytest.skip("no record-system queue in this world")
+    held = [c for c in sim.commitments.all() if c.ref_act in ws]
+    assert held and all(c.agent_id in ws[c.ref_act].to for c in held)
+    assert not any(a.channel == "email" for a in sim.acts.values() if a.in_reply_to in ws)
+
+
+def test_focus_time_shared_among_pressing_items():
+    from types import SimpleNamespace
+    from simulator.epistemics.commitments import Commitment
+    from simulator.society import workload as WL
+    sim = SimpleNamespace(run_seed=1, acts={}, behavior=("work_processes",))
+    big = Commitment("a", "task", 0.0, "x", commitment_id="c1", deadline=100.0, data={"effort_h": 50.0})
+    small = Commitment("a", "task", 0.0, "x", commitment_id="c2", deadline=900.0, data={"effort_h": 0.25})
+    later = Commitment("a", "task", 0.0, "x", commitment_id="c3", deadline=9000.0, data={"effort_h": 1.0})
+    WL._accrue_shared(sim, "a", [big, small, later], 1.0, 500.0)
+    assert small.data.get("ready")  # not starved by the large overdue item
+    assert abs(big.data["hours_done"] - 0.75) < 1e-9
+    assert later.data.get("hours_done", 0.0) == 0.0
+
+
+def test_v14_voice_never_uses_enron_cards(run):
+    from simulator.slots.writer import draw_voice
+    sim = run.sim
+    assert sim.voice_params.get("source") == "archetype"
+    for a in sorted(sim.runtimes)[:50]:
+        v = sim.voice_of(a)
+        assert v["base"].startswith("archetype:"), v["base"]
+    assert draw_voice(1, "x", "enron_low-signoff_rate_1", {"source": "archetype"})["base"] == "archetype:neutral"
+    assert draw_voice(1, "x", "neutral", {"source": "enron_cards"})["base"].startswith("enron_")

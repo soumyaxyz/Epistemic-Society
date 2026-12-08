@@ -125,12 +125,16 @@ class WorkspaceChannel(_Channel):
     def transmit(self, sim, act) -> None:
         import math
         rng = random.Random(f"{sim.run_seed}:workspace:{act.act_id}")
+        # v14 work_processes: assigned work in a record system (a consult or order routed to the handler) is
+        # seen in the handler's work list and obligates like a request; everything else in the workspace informs
+        assigned = "work_processes" in getattr(sim, "behavior", ()) and getattr(act, "intent", None) in (
+            "proc_queue", "proc_review")
         for r in act.recipients:
-            if rng.random() >= self.read_p.get(r, 0.5):
+            if not (assigned and r in act.to) and rng.random() >= self.read_p.get(r, 0.5):
                 continue
             lag = self.median_lag_min * math.exp(rng.gauss(0, 1))
             sim.at(act.t + lag, lambda r=r: r in sim.profiles and self.receive(sim, r, act, role="to",
-                                                                              obligate=False))
+                                                                              obligate=assigned and r in act.to))
 
 
 # ------------------------------------------------------------------ installation

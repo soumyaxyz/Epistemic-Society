@@ -51,6 +51,134 @@ def assigned(act, agent: str) -> bool:
     return getattr(act, "intent", None) in ASSIGNED_INTENTS and agent in getattr(act, "to", ())
 
 
+# ------------------------------------------------------------------ time on assigned work (displacement)
+# Working hours do not grow with assigned work: time a person spends on process work (focus hours on process
+# tasks and handled requests, reading assigned requests, writing process mail) is time they do not spend at the
+# desk where discretionary messages arise. life.py subtracts it from the working exposure that drives the
+# spontaneous intent stream (Poisson rate x exposure); time beyond the exposure carries to the next check-in.
+# [E3: the mechanism (fixed working time) follows the workload model; DISPLACEMENT = 1 hour for 1 hour]
+DISPLACEMENT = 1.0
+
+
+def is_work_ref(sim, act_id) -> bool:
+    a = sim.acts.get(act_id) if act_id else None
+    return a is not None and (a.intent or "").startswith("proc_")
+
+
+def process_act(sim, intent, in_reply_to) -> bool:
+    """A message that is part of process work: a process intent, or a reply to a process request."""
+    return bool(intent and str(intent).startswith("proc_")) or is_work_ref(sim, in_reply_to)
+
+
+def process_work(sim, c) -> bool:
+    """A commitment that is process work: a process task, or a request a process routed to its holder."""
+    return bool(c.data.get("process")) or is_work_ref(sim, c.ref_act)
+
+
+def charge(sim, agent: str, minutes: float) -> None:
+    if minutes > 0:
+        d = sim.__dict__.setdefault("work_minutes", {})
+        d[agent] = d.get(agent, 0.0) + minutes * DISPLACEMENT
+        tot = sim.__dict__.setdefault("work_minutes_total", {})
+        tot[agent] = tot.get(agent, 0.0) + minutes
+
+
+def displace(sim, agent: str, w_hours: float) -> float:
+    """Working exposure (hours) left for discretionary messages after the assigned work done since the last draw."""
+    d = sim.__dict__.get("work_minutes")
+    if not d or not d.get(agent):
+        return w_hours
+    owed = d[agent] / 60.0
+    used = min(owed, w_hours)
+    d[agent] = (owed - used) * 60.0
+    rec = sim.__dict__.setdefault("displaced_hours", {})
+    rec[agent] = rec.get(agent, 0.0) + used
+    return w_hours - used
+
+
+def _send(sim, sender: str, to, speech_act: str, **kw):
+    """E.send for a process message a person writes: its writing time is time on assigned work."""
+    out = E.send(sim, sender, to, speech_act, **kw)
+    rt = sim.runtimes.get(sender)
+    if out is not None and rt is not None and "workload" in sim.behavior and kw.get("medium", "email") in (
+            "email", "workspace"):
+        from simulator.society import workload as WL
+        m = WL.email_cost_min(sim, sender, "new", f"proc:{getattr(out, 'act_id', '')}")
+        rt._spent += m
+        charge(sim, sender, m)
+    return out
+
+
+# ------------------------------------------------------------------ queue outcomes: acknowledged vs resolved
+def _queue_listen(sim) -> dict:
+    """request act_id -> outcome record; an act listener marks the first reply (acknowledged) and the first work
+    product, an answer or inform that is not an acceptance (resolved)."""
+    d = sim.__dict__.get("queue_items")
+    if d is None:
+        d = sim.__dict__["queue_items"] = {}
+
+        def listen(act, d=d):
+            rec = d.get(act.in_reply_to)
+            if rec is None or act.sender != rec["handler"]:
+                return
+            if rec["ack_t"] is None:
+                rec["ack_t"] = act.t
+            if rec["resolved_t"] is None and act.speech_act in ("answer", "inform") and act.intent != "accept":
+                rec["resolved_t"] = act.t
+        sim.act_listeners.append(listen)
+    return d
+
+
+def queue_summary(sim, end: float | None = None) -> dict:
+    """Per process: requests, acknowledged and resolved shares, median hours to each, by medium."""
+    out: dict = {}
+    for rec in (sim.__dict__.get("queue_items") or {}).values():
+        k = (rec["process"], rec["medium"])
+        o = out.setdefault(k, {"process": rec["process"], "medium": rec["medium"], "requests": 0, "acknowledged": 0,
+                               "resolved": 0, "ack_h": [], "resolved_h": [], "escalated": 0})
+        o["requests"] += 1
+        o["escalated"] += int(rec.get("escalated", False))
+        if rec["ack_t"] is not None:
+            o["acknowledged"] += 1
+            o["ack_h"].append((rec["ack_t"] - rec["t"]) / 60.0)
+        if rec["resolved_t"] is not None:
+            o["resolved"] += 1
+            o["resolved_h"].append((rec["resolved_t"] - rec["t"]) / 60.0)
+    rows = []
+    for o in out.values():
+        for key in ("ack_h", "resolved_h"):
+            v = sorted(o.pop(key))
+            o[key.replace("_h", "_median_h")] = round(v[len(v) // 2], 2) if v else None
+        n = o["requests"] or 1
+        o["acknowledged_share"] = round(o["acknowledged"] / n, 3)
+        o["resolved_share"] = round(o["resolved"] / n, 3)
+        rows.append(o)
+    return {"queues": sorted(rows, key=lambda r: (r["process"], r["medium"])),
+            "note": "medium workspace = record system: acknowledged/resolved there are unobserved in the corpus"}
+
+
+def channel_shares(sim) -> dict:
+    """Observability: the share of people's acts on each channel. Only email reaches the corpus; meetings, calls,
+    chat, the record system and the direct channel are real communication the corpus does not observe."""
+    from collections import Counter
+    human = {a for a in sim.profiles if sim.actor_types.get(a, "human") == "human"}
+    n = Counter(a.channel for a in sim.acts.values() if a.sender in human and getattr(a, "status", None) != "rejected")
+    tot = sum(n.values()) or 1
+    return {"acts": dict(sorted(n.items())), "share": {k: round(v / tot, 4) for k, v in sorted(n.items())},
+            "observed_share": round(n.get("email", 0) / tot, 4),
+            "note": "acts by people (not automated identities); email is the observed channel"}
+
+
+def summary(sim) -> dict:
+    """Work-process record for the answer key and run stats (v14)."""
+    tot = sim.__dict__.get("work_minutes_total") or {}
+    disp = sim.__dict__.get("displaced_hours") or {}
+    return {**queue_summary(sim), "channels": channel_shares(sim),
+            "observation": sim.__dict__.get("observation_plan"),
+            "assigned_work_hours": {"people": len(tot), "total": round(sum(tot.values()) / 60.0, 1)},
+            "displaced_exposure_hours": {"people": len(disp), "total": round(sum(disp.values()), 1)}}
+
+
 # ------------------------------------------------------------------ helpers
 def _rng(sim, *key) -> random.Random:
     return random.Random(":".join(map(str, (sim.run_seed, "work", *key))))
@@ -289,14 +417,16 @@ def _raise(sim, proc, q, h, i, r, sla, nouns) -> None:
     topics = _topics(sim, q, proc.get("topics"))
     noun = r.choice(nouns).format(t=(topics[0] if topics else "work").replace("_", " "))
     due = sim.env.now + float(proc.get("due_h", proc.get("sla_h", 24.0))) * 60.0
-    out = E.send(sim, q, [h], "request", medium=proc.get("medium", "email"), topics=topics,
-                 task={"noun": noun, "due": due, "effort": int(proc.get("effort", 1))},
-                 intent="proc_queue", category="routine")
+    out = _send(sim, q, [h], "request", medium=proc.get("medium", "email"), topics=topics,
+                task={"noun": noun, "due": due, "effort": int(proc.get("effort", 1))},
+                intent="proc_queue", category="routine")
     E.log(sim, process=proc["id"], step="request", agent=q, handler=h, t=sim.env.now)
     if out is None or getattr(out, "act_id", None) is None:
         return
     state = {"answered": False}
     _pending(sim)[out.act_id] = ("reply", lambda act, state=state: state.update(answered=True))
+    _queue_listen(sim)[out.act_id] = {"process": proc["id"], "medium": getattr(out, "channel", "email"),
+                                      "handler": h, "t": sim.env.now, "ack_t": None, "resolved_t": None}
     boss = supervisor(sim, h) if h in sim.profiles else None
     # escalation by email only for requests made by email; a request in a record system (an order or consult in
     # the health record) is chased by phone or page, off the record [E3]
@@ -304,9 +434,12 @@ def _raise(sim, proc, q, h, i, r, sla, nouns) -> None:
         def escalate(out=out, state=state):
             if state["answered"]:
                 return
-            E.send(sim, q, [boss], "request", medium="email", topics=topics, cc=(h,), refs=(),
-                   task={"noun": f"help getting {noun} (asked of {sim.profiles[h].name}, still open)",
-                         "due": sim.env.now + 1440, "effort": 1}, intent="proc_escalate", category="routine")
+            qi = sim.__dict__.get("queue_items", {}).get(out.act_id)
+            if qi is not None:
+                qi["escalated"] = True
+            _send(sim, q, [boss], "request", medium="email", topics=topics, cc=(h,), refs=(),
+                  task={"noun": f"help getting {noun} (asked of {sim.profiles[h].name}, still open)",
+                        "due": sim.env.now + 1440, "effort": 1}, intent="proc_escalate", category="routine")
             E.log(sim, process=proc["id"], step="escalate", agent=q, handler=h, to=boss, t=sim.env.now)
         t2 = next_working(sim, q, sim.env.now + sla) or (sim.env.now + sla)
         sim.at(t2, escalate)
@@ -355,9 +488,9 @@ def _circulate(sim, proc, author, T, people, positions, list_id) -> None:
             E.log(sim, process=proc["id"], step="circulation_done", agent=author, t=sim.env.now)
             return
         who = chain[j]
-        out = E.send(sim, author, [who], "request", medium="email", topics=topics,
-                     task={"noun": f"your review and approval of the {doc}", "due": sim.env.now + review_h,
-                           "effort": 1}, intent="proc_review", category="routine")
+        out = _send(sim, author, [who], "request", medium="email", topics=topics,
+                    task={"noun": f"your review and approval of the {doc}", "due": sim.env.now + review_h,
+                          "effort": 1}, intent="proc_review", category="routine")
         E.log(sim, process=proc["id"], step="review_request", agent=author, to=who, t=sim.env.now)
         if out is not None and getattr(out, "act_id", None):
             _pending(sim)[out.act_id] = ("delivered", lambda act, j=j: step(j + 1, act))

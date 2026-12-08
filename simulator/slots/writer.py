@@ -114,6 +114,8 @@ def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dic
     so rule-mode runs are unchanged)."""
     p = {**VOICE_DEFAULTS, **(params or {})}
     rng = random.Random(f"{run_seed}:voice:{agent_id}")
+    if p.get("source") == "archetype":
+        return _archetype_voice(rng, style, p)
     if style in VOICE_CARDS:
         base = style
     else:
@@ -129,6 +131,32 @@ def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dic
             "signoff": round(sig(_logit(c["signoff"]) + rng.gauss(0, sd)), 3),
             "questions": round(min(c["questions"], float(p["questions_cap"])) * math.exp(rng.gauss(0, sd)), 2),
             "initiation": c["initiation"], "recipients": c["recipients"],
+            "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3)}
+
+
+# v14 default voice source (generation.writer_voice.source = archetype; Decision 3, 2026-12-07: Enron custodians are
+# not used for anything): the voice comes from the person's own style archetype (STYLE_ARCHETYPES, author priors),
+# never from a corpus sender card. Corpus-derived styles (enron_*, apache_*) fall back to neutral. Words per message
+# = ARCH_WORDS x (0.5 + verbosity) and questions per message ARCH_QUESTIONS are author priors [E3]; the per-person
+# jitter is the same as for cards. The Enron cards remain available only as the labeled adaptation condition
+# writer_voice.source = enron_cards.
+ARCH_WORDS = 120.0
+ARCH_QUESTIONS = 1.0
+OWN_STYLES = ("neutral", "terse", "warm", "formal")
+
+
+def _archetype_voice(rng: random.Random, style: str, p: dict) -> dict:
+    base = style if style in OWN_STYLES else "neutral"
+    s = STYLE_ARCHETYPES[base]
+    sd = float(p["rate_sd"])
+    sig = lambda x: 1 / (1 + math.exp(-x))  # noqa: E731
+    temp = rng.gauss(float(p["temp_mean"]), float(p["temp_sd"]))
+    return {"base": f"archetype:{base}",
+            "words": round(ARCH_WORDS * (0.5 + s["verbosity"]) * math.exp(rng.gauss(0, float(p["length_sigma"])))),
+            "greeting": round(sig(_logit(s["greeting"]) + rng.gauss(0, sd)), 3),
+            "signoff": round(sig(_logit(s["signoff"]) + rng.gauss(0, sd)), 3),
+            "questions": round(ARCH_QUESTIONS * math.exp(rng.gauss(0, sd)), 2),
+            "initiation": None, "recipients": None,
             "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3)}
 
 

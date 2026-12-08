@@ -169,6 +169,9 @@ def write_answer_key(sim, res, out: Path) -> dict:
         (ak / "event_sources.json").write_text(json.dumps(sim.event_sources, indent=1, default=str))
     if getattr(sim, "manner_log", None):  # v14 writer context: the E3 manner lines, once per person
         _jsonl(ak / "manners.jsonl", sim.manner_log)
+    if "work_processes" in getattr(sim, "behavior", ()):  # v14: queue outcomes, channel observability, displacement
+        from simulator.institutions import work as _W
+        (ak / "work.json").write_text(json.dumps(_W.summary(sim), indent=1, default=str))
     (ak / "bounces.json").write_text(json.dumps([{**b, "time": _iso(sim, b["t"])} for b in sim.bounces], indent=1))
     g = sim.provenance
     (ak / "provenance.json").write_text(json.dumps({

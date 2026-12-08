@@ -655,7 +655,11 @@ class AgentRuntime:
                 if wl and item.kind in ("mail", "deferred", "chat"):
                     ref = item.ref
                     key = getattr(ref, "message_id", None) or getattr(ref, "act_id", None) or item.kind
-                    self._spent += _WL.read_cost_min(sim, self.id, f"{t}:{key}")  # seeded by the message itself
+                    rc = _WL.read_cost_min(sim, self.id, f"{t}:{key}")  # seeded by the message itself
+                    self._spent += rc
+                    src = sim.acts.get(getattr(ref, "act_id", None)) if item.kind != "chat" else ref
+                    if "work_processes" in sim.behavior and src is not None and _W.assigned(src, self.id):
+                        _W.charge(sim, self.id, rc)  # v14: reading assigned work is assigned work
                 self.handle(item, t, mode, th)
                 acted += 1
                 done.add(id(item))
@@ -746,6 +750,8 @@ class AgentRuntime:
             return
         if "intent_integrate" in getattr(self.sim, "behavior", ()) and self.activity is not None:
             w, o = self._exposure(since, t)
+            if "work_processes" in self.sim.behavior:
+                w = _W.displace(self.sim, self.id, w)  # v14: hours of assigned work leave fewer for discretion
             self._draw_intents(self._poisson(self.p.traits.initiation_rate * w), self.p.intent_mix, "working", t)
             mix = {"social": 1.0} if "offhours_events" in self.sim.behavior else OFF_HOURS_INTENT_MIX
             n0 = len(self.intents)
@@ -1078,8 +1084,9 @@ class AgentRuntime:
         if c.resolved_at is not None:
             return
         ref = sim.acts.get(c.ref_act) if c.ref_act else None
+        # (v14: assigned work that came through the record system is answered there; nothing else obligates there)
         reply_channel = c.data.get("reply_channel") or (
-            ref.channel if ref is not None and ref.channel in ("email", "chat", "direct") else "email")
+            ref.channel if ref is not None and ref.channel in ("email", "chat", "direct", "workspace") else "email")
         if (c.kind in ("question", "request") and ref is not None and "handoff" in getattr(sim, "behavior", ())
                 and c.progress == 0 and "handoff_checked" not in c.data):
             c.data["handoff_checked"] = True
@@ -1107,7 +1114,7 @@ class AgentRuntime:
             if c.resolved_at is None:
                 sim.complete_commitment(c, f"handled.{self.id}")
         elif c.kind == "request":
-            if "workload" in getattr(sim, "behavior", ()) and not c.data.get("ready"):
+            if "workload" in getattr(sim, "behavior", ()) and not c.data.get("ready") and self._focus_work():
                 _WL.effort_h(sim, self.id, c)  # the work takes focus hours (society/workload.py)
                 c.data["in_progress"] = True
                 if "accepted" not in c.data:
@@ -1139,7 +1146,7 @@ class AgentRuntime:
                 self.send([c.counterpart], "accept", cc=self._reply_cc(ref), topics=c.topics, in_reply_to=c.ref_act,
                           intent="accept", channel=reply_channel)
         elif c.kind == "task":
-            if "workload" in getattr(sim, "behavior", ()) and not c.data.get("ready"):
+            if "workload" in getattr(sim, "behavior", ()) and not c.data.get("ready") and self._focus_work():
                 _WL.effort_h(sim, self.id, c)
                 c.data["in_progress"] = True
                 return
@@ -1180,6 +1187,14 @@ class AgentRuntime:
             sim.complete_commitment(c, f"appointment.{self.id}")
         else:
             sim.complete_commitment(c, f"handled.{self.id}")
+
+    def _focus_work(self) -> bool:
+        """workload: substantive work is done in focus blocks. v14 work_processes: a person whose day holds no
+        focus blocks (no workload plan) does the work at the desk, by check-ins as before workload, instead of
+        holding it in progress forever."""
+        if "work_processes" not in getattr(self.sim, "behavior", ()):
+            return True
+        return bool(self.sim.__dict__.get("focus", {}).get(self.id))
 
     def _silent_rsvp(self, c) -> None:
         """Answer a meeting invitation in the calendar without an email
@@ -1517,11 +1532,15 @@ class AgentRuntime:
                                    importance=importance)
             else:  # a channel carried over or chosen by the caller must still be able to carry the act (v11)
                 channel = SC.fit(self.sim, self.id, channel, (*to, *cc), intent, claims, forward_of)
-        if "workload" in getattr(self.sim, "behavior", ()) and channel == "email":
+        proc = "work_processes" in getattr(self.sim, "behavior", ()) and _W.process_act(self.sim, intent, in_reply_to)
+        if "workload" in getattr(self.sim, "behavior", ()) and (channel == "email" or (proc and channel == "workspace")):
             kind = ("ack" if speech_act in ("accept", "acknowledge", "decline") else
                     "deliver" if intent in ("deliver", "task_done") else "answer" if in_reply_to else "new")
-            self._spent += _WL.email_cost_min(self.sim, self.id, kind, f"{self.sim.env.now}:{len(self.actions)}:"
-                                                                         f"{self._spent:.3f}")
+            cost = _WL.email_cost_min(self.sim, self.id, kind, f"{self.sim.env.now}:{len(self.actions)}:"
+                                                               f"{self._spent:.3f}")
+            self._spent += cost
+            if proc:  # v14: time on assigned work is time not spent on discretionary messages
+                _W.charge(self.sim, self.id, cost)
         act = SemanticAct(act_id=self.sim.nid("act", self.id), sender=self.id, to=to,
                           cc=cc, channel=channel,
                           speech_act=speech_act, claims=tuple(claims), refs=tuple(refs), topics=tuple(topics),
