@@ -22,10 +22,16 @@ check:
     "assertion"; nothing yet produces a non-asserting speech act to test
     this against.
 
-ChannelOK is a stub that always passes: R_ij(t), the typed actor
-relationships it would check against, don't exist in the engine yet
- -- documented
-here rather than silently assumed away.
+ChannelOK is pluggable (`channel_policy`). On its own the validator's
+default passes everything; the engine installs Simulation._channel_policy,
+and scenario runs set open_addressing = False (scenario/loader.py), so
+there it is enforced: email and chat reach only addresses in the sender's
+address book or the organization's directory, calls and the direct channel
+only numbers in the phone book, word of mouth only people the teller knows
+personally, records only stores the sender may write to, and news only
+from exogenous sources (no agent broadcasts news). With open_addressing
+(engine unit tests without a scenario) only the news/records/talk rules
+apply.
 
 This is the automated grounding checker:
 the mechanism that makes the Epistemic Leakage Rate mechanically zero rather than aspirational.

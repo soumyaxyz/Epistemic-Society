@@ -29,7 +29,9 @@ A scenario is one YAML file. Sections:
   generation   seed, decision, writer, reader, hawkes, writer_voice (sim-v1.1:
                base_corpus, length_sigma, rate_sd, questions_cap, temp_mean,
                temp_sd, temp_min, temp_max, examples, example_words; defaults
-               in slots/writer.py VOICE_DEFAULTS)
+               in slots/writer.py VOICE_DEFAULTS; v14: source = archetype
+               (default with writer_context) | enron_cards (labeled
+               adaptation condition))
   calibration  profile (name under calibration/profiles or a path), archetypes
                (off | sampled | by_role), role_map {role substring: archetype},
                seed: an empirical overlay applied at build time
