@@ -54,6 +54,7 @@ from simulator.epistemics.leak_labels import CODE, FAILING, SUPPORTED, label_poi
 from simulator.epistemics.provenance import KnowledgeRecord
 from simulator.epistemics.provenance_graph import ProvenanceGraph
 from simulator.epistemics.validator import EpistemicValidator
+from simulator.epistemics import wellformed as WF
 from simulator.slots.extractor import ClaimExtractor, MarkerExtractor, audit, strip_markers
 from simulator.slots.reader import IdentityReader, Reader, ReaderView
 from simulator.slots.writer import VOICE_DEFAULTS, RenderContext, TemplateWriter, Writer, draw_voice
@@ -134,6 +135,11 @@ class Simulation(DiscreteEventScheduler):
         self.validator.channel_policy = self._channel_policy
         # Send-time leak audit (closed_world_check): off unless a LeakJudge slot is set.
         self.leak_judge = None
+        # Well-formedness gate (epistemics/wellformed.py): a non-template render whose own text is not language
+        # fails its attempt like any other failure (regenerate, then the certified template). False only to
+        # reproduce runs made before the gate existed.
+        self.wellformed_gate = True
+        self._wf_names: tuple[int, frozenset[str]] | None = None
         self.audit_allow_supported = False  # True: a supported-but-unauthorized point (iii) passes
         # D4: an LLMReader that checks, at render time, that a non-template email states every intended
         # claim (the writer rewrites otherwise). None: not checked (logged as "conveys": None).
@@ -744,6 +750,28 @@ class Simulation(DiscreteEventScheduler):
         self.sendtime_audit.append(entry)
         return {"ok": ok, "flagged": flagged, "labels": entry["labels"], "error": res.get("error")}
 
+    def wellformed_names(self) -> frozenset[str]:
+        """Tokens of the world's own names and claim texts (people, organizations, places in claims), which
+        the well-formedness gate accepts as written."""
+        n = len(self.world.claims)
+        if self._wf_names is None or self._wf_names[0] != n:
+            texts = [p.name for p in self.profiles.values()] + [getattr(p, "org", None) or "" for p in self.profiles.values()]
+            texts += [str(getattr(p, "city", None) or "") for p in self.profiles.values()]
+            texts += [cl.content for cl in self.world.claims.values()]
+            self._wf_names = (n, WF.name_tokens(texts))
+        return self._wf_names[1]
+
+    def wellformed_check(self, rendered, verdict: dict) -> dict:
+        """Fail a non-template render whose own text (channels.email.own_text: cut at a quote header, quoted
+        lines and claim tags removed) is not language
+        (epistemics/wellformed.py: word shapes, script, run length, repetition loops)."""
+        if not self.wellformed_gate or rendered.writer == self.certified_writer.name or not verdict.get("ok"):
+            return verdict
+        wf = WF.check(own_text(strip_markers(rendered.body or "")), self.wellformed_names())
+        if wf["ok"]:
+            return verdict
+        return {**verdict, "ok": False, "malformed": wf["reasons"], "wellformed": wf}
+
     def conveyance_check(self, act: SemanticAct, rendered, verdict: dict) -> dict:
         """D4: email carries no misunderstanding, so a non-template render must state every claim the
         act intends (the harness record). The conveyance reader reads it neutrally with the intended
@@ -789,6 +817,7 @@ class Simulation(DiscreteEventScheduler):
             verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
             if not (r.body or "").strip():
                 verdict = {**verdict, "ok": False, "empty": True}
+            verdict = self.wellformed_check(r, verdict)
             verdict = self.conveyance_check(act, r, verdict)
             verdict = self.gate_attempt(act, r, verdict, t, attempt=attempt)
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict})

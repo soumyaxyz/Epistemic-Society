@@ -275,6 +275,8 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
         "uar": {k: v for k, v in sim.uar_report().items() if k != "details"},
         "rejected_acts": len(sim.rejected),
         "audit_outcomes": dict(Counter(x["outcome"] for x in sim.audit_log)),
+        "malformed_attempts": dict(Counter(r for x in sim.audit_log for at in x["attempts"]
+                                         for r in at.get("malformed", ()))),
         "sendtime_audit": sendtime_summary(sim),
         "missed_deadlines": len(sim.missed),
         "missed_causes": dict(Counter(m["cause"] for m in sim.missed)),

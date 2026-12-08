@@ -154,6 +154,9 @@ def parser(prog: str = "python -m simulator.generate", out_required: bool = True
     ap.add_argument("--audit-model", default=None, help="leak-judge model; use a different family than the writer's")
     ap.add_argument("--audit-max-regen", type=int, default=2,
                     help="regenerations after a failed gate or send-time check before the template fallback")
+    ap.add_argument("--no-wellformed-gate", action="store_true",
+                    help="turn off the well-formedness gate on LLM renders (epistemics/wellformed.py); only to "
+                         "reproduce runs made before the gate existed")
     ap.add_argument("--audit-allow-supported", action="store_true",
                     help="let a point the sender has evidence for, but the act did not authorize, pass (label iii)")
     ap.add_argument("--conveyance-url", default=None,
@@ -301,6 +304,7 @@ def main(argv: list[str] | None = None) -> dict:
         if a.manner_file:
             from simulator.slots import persona as PS
             res.sim.__dict__["manner_file"] = PS.load_manners(a.manner_file)
+        res.sim.wellformed_gate = not a.no_wellformed_gate
         judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
         conveyance = make_conveyance_reader(a, res.sim) if a.conveyance_url else None
         from simulator.agents.profile import AUTHOR_PRIORS

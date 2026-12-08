@@ -103,6 +103,7 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
             verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)
             if not (r.body or "").strip():
                 verdict = {**verdict, "ok": False, "empty": True}
+            verdict = sim.wellformed_check(r, verdict)
             verdict = sim.conveyance_check(act, r, verdict)
             verdict = sim.gate_attempt(act, r, verdict, msg.date, attempt=attempt, mode="deferred")
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
