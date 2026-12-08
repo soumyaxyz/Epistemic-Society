@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import re
 import time
@@ -231,6 +232,12 @@ def repair(path: Path) -> None:
 
 def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False,
          reasoning_effort: str | None = None, temperature: float = 0.8) -> dict:
+    # Reasoning-only backends (gpt-oss) inside the simulation: PKG_REASONING_EFFORT sets the effort on every
+    # writer/reader/conveyance call, and PKG_REASONING_TOKENS (default 1500) is added to max_tokens so the
+    # trace does not consume the email's own budget. Unset (every other backend): requests are unchanged.
+    if reasoning_effort is None and os.environ.get("PKG_REASONING_EFFORT"):
+        reasoning_effort = os.environ["PKG_REASONING_EFFORT"]
+        max_tokens += int(os.environ.get("PKG_REASONING_TOKENS", "1500"))
     req_body = {"model": model, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_tokens, "temperature": temperature, "seed": seed}
     if no_think:  # Qwen3-style hybrid models: write directly, no reasoning trace
