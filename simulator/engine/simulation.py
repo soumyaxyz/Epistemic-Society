@@ -651,8 +651,10 @@ class Simulation(DiscreteEventScheduler):
             ps = personas.get(act.act_id)
             if ps is None:
                 ps = personas[act.act_id] = _PS.persona(self, act)
-            if getattr(writer, "chat", None) is not None and getattr(writer, "url", None):
-                man = _PS.manner(self, act.sender, ps, chat=writer.chat, url=writer.url, model=writer.model,
+            live = getattr(writer, "chat", None) is not None and getattr(writer, "url", None)
+            if live or self.__dict__.get("manner_file") is not None:  # the manner file wins (persona.manner)
+                man = _PS.manner(self, act.sender, ps, chat=writer.chat if live else None,
+                                 url=getattr(writer, "url", None), model=getattr(writer, "model", None),
                                  seed=self.run_seed)
         return RenderContext(
             act=act, sender_name=self.names.get(act.sender, act.sender),

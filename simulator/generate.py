@@ -120,11 +120,15 @@ def make_conveyance_reader(a, sim):
     return sim.conveyance_reader
 
 
-def main(argv: list[str] | None = None) -> dict:
-    ap = argparse.ArgumentParser(prog="python -m simulator.generate")
+def parser(prog: str = "python -m simulator.generate", out_required: bool = True) -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog=prog)
     ap.add_argument("scenario", type=Path)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=out_required)
+    ap.add_argument("--manner-file", type=Path, default=None,
+                    help="writer_context: take each person's manner lines from this cached file "
+                         "(simulator/slots/manner_cache.py: one fixed model, tagged with model and date) instead of "
+                         "asking the writer model; every backend then writes for the same people")
     ap.add_argument("--days", type=float, default=None)
     ap.add_argument("--decision", default="rule", choices=["rule", "statistical", "laya", "llm_in_character"])
     ap.add_argument("--decision-weights", default=None)
@@ -200,80 +204,91 @@ def main(argv: list[str] | None = None) -> dict:
                          "intervention on roles or styles (simulator/society/conduct.assign)")
     ap.add_argument("--era-offchannel", default=None,
                     help="personal,work: off-channel shift relative to 2001 (default: the world era, conduct.ERA_SHIFT)")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def prepare_spec(a) -> dict:
+    """The scenario spec with the run's calibration and behavior switches applied (as the run builds it)."""
+    spec = load_spec(a.scenario)
+    if a.calibration:
+        spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
+                               "archetypes": a.archetypes}
+        spec["calibration"]["org_archetypes"] = a.org_archetypes
+        if a.society_override:
+            spec["calibration"]["society_override"] = json.loads(a.society_override)
+    if a.era_offchannel:
+        spec["setting"] = {**(spec.get("setting") or {}),
+                           "era_offchannel": [float(x) for x in a.era_offchannel.split(",")]}
+        if a.org_seed is not None:
+            spec["calibration"]["org_seed"] = a.org_seed
+        over = {k: v for k, v in (("continue_p", a.continue_p), ("forward_rate", a.forward_rate),
+                                  ("reply_odds", a.reply_odds), ("fatigue", a.fatigue),
+                                  ("recipient_beta", a.recipient_beta), ("session_alpha", a.session_alpha),
+                                  ("session_beta_min", a.session_beta_min),
+                                  ("forward_propensity", a.forward_propensity)) if v is not None}
+        if a.threads == "off":
+            spec["calibration"]["threads"] = {"continue_p": 0.0, "forward_rate": 0.0}
+        elif over:
+            spec["calibration"]["threads"] = {**(spec["calibration"].get("threads") or {}), **over}
+    if a.busy_sigma is not None and a.calibration and not Path(a.calibration).suffix:
+        pf = Path("calibration/profiles") / f"{a.calibration}.json"
+        pop = dict(json.loads(pf.read_text()).get("schedule_population") or {})
+        pop["busy_sigma"] = a.busy_sigma
+        spec["calibration"]["schedule_population"] = pop
+    if not a.behavior and a.calibration and not Path(a.calibration).suffix:
+        pf = Path("calibration/profiles") / f"{a.calibration}.json"
+        if pf.exists():  # the engine behavior the profile was fitted with
+            a.behavior = json.loads(pf.read_text()).get("behavior", "")
+    if a.behavior:
+        from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11, BEHAVIOR_V12, BEHAVIOR_V13, BEHAVIOR_V14
+        want = []
+        for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
+            if tok == "none":
+                continue
+            if tok == "v5":
+                want += list(BEHAVIOR_V5)
+            elif tok == "v6":
+                want += list(BEHAVIOR_V6)
+            elif tok == "v7":
+                want += list(BEHAVIOR_V7)
+            elif tok == "v8":
+                want += list(BEHAVIOR_V8)
+            elif tok == "v9":
+                want += list(BEHAVIOR_V9)
+            elif tok == "v10":
+                want += list(BEHAVIOR_V10)
+            elif tok == "v11":
+                want += list(BEHAVIOR_V11)
+            elif tok == "v12":
+                want += list(BEHAVIOR_V12)
+            elif tok == "v13":
+                want += list(BEHAVIOR_V13)
+            elif tok == "v14":
+                want += list(BEHAVIOR_V14)
+            elif tok.startswith("-"):
+                want = [w for w in want if w != tok[1:]]
+            elif tok in BEHAVIOR_ALL:
+                want.append(tok)
+            else:
+                raise SystemExit(f"unknown behavior switch {tok!r}; known: {BEHAVIOR_ALL}")
+        spec["generation"] = {**(spec.get("generation") or {}), "behavior": sorted(set(want))}
+        if "vary_people" in want and spec.get("calibration"):
+            # the run seed is the world seed: people and organizations are drawn anew for every run
+            spec["calibration"].setdefault("seed", a.seed)
+            if a.org_seed is None:
+                spec["calibration"]["org_seed"] = a.seed
+    return spec
+
+
+def main(argv: list[str] | None = None) -> dict:
+    a = parser().parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     cfg = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}
-    with Run("generate", cfg, inputs=[a.scenario], manifest_path=a.out / "manifest.json",
+    inputs = [a.scenario, *([a.manner_file] if a.manner_file else [])]
+    with Run("generate", cfg, inputs=inputs, manifest_path=a.out / "manifest.json",
              index=not a.no_index) as run:
         t0 = time.time()
-        spec = load_spec(a.scenario)
-        if a.calibration:
-            spec["calibration"] = {**(spec.get("calibration") or {}), "profile": a.calibration,
-                                   "archetypes": a.archetypes}
-            spec["calibration"]["org_archetypes"] = a.org_archetypes
-            if a.society_override:
-                spec["calibration"]["society_override"] = json.loads(a.society_override)
-        if a.era_offchannel:
-            spec["setting"] = {**(spec.get("setting") or {}),
-                               "era_offchannel": [float(x) for x in a.era_offchannel.split(",")]}
-            if a.org_seed is not None:
-                spec["calibration"]["org_seed"] = a.org_seed
-            over = {k: v for k, v in (("continue_p", a.continue_p), ("forward_rate", a.forward_rate),
-                                      ("reply_odds", a.reply_odds), ("fatigue", a.fatigue),
-                                      ("recipient_beta", a.recipient_beta), ("session_alpha", a.session_alpha),
-                                      ("session_beta_min", a.session_beta_min),
-                                      ("forward_propensity", a.forward_propensity)) if v is not None}
-            if a.threads == "off":
-                spec["calibration"]["threads"] = {"continue_p": 0.0, "forward_rate": 0.0}
-            elif over:
-                spec["calibration"]["threads"] = {**(spec["calibration"].get("threads") or {}), **over}
-        if a.busy_sigma is not None and a.calibration and not Path(a.calibration).suffix:
-            pf = Path("calibration/profiles") / f"{a.calibration}.json"
-            pop = dict(json.loads(pf.read_text()).get("schedule_population") or {})
-            pop["busy_sigma"] = a.busy_sigma
-            spec["calibration"]["schedule_population"] = pop
-        if not a.behavior and a.calibration and not Path(a.calibration).suffix:
-            pf = Path("calibration/profiles") / f"{a.calibration}.json"
-            if pf.exists():  # the engine behavior the profile was fitted with
-                a.behavior = json.loads(pf.read_text()).get("behavior", "")
-        if a.behavior:
-            from simulator.engine.life import BEHAVIOR_ALL, BEHAVIOR_V5, BEHAVIOR_V6, BEHAVIOR_V7, BEHAVIOR_V8, BEHAVIOR_V9, BEHAVIOR_V10, BEHAVIOR_V11, BEHAVIOR_V12, BEHAVIOR_V13, BEHAVIOR_V14
-            want = []
-            for tok in [x.strip() for x in a.behavior.split(",") if x.strip()]:
-                if tok == "none":
-                    continue
-                if tok == "v5":
-                    want += list(BEHAVIOR_V5)
-                elif tok == "v6":
-                    want += list(BEHAVIOR_V6)
-                elif tok == "v7":
-                    want += list(BEHAVIOR_V7)
-                elif tok == "v8":
-                    want += list(BEHAVIOR_V8)
-                elif tok == "v9":
-                    want += list(BEHAVIOR_V9)
-                elif tok == "v10":
-                    want += list(BEHAVIOR_V10)
-                elif tok == "v11":
-                    want += list(BEHAVIOR_V11)
-                elif tok == "v12":
-                    want += list(BEHAVIOR_V12)
-                elif tok == "v13":
-                    want += list(BEHAVIOR_V13)
-                elif tok == "v14":
-                    want += list(BEHAVIOR_V14)
-                elif tok.startswith("-"):
-                    want = [w for w in want if w != tok[1:]]
-                elif tok in BEHAVIOR_ALL:
-                    want.append(tok)
-                else:
-                    raise SystemExit(f"unknown behavior switch {tok!r}; known: {BEHAVIOR_ALL}")
-            spec["generation"] = {**(spec.get("generation") or {}), "behavior": sorted(set(want))}
-            if "vary_people" in want and spec.get("calibration"):
-                # the run seed is the world seed: people and organizations are drawn anew for every run
-                spec["calibration"].setdefault("seed", a.seed)
-                if a.org_seed is None:
-                    spec["calibration"]["org_seed"] = a.seed
+        spec = prepare_spec(a)
         slots = make_slots(a)
         deferred = None
         if a.defer_render:
@@ -283,6 +298,9 @@ def main(argv: list[str] | None = None) -> dict:
             slots.pop("lofi_writer", None)
         res = build(spec, seed=a.seed, days=a.days, hawkes=a.hawkes or None, **slots)
         res.sim.run_seed = a.seed  # keyed draws that never touch the simulation's random streams
+        if a.manner_file:
+            from simulator.slots import persona as PS
+            res.sim.__dict__["manner_file"] = PS.load_manners(a.manner_file)
         judge = make_leak_judge(a, res.sim) if a.sendtime_audit else None
         conveyance = make_conveyance_reader(a, res.sim) if a.conveyance_url else None
         from simulator.agents.profile import AUTHOR_PRIORS

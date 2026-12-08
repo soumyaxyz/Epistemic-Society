@@ -19,6 +19,9 @@ manner(sim, agent, chat)   a few lines on how this person writes. Decision 2 (20
                     genre sources where verified (docs/evidence/voice.yaml); otherwise the fallback: the writer
                     model writes them once per person from the person's occupation, organization type, seniority
                     and personal style only (no events, no names of others), cached for the run and logged.
+                    Interim rule for backend comparisons: a manner file (generate --manner-file, written once by
+                    simulator/slots/manner_cache.py with one fixed model, tagged with model and date) supplies the
+                    lines, so every backend writes for the same people. Scenario-builder integration comes later.
                     Evidence level E3. Enron-derived numeric voice cards are used only under the explicit
                     adaptation condition generation.writer_voice.source = enron_cards.
 """
@@ -77,26 +80,31 @@ def relation(sim, sender: str, r: str) -> str:
     return "outside contact"
 
 
+def sender_fields(sim, agent: str) -> dict:
+    """The fields of the person the manner prompt uses: occupation, organization, seniority, personal style."""
+    p = sim.profiles[agent]
+    pos = (getattr(sim, "placed", {}) or {}).get(agent, (None, None))[1]
+    style = (p.society or {}).get("style")
+    from simulator.society.styles import STYLES
+    return {"title": p.role, "organization": _org_name(sim, p.org), "seniority": SENIORITY.get(pos or "", None),
+            "style": (STYLES.get(style) or {}).get("why") if style else None}
+
+
 def persona(sim, act) -> dict:
     p = sim.profiles[act.sender]
-    pos = (getattr(sim, "placed", {}) or {}).get(act.sender, (None, None))[1]
     t = act.t
     rt = sim.runtimes.get(act.sender)
     mode = rt.act_mode(t) if rt is not None else "working"
     home = act.channel == "direct" or all(
         (p.relationships.get(r) is not None and p.relationships[r].type in PERSONAL) for r in act.to)
-    soc = p.society or {}
-    style = soc.get("style")
-    from simulator.society.styles import STYLES
+    style = (p.society or {}).get("style")
     return {
-        "name": p.name, "title": p.role, "organization": _org_name(sim, p.org), "department": _dept(p),
-        "seniority": SENIORITY.get(pos or "", None),
+        "name": p.name, **sender_fields(sim, act.sender), "department": _dept(p),
         "recipients": [(sim.names.get(r, r), relation(sim, act.sender, r)) for r in act.to],
         "work": GO.current_work(sim, act.sender, t) if not home else [],
         "purpose": PURPOSE.get((act.intent or "").split(":")[0]),
         "situation": "writing from home, to family or friends" if home else
                      ("during the working day" if mode == "working" else "outside working hours"),
-        "style": (STYLES.get(style) or {}).get("why") if style else None,
         "style_id": style,
     }
 
@@ -136,13 +144,41 @@ def manner_prompt(ps: dict) -> str:
             "do not mention events, names, numbers or dates. Answer with the description only.")
 
 
+MANNER_TAGS = ("model", "date", "scenario", "manners")
+
+
+def load_manners(path) -> dict:
+    """A manner file (simulator/slots/manner_cache.py): lines written once per person by one fixed model, tagged
+    with that model and the date. manners[seed][agent] = {prompt, text}: the person's style is a per-seed draw."""
+    import hashlib
+    import json
+    from pathlib import Path
+    raw = Path(path).read_bytes()
+    d = json.loads(raw)
+    missing = [k for k in MANNER_TAGS if not d.get(k)]
+    if missing:
+        raise ValueError(f"{path}: manner file without {missing}")
+    return {**d, "sha256": hashlib.sha256(raw).hexdigest(), "path": str(path)}
+
+
 def manner(sim, agent: str, ps: dict, chat=None, url=None, model=None, seed: int = 0) -> str | None:
-    """The person's manner lines, generated once per run by the writer model (E3 fallback) and cached."""
+    """The person's manner lines: from the run's manner file when one is given (interim rule: one fixed model, the
+    same file for every backend), else generated once per run by the writer model (E3 fallback); cached."""
     cache = sim.__dict__.setdefault("manners", {})
     if agent in cache:
         return cache[agent]
     text = None
-    if chat is not None:
+    mf = sim.__dict__.get("manner_file")
+    if mf is not None:
+        prompt = manner_prompt(ps)
+        row = (mf["manners"].get(str(seed)) or {}).get(agent) or {}
+        ok = row.get("prompt") == prompt
+        text = row.get("text") if ok else None
+        sim.__dict__.setdefault("manner_log", []).append(
+            {"agent": agent, "prompt": prompt, "text": text, "level": "E3", "source": "manner file",
+             "model": mf["model"], "date": mf["date"], "sha256": mf["sha256"],
+             "status": "ok" if ok else ("prompt mismatch" if row else "absent")})
+    elif chat is not None:
         prompt = manner_prompt(ps)
         res = chat(url, model, prompt, 120, seed)
         text = " ".join((res.get("text") or "").split())[:400] or None

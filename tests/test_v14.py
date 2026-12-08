@@ -263,3 +263,41 @@ def test_v14_voice_never_uses_enron_cards(run):
         assert v["base"].startswith("archetype:"), v["base"]
     assert draw_voice(1, "x", "enron_low-signoff_rate_1", {"source": "archetype"})["base"] == "archetype:neutral"
     assert draw_voice(1, "x", "neutral", {"source": "enron_cards"})["base"].startswith("enron_")
+
+
+def test_manner_file_is_written_once_and_used_by_every_backend(tmp_path):
+    """Interim rule: one fixed model writes each person's manner lines once; the file is tagged with model and date;
+    a run with --manner-file takes the lines from it and never asks its own writer model."""
+    from types import SimpleNamespace
+    from simulator.slots import manner_cache as MC
+    calls = []
+
+    def fake(url, model, prompt, max_tokens, seed, no_think=False):
+        calls.append(prompt)
+        return {"text": f"writes like person {len(calls)}"}
+    scen = ROOT / WORLDS["academia"]
+    d = MC.make(scen, [1000, 1000], fake, "http://x", "pkg-sim", "Fixed/Model-1", date="2026-12-07")
+    rows = d["manners"]["1000"]
+    assert rows and d["calls"] == len(rows) == len(calls)  # the repeated seed costs no second call
+    assert d["model"] == "Fixed/Model-1" and d["date"] == "2026-12-07"
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(d))
+    mf = PS.load_manners(p)
+    agent, row = next(iter(rows.items()))
+    fields = MC.fields_for(scen, 1000)[agent]  # what the run's persona carries for this person
+    assert PS.manner_prompt(fields) == row["prompt"]
+
+    def never(*a, **k):
+        pytest.fail("the writer model is not asked when a manner file is given")
+    for backend in ("backend-a", "backend-b"):
+        sim = SimpleNamespace(manner_file=mf)
+        text = PS.manner(sim, agent, fields, chat=never, url="http://y", model=backend, seed=1000)
+        assert text == row["text"]
+        assert sim.manner_log[0]["status"] == "ok" and sim.manner_log[0]["model"] == "Fixed/Model-1"
+    sim = SimpleNamespace(manner_file=mf)
+    assert PS.manner(sim, agent, {"title": "astronaut"}, seed=1000) is None
+    assert sim.manner_log[0]["status"] == "prompt mismatch"
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({**d, "model": ""}))
+    with pytest.raises(ValueError):
+        PS.load_manners(bad)
