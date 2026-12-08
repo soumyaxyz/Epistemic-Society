@@ -10,7 +10,7 @@
   "p_head": 0.8,
   "hubs": 4,
   "hub_out": 10,
-  "sociability_sigma": 1.2
+  "sociability_sigma": 1.0
  },
  "setting": {
   "place": "Houston, TX",

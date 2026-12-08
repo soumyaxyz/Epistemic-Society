@@ -36,6 +36,20 @@ def test_no_class_c_and_known_classes():
             assert row["class"] != "C", f"{name}.{k}: class C is prohibited"
 
 
+def test_sociability_sigma_is_one_shared_value():
+    def found(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                yield from ([v] if k == "sociability_sigma" else found(v))
+        elif isinstance(x, list):
+            for v in x:
+                yield from found(v)
+    shared = REG["engine_v14"]["scenario.sociability_sigma"]["value"]
+    briefs = sorted((ROOT / "simulator/scenario/briefs").glob("*.json"))
+    vals = {p.name: set(found(json.loads(p.read_text()))) for p in briefs}
+    assert vals and all(v == {shared} for v in vals.values()), vals
+
+
 def test_class_b_names_its_register_row():
     for name, reg in REG["profiles"].items():
         for k, row in reg.items():

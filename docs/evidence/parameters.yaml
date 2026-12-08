@@ -86,13 +86,10 @@ engine_v14:
   writer_voice.archetype_cards: {class: E3, where: "slots/writer.STYLE_ARCHETYPES (neutral, terse, warm, formal), ARCH_WORDS = 120, ARCH_QUESTIONS = 1.0; corpus-derived styles fall back to neutral"}
   writer_voice.enron_cards: {class: "off", where: "slots/writer.VOICE_CARDS (base_corpus enron: D_G-train sender clusters)", note: "labeled adaptation condition only: generation.writer_voice.source = enron_cards; never the v14 default"}
   writer_voice.template_habits: {class: E3, where: "slots/writer.PHRASE_BANKS, draw_habits Beta priors (author phrase banks; no corpus text)"}
+  scenario.sociability_sigma: {class: E3, value: 1.0, where: "briefs/*.json scale.sociability_sigma (org_world: log-scale sd of tracked sociability); one shared value for every world = scenario_builder LEVELS['spread']['medium'] (network_spread medium)", note: "2026-12-07: one shared E3 value for all three worlds (approved); meridian_2001 changed from 1.2 (possibly chosen to match Enron's mean/median contact ratio, i.e. class C) to 1.0 and rebuilt with simulator.institutions.rebuild"}
 
 # Findings of the 2026-12-07 provenance review: reported, not yet changed (decision pending)
 review_flags:
-  - key: scenario.meridian_2001.scale.sociability_sigma
-    value: 1.2
-    finding: "set in f301c45 (2026-11-10) alongside measuring sim threads like Enron; reportedly chosen so the mean/median contact ratio matches Enron (about 1.8). If so it is class C. Gulfstar and Academia briefs use 1.0 (E3)."
-    proposal: "replace with an E3 value shared by all worlds (1.0) or a non-Enron source on degree heterogeneity in organizational email networks (e.g. Kossinets & Watts 2006, university email network), then rebuild meridian_2001"
   - key: profiles.enron_v10_lofi.reply.rate
     value: 0.0609
     finding: "profile source field and calibration/fit_lofi.py both say split G-train (core window to 2001-06-01); no D_G-dev reply rate is stored in the repo to compare. The near-equality with a G-dev figure (0.060) is not explained by the code; G-dev stays sealed."
