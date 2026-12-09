@@ -74,6 +74,13 @@ def test_own_request_passes_but_a_new_fact_about_its_noun_fails():
     assert [p["status"] for p in other_date["points"]] == ["unsupported"]
 
 
+def test_a_line_with_other_numbers_states_another_claim():
+    j = RuleLeakJudge()
+    meta = {"catalog": {"R1": "The report is from August 6"}, "identity": [], "quoted": None}
+    assert j.check("Here is the report for August 28.", [], [], meta)["points"] == []
+    assert [p["status"] for p in j.check("The report is from August 6.", [], [], meta)["points"]] == ["unsupported"]
+
+
 def test_courtesy_never_states_a_claim():
     j = RuleLeakJudge()
     out = j.check("Let me know if you need anything else.\nThanks, let me know!", [], [], {"catalog": CAT})

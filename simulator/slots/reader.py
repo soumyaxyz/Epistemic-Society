@@ -178,6 +178,29 @@ _STOP = {"the", "and", "for", "from", "with", "this", "that", "was", "were", "ar
          "our", "your", "its", "his", "her", "their", "all", "but", "not", "now", "been", "into", "than", "then"}
 
 
+# A statement about the email itself (what it is, asks, mentions; who sent it or received it), not about the world.
+_META = re.compile(
+    r"^\s*(the|this|that|an?)\s+(e-?mail|message|note|reply|forward|memo|subject(?:\s+line)?)s?\b"
+    r"|\b(is|was|are|were)\s+(the|a)\s+(sender|recipient|author|writer)s?\s+of\b"
+    r"|\b(the|this)\s+(e-?mail|message)\s+(is|was|asks|mentions|includes|requests|says|contains|notes)\b",
+    re.I)
+# A statement whose subject is a party to the exchange; it is about the world only if it carries a fact.
+_PARTY = re.compile(r"^\s*(the|this)\s+(sender|recipient|writer|author)s?\b", re.I)
+
+
+def world_statement(text: str) -> bool:
+    """Whether a reader's extra statement can be a proposition about the world: not a question, not a
+    statement about the email itself, and at least two fact-bearing words (leak_labels.specific_words), three
+    when its subject is the sender or recipient. Courtesies ("Can you let me know?"), meta ("The email is a
+    forwarded message"), addressing ("Peter is the sender of the email") and "The sender is checking in"
+    fail; "The sender will follow up with the August 10 report" passes."""
+    from simulator.epistemics.leak_labels import specific_words
+    t = (text or "").strip()
+    if not t or t.endswith("?") or _META.search(t):
+        return False
+    return len(specific_words(t)) >= (3 if _PARTY.search(t) else 2)
+
+
 def _restates(a: str, b: str, thr: float = 0.6) -> bool:
     """True if one sentence's content words (length >= 3, no stopwords) are mostly contained in the other's."""
     wa = {w for w in _WORD.findall(a.lower()) if len(w) >= 3 and w not in _STOP}
@@ -238,7 +261,9 @@ class LLMReader:
                 'decline|acknowledge|social, "stated": [labels such as "S1" of the statements the email itself '
                 'states as true; the same meaning is enough, but not statements it only asks about, alludes to '
                 'or contradicts], "other_facts": [any other concrete fact the email states that is not in the '
-                'list, as short sentences; leave out greetings, thanks, pleasantries, requests and questions]}')
+                'list, as short sentences; leave out greetings, thanks, pleasantries, offers, requests and questions, '
+                'the sign-off and signature, and anything about the email itself (what it is, what it asks, who sent '
+                'or received it)]}')
 
     @staticmethod
     def parse(text: str) -> dict:
@@ -277,12 +302,15 @@ class LLMReader:
         other_all = [str(x).strip() for x in (data.get("other_facts") or []) if str(x).strip()]
         # a model often repeats an offered statement under other_facts: that is not a new statement
         other = [x for x in other_all if not any(_restates(x, text) for _c, text, _t in cands)]
+        dropped = [x for x in other if not world_statement(x)]  # H9: harness keeps world statements only
+        other = [x for x in other if world_statement(x)]
         act = data.get("speech_act") if data.get("speech_act") in self.ACTS else message.meta.get("speech_act")
         self.calls.append({"message_id": message.message_id, "reader": view.agent_id, "prompt": prompt,
                            "response": res, "parsed": bool(data),
                            "candidates": [{"claim": c, "recorded": t} for c, _x, t in cands],
                            "understood": understood, "decoy_picks": decoy_picks, "other_facts": other,
-                           "other_facts_restating_candidates": [x for x in other_all if x not in other]})
+                           "other_facts_restating_candidates": [x for x in other_all if x not in other and x not in dropped],
+                           "other_facts_not_world": dropped})
         return ReadResult(understood=understood, mentioned=record_refs(message),
                           inferred=_implied(understood, view), other=[(None, x) for x in other],
                           perceived_act=act, task=message.meta.get("task"), meeting=message.meta.get("meeting"),

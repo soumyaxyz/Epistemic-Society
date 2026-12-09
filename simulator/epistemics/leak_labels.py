@@ -59,16 +59,27 @@ def specific_words(text: str) -> frozenset[str]:
     return content_words(text) - DISCOURSE
 
 
+_DIGITS = re.compile(r"\d+")
+
+
+def numbers(text: str | None) -> frozenset[str]:
+    """Digit runs (amounts, dates, times). They carry facts: a point with other numbers states another claim."""
+    return frozenset(_DIGITS.findall(text or ""))
+
+
 def match_claim(text: str, claims: Mapping[str, str], *, min_containment: float = 0.6,
                 min_shared: int = 2) -> tuple[str | None, float]:
     """The claim whose specific words the point contains best: score = |P & C| / |C| over specific_words.
     A claim with fewer than `min_shared` specific words is not matched lexically (it reads like ordinary
-    email). Returns (claim_id, score), or (None, best score) if no claim clears both thresholds."""
+    email), and a claim whose numbers are not all in the point is not the claim the point states ("the
+    report for August 28" does not state "the report is from August 6"). Returns (claim_id, score), or
+    (None, best score) if no claim clears both thresholds."""
     p = specific_words(text)
+    pn = numbers(text)
     best, best_score = None, 0.0
     for cid in sorted(claims):
         c = specific_words(claims[cid])
-        if len(c) < min_shared:
+        if len(c) < min_shared or not numbers(claims[cid]) <= pn:
             continue
         shared = len(p & c)
         score = shared / len(c)

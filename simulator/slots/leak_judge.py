@@ -31,17 +31,12 @@ from __future__ import annotations
 import re
 from typing import Callable, Protocol
 
-from simulator.epistemics.leak_labels import content_words, match_claim, specific_words
+from simulator.epistemics.leak_labels import content_words, match_claim, numbers, specific_words
 
 KINDS = ["state", "number", "date", "plan", "event", "other_fact"]
 CITE_MIN = 0.5  # share of a point's specific words that must appear in a cited identity or quoted text
 CLAIM_IN = 0.6  # share of a claim's specific words that must appear in a text that covers it (as match_claim)
 PAYLOAD = ("task:", "meeting:")  # authorized-item ids of the act's own payload (Simulation.act_payload_items)
-
-
-def numbers(text: str | None) -> frozenset[str]:
-    """Digit runs (amounts, dates, times): they carry facts, so a covering text must contain them."""
-    return frozenset(re.findall(r"\d+", text or ""))
 
 
 def cited_in(point: str, text: str | None, min_share: float = CITE_MIN) -> bool:
@@ -95,15 +90,15 @@ class RuleLeakJudge:
     @staticmethod
     def _claim_covered(line: str, cid: str | None, catalog: dict, claims: dict, payload: dict,
                        meta: dict) -> tuple[str, str | None] | None:
-        """Coverage of the claim a line states: the claim authorized, or the claim's text given by the act's
-        payload, the sender's identity or the quoted message (most of its specific words appear there, and
-        every number of the line too)."""
+        """Coverage of the claim a line states: the claim authorized, or the claim's text given by an authorized
+        claim (a paraphrase of it), the act's payload, the sender's identity or the quoted message (most of its
+        specific words appear there, and every number of the line too)."""
         if cid is None:
             return None
         if cid in claims:
             return "authorized", cid
         text = catalog.get(cid, "")
-        for status, src, cover in ([("authorized", aid, atext) for aid, atext in payload.items()]
+        for status, src, cover in ([("authorized", aid, atext) for aid, atext in (*claims.items(), *payload.items())]
                                    + [("form", None, " ".join(meta.get("identity") or ())),
                                       ("quoted", None, meta.get("quoted"))]):
             if cover and cited_in(text, cover, CLAIM_IN) and numbers(line) <= numbers(cover):
