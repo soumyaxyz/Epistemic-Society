@@ -120,3 +120,41 @@ def test_lists_are_not_judged_as_loops():
                        + ["- IT Infrastructure update and next steps"] * 4 + ["Please send comments by noon."])
     r = WF.check(agenda)
     assert r["ok"], r
+
+
+def test_unfilled_template_slots_fail():
+    for body in ("Hi [Name],\nThe report is ready.\nBest,\n[Your Name]",
+                 "Call me at [Phone Number] about the audit.",
+                 "Send it to [EMAIL] by Friday.", "The account [REDACTED] is closed.",
+                 "Thanks,\nPeter\n[Contact Information]"):
+        r = WF.check(body)
+        assert "slot" in r["reasons"], body
+        assert r["slots"]
+    for body in ("See item [1] and [a] below.", "The memo [attached] covers it.", "Thanks [again] for the help.",
+                 "The FERC order [draft] is final.", BIRTHDAY):
+        assert WF.check(body)["ok"], body
+
+
+def slot_chat(url, model, prompt, max_tokens, seed, *a, **k):
+    facts = [ln[2:] for ln in prompt.splitlines() if ln.startswith("- ")]
+    return {"text": "Hi [Name],\n" + "\n".join(facts) + "\nBest,\n[Your Name]"}
+
+
+def test_engine_regenerates_a_draft_with_slots():
+    sim = _run(slot_chat).sim
+    llm_acts = [x for x in sim.audit_log if any(at["writer"] != sim.certified_writer.name for at in x["attempts"])]
+    assert llm_acts
+    assert all("slot" in at.get("malformed", ()) for x in llm_acts for at in x["attempts"] if at["attempt"] != "fallback")
+    assert not any("[Name]" in m.body for m in sim.messages.values())
+
+
+def hardbreak_chat(url, model, prompt, max_tokens, seed, *a, **k):
+    facts = [ln[2:] for ln in prompt.splitlines() if ln.startswith("- ")]
+    return {"text": "Hi,  \n" + "  \n".join(facts) + "  \nThanks  "}
+
+
+def test_llm_writer_drops_markdown_hard_breaks():
+    sim = _run(hardbreak_chat).sim
+    llm = [m for m in sim.messages.values() if m.writer == "llm"]
+    assert llm
+    assert not any(" \n" in m.body.split("----- Original message -----")[0] for m in llm)

@@ -39,6 +39,12 @@ trigger rate (a sanity floor), never to choose a value.
                an earlier 3-gram (1 - distinct / total). Prose rarely repeats a
                3-gram at all; a body written twice repeats just under half of its
                3-grams (the two seams are new), so LOOP_SHARE sits below 1/2.
+  slot         an unfilled template slot: a bracketed span that names a kind of
+               value instead of giving one ([Name], [Your Name], [NUMBER],
+               [Phone Number], [Contact Information]) or marks a removal
+               ([REDACTED], [REMOVED]). A sent email fills its slots, so one such
+               span fails. Writers trained on redacted mail, or prompted with a
+               letter template, emit them.
 """
 
 from __future__ import annotations
@@ -63,6 +69,11 @@ _NUMERIC = re.compile(r"^[#$€£(]?[+-]?\d[\d,.:/\-]*(?:%|[ap]\.?m\.?|st|nd|rd|
 _URL = re.compile(r"^(?:https?://|www\.)\S+$|^[\w.+-]+@[\w-]+\.[\w.-]+$", re.I)
 _PUNCT = "\"'“”‘’()[]{}<>,.;:!?*_…–—-/\\|"
 _CAMEL = re.compile(r"(?<=[a-zß-öø-ÿ])(?=[A-ZÀ-ÖØ-Þ])")
+_SLOT_NOUNS = ("name", "names", "number", "email", "e-mail", "phone", "date", "time", "title", "address", "company",
+               "organization", "org", "information", "info", "url", "link", "signature", "position", "location",
+               "department", "extension", "amount", "recipient", "sender")
+_SLOT = re.compile(r"\[\s*(?:[A-Za-z'’-]+\s+){0,3}(?:" + "|".join(re.escape(w) for w in _SLOT_NOUNS)
+                   + r")\s*\]|\[\s*(?:REDACTED|REMOVED)\s*\]", re.I)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*•·o>]\s|\d{1,3}[.):]\s*|\(?[0-9a-zA-Z]{1,3}\)\s*|\[\w{1,3}\]\s*|[a-zA-Z][.)]\s)")
 
 
@@ -139,7 +150,10 @@ def check(text: str, names: frozenset[str] = frozenset()) -> dict:
     grams = Counter(zip(prose, prose[1:], prose[2:]))
     total = sum(grams.values())
     loop_share = 1 - len(grams) / total if total else 0.0
+    slots = _SLOT.findall(text or "")
     reasons = []
+    if slots:
+        reasons.append("slot")
     if n >= MIN_TOKENS and share < MIN_WORD_SHAPE:
         reasons.append("word_shape")
     if foreign >= MAX_FOREIGN_LETTERS:
@@ -150,4 +164,4 @@ def check(text: str, names: frozenset[str] = frozenset()) -> dict:
         reasons.append("loop")
     return {"ok": not reasons, "reasons": reasons, "tokens": n, "word_shape": round(share, 4),
             "foreign_letters": foreign, "longest_run": longest, "max_repeat": best,
-            "repeated_trigram_share": round(loop_share, 4)}
+            "repeated_trigram_share": round(loop_share, 4), "slots": slots[:5]}

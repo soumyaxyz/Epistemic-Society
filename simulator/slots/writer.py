@@ -697,7 +697,8 @@ class LLMWriter:
                            "temperature": kw.get("temperature"), "prompt": prompt, "response": res})
         own_subject, text = (self.split_subject(res.get("text") or "") if ctx.parent is None and ctx.forwarded is None
                              else (None, res.get("text") or ""))
-        body = text.strip() + "\n"
+        # plain-text mail has no markdown: a line's trailing spaces (a markdown hard break) are chat-format residue
+        body = "\n".join(line.rstrip() for line in text.strip().splitlines()) + "\n"
         quoted_src = ctx.forwarded or ctx.parent
         if quoted_src is not None:
             body += "\n----- Original message -----\n" + quote(quoted_src.body) + "\n"
