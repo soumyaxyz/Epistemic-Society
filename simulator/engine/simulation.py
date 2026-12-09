@@ -50,7 +50,7 @@ from simulator.engine.world import WORLD_GENESIS, WorldState
 from simulator.epistemics.belief import Belief, BeliefLedger
 from simulator.epistemics.commitments import Commitment, CommitmentLedger
 from simulator.epistemics.knowledge import KnowledgeLedger
-from simulator.epistemics.leak_labels import CODE, FAILING, SUPPORTED, label_point
+from simulator.epistemics.leak_labels import CODE, FAILING, NOT_FLAGGED, SUPPORTED, label_point
 from simulator.epistemics.provenance import KnowledgeRecord
 from simulator.epistemics.provenance_graph import ProvenanceGraph
 from simulator.epistemics.validator import EpistemicValidator
@@ -722,19 +722,21 @@ class Simulation(DiscreteEventScheduler):
         authorized. (i) and (ii) fail the check, (iii) fails unless `audit_allow_supported`; a judge
         error fails it too. Every call is logged (answer_key/sendtime_audit.jsonl). Called by
         _send_email and by deferred_render, so both modes give the same verdict."""
-        own = strip_markers(unquoted(body)).strip()
+        own = strip_markers(own_text(body)).strip()
         auth_ids = list(dict.fromkeys((*act.claims, *act.refs)))
-        authorized = [(c, self.claim_text(c)) for c in auth_ids]
+        authorized = [(c, self.claim_text(c)) for c in auth_ids] + self.act_payload_items(act)
         ev_ids = self.evidence_at(act.sender, t, act.act_id)
         evidence = [(c, self.claim_text(c)) for c in sorted(ev_ids - set(auth_ids)) if c in self.world.claims]
         catalog = {c: cl.content for c, cl in self.world.claims.items()}
+        quoted = self._message_of(act.forward_of) or self._message_of(act.in_reply_to)
         res = self.leak_judge.check(own, authorized, evidence,
                                     {"act_id": act.act_id, "attempt": attempt, "sender": act.sender, "t": t,
-                                     "catalog": catalog})
+                                     "catalog": catalog, "identity": self.identity_items(act),
+                                     "quoted": strip_markers(quoted.body) if quoted is not None else None})
         points, flagged = [], []
         for p in res.get("points", []):
             row = dict(p)
-            if p.get("status") != "authorized":
+            if p.get("status") not in NOT_FLAGGED:
                 row.update(label_point(p.get("text", ""), evidence_ids=ev_ids, world_text=catalog,
                                        holds=lambda c: self.world.holds(c, t),
                                        supported_by=p.get("source") if p.get("status") == "supported" else None))
@@ -749,6 +751,45 @@ class Simulation(DiscreteEventScheduler):
                  "error": res.get("error"), "prompt": res.get("prompt"), "raw": res.get("raw")}
         self.sendtime_audit.append(entry)
         return {"ok": ok, "flagged": flagged, "labels": entry["labels"], "error": res.get("error")}
+
+    def act_payload_items(self, act: SemanticAct) -> list[tuple[str, str]]:
+        """The act's own content beyond its claims, as authorized items for the send-time check: a
+        request's ask and due time and a proposal's meeting, as the writer was given them. The email
+        makes this request or proposal; restating it states no world fact."""
+        when = self.calendar.describe if self.calendar is not None else (lambda x: f"t={x:.0f}")
+        out = []
+        task = act.task or {}
+        if task.get("noun"):
+            due = task.get("due")
+            out.append((f"task:{act.act_id}", f"The sender asks the recipient for {task['noun']}"
+                        + (f" by {when(due)}." if due is not None else ".")))
+        m = act.meeting or {}
+        if m.get("start") is not None:
+            who = ", ".join(self.names.get(a, a) for a in m.get("attendees", ()))
+            out.append((f"meeting:{act.act_id}", f"The sender proposes a meeting on {when(m['start'])}"
+                        + (f" for {int(m['duration'])} minutes" if m.get("duration") else "")
+                        + (f" with {who}" if who else "") + "."))
+        return out
+
+    def identity_items(self, act: SemanticAct) -> list[str]:
+        """What every sender knows about the exchange itself: its own name, role, department and
+        organization (its signature) and whom it writes to, in the words the writer is given
+        (slots/persona.py). A point that only gives these is form."""
+        from simulator.slots import persona as _PS
+        me = self.names.get(act.sender, act.sender)
+        out = [f"The sender is {me}."]
+        pr = self.profiles.get(act.sender)
+        if pr is not None:
+            f = _PS.sender_fields(self, act.sender)
+            for label, v in (("title", f.get("title")), ("department", _PS._dept(pr)),
+                             ("organization", f.get("organization")), ("city", pr.city)):
+                if v and v != "staff":
+                    out.append(f"{me}'s {label} is {v}.")
+        for r in act.recipients:
+            rp = self.profiles.get(r)
+            org = f" of {_PS._org_name(self, rp.org)}" if rp is not None and rp.org else ""
+            out.append(f"The email goes to {self.names.get(r, r)}{org}.")
+        return out
 
     def wellformed_names(self) -> frozenset[str]:
         """Tokens of the world's own names and claim texts (people, organizations, places in claims), which

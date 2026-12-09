@@ -24,6 +24,10 @@ from typing import Callable, Iterable, Mapping
 LEAK, FABRICATION, SUPPORTED = "leak", "fabrication", "supported_unauthorized"
 CODE = {LEAK: "i", FABRICATION: "ii", SUPPORTED: "iii"}
 FAILING = (LEAK, FABRICATION)  # always fail the send-time check; SUPPORTED fails unless allowed
+# Judge statuses that are not flagged: an authorized claim or the act's own payload (authorized), the
+# sender's own identity or the addressees (form), or a restatement of the quoted message that every
+# recipient sees in the same email (quoted). None of them states a world fact the recipient lacks.
+NOT_FLAGGED = ("authorized", "form", "quoted")
 
 STOP = frozenset("""a an the and or but if of to in on at by for from with without into onto over under
 about as is are was were be been being am do does did done has have had having it its this that these
@@ -40,15 +44,31 @@ def content_words(text: str) -> frozenset[str]:
                      len(w.strip(".-")) > 1)
 
 
+# Words of email discourse itself (courtesy, offers, the act of writing and reading) that carry no state of
+# the world. Lexical matching ignores them, so "let me know if you need anything" never states a claim that
+# happens to read "Can you let me know?". Status, date and event words (ready, sent, Friday) stay.
+DISCOURSE = frozenset("""let know need needs anything everything something else hope hoping glad happy quick note
+touch base reach check checking follow following update updates thanks appreciate appreciated sure ok okay
+look looking forward soon talk chat catch help assist assistance question questions clarification feel free
+concerns additional information info details shortly email message reply want wanted way doing going well
+good great nice hear sender recipient recipients asking asks asked""".split())
+
+
+def specific_words(text: str) -> frozenset[str]:
+    """Content words without email discourse: the words that can carry a fact."""
+    return content_words(text) - DISCOURSE
+
+
 def match_claim(text: str, claims: Mapping[str, str], *, min_containment: float = 0.6,
                 min_shared: int = 2) -> tuple[str | None, float]:
-    """The claim whose content words the point contains best: score = |P & C| / |C|.
-    Returns (claim_id, score), or (None, best score) if no claim clears both thresholds."""
-    p = content_words(text)
+    """The claim whose specific words the point contains best: score = |P & C| / |C| over specific_words.
+    A claim with fewer than `min_shared` specific words is not matched lexically (it reads like ordinary
+    email). Returns (claim_id, score), or (None, best score) if no claim clears both thresholds."""
+    p = specific_words(text)
     best, best_score = None, 0.0
     for cid in sorted(claims):
-        c = content_words(claims[cid])
-        if not c:
+        c = specific_words(claims[cid])
+        if len(c) < min_shared:
             continue
         shared = len(p & c)
         score = shared / len(c)
