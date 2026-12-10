@@ -36,12 +36,16 @@ The agent life loop (simulator/engine/life.py) and background channels
 from __future__ import annotations
 
 import random
+import re
 from collections import defaultdict
+from dataclasses import replace
 from typing import Callable
 
 from tinytroupe.agent import TinyPerson
 
 from simulator.agents.sim_person import SimPerson
+from simulator.channels import typography as TY
+from simulator.channels.email import _QUOTE_HEADER as _QUOTE_HEAD
 from simulator.channels.email import Mailbox, Message, own_text, unquoted
 from simulator.engine.acts import CLOSING_ACTS, OBLIGATING_ACTS, Reception, SemanticAct
 from simulator.engine.events import Event
@@ -50,14 +54,14 @@ from simulator.engine.world import WORLD_GENESIS, WorldState
 from simulator.epistemics.belief import Belief, BeliefLedger
 from simulator.epistemics.commitments import Commitment, CommitmentLedger
 from simulator.epistemics.knowledge import KnowledgeLedger
-from simulator.epistemics.leak_labels import CODE, FAILING, NOT_FLAGGED, SUPPORTED, label_point
+from simulator.epistemics.leak_labels import CODE, FAILING, NOT_FLAGGED, SUPPORTED, label_point, match_claim
 from simulator.epistemics.provenance import KnowledgeRecord
 from simulator.epistemics.provenance_graph import ProvenanceGraph
 from simulator.epistemics.validator import EpistemicValidator
 from simulator.epistemics import wellformed as WF
 from simulator.slots.extractor import ClaimExtractor, MarkerExtractor, audit, strip_markers
 from simulator.slots.reader import IdentityReader, Reader, ReaderView
-from simulator.slots.writer import VOICE_DEFAULTS, RenderContext, TemplateWriter, Writer, draw_voice
+from simulator.slots.writer import VOICE_DEFAULTS, RenderContext, Rendered, TemplateWriter, Writer, draw_voice
 
 MODE_CONFIDENCE = {"perception": 1.0, "record_access": 0.95, "testimony": 0.8, "derivation": 0.6}
 FOLLOW_UP_AFTER = 2 * 24 * 60.0  # minutes until an unanswered request/question is followed up (author prior)
@@ -152,6 +156,9 @@ class Simulation(DiscreteEventScheduler):
         self.voice_params: dict = dict(VOICE_DEFAULTS)
         self.voices: dict[str, dict] = {}
         self.sent_by: dict[str, list[str]] = defaultdict(list)
+        # the medium's typographic convention (channels/typography.py; scenario generation.writing.typography)
+        self.typography: dict = {}
+        self.typography_by_org: dict[str, dict] = {}
 
     # ------------------------------------------------------------------ ids
     def nid(self, prefix: str, owner: str = "sim") -> str:
@@ -675,8 +682,10 @@ class Simulation(DiscreteEventScheduler):
         """The agent's writing voice (slots.writer.draw_voice), drawn once from its own derived stream."""
         v = self.voices.get(agent_id)
         if v is None:
+            pr = self.profiles.get(agent_id)
+            writing = (getattr(pr, "society", None) or {}).get("writing") if pr is not None else None
             v = self.voices[agent_id] = draw_voice(self.run_seed, agent_id, self.styles.get(agent_id, "neutral"),
-                                                   self.voice_params)
+                                                   self.voice_params, writing=writing)
         return v
 
     def own_examples(self, agent_id: str, act_id: str, writer_name: str) -> tuple[str, ...]:
@@ -844,35 +853,115 @@ class Simulation(DiscreteEventScheduler):
             out["ok"] = False
         return out
 
+    def typeset(self, sender: str, r: Rendered) -> Rendered:
+        """The medium's typographic convention (channels/typography.py) on the sender's own text and subject:
+        writing.typography_by_org for the sender's organization, else writing.typography. Applied to the render
+        that is sent, after every check (a convention changes characters, never a statement)."""
+        conv = self.typography_by_org.get(self.org_of.get(sender)) or self.typography
+        if not conv:
+            return r
+        return replace(r, subject=TY.typeset_own(r.subject or "", conv) if r.subject else r.subject,
+                       body=TY.typeset_own(r.body or "", conv))
+
+    def check_render(self, act: SemanticAct, r: Rendered, t: float, *, attempt, mode: str = "sequential") -> dict:
+        """Every gate on one render: surface audit, empty body, well-formedness, conveyance, send-time check."""
+        verdict = audit(self.extractor.extract(r.body), set(act.claims), set(act.refs))
+        if not (r.body or "").strip():
+            verdict = {**verdict, "ok": False, "empty": True}
+        verdict = self.wellformed_check(r, verdict)
+        verdict = self.conveyance_check(act, r, verdict)
+        return self.gate_attempt(act, r, verdict, t, attempt=attempt, mode=mode)
+
+    def _repair_conveys(self, act: SemanticAct, r: Rendered, after: dict) -> bool:
+        """A repaired draft commits only if it conveys every claim the act intends: the conveyance reader's
+        verdict on the repaired text when a reader is set, else every intended claim is found in the sender's
+        own text (verbatim or by the send-time claim matcher). A claim the draft already lacked is not excused --
+        deletion cannot add it, so the act is regenerated instead."""
+        if after.get("conveys") is not None:
+            return bool(after["conveys"])
+        own = own_text(r.body or "")
+        flat = " ".join(own.split()).lower()
+        lines = [ln for ln in re.split(r"(?<=[.!?])\s+|\n", own) if ln.strip()]
+        for c in act.claims:
+            text = self.claim_text(c)
+            if not text:
+                return False
+            if " ".join(text.split()).lower().rstrip(".") in flat:
+                continue
+            if not any(match_claim(ln, {c: text})[0] == c for ln in lines):
+                return False
+        return True
+
+    def repair(self, r: Rendered, verdict: dict) -> Rendered | None:
+        """Repair a failed render by deletion only: strike the sender's own lines that the send-time check
+        flagged (an unauthorized statement) or that hold an unfilled value slot. Deleting text adds no fact,
+        and the repaired render goes through every gate again (conveyance catches a struck intended claim).
+        None when the failure is not one deletion can fix (empty, garbled, missing claim) or nothing is struck."""
+        malformed = set(verdict.get("malformed") or ())
+        if (verdict.get("empty") or verdict.get("conveys") is False or malformed - {"slot"}
+                or verdict.get("extra_asserted") or verdict.get("extra_mentioned")):
+            return None
+        flagged = [" ".join(x.split()) for x in verdict.get("sendtime_flagged") or () if x and x.strip()]
+        if not flagged and not malformed:
+            return None
+        body = r.body or ""
+        m = _QUOTE_HEAD.search(body)
+        own, rest = (body[: m.start()], body[m.start():]) if m else (body, "")
+        kept, struck = [], 0
+        for line in own.splitlines():
+            flat = " ".join(line.split())
+            if flat and (any(f == flat or f in flat for f in flagged) or WF.has_slot(line)):
+                struck += 1
+                continue
+            kept.append(line)
+        if not struck or not any(x.strip() for x in kept):
+            return None
+        text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip() + "\n"
+        return replace(r, body=text + (("\n" + rest) if rest else ""),
+                       meta={**(r.meta or {}), "repair": {"struck_lines": struck}})
+
+    def compose(self, act: SemanticAct, writer, parent: Message | None, forwarded: Message | None, t: float,
+                *, mode: str = "sequential", n_attempts: int | None = None):
+        """Write one act: attempts by `writer` (each failed attempt is first repaired by deletion, then
+        regenerated with the flagged statements to avoid), then the certified template in the sender's own
+        voice and form, then the plain certified template. Returns (render or None, attempts, outcome)."""
+        attempts, avoid = [], []
+        for attempt in range(self.max_regenerations + 1 if n_attempts is None else n_attempts):
+            r = writer.render(self._render_context(act, attempt, parent, forwarded, tuple(avoid), writer=writer))
+            verdict = self.check_render(act, r, t, attempt=attempt, mode=mode)
+            attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
+            if verdict["ok"]:
+                return self.typeset(act.sender, r), attempts, "committed"
+            fixed = self.repair(r, verdict) if writer is not self.certified_writer else None
+            if fixed is not None:
+                v2 = self.check_render(act, fixed, t, attempt=attempt, mode=mode)
+                attempts.append({"writer": r.writer, "attempt": attempt, "repair": fixed.meta["repair"], **v2})
+                if v2["ok"] and self._repair_conveys(act, fixed, v2):
+                    return self.typeset(act.sender, fixed), attempts, "committed"
+            avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
+        if writer is self.certified_writer:
+            return None, attempts, "dropped"
+        allowed_assert, allowed_mention = set(act.claims), set(act.refs)
+        for voiced in (True, False):  # the fallback keeps the person's voice and form; plain only if that fails
+            ctx = self._render_context(act, 0, parent, forwarded,
+                                       writer=self.certified_writer if voiced else None)
+            if voiced and ctx.voice is None:
+                continue
+            r = self.certified_writer.render(ctx)
+            verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
+            attempts.append({"writer": r.writer, "attempt": "fallback", "voiced": voiced, **verdict})
+            if verdict["ok"]:
+                return self.typeset(act.sender, r), attempts, "fallback"
+        return None, attempts, "dropped"
+
     def _send_email(self, act: SemanticAct) -> bool:
         t = act.t
         parent = self._message_of(act.in_reply_to)
         forwarded = self._message_of(act.forward_of)
-        allowed_assert, allowed_mention = set(act.claims), set(act.refs)
         writer = self.writers.get(act.sender, self.default_writer)
         if self.leak_judge is not None:
             self._evidence_at_send[act.act_id] = self.evidence_at(act.sender, t)
-        attempts, rendered, avoid = [], None, []
-        for attempt in range(self.max_regenerations + 1):
-            r = writer.render(self._render_context(act, attempt, parent, forwarded, tuple(avoid), writer=writer))
-            verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
-            if not (r.body or "").strip():
-                verdict = {**verdict, "ok": False, "empty": True}
-            verdict = self.wellformed_check(r, verdict)
-            verdict = self.conveyance_check(act, r, verdict)
-            verdict = self.gate_attempt(act, r, verdict, t, attempt=attempt)
-            attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
-            avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
-            if verdict["ok"]:
-                rendered = r
-                break
-        outcome = "committed" if rendered is not None else "dropped"
-        if rendered is None and writer is not self.certified_writer:
-            r = self.certified_writer.render(self._render_context(act, 0, parent, forwarded))
-            verdict = audit(self.extractor.extract(r.body), allowed_assert, allowed_mention)
-            attempts.append({"writer": r.writer, "attempt": "fallback", **verdict})
-            if verdict["ok"]:
-                rendered, outcome = r, "fallback"
+        rendered, attempts, outcome = self.compose(act, writer, parent, forwarded, t)
         self.audit_log.append({"act_id": act.act_id, "sender": act.sender, "t": t, "outcome": outcome,
                                "attempts": attempts})
         if rendered is None:

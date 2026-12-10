@@ -93,7 +93,8 @@ def test_examples_can_be_turned_off(tmp_path):
 
 def test_rule_mode_ignores_llm_only_voice_parameters(tmp_path):
     """sim-v1.2: rule mode draws voices (the template writer uses them), but the LLM-only parameters
-    (temperature, own-email examples) leave its text unchanged; a length spread changes it."""
+    (temperature, own-email examples) leave its text unchanged; a greeting and sign-off spread changes it (the
+    template follows the person's form, never a length: its length is its content)."""
     def rule(tmp, **voice):
         spec = load_spec(SCEN)
         if voice:
@@ -104,7 +105,7 @@ def test_rule_mode_ignores_llm_only_voice_parameters(tmp_path):
         return res.sim, (tmp / "answer_key" / "messages.jsonl").read_text()
     sim, a = rule(tmp_path / "a")
     _, b = rule(tmp_path / "b", temp_mean=0.95, examples=5)
-    _, c = rule(tmp_path / "c", length_sigma=0.9)
+    _, c = rule(tmp_path / "c", rate_sd=1.5)
     assert a == b and a != c
     assert sim.voices and (tmp_path / "a" / "answer_key" / "voices.json").exists()
 

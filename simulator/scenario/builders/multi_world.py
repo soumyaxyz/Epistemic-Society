@@ -164,7 +164,7 @@ def build_multi(mb: dict, seed: int = 0, tie_weights: dict[str, float] | None = 
         "claims": [c for sp in parts for c in sp["claims"]] + [dict(c) for c in mb.get("claims") or []],
         "timeline": [e for sp in parts for e in sp["timeline"]] + _resolve(copy.deepcopy(mb.get("timeline") or []), keys),
         "scripted": [x for sp in parts for x in sp["scripted"]] + _resolve(copy.deepcopy(mb.get("scripted") or []), keys),
-        "generation": parts[0]["generation"],
+        "generation": {**parts[0]["generation"], **json.loads(json.dumps(mb.get("generation") or {}))},
         "calibration": dict(mb.get("calibration") or {}),
     }
     for k in ("timeline_files", "calendars"):  # v14 world sections (scenario/timeline.py, institutions/work.py)

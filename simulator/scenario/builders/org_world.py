@@ -104,6 +104,8 @@ BRIEF_SCHEMA: dict = {
                  "regular), tie (relationship type), departments [ids], tracked_first (bool), new_rate, new_org_rate}",
                  "items": {"type": "object", "required": ["role"]}},
         "calibration": {"type": "object"},
+        "generation": {"type": "object", "description": "generation settings merged over the defaults; e.g. "
+                       "writing (per-world writing form and typography; see scenario/schema.py)"},
     },
 }
 
@@ -776,7 +778,8 @@ def build_world(b: dict, k: int | None = None, seed: int = 0, names: Names | Non
         "claims": claims,
         "timeline": timeline,
         "scripted": scripted,
-        "generation": {"seed": 0, "decision": "rule", "writer": "template", "reader": "identity"},
+        "generation": {"seed": 0, "decision": "rule", "writer": "template", "reader": "identity",
+                       **json.loads(json.dumps(b.get("generation") or {}))},
         "calibration": dict(b.get("calibration") or {}),
     }
     if not spec["setting"]["holidays"]:

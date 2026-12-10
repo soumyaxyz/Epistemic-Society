@@ -26,6 +26,7 @@ Email text carries no claim tags (D1); what each message conveys is the harness 
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter, defaultdict
 from dataclasses import asdict
 from email.message import EmailMessage
@@ -275,6 +276,7 @@ def compute_stats(sim, res, *, include_warmup: bool = False) -> dict:
         "uar": {k: v for k, v in sim.uar_report().items() if k != "details"},
         "rejected_acts": len(sim.rejected),
         "audit_outcomes": dict(Counter(x["outcome"] for x in sim.audit_log)),
+        "writer_fallback": writer_fallback(sim),
         "malformed_attempts": dict(Counter(r for x in sim.audit_log for at in x["attempts"]
                                          for r in at.get("malformed", ()))),
         "sendtime_audit": sendtime_summary(sim),
@@ -429,9 +431,47 @@ def duplicate_stats(sim, msgs, *, threshold: float = 0.9, n: int = 5) -> dict:
             flagged.update(mid for mid, _ in other)
     nm = max(len(rows), 1)
     exact_msgs = sum(len(g) for g in exact)
+    # Diagnostic, no acceptance threshold. People repeat their own phrasings (idiolect) far more often than
+    # they match another person verbatim; a shared phrase source (one bank, one model register) pushes the
+    # two together. within_rate: messages whose text the same sender also wrote in another message;
+    # idiolect_ratio = within / cross. by_lines: cross-sender exact rate per own-text line count;
+    # top_shared: the texts most senders share.
+    per_sender = Counter((s, t) for _, s, t in rows)
+    within = sum(c for c in per_sender.values() if c > 1)
+    lines_of = {t: len([x for x in re.split(r"(?<=[.!?])\s+", t) if x.strip()]) for _, _, t in rows}
+    by_lines: dict = defaultdict(lambda: [0, 0])
+    cross_texts = {t for t, g in by_text.items() if len({s for _, s in g}) > 1}
+    for _, _, t in rows:
+        k = str(min(lines_of[t], 3)) + ("+" if lines_of[t] >= 3 else "")
+        by_lines[k][0] += 1
+        by_lines[k][1] += t in cross_texts
+    top = sorted(((len({s for _, s in by_text[t]}), len(by_text[t]), t) for t in cross_texts), reverse=True)[:15]
+    exact_rate = exact_msgs / nm
     return {"messages": len(rows), "exact_groups": len(exact), "exact_messages": exact_msgs,
-            "exact_rate": round(exact_msgs / nm, 4), "near_pairs": pairs, "near_messages": len(flagged),
-            "near_rate": round(len(flagged) / nm, 4), "jaccard_threshold": threshold, "shingle_words": n}
+            "exact_rate": round(exact_rate, 4), "near_pairs": pairs, "near_messages": len(flagged),
+            "near_rate": round(len(flagged) / nm, 4), "jaccard_threshold": threshold, "shingle_words": n,
+            "within_rate": round(within / nm, 4),
+            "idiolect_ratio": round(within / exact_msgs, 3) if exact_msgs else None,
+            "by_sentences": {k: {"messages": v[0], "cross_rate": round(v[1] / max(v[0], 1), 4)}
+                             for k, v in sorted(by_lines.items())},
+            "top_shared": [{"senders": a, "messages": b, "text": t[:120]} for a, b, t in top]}
+
+
+def writer_fallback(sim) -> dict:
+    """How often a writer other than the certified template failed to write an act: of the acts it attempted,
+    the share committed through a repair, through the certified fallback (voiced: in the sender's own form), or
+    dropped. Fallback compromises writer comparisons, so it is reported on every run."""
+    cert = getattr(getattr(sim, "certified_writer", None), "name", "template")
+    acts = [x for x in sim.audit_log if any(at.get("writer") != cert and at.get("attempt") != "fallback"
+                                            for at in x["attempts"])]
+    n = max(len(acts), 1)
+    out = Counter(x["outcome"] for x in acts)
+    repaired = sum(1 for x in acts if x["outcome"] == "committed" and "repair" in x["attempts"][-1])
+    voiced = sum(1 for x in acts if x["outcome"] == "fallback" and x["attempts"][-1].get("voiced"))
+    first_ok = sum(1 for x in acts if x["attempts"][0].get("ok"))
+    return {"acts": len(acts), "first_attempt_ok": round(first_ok / n, 4), "repaired": round(repaired / n, 4),
+            "fallback": round(out["fallback"] / n, 4), "fallback_voiced": voiced,
+            "dropped": round(out["dropped"] / n, 4)}
 
 
 def sendtime_summary(sim) -> dict | None:

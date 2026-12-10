@@ -98,10 +98,9 @@ VOICE_DEFAULTS: dict = {"base_corpus": "enron", "length_sigma": 0.3, "rate_sd": 
                         "temp_mean": 0.8, "temp_sd": 0.1, "temp_min": 0.6, "temp_max": 1.0,
                         "examples": 2, "example_words": 80,
                         # template voice (sim-v1.2): habit concentration (Dirichlet alpha over each phrase bank),
-                        # content-free extra sentences per message at the median card length (scaled by the
-                        # agent's words / 120), and the share of the agent's questions per message the template
-                        # adds as a content-free follow-up (the act itself carries the substantive questions)
-                        "template_concentration": 0.4, "template_extra_rate": 0.5, "template_question_scale": 0.15}
+                        # and the share of the agent's questions per message added as a content-free follow-up (the
+                        # act itself carries the substantive questions; scenario writing.question_scale overrides)
+                        "template_concentration": 0.4, "template_question_scale": 0.15}
 
 
 def _logit(p: float) -> float:
@@ -109,13 +108,19 @@ def _logit(p: float) -> float:
     return math.log(p / (1 - p))
 
 
-def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dict | None = None) -> dict:
+def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dict | None = None,
+               writing: dict | None = None) -> dict:
     """The agent's writing voice, drawn once from its own derived stream (no other stream is touched,
-    so rule-mode runs are unchanged)."""
+    so rule-mode runs are unchanged). `writing`: the person's writing form from the society layer
+    (society/conduct.writing_cross: the scenario's base form for the person's context times their style draw);
+    required under writer_voice.source = archetype (v14), where it is the voice."""
     p = {**VOICE_DEFAULTS, **(params or {})}
     rng = random.Random(f"{run_seed}:voice:{agent_id}")
     if p.get("source") == "archetype":
-        return _archetype_voice(rng, style, p)
+        if writing is None:
+            raise ValueError(f"{agent_id}: no writing form; the scenario must set generation.writing "
+                             "(society/conduct.writing_cross)")
+        return _person_voice(rng, writing, p)
     if style in VOICE_CARDS:
         base = style
     else:
@@ -134,30 +139,64 @@ def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dic
             "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3)}
 
 
-# v14 default voice source (generation.writer_voice.source = archetype; Decision 3, 2026-12-07: Enron custodians are
-# not used for anything): the voice comes from the person's own style archetype (STYLE_ARCHETYPES, author priors),
-# never from a corpus sender card. Corpus-derived styles (enron_*, apache_*) fall back to neutral. Words per message
-# = ARCH_WORDS x (0.5 + verbosity) and questions per message ARCH_QUESTIONS are author priors [E3]; the per-person
-# jitter is the same as for cards. The Enron cards remain available only as the labeled adaptation condition
-# writer_voice.source = enron_cards.
-ARCH_WORDS = 120.0
-ARCH_QUESTIONS = 1.0
-OWN_STYLES = ("neutral", "terse", "warm", "formal")
-
-
-def _archetype_voice(rng: random.Random, style: str, p: dict) -> dict:
-    base = style if style in OWN_STYLES else "neutral"
-    s = STYLE_ARCHETYPES[base]
-    sd = float(p["rate_sd"])
-    sig = lambda x: 1 / (1 + math.exp(-x))  # noqa: E731
+# v14 voice source (generation.writer_voice.source = archetype; Decision 3, 2026-12-07: Enron custodians are not used
+# for anything): the voice is the person's writing form from the society layer, the role x style cross
+# (society/conduct.writing_cross): the scenario sets the base form per organization archetype, organization and role
+# (generation.writing), the person's personality style (society/styles.py WRITING) shifts it, and the person's own
+# draw spreads it. No length, greeting or question prior lives here. The Enron cards remain available only as the
+# labeled adaptation condition writer_voice.source = enron_cards.
+def _person_voice(rng: random.Random, w: dict, p: dict) -> dict:
     temp = rng.gauss(float(p["temp_mean"]), float(p["temp_sd"]))
-    return {"base": f"archetype:{base}",
-            "words": round(ARCH_WORDS * (0.5 + s["verbosity"]) * math.exp(rng.gauss(0, float(p["length_sigma"])))),
-            "greeting": round(sig(_logit(s["greeting"]) + rng.gauss(0, sd)), 3),
-            "signoff": round(sig(_logit(s["signoff"]) + rng.gauss(0, sd)), 3),
-            "questions": round(ARCH_QUESTIONS * math.exp(rng.gauss(0, sd)), 2),
+    return {"base": "society", "verbosity": float(w["verbosity"]), "greeting": float(w["greeting"]),
+            "signoff": float(w["signoff"]), "questions": float(w["questions"]),
             "initiation": None, "recipients": None,
             "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3)}
+
+
+def content_words(ctx: "RenderContext") -> int:
+    """Words of what the email has to say: its facts, its asks and its request, as the writer is given them."""
+    act = ctx.act
+    texts = [ctx.claim_text.get(c, c) for c in (*act.claims, *act.refs)]
+    if (act.task or {}).get("noun"):
+        texts.append(str(act.task["noun"]))
+    return sum(len(str(t).split()) for t in texts)
+
+
+def email_form(ctx: "RenderContext") -> dict | None:
+    """This email's form, drawn once per act from the sender's voice (same draw for every attempt and for both
+    writers, so a regeneration or a fallback keeps the person's form): greet, sign off, follow-up question, and
+    the length the sender would naturally use. Length is a preference conditional on content, never a quota:
+    preferred words = the person's verbosity x (words of the email's content + the words its speech act needs to
+    frame it, writing.act_words) x a per-email spread (writing.length_sigma). The template never pads to it; the
+    LLM writer is told to use fewer words when the content needs fewer. Absent scenario values: no framing words,
+    no spread."""
+    v = ctx.voice
+    if v is None:
+        return None
+    f = (ctx.voice_params or {}).get("form") or {}
+    act = ctx.act
+    rng = random.Random(f"{ctx.run_seed}:form:{act.sender}:{act.act_id}")
+    sa = "forward" if act.forward_of is not None else act.speech_act
+    sig = float(f.get("length_sigma", 0.0))
+    need = content_words(ctx) + float((f.get("act_words") or {}).get(sa, 0.0))
+    words = max(1, round(float(v.get("verbosity", 1.0)) * need * math.exp(rng.gauss(0.0, sig) - 0.5 * sig * sig)))
+    qs = float(f.get("question_scale", VOICE_DEFAULTS["template_question_scale"]))
+    return {"greet": rng.random() < float(v["greeting"]), "signoff": rng.random() < float(v["signoff"]),
+            "words": words, "speech_act": sa, "verbosity": float(v.get("verbosity", 1.0)),
+            "followup": (sa in ("inform", "answer", "propose")
+                         and rng.random() < 1 - math.exp(-float(v["questions"]) * qs))}
+
+
+def form_text(form: dict) -> str:
+    """The email's form as the LLM writer's style instruction: a preference conditional on content, not a quota."""
+    out = [f"For this content the sender would naturally write up to about {form['words']} words of their own. "
+           "Use fewer if the content needs fewer; never add content, filler or pleasantries to reach a length."]
+    out.append("Open with a short greeting line." if form["greet"] else "No greeting line: start with the content.")
+    out.append("Close with a sign-off and the sender's name." if form["signoff"]
+               else "No sign-off line.")
+    if form["followup"]:
+        out.append("End with a short follow-up question that states no new fact.")
+    return " ".join(out)
 
 
 def voice_summary(v: dict) -> str:
@@ -323,6 +362,31 @@ class Writer(Protocol):
     def render(self, ctx: RenderContext) -> Rendered: ...
 
 
+_SENDER_SLOT = re.compile(r"\[\s*(?:your|my|sender['’]?s?)\s+(?:full\s+)?name\s*\]", re.I)
+_RECIPIENT_SLOT = re.compile(r"\[\s*(?:(?:recipient|recipients|addressee)['’]?s?\s+)?(?:first\s+|full\s+)?name\s*\]",
+                             re.I)
+
+
+def fill_identity_slots(text: str, sender_name: str, recipient_names: list[str]) -> tuple[str, int]:
+    """Fill the name slots a writer model left unfilled with the names it was given: [Your Name] -> the sender's
+    name, [Name] / [Recipient's Name] -> the one addressee's first name ('all' for several). These names are the
+    exchange's identity (form, never a fact). Value slots ([NUMBER], [Phone], [Date]) are not guessed: the
+    simulation strikes their lines (Simulation.repair). Returns (text, slots filled)."""
+    n = 0
+
+    def sub(pat, value, t):
+        nonlocal n
+        t2, k = pat.subn(value.replace("\\", r"\\"), t)
+        n += k
+        return t2
+
+    if sender_name:
+        text = sub(_SENDER_SLOT, sender_name, text)
+    firsts = [_first(x) for x in recipient_names if x]
+    text = sub(_RECIPIENT_SLOT, firsts[0] if len(firsts) == 1 and firsts[0] else "all", text)
+    return text, n
+
+
 def _first(name: str) -> str:
     return name.split()[0] if name else ""
 
@@ -448,8 +512,9 @@ class TemplateWriter:
         def opener(bank: str) -> list[str]:
             return [phrase(bank)] if rng.random() < h["opener"] else []
 
+        form = email_form(ctx)
         lines: list[str] = []
-        if rng.random() < v["greeting"]:
+        if form["greet"]:
             lines.append(phrase("greeting"))
             named["done"] = True
             if rng.random() < h["greet_blank"]:
@@ -489,18 +554,10 @@ class TemplateWriter:
         if not any(ln.strip() for ln in lines):
             lines.append(phrase("acknowledge"))
 
-        # length: content-free extra sentences, more for agents whose typical message is longer
-        brief = sa in ("acknowledge", "accept", "decline")
-        lam = float(p["template_extra_rate"]) * v["words"] / 120.0 * (0.4 if brief else 1.0)
+        # length follows the content: the template never pads toward a length (content-free filler is itself a
+        # simulator tell); the person's habit of a follow-up question (email_form) is the only addition
         extra: list[str] = []
-        if sa == "social" and rng.random() < 1 - math.exp(-v["words"] / 100.0):
-            extra.append(phrase("social_line"))
-        for _ in range(min(_poisson(rng, lam), 2)):
-            s = phrase("closer")
-            if s.lower().rstrip(".!") not in {x.lower().rstrip(".!") for x in extra}:
-                extra.append(s)
-        if sa in ("inform", "answer", "propose") and \
-                rng.random() < 1 - math.exp(-v["questions"] * float(p["template_question_scale"])):
+        if form["followup"]:
             extra.append(phrase("followup"))
         if extra:
             if rng.random() < h["join"]:
@@ -513,7 +570,7 @@ class TemplateWriter:
         parts = name.split()
         names = {"first": first, "full": name, "i": first[:1], "lower": first.lower(),
                  "initials": "".join(x[:1] for x in parts).upper()}
-        if first and rng.random() < v["signoff"]:
+        if first and form["signoff"]:
             lines.append("")
             lines.append(phrase("signoff"))
             lines.append(pick("name_formal").format(**names))
@@ -672,6 +729,8 @@ class LLMWriter:
         else:
             card = self.cards.get(ctx.style)
             style = style_summary(card) if card else None
+        if ctx.voice is not None and (ctx.voice_params or {}).get("source") == "archetype":
+            style = form_text(email_form(ctx))  # v14: the person's form for this email, the draw the template follows
         return sim_prompt(status, act.speech_act, ctx.sender_name, list(ctx.recipient_names),
                           [ctx.claim_text[c] for c in act.claims], [ctx.claim_text[c] for c in act.refs], task,
                           style, list(ctx.avoid or ()),
@@ -698,10 +757,14 @@ class LLMWriter:
         own_subject, text = (self.split_subject(res.get("text") or "") if ctx.parent is None and ctx.forwarded is None
                              else (None, res.get("text") or ""))
         # plain-text mail has no markdown: a line's trailing spaces (a markdown hard break) are chat-format residue
+        text, filled = fill_identity_slots(text, ctx.sender_name, list(ctx.recipient_names))
         body = "\n".join(line.rstrip() for line in text.strip().splitlines()) + "\n"
         quoted_src = ctx.forwarded or ctx.parent
         if quoted_src is not None:
             body += "\n----- Original message -----\n" + quote(quoted_src.body) + "\n"
         subject = own_subject or TemplateWriter.subject(
             ctx.act, ctx, ctx.topic_title(ctx.act.topics[0]) if ctx.act.topics else "this", random.Random(ctx.act.act_id))
-        return Rendered(subject=subject, body=body, writer=self.name, meta={"usage": res.get("usage", {})})
+        meta = {"usage": res.get("usage", {})}
+        if filled:
+            meta["filled_slots"] = filled
+        return Rendered(subject=subject, body=body, writer=self.name, meta=meta)

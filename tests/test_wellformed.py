@@ -53,10 +53,19 @@ def test_short_text_is_not_judged_on_the_ratio():
     assert WF.check("resolveAuthenticator getHandleState")["ok"]  # under MIN_TOKENS
 
 
-def _run(chat, gate=True):
+class TextConveyance:
+    """A stand-in conveyance reader: a claim is conveyed when its text appears in the email."""
+    def conveys(self, subject, body, act_id, intended, decoys):
+        flat = " ".join(body.split()).lower()
+        missing = [c for c, text in intended if " ".join(text.split()).lower().rstrip(".") not in flat]
+        return {"ok": not missing, "missing": missing}
+
+
+def _run(chat, gate=True, conveyance=None):
     w = LLMWriter("http://stub", chat=chat)
     res = build(load_spec(FIX / "dmv.yaml"), seed=1, days=3, writer=w)
     res.sim.wellformed_gate = gate
+    res.sim.conveyance_reader = conveyance
     res.sim.run(until=res.end)
     return res
 
@@ -140,12 +149,113 @@ def slot_chat(url, model, prompt, max_tokens, seed, *a, **k):
     return {"text": "Hi [Name],\n" + "\n".join(facts) + "\nBest,\n[Your Name]"}
 
 
-def test_engine_regenerates_a_draft_with_slots():
+def test_name_slots_are_filled_with_the_exchange_names():
+    """[Name] / [Your Name] are filled with the names the writer was given (identity, never a fact): the draft
+    commits as written by the model, with no rejection and no fallback."""
     sim = _run(slot_chat).sim
-    llm_acts = [x for x in sim.audit_log if any(at["writer"] != sim.certified_writer.name for at in x["attempts"])]
+    llm = [m for m in sim.messages.values() if m.writer == "llm"]
+    assert llm
+    assert not any("[Name]" in m.body or "[Your Name]" in m.body for m in sim.messages.values())
+    for m in llm[:20]:
+        assert sim.names[m.sender] in m.body
+    assert all(x["outcome"] == "committed" for x in sim.audit_log
+               if any(at["writer"] == "llm" for at in x["attempts"]))
+
+
+def value_slot_chat(url, model, prompt, max_tokens, seed, *a, **k):
+    facts = [ln[2:] for ln in prompt.splitlines() if ln.startswith("- ")]
+    return {"text": "Hi,\n" + "\n".join(facts) + "\nCall me at [Phone Number] if needed.\nThanks"}
+
+
+def test_a_value_slot_line_is_struck_not_guessed():
+    """A value slot ([Phone Number]) is never guessed: its line is struck (deletion only), every gate runs again,
+    the repaired draft still conveys every intended claim (conveyance reader), and the model's draft commits."""
+    sim = _run(value_slot_chat, conveyance=TextConveyance()).sim
+    llm_acts = [x for x in sim.audit_log if any(at["writer"] == "llm" for at in x["attempts"])]
     assert llm_acts
-    assert all("slot" in at.get("malformed", ()) for x in llm_acts for at in x["attempts"] if at["attempt"] != "fallback")
-    assert not any("[Name]" in m.body for m in sim.messages.values())
+    assert all(x["outcome"] == "committed" for x in llm_acts)
+    assert all("repair" in x["attempts"][-1] and x["attempts"][-1]["ok"] and x["attempts"][-1]["conveys"] is not False
+               for x in llm_acts)
+    assert not any("[Phone Number]" in m.body or "Call me at" in m.body for m in sim.messages.values())
+
+
+def test_fallback_keeps_the_senders_voice_and_form():
+    """A fallback (here: token soup on every attempt) is the certified template written in the sender's own
+    voice and the email's form draw, the same draw the LLM writer was given."""
+    from simulator.slots.writer import email_form
+    res = _run(soup_chat)
+    sim = res.sim
+    fb = [x for x in sim.audit_log if x["outcome"] == "fallback"]
+    assert fb
+    assert all(x["attempts"][-1]["attempt"] == "fallback" and x["attempts"][-1]["voiced"] for x in fb)
+    by_act = {m.act_id: m for m in sim.messages.values()}
+    checked = 0
+    for x in fb[:30]:
+        act = sim.acts[x["act_id"]]
+        m = by_act.get(act.act_id)
+        if m is None or act.forward_of is not None:
+            continue
+        ctx = sim._render_context(act, 0, sim._message_of(act.in_reply_to), None, writer=sim.certified_writer)
+        form = email_form(ctx)
+        own = m.body.split("\n-----")[0].strip().splitlines()
+        head = own[0].strip() if own else ""
+        if form["greet"]:  # a greeting line: short, ends like a salutation
+            assert len(head.split()) <= 4 and head[-1:] in ",-", (form, own[:2])
+        else:
+            assert not GREETING_LINE.match(head), (form, own[:2])
+        checked += 1
+    assert checked >= 5
+
+
+GREETING_LINE = __import__("re").compile(r"^(hi|hello|hey|dear|morning|good morning)[^.!?]{0,30}[,-]?$", 2)
+
+
+def _first_word(line: str) -> str:
+    w = line.split()[0] if line.split() else ""
+    return w.rstrip(",-")
+
+
+def test_repair_strikes_only_flagged_lines_and_never_a_missing_claim():
+    from simulator.slots.writer import Rendered
+    sim = _run(prose_chat).sim
+    r = Rendered(subject="s", body="Hi,\nThe audit is done.\nThe merger closed.\n\n----- Original message -----\n> q\n",
+                 writer="llm")
+    fixed = sim.repair(r, {"ok": False, "sendtime_ok": False, "sendtime_flagged": ["The merger closed."]})
+    assert fixed is not None and "merger" not in fixed.body and "The audit is done." in fixed.body
+    assert "> q" in fixed.body and fixed.meta["repair"]["struck_lines"] == 1
+    assert sim.repair(r, {"ok": False, "conveys": False, "sendtime_flagged": ["The merger closed."]}) is None
+    assert sim.repair(r, {"ok": False, "malformed": ["word_shape"]}) is None
+    assert sim.repair(r, {"ok": False, "empty": True}) is None
+    only = Rendered(subject="s", body="The merger closed.\n", writer="llm")
+    assert sim.repair(only, {"ok": False, "sendtime_flagged": ["The merger closed."]}) is None
+    # a repaired draft commits only if it conveys every intended claim: the conveyance reader's verdict, else
+    # every claim found in the text -- a claim the draft already lacked is not excused
+    from types import SimpleNamespace
+    base_text = sim.claim_text
+    sim.claim_text = lambda c: "The Denver office lease was renewed for five years" if c == "FX" else base_text(c)
+    act = SimpleNamespace(claims=("FX",))
+    says = Rendered(subject="s", body="Hi,\nThe Denver office lease was renewed for five years.\nThanks\n", writer="llm")
+    paraphrase = Rendered(subject="s", body="Hi,\nGood news: Denver office lease renewed, five years.\n", writer="llm")
+    lacks = Rendered(subject="s", body="Hi,\nThanks\n", writer="llm")
+    assert sim._repair_conveys(act, paraphrase, {})
+    assert sim._repair_conveys(act, says, {}) and not sim._repair_conveys(act, lacks, {})
+    assert sim._repair_conveys(act, lacks, {"conveys": True}) is True
+    assert not sim._repair_conveys(act, says, {"conveys": False})
+
+
+def test_typography_is_the_mediums_convention_on_own_text_only():
+    from simulator.channels.typography import typeset_own
+    body = 'He said "it\'s fine" -- see you...\n\n----- Original message -----\n> "quoted" -- text...\n'
+    curly = typeset_own(body, {"quotes": "curly", "dashes": "unicode", "ellipsis": "unicode"})
+    own, quoted = curly.split("-----", 1)
+    assert "“it’s fine”" in own and "—" in own and "…" in own
+    assert '> "quoted" -- text...' in quoted
+    back = typeset_own(curly, {"quotes": "ascii", "dashes": "ascii", "ellipsis": "ascii"})
+    assert back.split("-----", 1)[0] == body.split("-----", 1)[0].replace(" -- ", "--")
+    assert typeset_own(body, None) == body and typeset_own(body, {"quotes": "as_written"}) == body
+    import pytest
+    with pytest.raises(ValueError):
+        typeset_own(body, {"quotes": "fancy"})
 
 
 def hardbreak_chat(url, model, prompt, max_tokens, seed, *a, **k):
@@ -158,3 +268,31 @@ def test_llm_writer_drops_markdown_hard_breaks():
     llm = [m for m in sim.messages.values() if m.writer == "llm"]
     assert llm
     assert not any(" \n" in m.body.split("----- Original message -----")[0] for m in llm)
+
+
+def test_template_never_pads_toward_a_length():
+    """Length follows content: no content-free filler sentence ever appears in template mail."""
+    from simulator.slots.writer import PHRASE_BANKS
+    sim = _run(soup_chat).sim
+    fillers = set(PHRASE_BANKS["closer"]) | set(PHRASE_BANKS["social_line"])
+    tm = [m for m in sim.messages.values() if m.writer == "template"]
+    assert tm
+    assert not any(f in m.body.split("\n-----")[0] for m in tm for f in fillers)
+
+
+def test_length_preference_is_conditional_on_content_and_verbosity():
+    from types import SimpleNamespace
+    from simulator.slots.writer import email_form, form_text
+
+    def ctx(n_words, verbosity, act_words=None):
+        act = SimpleNamespace(sender="a", act_id="x1", forward_of=None, speech_act="inform", claims=("c",),
+                              refs=(), task=None)
+        return SimpleNamespace(voice={"verbosity": verbosity, "greeting": 0.5, "signoff": 0.5, "questions": 1.0},
+                               voice_params={"form": {"act_words": act_words or {}}}, act=act, run_seed=1,
+                               claim_text={"c": " ".join(["w"] * n_words)})
+    assert email_form(ctx(10, 1.0))["words"] == 10
+    assert email_form(ctx(20, 1.0))["words"] == 20
+    assert email_form(ctx(10, 2.0))["words"] == 20
+    assert email_form(ctx(10, 1.0, {"inform": 6}))["words"] == 16
+    text = form_text(email_form(ctx(10, 0.5)))
+    assert "about 5 words" in text and "Use fewer if the content needs fewer" in text and "never add" in text

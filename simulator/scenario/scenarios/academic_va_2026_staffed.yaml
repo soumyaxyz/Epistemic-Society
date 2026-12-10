@@ -8726,6 +8726,39 @@ generation:
   decision: rule
   writer: template
   reader: identity
+  writing:
+    note: 'Academia 2026: university, mostly desktop, collegial culture'
+    evidence:
+      K15: 'Kooti et al. 2015, WWW, 16B Yahoo emails: median reply 43 words; replies written on a PC median ~60 words, on a phone ~20 words (phone/PC length ratio ~1/3)'
+      W07: 'Waldvogel 2007, JCMC 12(2): emails without a greeting 59% (education provider) vs 17% (manufacturing plant); workplace culture, not status, predicts greetings and closings'
+      SM23: 'EHR-integrated secure messaging, JMIR 2023: clinicians'' messages median 41 characters (~8 words)'
+    rationale: 'Length is a preference conditional on content (slots/writer.email_form): preferred words = verbosity x (words of the facts given + act_words of the speech act); writers never pad toward
+      it. verbosity 1.2 (desktop-heavy with some phone mail [K15]); greeting .41 = the education provider of [W07]. act_words: framing a speech act needs beyond its content [E3]. typography: 2026 clients
+      autocorrect.'
+    base:
+      verbosity: 1.2
+      greeting: 0.41
+      signoff: 0.6
+      questions: 1.0
+    by_archetype: {}
+    by_org: {}
+    by_role: {}
+    act_words:
+      acknowledge: 3
+      accept: 5
+      decline: 10
+      social: 12
+      question: 8
+      request: 10
+      inform: 6
+      answer: 6
+      propose: 12
+      forward: 4
+    length_sigma: 0.5
+    typography:
+      quotes: curly
+      dashes: unicode
+      ellipsis: unicode
 calibration: {}
 timeline_files:
 - path: simulator/scenario/timelines/norfolk_2026.yaml

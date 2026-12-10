@@ -260,9 +260,34 @@ def test_v14_voice_never_uses_enron_cards(run):
     assert sim.voice_params.get("source") == "archetype"
     for a in sorted(sim.runtimes)[:50]:
         v = sim.voice_of(a)
-        assert v["base"].startswith("archetype:"), v["base"]
-    assert draw_voice(1, "x", "enron_low-signoff_rate_1", {"source": "archetype"})["base"] == "archetype:neutral"
+        assert v["base"] == "society", v["base"]
+    w = {"verbosity": 1.0, "greeting": 0.4, "signoff": 0.5, "questions": 1.0}
+    assert draw_voice(1, "x", "enron_low-signoff_rate_1", {"source": "archetype"}, writing=w)["base"] == "society"
+    with pytest.raises(ValueError):  # no in-code prior: a v14 voice needs the scenario's writing form
+        draw_voice(1, "x", "neutral", {"source": "archetype"})
     assert draw_voice(1, "x", "neutral", {"source": "enron_cards"})["base"].startswith("enron_")
+
+
+def test_v14_voice_is_the_role_x_style_cross_and_follows_the_scenario(run):
+    """Every person's writing form is the scenario's base form for their context times their personal style draw:
+    people differ, the scenario's base moves everyone, and an archetype multiplier moves only its organizations."""
+    from simulator.society import conduct as SC
+    from simulator.society import styles as S
+    sim = run.sim
+    people = [a for a in sorted(sim.runtimes) if (sim.profiles[a].society or {}).get("writing")]
+    assert len(people) >= 20
+    vs = [sim.voice_of(a) for a in people]
+    assert len({round(v["verbosity"], 3) for v in vs}) > len(vs) // 2
+    assert len({round(v["greeting"], 3) for v in vs}) > len(vs) // 2
+    base = {"base": {"verbosity": 1.0, "greeting": 0.3, "signoff": 0.6, "questions": 1.0}}
+    sty = S.draw("steady", "k")
+    one = SC.writing_cross(base, "hospital", None, None, sty)
+    two = SC.writing_cross({**base, "base": {**base["base"], "verbosity": 2.0}}, "hospital", None, None, sty)
+    assert abs(two["verbosity"] / one["verbosity"] - 2.0) < 1e-6
+    shifted = SC.writing_cross({**base, "by_archetype": {"hospital": {"greeting": 3.0}}}, "hospital", None, None, sty)
+    other = SC.writing_cross({**base, "by_archetype": {"hospital": {"greeting": 3.0}}}, "bank", None, None, sty)
+    assert shifted["greeting"] > one["greeting"] and other == one
+    assert SC.writing_cross(None, "hospital", None, None, sty) is None
 
 
 def test_manner_file_is_written_once_and_used_by_every_backend(tmp_path):

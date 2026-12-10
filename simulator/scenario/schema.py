@@ -33,7 +33,17 @@ A scenario is one YAML file. Sections:
                temp_sd, temp_min, temp_max, examples, example_words; defaults
                in slots/writer.py VOICE_DEFAULTS; v14: source = archetype
                (default with writer_context) | enron_cards (labeled
-               adaptation condition))
+               adaptation condition)), writing (v14, required with
+               source = archetype: base {verbosity, greeting, signoff,
+               questions} = the world's base form (verbosity: words spent on given content);
+               by_archetype / by_org / by_role multipliers (odds for greeting
+               and signoff); act_words {speech act: framing words}; length_sigma;
+               question_scale; typography {quotes, dashes, ellipsis} and
+               typography_by_org: the medium's convention,
+               channels/typography.py. The person's form is the role x style
+               cross, society/conduct.writing_cross; note, evidence {key: source}
+               and rationale document the values and are not read. Builders
+               copy the brief's generation section into the scenario)
   calibration  profile (name under calibration/profiles or a path), archetypes
                (off | sampled | by_role), role_map {role substring: archetype},
                seed: an empirical overlay applied at build time

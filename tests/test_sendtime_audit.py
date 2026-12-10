@@ -92,12 +92,30 @@ def test_email_leaking_an_unacquired_world_fact_is_labeled_i_and_never_sent():
     sim.leak_judge = RuleLeakJudge()
     out = send(sim, 10, sender="alice", to=("bob",), speech_act="inform", claims=("F1",))
     sim.run(until=20)
-    assert all(e["labels"] == ["i"] and not e["ok"] for e in sim.sendtime_audit)
-    assert len(sim.sendtime_audit) == sim.max_regenerations + 1
+    # every draft leaks F2 (labeled i) and never states F1: striking the leak cannot add the missing claim, so no
+    # repair commits; the act falls back to the certified template, which states F1 -- the leak is never sent
+    assert all(e["labels"] == ["i"] and not e["ok"] for e in sim.sendtime_audit if e["flagged"])
     log = sim.audit_log[0]
     assert log["outcome"] == "fallback"
     msg = sim.messages[out["act"].message_id]
     assert msg.writer == "template" and "budget" not in msg.body.lower()
+    assert "pipeline inspection moved to friday" in msg.body.lower()
+    # a draft that states F1 and leaks F2 on its own line is repaired: the leak is struck, every gate runs again
+    # on the repaired text, and the model's draft commits with F1 intact
+    sim4 = world()
+
+    def stating(url, model, prompt, max_tokens, seed, *a, **kw):
+        return {"text": "Hi Bob,\nThe pipeline inspection moved to Friday.\n" + leak + "\nThanks", "usage": {}}
+    sim4.writers["alice"] = LLMWriter("http://fake", chat=stating, seed=0)
+    sim4.leak_judge = RuleLeakJudge()
+    out4 = send(sim4, 10, sender="alice", to=("bob",), speech_act="inform", claims=("F1",))
+    sim4.run(until=20)
+    first, again = sim4.sendtime_audit
+    assert first["labels"] == ["i"] and first["flagged"] == [leak] and again["ok"]
+    log4 = sim4.audit_log[0]
+    assert log4["outcome"] == "committed" and log4["attempts"][-1]["repair"] == {"struck_lines": 1}
+    m4 = sim4.messages[out4["act"].message_id]
+    assert m4.writer == "llm" and "budget" not in m4.body.lower() and "inspection moved to Friday" in m4.body
     # an extra fact the sender does hold is (iii) and fails by default ...
     sim2 = world()
     sim2.writers["alice"] = LLMWriter("http://fake", chat=writer_chat(

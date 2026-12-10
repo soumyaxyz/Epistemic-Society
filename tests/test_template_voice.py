@@ -92,7 +92,12 @@ def test_voice_leaves_rule_mode_structure_unchanged_and_cuts_duplicates(tmp_path
     assert sum(a["body"] != b["body"] for a, b in zip(new, old)) > len(new) / 2
     d_new = duplicate_stats(sim_new, [m for m in sim_new.messages.values() if not m.warmup])
     d_old = duplicate_stats(sim_old, [m for m in sim_old.messages.values() if not m.warmup])
-    assert d_new["exact_rate"] < d_old["exact_rate"] / 2
+    # Duplication is a behavioral diagnostic (no acceptance threshold): the voice moves the corpus toward
+    # idiolect -- fewer texts shared across senders, more of each sender's own repeated phrasings.
+    assert d_new["exact_rate"] < d_old["exact_rate"]
+    assert d_new["idiolect_ratio"] > d_old["idiolect_ratio"]
+    for d in (d_new, d_old):
+        assert {"within_rate", "idiolect_ratio", "by_sentences", "top_shared"} <= set(d)
     assert all(own_text(m["body"]).strip() for m in new)
 
 

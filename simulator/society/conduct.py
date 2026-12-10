@@ -259,9 +259,55 @@ def apply(spec: dict, humans: list[dict], lofi: list[dict], seed: int, *, reshap
         if "society" in a and r.get("initiation_per_month") is not None:
             r["initiation_per_month"] = round(float(r["initiation_per_month"]) * k, 4)
     record["lofi_volume_renorm"] = round(k, 5)
+    wspec = (spec.get("generation") or {}).get("writing")
+    for a in humans + lofi:  # writing form: the scenario's base form for the context, times the person's style
+        soc = a.get("society")
+        if soc is None:
+            continue
+        oid = a.get("org")
+        w = writing_cross(wspec, arch.get(oid), oid if oid in orgs else None,
+                          (soc.get("role") or {}).get("family"), soc.get("style_draw") or S.NEUTRAL)
+        if w is not None:
+            soc["writing"] = w
     record["organizations"] = {oid: {"archetype": arch[oid], **{x: round(v, 4) for x, v in org_draw[oid].items()}}
                                for oid in orgs}
     return record
+
+
+WRITING_BASE = ("verbosity", "greeting", "signoff", "questions")
+
+
+def writing_cross(w: dict | None, arch: str | None, oid: str | None, role_family: str | None,
+                  sty: dict) -> dict | None:
+    """One person's writing form: the scenario's base form (generation.writing.base: verbosity = words spent on
+    given content, a multiplier on what an email's content and speech act need (slots/writer.email_form), greeting
+    and signoff = probabilities, questions = follow-up questions per message),
+    shifted for the person's organization archetype, organization and role family (writing.by_archetype,
+    by_org, by_role: multipliers; on the odds for greeting and signoff), times the person's style draw
+    (styles.WRITING). Every value comes from the scenario or the person's draw; None when the scenario sets
+    no writing form (the writers then have no person-level form to follow)."""
+    if not w or not w.get("base"):
+        return None
+    base = w["base"]
+    missing = [d for d in WRITING_BASE if d not in base]
+    if missing:
+        raise ValueError(f"generation.writing.base lacks {missing}")
+    m = {d: float(sty.get(d, 1.0)) for d in WRITING_BASE}
+    for table, key in (("by_archetype", arch), ("by_org", oid), ("by_role", role_family)):
+        for d, v in ((w.get(table) or {}).get(key) or {}).items():
+            if d not in m:
+                raise ValueError(f"generation.writing.{table}.{key}: unknown dimension {d!r}")
+            m[d] *= float(v)
+
+    def odds(p: float, f: float) -> float:
+        p = min(max(float(p), 1e-4), 1 - 1e-4)
+        o = p / (1 - p) * f
+        return o / (1 + o)
+
+    return {"verbosity": round(float(base["verbosity"]) * m["verbosity"], 3),
+            "greeting": round(odds(base["greeting"], m["greeting"]), 4),
+            "signoff": round(odds(base["signoff"], m["signoff"]), 4),
+            "questions": round(float(base["questions"]) * m["questions"], 3)}
 
 
 # ------------------------------------------------------------------ runtime (both executors)

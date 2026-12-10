@@ -96,30 +96,17 @@ def rerender(sim, writer, use_llm, *, workers: int = 32, attempts: int | None = 
     def llm_one(mid: str):
         msg = sim.messages[mid]
         act, parent, fwd = contexts(msg)
-        allowed_assert, allowed_mention = set(act.claims), set(act.refs)
-        attempts, avoid = [], []
-        for attempt in range(n_attempts):
-            r = writer.render(sim._render_context(act, attempt, parent, fwd, tuple(avoid), writer=writer))
-            verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)
-            if not (r.body or "").strip():
-                verdict = {**verdict, "ok": False, "empty": True}
-            verdict = sim.wellformed_check(r, verdict)
-            verdict = sim.conveyance_check(act, r, verdict)
-            verdict = sim.gate_attempt(act, r, verdict, msg.date, attempt=attempt, mode="deferred")
-            attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
-            avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
-            if verdict["ok"]:
-                return mid, r, attempts, "committed"
-        r = sim.certified_writer.render(sim._render_context(act, 0, parent, fwd))
-        verdict = audit(sim.extractor.extract(r.body), allowed_assert, allowed_mention)
-        attempts.append({"writer": r.writer, "attempt": "fallback", **verdict})
-        return mid, r, attempts, "fallback"
+        r, attempts, outcome = sim.compose(act, writer, parent, fwd, msg.date, mode="deferred", n_attempts=n_attempts)
+        if r is None:  # the certified text without voice is what the run committed
+            r = sim.typeset(act.sender, sim.certified_writer.render(sim._render_context(act, 0, parent, fwd)))
+            outcome = "fallback"
+        return mid, r, attempts, outcome
 
     def template_one(mid: str):
         msg = sim.messages[mid]
         act, parent, fwd = contexts(msg)
         w = sim.writers.get(act.sender, sim.default_writer)
-        return mid, w.render(sim._render_context(act, 0, parent, fwd, writer=w))
+        return mid, sim.typeset(act.sender, w.render(sim._render_context(act, 0, parent, fwd, writer=w)))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for k in sorted(waves):

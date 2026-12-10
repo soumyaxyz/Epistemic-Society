@@ -133,6 +133,11 @@ def _foreign_letters(text: str, names: frozenset[str]) -> int:
     return n
 
 
+def has_slot(text: str) -> bool:
+    """True when `text` holds an unfilled template slot (criterion `slot`)."""
+    return bool(_SLOT.search(text or ""))
+
+
 def check(text: str, names: frozenset[str] = frozenset()) -> dict:
     """{"ok", "reasons", and the measured values}. `text`: the sender's own text."""
     toks = (text or "").split()
