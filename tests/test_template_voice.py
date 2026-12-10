@@ -171,3 +171,39 @@ def test_personal_repertoire_is_stable_personal_and_scenario_controlled():
         for bank in PHRASE_BANKS:
             for f, t in zip(r[bank], PHRASE_BANKS[bank]):
                 assert len(re.findall(r"[.!?](\s|$)", f)) <= len(re.findall(r"[.!?](\s|$)", t)) or "{" in t, (t, f)
+
+
+def _arch_ctx(sender, speech_act="accept"):
+    from simulator.slots.writer import RenderContext
+    params = {**{"source": "archetype"}, "form": {"act_words": {speech_act: 5}}}
+    w = {"verbosity": 1.0, "greeting": 0.5, "signoff": 0.5, "questions": 1.0}
+    v = draw_voice(3, sender, "neutral", params, writing=w)
+    a = act(speech_act, sender=sender, act_id=f"{sender}-1", claims=())
+    return RenderContext(act=a, sender_name="Alice Moreno", recipient_names=["Bob Lin"], claim_text={}, voice=v,
+                         run_seed=3, voice_params=params)
+
+
+def test_the_repertoire_belongs_to_the_person_and_both_writers_use_it():
+    """H11: the person's phrasing habits are part of their voice; the template realizes them and the LLM writer
+    is told the same wording -- the person's most preferred realizations for the act's own bank."""
+    from simulator.slots.writer import LLMWriter, realize_phrasing
+    for sa, bank in (("accept", "accept"), ("acknowledge", "acknowledge")):
+        c = _arch_ctx("alice", sa)
+        h = c.voice["habits"]
+        tw = TemplateWriter()
+        assert tw.habits_of(c)["real"] == realize_phrasing(h["phrasing"])  # the template reads the voice
+        real, pref = realize_phrasing(h["phrasing"])[bank], h["pref"][bank]
+        fav = real[max(range(len(real)), key=lambda i: pref[i])]
+        assert f'"{fav}"' in LLMWriter("http://stub").prompt(c)
+    # two people are told different wording
+    p1 = LLMWriter("http://stub").prompt(_arch_ctx("alice"))
+    p2 = LLMWriter("http://stub").prompt(_arch_ctx("bob"))
+    assert p1 != p2
+
+
+def test_phrasing_text_states_habits_and_never_asks_for_added_sentences():
+    from simulator.slots.writer import phrasing_text
+    for i in range(40):
+        t = phrasing_text(_arch_ctx(f"p{i}").voice["habits"], "accept").lower()
+        assert "not a script" in t
+        assert not re.search(r"\b(add|append|include|end with|close with)\b", t)

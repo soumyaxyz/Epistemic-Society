@@ -142,7 +142,8 @@ def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dic
         if writing is None:
             raise ValueError(f"{agent_id}: no writing form; the scenario must set generation.writing "
                              "(society/conduct.writing_cross)")
-        return _person_voice(rng, writing, p)
+        # the person's phrasing habits (H11) belong to their voice: both writers read the same habits
+        return {**_person_voice(rng, writing, p), "habits": draw_habits(run_seed, agent_id, p)}
     if style in VOICE_CARDS:
         base = style
     else:
@@ -158,7 +159,8 @@ def draw_voice(run_seed: int, agent_id: str, style: str = "neutral", params: dic
             "signoff": round(sig(_logit(c["signoff"]) + rng.gauss(0, sd)), 3),
             "questions": round(min(c["questions"], float(p["questions_cap"])) * math.exp(rng.gauss(0, sd)), 2),
             "initiation": c["initiation"], "recipients": c["recipients"],
-            "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3)}
+            "temperature": round(min(max(temp, float(p["temp_min"])), float(p["temp_max"])), 3),
+            "habits": draw_habits(run_seed, agent_id, p)}
 
 
 # v14 voice source (generation.writer_voice.source = archetype; Decision 3, 2026-12-07: Enron custodians are not used
@@ -311,9 +313,11 @@ def _dirichlet(rng: random.Random, k: int, alpha: float) -> list[float]:
 
 
 def draw_habits(run_seed: int, agent_id: str, params: dict | None = None) -> dict:
-    """The agent's template phrasing habits (sim-v1.2), drawn once from its own derived stream (no other
-    stream is touched): a Dirichlet preference over every phrase bank, so each agent favors a few phrasings,
-    and its typographic and layout habits as Beta draws (author priors)."""
+    """The person's phrasing habits, drawn once from their own derived streams (no other stream is touched):
+    a Dirichlet preference over every phrase bank (each person favors a few phrasings), typographic and
+    layout habits as Beta draws (author priors), and their personal phrasing (H11, draw_phrasing). They are
+    part of the person's voice (draw_voice), so both writers read the same habits: the template realizes
+    them, the LLM writer is told them (phrasing_text)."""
     p = {**VOICE_DEFAULTS, **(params or {})}
     rng = random.Random(f"{run_seed}:template_habits:{agent_id}")
     alpha = float(p["template_concentration"])
@@ -327,46 +331,93 @@ def draw_habits(run_seed: int, agent_id: str, params: dict | None = None) -> dic
             "vocative": rng.betavariate(1.5, 3.0),  # names the recipient in its first sentence when not greeting
             "vocative_front": rng.betavariate(2.0, 2.0),  # ... in front ("John, ...") rather than at the end
             "join": rng.betavariate(1.5, 3.0),  # several claims in one paragraph instead of one per line
-            "real": personal_repertoire(run_seed, agent_id, p)}
+            "phrasing": draw_phrasing(run_seed, agent_id, p)}
 
 
-def personal_repertoire(run_seed: int, agent_id: str, params: dict | None = None) -> dict:
-    """The person's own realization of every bank phrase (H11), drawn once from its own stream: a lead particle,
-    a tail, the person's word swaps and contraction habit. The person then repeats their own wording; two people
-    rarely produce the same string, while the bare form keeps most mass so common replies still recur.
-    Rates: VOICE_DEFAULTS template_repertoire, overridden by the scenario (generation.writing.repertoire)."""
+_FIXED_BANKS = ("greeting", "signoff", "group", "name_formal", "name_bare", "bullet", "vocative_sep", "ref_lead")
+
+
+def draw_phrasing(run_seed: int, agent_id: str, params: dict | None = None) -> dict:
+    """The person's own wording (H11), drawn once from their own stream: a contraction habit, personal word
+    swaps, and their own realization of each bank phrase (an act-appropriate lead particle, a tail clause inside
+    the line -- never an added sentence). The person then repeats their own wording; two people rarely produce
+    the same string, while the bare form keeps most mass so common replies still recur. Compact: `own` keeps only
+    the phrases the person words differently from the bank. Rates: VOICE_DEFAULTS template_repertoire, overridden
+    by the scenario (generation.writing.repertoire)."""
     p = {**VOICE_DEFAULTS, **(params or {})}
     rates = {**VOICE_DEFAULTS["template_repertoire"], **p.get("template_repertoire", {}),
              **((p.get("form") or {}).get("repertoire") or {})}
     rng = random.Random(f"{run_seed}:repertoire:{agent_id}")
     expand = rng.random() < float(rates["expand"])  # spells out contractions (a person-level habit)
     swaps = {old: rng.choice(new) for old, new in REPERTOIRE_SWAPS if rng.random() < float(rates["swap"])}
-    real = {}
+    own: dict = {}
     for bank in sorted(PHRASE_BANKS):
-        out = []
-        for tpl in PHRASE_BANKS[bank]:
+        for i, tpl in enumerate(PHRASE_BANKS[bank]):
             s = tpl
-            if bank not in ("greeting", "signoff", "group", "name_formal", "name_bare", "bullet", "vocative_sep",
-                            "ref_lead"):
-                if swaps:  # one pass: a swapped word is never swapped again
-                    s = re.sub(r"\b(" + "|".join(re.escape(o) for o in sorted(swaps, key=len, reverse=True)) + r")\b",
-                               lambda m: swaps[m.group(1)], s)
-                if expand:
-                    for c, full in REPERTOIRE_CONTRACTIONS:
-                        s = re.sub(rf"\b{re.escape(c)}\b", full, s)
-                        s = re.sub(rf"\b{re.escape(c[:1].upper() + c[1:])}\b", full[:1].upper() + full[1:], s)
-                kind = REPERTOIRE_LEAD_BANKS.get(bank)
-                if kind and rng.random() < float(rates["lead"]) and "{" not in s[:3]:
-                    s = rng.choice(REPERTOIRE_LEADS[kind]) + s[:1].lower() + s[1:] if not s.startswith("I ") \
-                        and not s.startswith("I'") else rng.choice(REPERTOIRE_LEADS[kind]) + s
-                if bank in REPERTOIRE_TAIL_BANKS and rng.random() < float(rates["tail"]) and s[-1:] in ".!":
-                    tail = rng.choice(REPERTOIRE_TAILS[REPERTOIRE_TAIL_BANKS[bank]])
-                    one_sentence = not re.search(r"[.!?]\s", s)
-                    if one_sentence and "thank" not in s.lower() and "{" not in s:
-                        s = s[:-1] + tail + s[-1]  # "Works for me, thanks."
-            out.append(s)
-        real[bank] = out
-    return real
+            if bank in _FIXED_BANKS:
+                continue
+            if swaps:  # one pass: a swapped word is never swapped again
+                s = re.sub(r"\b(" + "|".join(re.escape(o) for o in sorted(swaps, key=len, reverse=True)) + r")\b",
+                           lambda m: swaps[m.group(1)], s)
+            if expand:
+                for c, full in REPERTOIRE_CONTRACTIONS:
+                    s = re.sub(rf"\b{re.escape(c)}\b", full, s)
+                    s = re.sub(rf"\b{re.escape(c[:1].upper() + c[1:])}\b", full[:1].upper() + full[1:], s)
+            kind = REPERTOIRE_LEAD_BANKS.get(bank)
+            if kind and rng.random() < float(rates["lead"]) and "{" not in s[:3]:
+                lead = rng.choice(REPERTOIRE_LEADS[kind])
+                s = lead + (s if s.startswith(("I ", "I'")) else s[:1].lower() + s[1:])
+            if bank in REPERTOIRE_TAIL_BANKS and rng.random() < float(rates["tail"]) and s[-1:] in ".!":
+                tail = rng.choice(REPERTOIRE_TAILS[REPERTOIRE_TAIL_BANKS[bank]])
+                if not re.search(r"[.!?]\s", s) and "thank" not in s.lower() and "{" not in s:
+                    s = s[:-1] + tail + s[-1]  # "Works for me, thanks."
+            if s != tpl:
+                own.setdefault(bank, {})[str(i)] = s
+    return {"expand": expand, "swaps": swaps, "own": own}
+
+
+def realize_phrasing(phrasing: dict) -> dict:
+    """Every bank phrase in the person's own wording."""
+    own = phrasing.get("own") or {}
+    return {b: [own.get(b, {}).get(str(i), t) for i, t in enumerate(PHRASE_BANKS[b])] for b in PHRASE_BANKS}
+
+
+def personal_repertoire(run_seed: int, agent_id: str, params: dict | None = None) -> dict:
+    """The person's own realization of every bank phrase (H11)."""
+    return realize_phrasing(draw_phrasing(run_seed, agent_id, params))
+
+
+# the bank that holds a speech act's own wording, for telling the LLM writer the person's usual phrasing
+ACT_BANK = {"accept": "accept", "acknowledge": "acknowledge", "decline": "decline", "social": "social",
+            "question": "ask_topic", "request": "ask", "propose": "propose", "forward": "forward"}
+
+
+def phrasing_text(habits: dict, speech_act: str) -> str:
+    """The person's phrasing habits as the LLM writer's instruction: the same habits the template realizes
+    (draw_habits), stated as the sender's own way of writing, never as text to add."""
+    ph = habits.get("phrasing") or {}
+    out = []
+    bank = ACT_BANK.get(speech_act)
+    if bank:
+        real = realize_phrasing(ph)[bank]
+        pref = habits["pref"][bank]
+        top = [real[i] for i in sorted(range(len(real)), key=lambda i: -pref[i])[:2]]
+        top = [re.sub(r"\{\w+\}", "...", t).replace(" ...", " ...").strip() for t in top]
+        out.append("The sender's own usual wording for this kind of message: " +
+                   " / ".join(f'"{t}"' for t in top) + " (their habit, not a script: use it only where it fits).")
+    sw = ph.get("swaps") or {}
+    if sw:
+        out.append("They write " + ", ".join(f'"{new}" where others write "{old}"' for old, new in sorted(sw.items()))
+                   + ".")
+    if ph.get("expand"):
+        out.append('They spell out contractions ("do not", "I will").')
+    for key, what in (("lower", "start sentences in lowercase"), ("exclaim", "end sentences with an exclamation mark")):
+        x = float(habits.get(key, 0))
+        if x >= 0.3:
+            out.append(f"They often {what}.")
+        elif x >= 0.12:
+            out.append(f"They sometimes {what}.")
+    return " ".join(out)
 
 
 def _poisson(rng: random.Random, lam: float) -> int:
@@ -517,7 +568,8 @@ class TemplateWriter:
         key = (ctx.run_seed, ctx.act.sender)
         h = self._habits.get(key)
         if h is None:
-            h = self._habits[key] = draw_habits(ctx.run_seed, ctx.act.sender, ctx.voice_params)
+            base = (ctx.voice or {}).get("habits") or draw_habits(ctx.run_seed, ctx.act.sender, ctx.voice_params)
+            h = self._habits[key] = {**base, "real": realize_phrasing(base["phrasing"])}
         return h
 
     def _lines_voiced(self, ctx: RenderContext, topic: str) -> list[str]:
@@ -786,13 +838,17 @@ class LLMWriter:
             context = context_text(ctx.persona, ctx.manner)
             style = (voice_summary(ctx.voice) if ctx.voice is not None and (ctx.voice_params or {}).get("source")
                      == "enron_cards" else None)
-        elif ctx.voice is not None:
+        elif ctx.voice is not None and "words" in ctx.voice:  # Enron-card voice
             style = voice_summary(ctx.voice)
+        elif ctx.voice is not None:
+            style = None  # society voice: the form and phrasing below
         else:
             card = self.cards.get(ctx.style)
             style = style_summary(card) if card else None
         if ctx.voice is not None and (ctx.voice_params or {}).get("source") == "archetype":
             style = form_text(email_form(ctx))  # v14: the person's form for this email, the draw the template follows
+            if ctx.voice.get("habits"):  # H11: the person's own phrasing, the habits the template realizes
+                style = (style + " " + phrasing_text(ctx.voice["habits"], act.speech_act)).strip()
         return sim_prompt(status, act.speech_act, ctx.sender_name, list(ctx.recipient_names),
                           [ctx.claim_text[c] for c in act.claims], [ctx.claim_text[c] for c in act.refs], task,
                           style, list(ctx.avoid or ()),
