@@ -38,7 +38,9 @@ A scenario is one YAML file. Sections:
                questions} = the world's base form (verbosity: words spent on given content);
                by_archetype / by_org / by_role multipliers (odds for greeting
                and signoff); act_words {speech act: framing words}; length_sigma;
-               question_scale; typography {quotes, dashes, ellipsis} and
+               question_scale; repertoire {lead, tail, swap, expand}: rates of
+               a person's own realization of the template phrase banks
+               (slots/writer.personal_repertoire); typography {quotes, dashes, ellipsis} and
                typography_by_org: the medium's convention,
                channels/typography.py. The person's form is the role x style
                cross, society/conduct.writing_cross; note, evidence {key: source}

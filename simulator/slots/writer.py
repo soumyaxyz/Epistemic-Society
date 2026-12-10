@@ -100,7 +100,29 @@ VOICE_DEFAULTS: dict = {"base_corpus": "enron", "length_sigma": 0.3, "rate_sd": 
                         # template voice (sim-v1.2): habit concentration (Dirichlet alpha over each phrase bank),
                         # and the share of the agent's questions per message added as a content-free follow-up (the
                         # act itself carries the substantive questions; scenario writing.question_scale overrides)
-                        "template_concentration": 0.4, "template_question_scale": 0.15}
+                        "template_concentration": 0.4, "template_question_scale": 0.15,
+                        # personal repertoire (H11): the chance that a person's own realization of a bank phrase
+                        # carries a lead particle, a tail, a personal word swap, or spelled-out contractions
+                        # [E3]; scenario writing.repertoire overrides
+                        "template_repertoire": {"lead": 0.25, "tail": 0.2, "swap": 0.5, "expand": 0.25}}
+
+# A person's own realization of a bank phrase (H11): people repeat their own wording; strangers rarely write the
+# same string. Leads open a reply line, tails are a clause inside the person's own line (never an added
+# sentence: length follows content), swaps are a person's word choices.
+REPERTOIRE_LEADS = {"agree": ("OK, ", "Sure, ", "Great, ", "Right, ", "Yes, ", "Perfect, ", "Fine, "),
+                    "regret": ("Ah, ", "Hmm, ", "Oh, "),
+                    "social": ("Hey, ", "So, ", "Anyway, ", "Well, ")}
+REPERTOIRE_LEAD_BANKS = {"accept": "agree", "acknowledge": "agree", "decline": "regret", "answer_none": "regret",
+                         "social": "social", "social_line": "social"}
+REPERTOIRE_TAILS = {"reply": (", thanks", ", thank you", ", appreciate it", ", cheers")}
+REPERTOIRE_TAIL_BANKS = {"accept": "reply", "decline": "reply"}
+REPERTOIRE_SWAPS = (("Thanks", ("Thank you", "Many thanks", "Thx")), ("thanks", ("thank you", "thx")),
+                    ("Got it", ("Understood", "Gotcha", "Noted")), ("Sounds good", ("Sounds great", "Good")),
+                    ("Hope", ("Hoping", "I hope")), ("Sorry", ("Apologies", "Sorry about that")),
+                    ("Will do", ("Can do", "On it")), ("Let me know", ("Tell me", "Just let me know")))
+REPERTOIRE_CONTRACTIONS = (("I'll", "I will"), ("can't", "cannot"), ("don't", "do not"), ("you're", "you are"),
+                           ("I'm", "I am"), ("That's", "That is"), ("haven't", "have not"),
+                           ("doesn't", "does not"), ("Here's", "Here is"), ("What's", "What is"), ("it's", "it is"))
 
 
 def _logit(p: float) -> float:
@@ -304,7 +326,47 @@ def draw_habits(run_seed: int, agent_id: str, params: dict | None = None) -> dic
             "bare": rng.betavariate(4.0, 1.5),  # signs with a bare name or initial when not signing off formally
             "vocative": rng.betavariate(1.5, 3.0),  # names the recipient in its first sentence when not greeting
             "vocative_front": rng.betavariate(2.0, 2.0),  # ... in front ("John, ...") rather than at the end
-            "join": rng.betavariate(1.5, 3.0)}  # several claims in one paragraph instead of one per line
+            "join": rng.betavariate(1.5, 3.0),  # several claims in one paragraph instead of one per line
+            "real": personal_repertoire(run_seed, agent_id, p)}
+
+
+def personal_repertoire(run_seed: int, agent_id: str, params: dict | None = None) -> dict:
+    """The person's own realization of every bank phrase (H11), drawn once from its own stream: a lead particle,
+    a tail, the person's word swaps and contraction habit. The person then repeats their own wording; two people
+    rarely produce the same string, while the bare form keeps most mass so common replies still recur.
+    Rates: VOICE_DEFAULTS template_repertoire, overridden by the scenario (generation.writing.repertoire)."""
+    p = {**VOICE_DEFAULTS, **(params or {})}
+    rates = {**VOICE_DEFAULTS["template_repertoire"], **p.get("template_repertoire", {}),
+             **((p.get("form") or {}).get("repertoire") or {})}
+    rng = random.Random(f"{run_seed}:repertoire:{agent_id}")
+    expand = rng.random() < float(rates["expand"])  # spells out contractions (a person-level habit)
+    swaps = {old: rng.choice(new) for old, new in REPERTOIRE_SWAPS if rng.random() < float(rates["swap"])}
+    real = {}
+    for bank in sorted(PHRASE_BANKS):
+        out = []
+        for tpl in PHRASE_BANKS[bank]:
+            s = tpl
+            if bank not in ("greeting", "signoff", "group", "name_formal", "name_bare", "bullet", "vocative_sep",
+                            "ref_lead"):
+                if swaps:  # one pass: a swapped word is never swapped again
+                    s = re.sub(r"\b(" + "|".join(re.escape(o) for o in sorted(swaps, key=len, reverse=True)) + r")\b",
+                               lambda m: swaps[m.group(1)], s)
+                if expand:
+                    for c, full in REPERTOIRE_CONTRACTIONS:
+                        s = re.sub(rf"\b{re.escape(c)}\b", full, s)
+                        s = re.sub(rf"\b{re.escape(c[:1].upper() + c[1:])}\b", full[:1].upper() + full[1:], s)
+                kind = REPERTOIRE_LEAD_BANKS.get(bank)
+                if kind and rng.random() < float(rates["lead"]) and "{" not in s[:3]:
+                    s = rng.choice(REPERTOIRE_LEADS[kind]) + s[:1].lower() + s[1:] if not s.startswith("I ") \
+                        and not s.startswith("I'") else rng.choice(REPERTOIRE_LEADS[kind]) + s
+                if bank in REPERTOIRE_TAIL_BANKS and rng.random() < float(rates["tail"]) and s[-1:] in ".!":
+                    tail = rng.choice(REPERTOIRE_TAILS[REPERTOIRE_TAIL_BANKS[bank]])
+                    one_sentence = not re.search(r"[.!?]\s", s)
+                    if one_sentence and "thank" not in s.lower() and "{" not in s:
+                        s = s[:-1] + tail + s[-1]  # "Works for me, thanks."
+            out.append(s)
+        real[bank] = out
+    return real
 
 
 def _poisson(rng: random.Random, lam: float) -> int:
@@ -467,7 +529,7 @@ class TemplateWriter:
         firsts = [_first(n) for n in ctx.recipient_names]
 
         def pick(bank: str) -> str:
-            return rng.choices(PHRASE_BANKS[bank], weights=h["pref"][bank])[0]
+            return rng.choices(h["real"][bank], weights=h["pref"][bank])[0]
 
         addressee = firsts[0] if len(firsts) == 1 and firsts[0] else pick("group")
         due = (act.task or {}).get("due")

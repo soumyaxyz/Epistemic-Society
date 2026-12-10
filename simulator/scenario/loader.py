@@ -104,7 +104,7 @@ def build(spec: dict, *, seed: int | None = None, days: float | None = None, dec
     sim.warmup_end = cal.minutes(datetime(start_d.year, start_d.month, start_d.day))
     sim.voice_params.update(gen.get("writer_voice") or {})  # sim-v1.1 writer-voice spreads (slots/writer.py)
     wr = gen.get("writing") or {}  # the email form per speech act (slots/writer.email_form); the person's base form
-    sim.voice_params["form"] = {k: wr[k] for k in ("act_words", "length_sigma", "question_scale") if k in wr}
+    sim.voice_params["form"] = {k: wr[k] for k in ("act_words", "length_sigma", "question_scale", "repertoire") if k in wr}
     sim.typography = dict(wr.get("typography") or {})  # channels/typography.py: the medium's convention
     sim.typography_by_org = {o: dict(c) for o, c in (wr.get("typography_by_org") or {}).items()}
     horizon = float(days if days is not None else st["days"])

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from types import SimpleNamespace
 
 from simulator.channels.email import own_text
@@ -142,3 +143,31 @@ def test_reader_calls_go_to_the_reader_model_and_writer_calls_to_the_writer_mode
     by_url = {u: {m for uu, m, _ in seen if uu == u} for u, _, _ in seen}
     assert by_url == {"http://w": {"archetype"}, "http://c": {"pkg-sim"}}
     assert len([s for s in seen if s[0] == "http://w"]) == len(w_calls)
+
+
+def test_personal_repertoire_is_stable_personal_and_scenario_controlled():
+    """H11: each person realizes the shared phrase banks in their own wording, drawn once: stable for the person,
+    different between people, the bank itself when the scenario sets every repertoire rate to zero."""
+    from simulator.slots.writer import REPERTOIRE_LEADS, personal_repertoire
+    a, b = personal_repertoire(3, "alice"), personal_repertoire(3, "bob")
+    assert a == personal_repertoire(3, "alice") and set(a) == set(PHRASE_BANKS)
+    assert all(len(a[k]) == len(PHRASE_BANKS[k]) for k in PHRASE_BANKS)
+    people = [personal_repertoire(3, f"p{i}") for i in range(40)]
+    for bank in ("accept", "acknowledge", "decline", "social_line"):
+        for j in range(len(PHRASE_BANKS[bank])):
+            forms = {r[bank][j] for r in people}
+            assert len(forms) > 1  # strangers word the same phrase differently ...
+            assert sum(r[bank][j] == PHRASE_BANKS[bank][j] for r in people) >= 3  # ... and the bare form recurs
+    zero = {"form": {"repertoire": {"lead": 0, "tail": 0, "swap": 0, "expand": 0}}}
+    assert personal_repertoire(3, "alice", zero) == {k: list(v) for k, v in PHRASE_BANKS.items()}
+    # placeholders survive, and a decline never opens on an agreeing particle
+    for r in people:
+        for bank, forms in r.items():
+            for f, tpl in zip(forms, PHRASE_BANKS[bank]):
+                assert sorted(re.findall(r"\{\w+\}", f)) == sorted(re.findall(r"\{\w+\}", tpl))
+        assert not any(f.startswith(REPERTOIRE_LEADS["agree"]) and not t.startswith(REPERTOIRE_LEADS["agree"])
+                       for f, t in zip(r["decline"], PHRASE_BANKS["decline"]))
+        # a tail is a clause in the person's own line, never an added sentence
+        for bank in PHRASE_BANKS:
+            for f, t in zip(r[bank], PHRASE_BANKS[bank]):
+                assert len(re.findall(r"[.!?](\s|$)", f)) <= len(re.findall(r"[.!?](\s|$)", t)) or "{" in t, (t, f)
