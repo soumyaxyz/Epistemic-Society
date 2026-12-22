@@ -116,10 +116,18 @@ REPERTOIRE_LEAD_BANKS = {"accept": "agree", "acknowledge": "agree", "decline": "
                          "social": "social", "social_line": "social"}
 REPERTOIRE_TAILS = {"reply": (", thanks", ", thank you", ", appreciate it", ", cheers")}
 REPERTOIRE_TAIL_BANKS = {"accept": "reply", "decline": "reply"}
-REPERTOIRE_SWAPS = (("Thanks", ("Thank you", "Many thanks", "Thx")), ("thanks", ("thank you", "thx")),
-                    ("Got it", ("Understood", "Gotcha", "Noted")), ("Sounds good", ("Sounds great", "Good")),
-                    ("Hope", ("Hoping", "I hope")), ("Sorry", ("Apologies", "Sorry about that")),
-                    ("Will do", ("Can do", "On it")), ("Let me know", ("Tell me", "Just let me know")))
+REPERTOIRE_SWAPS = (("Thanks", ("Thank you", "Many thanks", "Thx", "Thanks much", "Thanks a lot",
+                                "Much appreciated")),
+                    ("thanks", ("thank you", "thx", "thanks much", "many thanks", "thanks a lot")),
+                    ("Got it", ("Understood", "Gotcha", "Noted", "Copy that", "Makes sense", "Received", "All clear",
+                                "Okay")),
+                    ("Sounds good", ("Sounds great", "Good", "Sounds fine", "That works", "Fine by me", "Perfect",
+                                     "Works")),
+                    ("Hope", ("Hoping", "I hope", "Hopefully", "I trust")),
+                    ("Sorry", ("Apologies", "Sorry about that", "My apologies", "Unfortunately")),
+                    ("Will do", ("Can do", "On it", "Will get it done", "Consider it done", "I'll take care of it",
+                                 "Happy to")),
+                    ("Let me know", ("Tell me", "Just let me know", "Give me a shout", "Drop me a line", "Shout")))
 REPERTOIRE_CONTRACTIONS = (("I'll", "I will"), ("can't", "cannot"), ("don't", "do not"), ("you're", "you are"),
                            ("I'm", "I am"), ("That's", "That is"), ("haven't", "have not"),
                            ("doesn't", "does not"), ("Here's", "Here is"), ("What's", "What is"), ("it's", "it is"))
@@ -205,10 +213,13 @@ def email_form(ctx: "RenderContext") -> dict | None:
     need = content_words(ctx) + float((f.get("act_words") or {}).get(sa, 0.0))
     words = max(1, round(float(v.get("verbosity", 1.0)) * need * math.exp(rng.gauss(0.0, sig) - 0.5 * sig * sig)))
     qs = float(f.get("question_scale", VOICE_DEFAULTS["template_question_scale"]))
-    return {"greet": rng.random() < float(v["greeting"]), "signoff": rng.random() < float(v["signoff"]),
-            "words": words, "speech_act": sa, "verbosity": float(v.get("verbosity", 1.0)),
-            "followup": (sa in ("inform", "answer", "propose")
-                         and rng.random() < 1 - math.exp(-float(v["questions"]) * qs))}
+    out = {"greet": rng.random() < float(v["greeting"]), "signoff": rng.random() < float(v["signoff"]),
+           "words": words, "speech_act": sa, "verbosity": float(v.get("verbosity", 1.0)),
+           "followup": (sa in ("inform", "answer", "propose")
+                        and rng.random() < 1 - math.exp(-float(v["questions"]) * qs))}
+    # exclamation is a per-email decision from the person's habit (H12): both writers follow the same draw
+    out["exclaim"] = rng.random() < float(((v.get("habits") or {}).get("exclaim", 0.0)))
+    return out
 
 
 def form_text(form: dict) -> str:
@@ -220,6 +231,9 @@ def form_text(form: dict) -> str:
                else "No sign-off line.")
     if form["followup"]:
         out.append("End with a short follow-up question that states no new fact.")
+    if "exclaim" in form:
+        out.append("One exclamation mark is natural here." if form["exclaim"]
+                   else "End no sentence with an exclamation mark.")
     return " ".join(out)
 
 
@@ -387,37 +401,85 @@ def personal_repertoire(run_seed: int, agent_id: str, params: dict | None = None
     return realize_phrasing(draw_phrasing(run_seed, agent_id, params))
 
 
-# the bank that holds a speech act's own wording, for telling the LLM writer the person's usual phrasing
-ACT_BANK = {"accept": "accept", "acknowledge": "acknowledge", "decline": "decline", "social": "social",
-            "question": "ask_topic", "request": "ask", "propose": "propose", "forward": "forward"}
+# the acts whose whole content can be one bank phrase: only there the LLM writer is told the person's wording (H12)
+REPLY_PHRASE_ACTS = {"accept": "accept", "acknowledge": "acknowledge", "decline": "decline", "social": "social"}
 
 
 def phrasing_text(habits: dict, speech_act: str) -> str:
-    """The person's phrasing habits as the LLM writer's instruction: the same habits the template realizes
-    (draw_habits), stated as the sender's own way of writing, never as text to add."""
+    """The person's phrasing as the LLM writer's instruction (H12): their own wording only for an act whose whole
+    content can be that phrase (accept, acknowledge, decline, social), stated conditionally, and their contraction
+    and lowercase habits. Never a vocabulary list, never words to add: a word list made the models insert the words
+    as stand-alone filler sentences ("Gotcha. On it.")."""
     ph = habits.get("phrasing") or {}
     out = []
-    bank = ACT_BANK.get(speech_act)
+    bank = REPLY_PHRASE_ACTS.get(speech_act)
     if bank:
         real = realize_phrasing(ph)[bank]
         pref = habits["pref"][bank]
-        top = [real[i] for i in sorted(range(len(real)), key=lambda i: -pref[i])[:2]]
-        top = [re.sub(r"\{\w+\}", "...", t).replace(" ...", " ...").strip() for t in top]
-        out.append("The sender's own usual wording for this kind of message: " +
-                   " / ".join(f'"{t}"' for t in top) + " (their habit, not a script: use it only where it fits).")
-    sw = ph.get("swaps") or {}
-    if sw:
-        out.append("They write " + ", ".join(f'"{new}" where others write "{old}"' for old, new in sorted(sw.items()))
-                   + ".")
+        top = re.sub(r"\{\w+\}", "...", real[max(range(len(real)), key=lambda i: pref[i])]).strip()
+        kind = "a short social note" if bank == "social" else "a short reply"
+        out.append(f'If this is {kind}, the sender would word it like: "{top}".')
     if ph.get("expand"):
         out.append('They spell out contractions ("do not", "I will").')
-    for key, what in (("lower", "start sentences in lowercase"), ("exclaim", "end sentences with an exclamation mark")):
-        x = float(habits.get(key, 0))
-        if x >= 0.3:
-            out.append(f"They often {what}.")
-        elif x >= 0.12:
-            out.append(f"They sometimes {what}.")
+    x = float(habits.get("lower", 0))
+    if x >= 0.3:
+        out.append("They often start sentences in lowercase.")
+    elif x >= 0.12:
+        out.append("They sometimes start sentences in lowercase.")
     return " ".join(out)
+
+
+_FILLER_LEADS = ("ok", "okay", "sure", "great", "right", "yes", "perfect", "fine", "ah", "hmm", "oh", "hey", "so",
+                 "anyway", "well")
+_FILLER_TAILS = ("thanks", "thank you", "appreciate it", "cheers", "thx", "thanks much", "many thanks")
+
+
+def _filler_norm(s: str, strip: bool = False, leads: bool = True) -> str:
+    """Lowercased words of a sentence; strip=True also drops one trailing thanks-clause and (leads=True) one
+    leading particle."""
+    t = " ".join(re.sub(r"[^a-z' ]+", " ", s.lower().replace("’", "'")).split())
+    if strip and leads:
+        for lead in _FILLER_LEADS:
+            if t.startswith(lead + " "):
+                t = t[len(lead) + 1:]
+                break
+    if strip:
+        for tail in _FILLER_TAILS:
+            if t.endswith(" " + tail):
+                t = t[: -len(tail) - 1]
+                break
+    return t
+
+
+def _filler_vocab() -> frozenset:
+    """Acknowledgement phrases and substitute words, never the thanks family (a closing "Thanks," is a sign-off)."""
+    v = set()
+    for bank in ("acknowledge", "accept"):
+        for t in PHRASE_BANKS[bank]:
+            if "{" not in t:
+                v.add(_filler_norm(t))
+                v.add(_filler_norm(t, strip=True, leads=False))
+    for old, new in REPERTOIRE_SWAPS:
+        if old.lower().startswith(("got it", "sounds good", "will do")):
+            v.add(_filler_norm(old))
+            v.update(_filler_norm(n) for n in new)
+    return frozenset(x for x in v if x and not x.startswith(("thank", "thx", "many", "much appreciated",
+                                                             "appreciate")))
+
+
+FILLER_VOCAB = _filler_vocab()
+_SENT = re.compile(r"[^.!?\n]+[.!?]*")
+
+
+def filler_sentences(own: str, speech_act: str) -> list[str]:
+    """Stand-alone sentences that are only an acknowledgement phrase or a substitute word ("Gotcha.", "Noted.",
+    "Good!") and not the act's content (H12): every such sentence in a content act; in a reply act (accept,
+    acknowledge, decline, social), every one after the first, which may be the reply itself."""
+    found = [m.group(0).strip() for m in _SENT.finditer(own or "")]
+    hits = [x for x in found if x and (_filler_norm(x) in FILLER_VOCAB or _filler_norm(x, strip=True) in FILLER_VOCAB)]
+    if speech_act in REPLY_PHRASE_ACTS and hits:
+        hits = hits[1:]
+    return hits
 
 
 def _poisson(rng: random.Random, lam: float) -> int:
@@ -453,6 +515,7 @@ class RenderContext:
     org_signature: str = ""
     quoted_sender_name: str = ""
     avoid: tuple[str, ...] = ()  # points a failed send-time check flagged: the writer must not state them
+    stress: tuple[str, ...] = ()  # intended facts an earlier draft did not convey: the writer states them plainly
     voice: dict | None = None  # the sender's own voice (draw_voice); filled only for writers with wants_voice
     own_examples: tuple[str, ...] = ()  # the sender's own last emails (voice examples), oldest first
     run_seed: int = 0  # the run's seed (template voice: habits and per-email draws)
@@ -591,6 +654,7 @@ class TemplateWriter:
                   "when": ctx.when(m["start"]) if m.get("start") is not None else "this week"}
 
         named = {"done": False}  # the addressee is already named (greeting or a phrase with {n})
+        ex = {"left": 0}  # one exclamation mark when the email's form draws it (H12)
         personal = len(firsts) == 1 and bool(firsts[0])
 
         def phrase(bank: str) -> str:
@@ -605,8 +669,9 @@ class TemplateWriter:
                     s = f"{addressee}{pick('vocative_sep')}" + (s[:1].lower() + s[1:] if s[1:2].islower() else s)
                 elif s[-1:] in ".?!":
                     s = f"{s[:-1]}, {addressee}{s[-1]}"
-            if s.endswith(".") and not s.endswith("..") and rng.random() < h["exclaim"]:
+            if ex["left"] and s.endswith(".") and not s.endswith("..") and bank not in ("greeting", "signoff"):
                 s = s[:-1] + "!"
+                ex["left"] = 0
             if not s.startswith(addressee) and s[:1].isupper() and s[1:2].islower() and rng.random() < h["lower"]:
                 s = s[:1].lower() + s[1:]
             return s
@@ -627,6 +692,7 @@ class TemplateWriter:
             return [phrase(bank)] if rng.random() < h["opener"] else []
 
         form = email_form(ctx)
+        ex["left"] = 1 if form.get("exclaim") else 0
         lines: list[str] = []
         if form["greet"]:
             lines.append(phrase("greeting"))
@@ -854,7 +920,8 @@ class LLMWriter:
                           style, list(ctx.avoid or ()),
                           ctx.parent.body if ctx.parent is not None else None,
                           want_subject=ctx.parent is None and ctx.forwarded is None,
-                          examples=list(ctx.own_examples) or None, context=context)
+                          examples=list(ctx.own_examples) or None, context=context,
+                          stress=list(ctx.stress or ()))
 
     @staticmethod
     def split_subject(text: str) -> tuple[str | None, str]:

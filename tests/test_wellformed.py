@@ -296,3 +296,53 @@ def test_length_preference_is_conditional_on_content_and_verbosity():
     assert email_form(ctx(10, 1.0, {"inform": 6}))["words"] == 16
     text = form_text(email_form(ctx(10, 0.5)))
     assert "about 5 words" in text and "Use fewer if the content needs fewer" in text and "never add" in text
+
+
+def filler_chat(url, model, prompt, max_tokens, seed, *a, **k):
+    facts = [ln[2:] for ln in prompt.splitlines() if ln.startswith("- ")]
+    return {"text": "Hi,\nGotcha. " + " ".join(facts) + "\nNoted.\nThanks"}
+
+
+def test_standalone_filler_is_struck_and_every_gate_runs_again():
+    """H12: stand-alone acknowledgement filler ("Gotcha.", "Noted.") in a model draft is struck by deletion-only
+    repair; the repaired draft passes every gate, conveys the act's claims, and keeps the closing "Thanks"."""
+    from simulator.slots.writer import filler_sentences
+    sim = _run(filler_chat, conveyance=TextConveyance()).sim
+    llm = [m for m in sim.messages.values() if m.writer == "llm"]
+    assert llm
+    for m in llm:
+        own = m.body.split("\n-----")[0]
+        act = sim.acts[m.act_id]
+        assert not filler_sentences(own, act.speech_act), own
+        assert "Noted." not in own and "Thanks" in own
+        if act.speech_act not in ("accept", "acknowledge", "decline", "social"):
+            assert "Gotcha." not in own  # a reply act may keep its first acknowledgement as the reply itself
+    repaired = [x for x in sim.audit_log if any(at.get("repair") for at in x["attempts"])]
+    assert repaired and all(x["outcome"] == "committed" for x in repaired)
+
+
+def test_filler_detection_keeps_content_and_the_reply_itself():
+    from simulator.slots.writer import filler_sentences as F
+    assert F("Gotcha. On it. The audit moved to Friday.", "inform") == ["Gotcha.", "On it."]
+    assert F("Sounds good.", "accept") == []  # the reply itself
+    assert F("Noted, thanks. Will do.", "acknowledge") == ["Will do."]
+    assert F("Good! The merger closed.\nThanks,", "inform") == ["Good!"]
+    assert F("Hi Bob,\nThe deal is fine by me.\nBest,", "inform") == []
+    assert F("Thanks,\nAlice", "inform") == []  # a closing thanks is a sign-off, not filler
+
+
+def test_regeneration_names_the_claims_an_earlier_draft_did_not_convey():
+    """Fallback (item 2): when the conveyance reader finds an intended claim missing, the next attempt's prompt
+    names it, as the send-time path names flagged statements."""
+    prompts = []
+
+    def vague(url, model, prompt, max_tokens, seed, *a, **k):
+        prompts.append(prompt)
+        facts = [ln[2:] for ln in prompt.split("An earlier draft")[-1].splitlines() if ln.startswith("- ")] \
+            if "An earlier draft" in prompt else []
+        return {"text": "Hi,\n" + (" ".join(facts) if facts else "Some news on that front.") + "\nThanks"}
+    sim = _run(vague, conveyance=TextConveyance()).sim
+    stressed = [p for p in prompts if "An earlier draft did not clearly convey these facts" in p]
+    assert stressed
+    acts = [x for x in sim.audit_log if any(at.get("conveys") is False for at in x["attempts"])]
+    assert acts and any(x["outcome"] == "committed" for x in acts)  # the named claims are then conveyed

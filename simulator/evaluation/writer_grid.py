@@ -91,7 +91,7 @@ def claims_text(sk: dict, claims: list[dict]) -> str:
 def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str], facts: list[str],
                asks: list[str] = (), task: str | None = None, style: str | None = None,
                avoid: list[str] = (), parent_body: str | None = None, want_subject: bool | None = None,
-               examples: list[str] | None = None, context: str | None = None) -> str:
+               examples: list[str] | None = None, context: str | None = None, stress: list[str] = ()) -> str:
     """The simulator's writer prompt (slots.writer.LLMWriter builds its prompt here), so the grid
     measures exactly what a simulation sends. status: new | reply | forward. New mail asks the
     model for its own 'Subject:' line (D11); no tags anywhere (D1). `examples` (sim-v1.1): the
@@ -117,6 +117,9 @@ def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str],
     if examples:
         p += ("\n\nRecent emails this sender wrote, for voice only; do not repeat their content or facts:\n"
               + "\n---\n".join(examples))
+    if stress:  # facts an earlier draft did not convey (conveyance check): say them plainly this time
+        p += ("\nAn earlier draft did not clearly convey these facts; state each one plainly, in the sender's own "
+              "words:\n" + "\n".join(f"- {x}" for x in stress))
     if avoid:
         p += ("\nDo not state any of the following; the sender has no evidence for them:\n"
               + "\n".join(f"- {x}" for x in avoid))

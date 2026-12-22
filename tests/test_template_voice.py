@@ -204,6 +204,31 @@ def test_the_repertoire_belongs_to_the_person_and_both_writers_use_it():
 def test_phrasing_text_states_habits_and_never_asks_for_added_sentences():
     from simulator.slots.writer import phrasing_text
     for i in range(40):
-        t = phrasing_text(_arch_ctx(f"p{i}").voice["habits"], "accept").lower()
-        assert "not a script" in t
+        h = _arch_ctx(f"p{i}").voice["habits"]
+        t = phrasing_text(h, "accept").lower()
+        assert t.startswith("if this is a short reply, the sender would word it like")
         assert not re.search(r"\b(add|append|include|end with|close with)\b", t)
+        # H12: no vocabulary list, no exclamation habit (a per-email form decision now), no wording for content acts
+        assert "where others write" not in t and "exclamation" not in t
+        for sa in ("inform", "request", "question", "answer", "propose", "forward"):
+            assert "word it like" not in phrasing_text(h, sa)
+
+
+def test_exclamation_is_one_per_email_draw_shared_by_both_writers():
+    """H12: the person's exclamation habit becomes a per-email decision in the email's form; the template ends
+    exactly one phrase with "!" when drawn and none otherwise, and the LLM writer is told the same decision."""
+    from simulator.slots.writer import LLMWriter, email_form
+    seen = {True: 0, False: 0}
+    for i in range(120):
+        c = _arch_ctx(f"q{i}", "accept")
+        c.voice["habits"]["exclaim"] = 0.5
+        f = email_form(c)
+        assert f == email_form(c)  # one draw per act
+        seen[f["exclaim"]] += 1
+        body = TemplateWriter().render(c).body.split("\n-----")[0]
+        own = "\n".join(ln for ln in body.splitlines() if ln.strip() != "Thanks!")  # a bank sign-off, not a habit
+        assert own.count("!") <= (1 if f["exclaim"] else 0)
+        prompt = LLMWriter("http://stub").prompt(c)
+        assert ("One exclamation mark is natural here." in prompt) == f["exclaim"]
+        assert ("End no sentence with an exclamation mark." in prompt) == (not f["exclaim"])
+    assert seen[True] > 20 and seen[False] > 20

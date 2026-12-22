@@ -273,3 +273,17 @@ def test_generate_cli_flags_attach_the_rule_judge(tmp_path):
         assert "--audit-model" in str(e)
     else:
         raise AssertionError("--audit-url without --audit-model must fail")
+
+
+def test_small_talk_is_not_a_world_statement_and_never_matches_a_claim():
+    """Loop 4: small talk ("Busy week here", "Long week!") is email discourse, not a proposition about the world:
+    the reader does not store it and the send-time matcher never pairs it with a reading; real facts still match."""
+    from simulator.slots.reader import world_statement
+    for t in ("Busy week here.", "Long week!", "Just wanted to send a quick note to say hello."):
+        assert not world_statement(t)
+        assert match_claim(t + " Hope all is well.", {"r1": t})[0] is None
+    for t in ("The report is due next week.", "The Q3 budget was cut by 8%.",
+              "Sorry for the delay, the audit report was sent Monday."):
+        assert world_statement(t)
+    assert match_claim("FYI the pipeline inspection moved to Friday.",
+                       {"F1": "The pipeline inspection moved to Friday"})[0] == "F1"

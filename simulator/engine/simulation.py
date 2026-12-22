@@ -62,6 +62,7 @@ from simulator.epistemics import wellformed as WF
 from simulator.slots.extractor import ClaimExtractor, MarkerExtractor, audit, strip_markers
 from simulator.slots.reader import IdentityReader, Reader, ReaderView
 from simulator.slots.writer import VOICE_DEFAULTS, RenderContext, Rendered, TemplateWriter, Writer, draw_voice
+from simulator.slots.writer import filler_sentences
 
 MODE_CONFIDENCE = {"perception": 1.0, "record_access": 0.95, "testimony": 0.8, "derivation": 0.6}
 FOLLOW_UP_AFTER = 2 * 24 * 60.0  # minutes until an unanswered request/question is followed up (author prior)
@@ -143,6 +144,7 @@ class Simulation(DiscreteEventScheduler):
         # fails its attempt like any other failure (regenerate, then the certified template). False only to
         # reproduce runs made before the gate existed.
         self.wellformed_gate = True
+        self.filler_gate = True  # H12: stand-alone acknowledgement filler in a non-template draft is struck
         self._wf_names: tuple[int, frozenset[str]] | None = None
         self.audit_allow_supported = False  # True: a supported-but-unauthorized point (iii) passes
         # D4: an LLMReader that checks, at render time, that a non-template email states every intended
@@ -646,7 +648,8 @@ class Simulation(DiscreteEventScheduler):
 
     # ----------------------------------------------------------------- email
     def _render_context(self, act: SemanticAct, attempt: int, parent: Message | None,
-                        forwarded: Message | None, avoid: tuple[str, ...] = (), writer=None) -> RenderContext:
+                        forwarded: Message | None, avoid: tuple[str, ...] = (), writer=None,
+                        stress: tuple[str, ...] = ()) -> RenderContext:
         cal = self.calendar
         claim_text = {c: self.claim_text(c) for c in (*act.claims, *act.refs)}
         quoted = forwarded or parent
@@ -675,6 +678,7 @@ class Simulation(DiscreteEventScheduler):
             style=self.styles.get(act.sender, "neutral"), parent=parent, forwarded=forwarded,
             when=(cal.describe if cal is not None else (lambda t: f"t={t:.0f}")), attempt=attempt,
             quoted_sender_name=self.names.get(quoted.sender, quoted.sender) if quoted else "", avoid=tuple(avoid),
+            stress=tuple(stress),
             voice=voice, own_examples=examples, run_seed=self.run_seed, voice_params=self.voice_params,
             persona=ps, manner=man)
 
@@ -870,7 +874,20 @@ class Simulation(DiscreteEventScheduler):
             verdict = {**verdict, "ok": False, "empty": True}
         verdict = self.wellformed_check(r, verdict)
         verdict = self.conveyance_check(act, r, verdict)
-        return self.gate_attempt(act, r, verdict, t, attempt=attempt, mode=mode)
+        verdict = self.gate_attempt(act, r, verdict, t, attempt=attempt, mode=mode)
+        return self.filler_check(act, r, verdict)
+
+    def filler_check(self, act: SemanticAct, rendered, verdict: dict) -> dict:
+        """H12: fail a non-template draft that carries stand-alone acknowledgement filler ("Gotcha.", "Noted.",
+        "Good!") that is not the act's content (slots/writer.filler_sentences); repair strikes it by deletion and
+        every gate runs again."""
+        if not self.filler_gate or rendered.writer == self.certified_writer.name or not verdict.get("ok"):
+            return verdict
+        hits = filler_sentences(own_text(strip_markers(rendered.body or "")), act.speech_act)
+        if not hits:
+            return verdict
+        return {**verdict, "ok": False, "malformed": list(verdict.get("malformed") or ()) + ["filler"],
+                "filler": hits}
 
     def _repair_conveys(self, act: SemanticAct, r: Rendered, after: dict) -> bool:
         """A repaired draft commits only if it conveys every claim the act intends: the conveyance reader's
@@ -892,13 +909,14 @@ class Simulation(DiscreteEventScheduler):
                 return False
         return True
 
-    def repair(self, r: Rendered, verdict: dict) -> Rendered | None:
+    def repair(self, r: Rendered, verdict: dict, act: SemanticAct | None = None) -> Rendered | None:
         """Repair a failed render by deletion only: strike the sender's own lines that the send-time check
-        flagged (an unauthorized statement) or that hold an unfilled value slot. Deleting text adds no fact,
-        and the repaired render goes through every gate again (conveyance catches a struck intended claim).
+        flagged (an unauthorized statement) or that hold an unfilled value slot, and the stand-alone filler
+        sentences (H12; with the act). Deleting text adds no fact, and the repaired render goes through every gate
+        again (conveyance catches a struck intended claim).
         None when the failure is not one deletion can fix (empty, garbled, missing claim) or nothing is struck."""
         malformed = set(verdict.get("malformed") or ())
-        if (verdict.get("empty") or verdict.get("conveys") is False or malformed - {"slot"}
+        if (verdict.get("empty") or verdict.get("conveys") is False or malformed - {"slot", "filler"}
                 or verdict.get("extra_asserted") or verdict.get("extra_mentioned")):
             return None
         flagged = [" ".join(x.split()) for x in verdict.get("sendtime_flagged") or () if x and x.strip()]
@@ -907,15 +925,27 @@ class Simulation(DiscreteEventScheduler):
         body = r.body or ""
         m = _QUOTE_HEAD.search(body)
         own, rest = (body[: m.start()], body[m.start():]) if m else (body, "")
+        fill = list(verdict.get("filler") or ())
+        if act is not None and self.filler_gate:
+            fill += [x for x in filler_sentences(own_text(strip_markers(own)), act.speech_act) if x not in fill]
         kept, struck = [], 0
         for line in own.splitlines():
             flat = " ".join(line.split())
             if flat and (any(f == flat or f in flat for f in flagged) or WF.has_slot(line)):
                 struck += 1
                 continue
-            kept.append(line)
+            for f in fill:  # a filler sentence goes; the rest of its line stays
+                if f and f in line:
+                    line = line.replace(f, "", 1)
+                    struck += 1
+            if flat and not re.sub(r"[\s,;:.!?-]+", "", line):
+                continue
+            kept.append(re.sub(r"  +", " ", line).strip() if line.strip() != flat else line)
         if not struck or not any(x.strip() for x in kept):
             return None
+        if fill and not any(len(x.split()) >= 4 or (len(x.split()) >= 2 and x.strip()[-1:] in ".?")
+                            for x in kept):
+            return None  # only a greeting and a sign-off would be left: not an email; regenerate instead
         text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip() + "\n"
         return replace(r, body=text + (("\n" + rest) if rest else ""),
                        meta={**(r.meta or {}), "repair": {"struck_lines": struck}})
@@ -925,20 +955,27 @@ class Simulation(DiscreteEventScheduler):
         """Write one act: attempts by `writer` (each failed attempt is first repaired by deletion, then
         regenerated with the flagged statements to avoid), then the certified template in the sender's own
         voice and form, then the plain certified template. Returns (render or None, attempts, outcome)."""
-        attempts, avoid = [], []
+        attempts, avoid, stress = [], [], []
         for attempt in range(self.max_regenerations + 1 if n_attempts is None else n_attempts):
-            r = writer.render(self._render_context(act, attempt, parent, forwarded, tuple(avoid), writer=writer))
+            r = writer.render(self._render_context(act, attempt, parent, forwarded, tuple(avoid), writer=writer,
+                                                   stress=tuple(stress)))
             verdict = self.check_render(act, r, t, attempt=attempt, mode=mode)
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
             if verdict["ok"]:
                 return self.typeset(act.sender, r), attempts, "committed"
-            fixed = self.repair(r, verdict) if writer is not self.certified_writer else None
+            fixed = self.repair(r, verdict, act) if writer is not self.certified_writer else None
             if fixed is not None:
                 v2 = self.check_render(act, fixed, t, attempt=attempt, mode=mode)
                 attempts.append({"writer": r.writer, "attempt": attempt, "repair": fixed.meta["repair"], **v2})
                 if v2["ok"] and self._repair_conveys(act, fixed, v2):
                     return self.typeset(act.sender, fixed), attempts, "committed"
+                avoid.extend(x for x in v2.get("sendtime_flagged", ()) if x not in avoid)
             avoid.extend(x for x in verdict.get("sendtime_flagged", ()) if x not in avoid)
+            if verdict.get("conveys") is False:  # name the facts the draft failed to convey in the next attempt
+                for c in verdict.get("conveys_missing") or ():
+                    text = self.claim_text(c) if c in act.claims else str(c)
+                    if text and text not in stress:
+                        stress.append(text)
         if writer is self.certified_writer:
             return None, attempts, "dropped"
         allowed_assert, allowed_mention = set(act.claims), set(act.refs)
