@@ -51,13 +51,7 @@ DISCOURSE = frozenset("""let know need needs anything everything something else 
 touch base reach check checking follow following update updates thanks appreciate appreciated sure ok okay
 look looking forward soon talk chat catch help assist assistance question questions clarification feel free
 concerns additional information info details shortly email message reply want wanted way doing going well
-good great nice hear sender recipient recipients asking asks asked
-busy hectic crazy swamped slammed week weekend day days long apologies apology sorry delay hello hi hey say
-send sending just been things holding end while""".split())
-# The second block (loop 4): small talk. Loop 3 showed "Busy week here" / "Long week!" read as world statements,
-# stored as readings W holds false, and a later "busy week" from another sender labeled a fabrication (send-time
-# code ii, matched to reading.* claims): most of the send-time flags behind qwen's fallback. Fact, status and date
-# words stay (sent, ready, Friday, numbers), so a real claim keeps its fact-bearing words.
+good great nice hear sender recipient recipients asking asks asked""".split())
 
 
 def specific_words(text: str) -> frozenset[str]:

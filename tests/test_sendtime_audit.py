@@ -275,15 +275,45 @@ def test_generate_cli_flags_attach_the_rule_judge(tmp_path):
         raise AssertionError("--audit-url without --audit-model must fail")
 
 
-def test_small_talk_is_not_a_world_statement_and_never_matches_a_claim():
-    """Loop 4: small talk ("Busy week here", "Long week!") is email discourse, not a proposition about the world:
-    the reader does not store it and the send-time matcher never pairs it with a reading; real facts still match."""
-    from simulator.slots.reader import world_statement
-    for t in ("Busy week here.", "Long week!", "Just wanted to send a quick note to say hello."):
-        assert not world_statement(t)
-        assert match_claim(t + " Hope all is well.", {"r1": t})[0] is None
+def test_sender_state_small_talk_is_not_stored_as_a_reading():
+    """(a) Loop 4: the reader keeps world statements only (H9); the sender's own week or mood is not one."""
+    from simulator.slots.reader import small_talk, world_statement
+    for t in ("Busy week here.", "Busy week here", "Long week!", "Crazy few days here.",
+              "Just wanted to send a quick note to say hello."):
+        assert small_talk(t) and not world_statement(t), t
     for t in ("The report is due next week.", "The Q3 budget was cut by 8%.",
-              "Sorry for the delay, the audit report was sent Monday."):
-        assert world_statement(t)
-    assert match_claim("FYI the pipeline inspection moved to Friday.",
-                       {"F1": "The pipeline inspection moved to Friday"})[0] == "F1"
+              "Sorry for the delay, the audit report was sent Monday.",
+              "Busy week: the pipeline audit moved to Friday.", "The closing moved two days to Friday.",
+              "The long-term contract with Enron Gas starts in 3 days."):
+        assert not small_talk(t) and world_statement(t), t
+
+
+def test_claims_with_time_words_keep_matching_and_labeling():
+    """(b) The send-time matcher keeps every fact-bearing word: claims with week/day/send/end/long/while still
+    match and are labeled as before (the small-talk rule lives in the reader, not in the matcher)."""
+    texts = {"F1": "The closing moved two days to Friday",
+             "F2": "Send the audit report by the end of next week",
+             "F3": "The long-term supply contract runs a while longer"}
+    for line, cid in (("FYI, the closing moved two days, to Friday.", "F1"),
+                      ("Please send the audit report by the end of next week.", "F2"),
+                      ("The long-term supply contract runs a while longer.", "F3")):
+        assert match_claim(line, texts)[0] == cid, line
+        assert label_point(line, evidence_ids={cid}, world_text=texts, holds=lambda c: True)["label"] == SUPPORTED
+        assert label_point(line, evidence_ids=set(), world_text=texts, holds=lambda c: True)["label"] == LEAK
+        assert label_point(line, evidence_ids=set(), world_text=texts,
+                           holds=lambda c: False)["label"] == FABRICATION
+
+
+def test_loop3_small_talk_false_fabrication_no_longer_flags():
+    """(c) Loop 3: a reader stored "Busy week here." as a reading (W holds it false); a later social email from
+    another sender saying "Busy week here too!" matched it and was labeled a fabrication (code ii). The reader
+    now does not store it, so the catalog holds no such claim and the rule judge flags nothing."""
+    from simulator.slots.reader import world_statement
+    stored = "Busy week here."
+    assert match_claim("Busy week here too!", {"reading.x": stored})[0] == "reading.x"  # the loop-3 cause
+    catalog = {"F1": "The pipeline inspection moved to Friday"}
+    if world_statement(stored):
+        catalog["reading.x"] = stored
+    out = RuleLeakJudge().check("Hi Ann,\nBusy week here too!\nHope all is well.\nBob", [], [],
+                                {"catalog": catalog})
+    assert out["points"] == []

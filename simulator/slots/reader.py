@@ -186,17 +186,36 @@ _META = re.compile(
     re.I)
 # A statement whose subject is a party to the exchange; it is about the world only if it carries a fact.
 _PARTY = re.compile(r"^\s*(the|this)\s+(sender|recipient|writer|author)s?\b", re.I)
+# Sender-state small talk (loop 4): the sender's own week, mood or busyness, or a hello. A marker word must be
+# present; the statement is small talk when, without the small-talk vocabulary, it keeps fewer fact-bearing words
+# than a world statement needs and states no number. Reader-side only: the send-time matcher is untouched.
+_SMALLTALK_MARK = re.compile(r"\b(busy|hectic|crazy|swamped|slammed|tired|exhausted|rough|wild|long|hello|hi|hey"
+                             r"|howdy)\b", re.I)
+_SMALLTALK = frozenset("""busy hectic crazy swamped slammed tired exhausted rough wild long week weeks weekend day days
+month here been things just hello hi hey howdy quick note say send sending wanted drop line around lately""".split())
+
+
+def small_talk(text: str) -> bool:
+    """A statement about the sender's own state with no world referent: "Busy week here.", "Long week!",
+    "Just wanted to send a quick note to say hello." It never covers a statement with a number or with two
+    fact-bearing words besides the small talk ("Busy week: the audit moved to Friday" is a world statement)."""
+    from simulator.epistemics.leak_labels import numbers, specific_words
+    t = (text or "").strip()
+    if not _SMALLTALK_MARK.search(t) or numbers(t):
+        return False
+    return len(specific_words(t) - _SMALLTALK) < 2
 
 
 def world_statement(text: str) -> bool:
     """Whether a reader's extra statement can be a proposition about the world: not a question, not a
-    statement about the email itself, and at least two fact-bearing words (leak_labels.specific_words), three
-    when its subject is the sender or recipient. Courtesies ("Can you let me know?"), meta ("The email is a
-    forwarded message"), addressing ("Peter is the sender of the email") and "The sender is checking in"
-    fail; "The sender will follow up with the August 10 report" passes."""
+    statement about the email itself, not sender-state small talk, and at least two fact-bearing words
+    (leak_labels.specific_words), three when its subject is the sender or recipient. Courtesies ("Can you let
+    me know?"), meta ("The email is a forwarded message"), addressing ("Peter is the sender of the email"),
+    "The sender is checking in" and "Busy week here" fail; "The sender will follow up with the August 10
+    report" passes."""
     from simulator.epistemics.leak_labels import specific_words
     t = (text or "").strip()
-    if not t or t.endswith("?") or _META.search(t):
+    if not t or t.endswith("?") or _META.search(t) or small_talk(t):
         return False
     return len(specific_words(t)) >= (3 if _PARTY.search(t) else 2)
 
