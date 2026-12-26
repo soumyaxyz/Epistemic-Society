@@ -66,6 +66,7 @@ from simulator.slots.writer import filler_sentences
 
 MODE_CONFIDENCE = {"perception": 1.0, "record_access": 0.95, "testimony": 0.8, "derivation": 0.6}
 FOLLOW_UP_AFTER = 2 * 24 * 60.0  # minutes until an unanswered request/question is followed up (author prior)
+CONVEYS_DRAFT_CHARS = 800  # a draft that failed conveyance is kept in the audit up to this length (diagnosis only)
 
 
 class Simulation(DiscreteEventScheduler):
@@ -961,6 +962,8 @@ class Simulation(DiscreteEventScheduler):
                                                    stress=tuple(stress)))
             verdict = self.check_render(act, r, t, attempt=attempt, mode=mode)
             attempts.append({"writer": r.writer, "attempt": attempt, **verdict})
+            if verdict.get("conveys") is False:  # the draft that did not convey, for the answer key's audit only
+                attempts[-1]["draft"] = (r.body or "")[:CONVEYS_DRAFT_CHARS]
             if verdict["ok"]:
                 return self.typeset(act.sender, r), attempts, "committed"
             fixed = self.repair(r, verdict, act) if writer is not self.certified_writer else None
