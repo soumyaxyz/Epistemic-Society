@@ -45,6 +45,13 @@ trigger rate (a sanity floor), never to choose a value.
                ([REDACTED], [REMOVED]). A sent email fills its slots, so one such
                span fails. Writers trained on redacted mail, or prompted with a
                letter template, emit them.
+  bpe          an undecoded byte-level BPE symbol: U+0120 (the space marker) or
+               U+010A (the newline marker) in the sender's text. A serving
+               harness that detokenizes with the wrong tokenizer leaves them
+               ("Got<U+0120>it.") and often drops the spaces they stood for
+               ("Areyoufree"), so substitution cannot restore the text; one
+               symbol fails and the draft is regenerated. Neither letter occurs
+               in the worlds' languages.
 """
 
 from __future__ import annotations
@@ -61,6 +68,7 @@ MAX_RUN = 40
 MAX_REPEAT = 6
 LOOP_MIN_TRIGRAMS = 30
 LOOP_SHARE = 0.4
+BPE_MARKERS = ("Ġ", "Ċ")  # byte-level BPE space and newline symbols (criterion bpe)
 
 _WORD = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ]?[a-zß-öø-ÿ]+(?:['’][a-z]{1,3})?$")  # word, Word, don't, Peter's
 _ACRONYM = re.compile(r"^[A-Z]{1,6}s?$|^[A-Z]{1,5}\d{0,3}$")  # CEO, FERC, Q3, IDs, PDFs
@@ -156,9 +164,12 @@ def check(text: str, names: frozenset[str] = frozenset()) -> dict:
     total = sum(grams.values())
     loop_share = 1 - len(grams) / total if total else 0.0
     slots = _SLOT.findall(text or "")
+    bpe = sum((text or "").count(ch) for ch in BPE_MARKERS)
     reasons = []
     if slots:
         reasons.append("slot")
+    if bpe:
+        reasons.append("bpe")
     if n >= MIN_TOKENS and share < MIN_WORD_SHAPE:
         reasons.append("word_shape")
     if foreign >= MAX_FOREIGN_LETTERS:
@@ -169,4 +180,4 @@ def check(text: str, names: frozenset[str] = frozenset()) -> dict:
         reasons.append("loop")
     return {"ok": not reasons, "reasons": reasons, "tokens": n, "word_shape": round(share, 4),
             "foreign_letters": foreign, "longest_run": longest, "max_repeat": best,
-            "repeated_trigram_share": round(loop_share, 4), "slots": slots[:5]}
+            "repeated_trigram_share": round(loop_share, 4), "slots": slots[:5], "bpe_markers": bpe}

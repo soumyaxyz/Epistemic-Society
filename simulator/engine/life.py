@@ -1369,8 +1369,29 @@ class AgentRuntime:
             local += _td(days=1)
         return cal.minutes(local.replace(hour=hour, minute=0, second=0, microsecond=0))
 
+    def _own_plans(self) -> list[str]:
+        """S9: the person's own plans, drawn once from their own derived stream (no other stream is touched): kinds
+        their life roles allow (society/workload.life_roles; configs/workload.yaml life.plans), day and part of day
+        fixed at the draw. Without a plan catalog, the shared PERSONAL_PLANS."""
+        if getattr(self, "_plans", None) is None:
+            from simulator.society import workload as WL
+            cat = (WL.catalog().get("life") or {}).get("plans")
+            if not cat:
+                self._plans = list(PERSONAL_PLANS)
+                return self._plans
+            roles = WL.life_roles(self.sim, self.id)
+            pool = list(cat["everyone"])
+            if roles["children"]:
+                pool += cat.get("children", [])
+            if roles["youngest_under6"]:
+                pool += cat.get("under6", [])
+            r = random.Random(f"{self.sim.run_seed}:plans:{self.id}")
+            picks = r.sample(pool, min(int(cat.get("per_person", 4)), len(pool)))
+            self._plans = [p.format(day=r.choice(cat["days"]), part=r.choice(cat["parts"])) for p in picks]
+        return self._plans
+
     def _personal_plan(self) -> str:
-        return self.sim.originate(self.id, f"{self.p.name.split()[0]} says {self.rng.choice(PERSONAL_PLANS)}",
+        return self.sim.originate(self.id, f"{self.p.name.split()[0]} says {self.rng.choice(self._own_plans())}",
                                   kind="personal", topics=("personal",), category="personal")
 
     def _pick_channel(self, s: DecisionState, to: list[str], default: str = "email") -> str:

@@ -148,3 +148,49 @@ life:  # [evidence: parents_share, atus_parents]
   weekday_share: 0.6           # share of a week's care and housework done on the five workdays [E3]
   morning_care_share: 0.4      # of a workday's childcare, before work (getting children ready, school run) [E3]
   block_h: [1.0, 0.4]          # one life activity block [E3]
+  # S9: personal news comes from the person's own life. Each person draws  plans once, from the kinds
+  # their life roles allow (children, a child under six), with the day and part of day fixed at the draw; a social
+  # note that shares news picks among the person's own plans. People repeat their own news; strangers rarely share
+  # the same plan in the same words. Every entry is an author prior [E3].
+  plans:
+    per_person: 6   # the shared bank had 6: choosing among 6 keeps every other draw of the run unchanged
+    everyone:
+      - "I'm taking {day} afternoon off"
+      - "I have a dentist appointment {day} {part}"
+      - "I have a doctor's appointment {day} {part}"
+      - "I'm working from home {day}"
+      - "I'm out {day} for a family thing"
+      - "we're heading out of town this weekend"
+      - "we're driving up to see my parents this weekend"
+      - "my sister is visiting this weekend"
+      - "I'm finally repainting the kitchen this weekend"
+      - "the plumber is coming {day} {part}"
+      - "I'm getting the car serviced {day} {part}"
+      - "I'm helping a friend move on Saturday"
+      - "I'm running a 10K on Sunday"
+      - "I'm at a wedding this weekend"
+      - "I have jury duty {day}"
+      - "we're closing on the house {day}"
+      - "I'm taking a long weekend"
+      - "I'm off {day} for my anniversary"
+      - "I'm at my cousin's graduation this weekend"
+      - "I'm going to the game {day} night"
+      - "I'm out {day} {part} for a vet appointment"
+      - "I'm leaving early {day} for a flight"
+      - "we're having friends over this weekend"
+      - "the cable guy is coming {day} {part}"
+    children:
+      - "I'm coaching my kid's soccer game Saturday"
+      - "I'm leaving early {day} for a school play"
+      - "I have a parent-teacher conference {day} {part}"
+      - "I'm chaperoning a school field trip {day}"
+      - "my son has a baseball game {day} evening"
+      - "my daughter has a recital {day} evening"
+      - "I'm picking the kids up early {day}"
+      - "we're touring a college with my oldest this weekend"
+    under6:
+      - "I'm out {day} {part}; the daycare is closed"
+      - "my youngest has a pediatrician visit {day} {part}"
+      - "I'm home {day}; my little one is sick"
+    days: [Monday, Tuesday, Wednesday, Thursday, Friday]
+    parts: [morning, afternoon]

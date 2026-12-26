@@ -88,6 +88,13 @@ def claims_text(sk: dict, claims: list[dict]) -> str:
             f"Write only the email body: no subject line, no explanation, no notes.")
 
 
+# S9: acts whose label is itself a reply word. Named as a label ("its main speech act is 'acknowledge'") the models
+# answered with the label ("Acknowledged." from 122 senders, loop 4 mistral Meridian); the act is described instead,
+# and the sender's own wording comes from their phrasing (slots/writer.phrasing_text).
+PLAIN_ACTS = {"acknowledge": "replies briefly to show they have seen the message",
+              "accept": "replies briefly to agree to what was asked"}
+
+
 def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str], facts: list[str],
                asks: list[str] = (), task: str | None = None, style: str | None = None,
                avoid: list[str] = (), parent_body: str | None = None, want_subject: bool | None = None,
@@ -99,8 +106,10 @@ def sim_prompt(status: str, speech_act: str, sender: str, recipients: list[str],
     `context` (v14, slots/persona.context_text): who writes to whom in what situation, for tone only;
     None leaves the prompt unchanged."""
     kind = {"reply": "a reply in an ongoing thread", "forward": "a forwarded message"}.get(status, "a new message")
+    act = (f"it {PLAIN_ACTS[speech_act]}" if speech_act in PLAIN_ACTS
+           else f"its main speech act is '{speech_act}'")
     p = (f"Write one realistic email body from {sender} to {', '.join(recipients)}. "
-         f"It is {kind}; its main speech act is '{speech_act}'.")
+         f"It is {kind}; {act}.")
     if context:
         p += context + "\n"
     if facts:
