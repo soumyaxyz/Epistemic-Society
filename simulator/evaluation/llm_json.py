@@ -21,7 +21,7 @@ def chat_json(prompt: str, schema: dict, *, url: str = DEFAULT_URL, model: str =
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     body = {"model": model, "messages": msgs, "max_tokens": max_tokens, "temperature": 0, "seed": seed,
             "response_format": {"type": "json_schema", "json_schema": {"name": "out", "schema": schema}}}
-    if no_think:
+    if no_think and os.environ.get("PKG_TOKENIZER_MODE", "auto") != "mistral":  # see writer_grid.template_kwargs_ok
         body["chat_template_kwargs"] = {"enable_thinking": False}
     # judge-model overrides for reasoning models (gpt-oss): bound the trace and leave room for the answer
     if os.environ.get("PKG_JUDGE_REASONING_EFFORT"):

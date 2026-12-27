@@ -242,6 +242,13 @@ def repair(path: Path) -> None:
     print(f"repaired {fixed}/{len(rows)} rows in {path}")
 
 
+def template_kwargs_ok() -> bool:
+    """False when the server tokenizes with the model's own tokenizer (PKG_TOKENIZER_MODE=mistral, the job's vllm serve
+    --tokenizer-mode): it has no chat template and rejects every request that carries chat_template_kwargs (HTTP
+    400), so the thinking switch is not sent. A model served that way has no reasoning trace to switch off."""
+    return os.environ.get("PKG_TOKENIZER_MODE", "auto") != "mistral"
+
+
 def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think: bool = False,
          reasoning_effort: str | None = None, temperature: float = 0.8) -> dict:
     # Reasoning-only backends (gpt-oss) inside the simulation: PKG_REASONING_EFFORT sets the effort on every
@@ -252,7 +259,7 @@ def chat(url: str, model: str, prompt: str, max_tokens: int, seed: int, no_think
         max_tokens += int(os.environ.get("PKG_REASONING_TOKENS", "1500"))
     req_body = {"model": model, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_tokens, "temperature": temperature, "seed": seed}
-    if no_think:  # Qwen3-style hybrid models: write directly, no reasoning trace
+    if no_think and template_kwargs_ok():  # Qwen3-style hybrid models: write directly, no reasoning trace
         req_body["chat_template_kwargs"] = {"enable_thinking": False}
     if reasoning_effort:  # gpt-oss style: bound the reasoning trace so the answer fits the budget
         req_body["reasoning_effort"] = reasoning_effort

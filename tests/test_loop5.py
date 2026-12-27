@@ -56,6 +56,40 @@ def test_child_plans_only_for_people_with_children():
     assert seen_kids and seen_none
 
 
+def test_no_template_kwargs_under_the_mistral_tokenizer(monkeypatch):
+    import json
+    import urllib.request
+
+    from simulator.evaluation import llm_json, writer_grid
+    sent = []
+
+    class R:
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}],
+                               "usage": {}}).encode()
+
+    def fake(req, timeout=0):
+        sent.append(json.loads(req.data))
+        return R(req.data)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    for mode, expect in (("auto", True), ("mistral", False)):
+        monkeypatch.setenv("PKG_TOKENIZER_MODE", mode)
+        sent.clear()
+        writer_grid.chat("http://x", "m", "p", 10, 0, no_think=True)
+        llm_json.chat_json("p", {"type": "object"}, url="http://x", no_think=True)
+        assert all(("chat_template_kwargs" in b) == expect for b in sent) and len(sent) == 2, mode
+
+
 def test_reply_acts_are_described_not_named():
     for act in ("acknowledge", "accept"):
         p = sim_prompt("reply", act, "Dana Whitfield", ["Marcus Lee"], [])
